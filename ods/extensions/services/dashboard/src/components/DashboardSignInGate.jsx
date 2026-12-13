@@ -109,6 +109,18 @@ export default function DashboardSignInGate({ children }) {
     return () => { cancelled = true }
   }, [bypass, signIn])
 
+  // Notify client sync modules (conversations, profile) whenever sign-in
+  // succeeds or an existing session is verified so a new browser pulls state.
+  useEffect(() => {
+    if (state !== 'ready') {
+      window.__odsAuthReady = false
+      return undefined
+    }
+    window.__odsAuthReady = true
+    window.dispatchEvent(new Event('ods:auth-ready'))
+    return () => { window.__odsAuthReady = false }
+  }, [state])
+
   // An expired or cleared session returns the user to sign-in instead of
   // leaving every panel in an error state.
   useEffect(() => {
@@ -241,7 +253,7 @@ function SignInScreen({ message, onSubmit, setup = false, onCancel = null }) {
             <summary>{setup ? 'About your password' : 'Forgot password?'}</summary>
             <p className="ods-signin-hint">
               {setup ? 'Your password stays on this ODS machine. Saving a new password signs out your other devices.' : <>
-                On the ODS computer, open Your profile, then choose Change dashboard password.
+                On the Orvyn host, open Your profile, then choose Change dashboard password.
                 If you cannot sign in there, run <code>ods dashboard-login</code> on that computer
                 and open the one-time link. No old password is needed.
               </>}

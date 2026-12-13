@@ -246,3 +246,138 @@ export function deleteConversation(chatId) {
   deleteConversationLabels(chatId)
   window.dispatchEvent(new Event(LIBRARY_EVENT))
 }
+
+
+// --- Orvyn Oracle VPS Conversation Sync ---
+const CONVERSATIONS_API = '/api/pixel/user-conversations'
+const AUTH_READY_EVENT = 'ods:auth-ready'
+let convPushTimer = null
+let convSyncListenersAttached = false
+let convHydratedFromServer = false
+let convSuppressLocalSyncEvent = false
+let convSyncInFlight = null
+
+function isEmptyActiveDraft(chat) {
+  if (!chat) return true
+  if (!valid(chat)) return true
+  return chat.messages.length === 0 && !chat.draft?.trim() && !(chat.draftImages?.length)
+}
+
+function pushConversationsToServer() {
+  if (typeof fetch !== 'function' || typeof window === 'undefined') return
+  if (!convHydratedFromServer) {
+    void syncConversationsFromServer()
+    return
+  }
+  try {
+    const conversations = loadConversations()
+    const current = currentConversation()
+    const deleted = deletedIds()
+    void fetch(CONVERSATIONS_API, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({conversations, current, deleted, updatedAt: Date.now()}),
+    }).catch(() => {})
+  } catch {
+    // ignore storage read errors
+  }
+}
+
+function scheduleConversationSync() {
+  if (typeof window === 'undefined' || convSuppressLocalSyncEvent) return
+  if (convPushTimer) clearTimeout(convPushTimer)
+  convPushTimer = setTimeout(() => {
+    convPushTimer = null
+    pushConversationsToServer()
+  }, 600)
+}
+
+export async function syncConversationsFromServer() {
+  if (typeof fetch !== 'function' || typeof window === 'undefined') return false
+  if (convSyncInFlight) return convSyncInFlight
+  convSyncInFlight = (async () => {
+    try {
+      const res = await fetch(CONVERSATIONS_API, {cache: 'no-store', credentials: 'same-origin'})
+      if (!res || !res.ok) return false
+      const remote = await res.json()
+      convHydratedFromServer = true
+      const remoteList = Array.isArray(remote?.conversations) ? remote.conversations.filter(valid) : []
+      const remoteDeleted = Array.isArray(remote?.deleted) ? remote.deleted : []
+      const localList = loadConversations()
+      const localDeleted = deletedIds()
+
+      const mergedDeleted = [...new Set([...localDeleted, ...remoteDeleted])]
+      const byId = new Map()
+      for (const item of [...remoteList, ...localList]) {
+        if (mergedDeleted.includes(item.chatId)) continue
+        const prev = byId.get(item.chatId)
+        const prevTs = Number.isFinite(prev?.updatedAt) ? prev.updatedAt : 0
+        const itemTs = Number.isFinite(item?.updatedAt) ? item.updatedAt : 0
+        if (!prev || itemTs >= prevTs) byId.set(item.chatId, item)
+      }
+      const merged = [...byId.values()].sort((a, b) => (Number.isFinite(b?.updatedAt) ? b.updatedAt : 0) - (Number.isFinite(a?.updatedAt) ? a.updatedAt : 0))
+
+      const remoteAdded = merged.some(item => !localList.some(l => l.chatId === item.chatId && l.updatedAt === item.updatedAt))
+      const localAhead = merged.some(item => !remoteList.some(r => r.chatId === item.chatId && r.updatedAt === item.updatedAt)) || mergedDeleted.length > remoteDeleted.length
+
+      const currentLocal = currentConversation()
+      let restoredChatId = null
+      if (remoteAdded || mergedDeleted.length > localDeleted.length || (isEmptyActiveDraft(currentLocal) && merged.length > 0)) {
+        localStorage.setItem(DELETED_KEY, JSON.stringify(mergedDeleted))
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(merged))
+        if (isEmptyActiveDraft(currentLocal) && merged.length > 0) {
+          const remoteCurrentId = valid(remote?.current) ? remote.current.chatId : null
+          const target = (remoteCurrentId && byId.get(remoteCurrentId)) || merged[0]
+          if (target) {
+            localStorage.setItem(CHAT_KEY, JSON.stringify(target))
+            restoredChatId = target.chatId
+          }
+        }
+        convSuppressLocalSyncEvent = true
+        try {
+          window.dispatchEvent(new Event(LIBRARY_EVENT))
+          if (restoredChatId) {
+            window.dispatchEvent(new CustomEvent(SELECT_EVENT, {detail: restoredChatId}))
+          }
+        } finally {
+          convSuppressLocalSyncEvent = false
+        }
+      }
+      if (localAhead && (merged.length > 0 || mergedDeleted.length > 0)) {
+        pushConversationsToServer()
+      }
+      return true
+    } catch {
+      return false
+    } finally {
+      convSyncInFlight = null
+    }
+  })()
+  return convSyncInFlight
+}
+
+export function _resetConversationSyncForTest() {
+  convHydratedFromServer = false
+  convSyncInFlight = null
+  if (convPushTimer) {
+    clearTimeout(convPushTimer)
+    convPushTimer = null
+  }
+}
+
+if (typeof window !== 'undefined' && !convSyncListenersAttached) {
+  convSyncListenersAttached = true
+  window.addEventListener(LIBRARY_EVENT, scheduleConversationSync)
+  window.addEventListener(AUTH_READY_EVENT, () => { void syncConversationsFromServer() })
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && window.__odsAuthReady) {
+        void syncConversationsFromServer()
+      }
+    })
+  }
+  if (window.__odsAuthReady) {
+    setTimeout(() => { void syncConversationsFromServer() }, 100)
+  }
+}

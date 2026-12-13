@@ -15,7 +15,23 @@ const completedLabels={'Reading a file':'Read','Writing a file':'Wrote','Editing
 // calls before they stream), so writing a whole page reads as one long, silent
 // "Thinking…". After this quiet stretch, say that it is expected.
 const QUIET_HINT_MS=45000
-export const QUIET_HINT='Still working. Bigger steps, like writing a whole page, can take a couple of minutes.'
+const THINKING_PHRASES=[
+  'Thinking…',
+  'Analyzing your request…',
+  'Reasoning through the details…',
+  'Putting things together…',
+  'Working through the next step…',
+  'Refining the response…',
+  'Checking the details…',
+  'Drafting the answer…',
+]
+const QUIET_HINTS=[
+  'Still working through a deeper step — this can take a moment.',
+  'Processing in the background — your response is on the way.',
+  'Taking a bit longer to get the details right.',
+  'Almost there — wrapping up the current step.',
+]
+export const QUIET_HINT=QUIET_HINTS[0]
 export function activityDuration(seconds) {
   const n=Math.max(0,Math.round(seconds))
   return n<60?`${n}s`:`${Math.floor(n/60)}m${n%60?` ${n%60}s`:''}`
@@ -80,9 +96,12 @@ export default function PortalAgentActivity({task:raw,active=false,status}) {
   const current=[...events].reverse().find(event=>event.state==='running')
   const currentType=current?.display?.type
   const progress=[...events].reverse().find(event=>event.display?.type==='text' && event.state==='completed')?.display?.label
-  const activeLabel=progress || (currentType==='search' || current?.kind==='browser'?'Searching the web…':currentType==='text' || !current?'Thinking…':currentType==='steps'?'Planning…':'Working…')
   const lastChange=Math.max(start,...events.map(event=>Date.parse(event.finishedAt || event.startedAt) || 0))
-  const quiet=active && !current && now-lastChange>=QUIET_HINT_MS
+  const elapsedQuietMs=Math.max(0,now-lastChange)
+  const thinkingLabel=THINKING_PHRASES[Math.floor(elapsedQuietMs/7000)%THINKING_PHRASES.length]
+  const activeLabel=progress || (currentType==='search' || current?.kind==='browser'?'Searching the web…':currentType==='text' || !current?thinkingLabel:currentType==='steps'?'Planning…':'Working…')
+  const quiet=active && !current && elapsedQuietMs>=QUIET_HINT_MS
+  const quietHint=QUIET_HINTS[Math.floor(Math.max(0,elapsedQuietMs-QUIET_HINT_MS)/18000)%QUIET_HINTS.length]
   const label=active?activeLabel:stopped?'Stopped':ended?'Ended early · you can try again':seconds===null?'Activity recorded':`Worked for ${activityDuration(seconds)}`
   const refreshFade=()=>{const el=viewport.current;if(el)setFade({top:el.scrollTop>2,bottom:el.scrollTop+el.clientHeight<el.scrollHeight-2})}
   useEffect(()=>{
@@ -109,7 +128,7 @@ export default function PortalAgentActivity({task:raw,active=false,status}) {
       {active && seconds>=1 && <span className="portal-agent-time">{activityDuration(seconds)}</span>}
       <ChevronDown size={13} aria-hidden="true"/>
     </button>
-    {quiet && <p className="portal-agent-hint" role="status">{QUIET_HINT}</p>}
+    {quiet && <p className="portal-agent-hint" role="status">{quietHint}</p>}
     <div id={`${id}-log`} role="region" aria-labelledby={`${id}-trigger`} hidden={!open}>
       <div ref={viewport} className="portal-agent-viewport" tabIndex={events.length?0:undefined} aria-label="Activity history" data-fade-top={fade.top} data-fade-bottom={fade.bottom} onScroll={()=>{const el=viewport.current;follow.current=el.scrollTop+el.clientHeight>=el.scrollHeight-12;refreshFade()}}>
         <ol ref={content} className="portal-agent-stream" aria-label="Execution steps">{progressRows.map(row=>row.event?<ActivityRow key={row.event.sequence} event={row.event} active={active} later={row.event.sequence<lastSequence}/>:<li key={row.id} className="portal-agent-progress"><p>{row.text}</p></li>)}</ol>

@@ -91,10 +91,11 @@
   display:flex;
   align-items:center;
   gap:6px;
-  padding:4px 4px 4px 16px;
+  padding:4px;
   border:1px solid rgb(var(--theme-text) / .12);
   border-radius:999px;
   background:rgb(var(--theme-bg) / .35);
+  overflow:hidden;
   transition:border-color .15s ease;
 }
 .ods-signin-field:focus-within { border-color:rgb(var(--theme-text) / .34); }
@@ -102,14 +103,25 @@
   flex:1;
   min-width:0;
   height:44px;
-  padding:0;
+  padding:0 8px 0 12px;
   border:0;
+  border-radius:999px;
   outline:0;
   background:transparent;
   color:rgb(var(--theme-text));
   font-family:'JetBrains Mono',monospace;
   font-size:12.5px;
   letter-spacing:.06em;
+}
+.ods-signin-field input:-webkit-autofill,
+.ods-signin-field input:-webkit-autofill:hover,
+.ods-signin-field input:-webkit-autofill:focus,
+.ods-signin-field input:-webkit-autofill:active {
+  -webkit-text-fill-color:rgb(var(--theme-text));
+  caret-color:rgb(var(--theme-text));
+  -webkit-box-shadow:0 0 0 1000px rgb(var(--theme-bg)) inset;
+  box-shadow:0 0 0 1000px rgb(var(--theme-bg)) inset;
+  transition:background-color 99999s ease-in-out 0s;
 }
 .ods-signin-field input::placeholder {
   color:rgb(var(--theme-text-muted));

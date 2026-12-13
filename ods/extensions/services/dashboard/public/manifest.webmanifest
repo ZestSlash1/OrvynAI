@@ -1,14 +1,17 @@
 {
-  "name": "ODS",
-  "short_name": "ODS",
-  "description": "Control center for your local ODS — chat, agents, models, settings.",
+  "name": "Orvyn",
+  "short_name": "Orvyn",
+  "description": "Orvyn \u2014 Autonomous AI Engineering Workspace",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#0f0f13",
   "background_color": "#0f0f13",
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/osmantic-os-icon-192.png",

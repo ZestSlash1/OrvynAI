@@ -25,7 +25,7 @@ model:
   #   curl http://<llama-server-host>:<port>/v1/models | jq .data[0].id
   # (Hermes does NOT read HERMES_MODEL_NAME from env — config.yaml is the
   # source of truth once it's copied out of the example.)
-  default: "qwen3.5-9b"
+  default: "qwen4-35b-a3b-compact"
 
   # provider=custom = any OpenAI-compatible local server. Aliases:
   # ollama, vllm, llamacpp. We pick "custom" for portability.
@@ -39,14 +39,14 @@ model:
   # macOS (where llama-server runs native on the host, not as a sibling
   # container) must hand-edit this to `http://host.docker.internal:8080/v1`
   # or rely on a future installer-side substitution.
-  base_url: "http://llama-server:8080/v1"
+  base_url: "http://litellm:4000/v1"
 
   # Hermes needs a large working window for tool-calling workflows. ODS's
   # installers keep this value aligned with CTX_SIZE: 64K for the fast-start
   # bootstrap model, then 128K after the full model swap. Advertising a larger
   # window than llama-server actually allocates causes "context length
   # exceeded / max compression attempts reached" loops.
-  context_length: 131072
+  context_length: 65536
 
   # Bound each model turn even when a local model ignores the concise-response
   # persona or falls into a repetition loop. Without an explicit cap Hermes
@@ -65,9 +65,10 @@ model:
 # timeout is the supported Hermes knob for that path; without it, some client
 # paths fall back to shorter transport defaults and turn a slow local prefill
 # into retries plus a stuck "session busy" state.
+  api_key: "sk-ods-01a73b99ea5d8753baaf1b8cf066c5dd"
 providers:
   custom:
-    request_timeout_seconds: 180
+    request_timeout_seconds: 900
 
 # =============================================================================
 # Auxiliary models — compression, etc.
@@ -81,7 +82,7 @@ providers:
 # even after the main model.context_length is bumped.
 auxiliary:
   compression:
-    context_length: 131072
+    context_length: 65536
 
 # =============================================================================
 # Agent — tool scoping for the consumer-facing ODS Talk surface

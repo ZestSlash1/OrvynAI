@@ -54,7 +54,7 @@ export default function ProfileSettings() {
       <small>JPG, PNG or WebP · up to 5 MB<br/>Centered crop · circular avatar</small>
     </div></div>
     <label className="profile-name-label">Display name<input name="displayName" autoComplete="nickname" maxLength={60} placeholder="Your name" value={draft.name} onChange={event => {setDraft(current=>({...current,name:event.target.value}));setNotice('')}}/></label>
-    <p className="profile-privacy">Saved only in this browser. Your photo is resized locally and is not sent to the AI model. This does not change your login or permissions.</p>
+    <p className="profile-privacy">Synced to your Oracle server (zebi-sg-01). Your photo is resized locally and is not sent to the AI model. This does not change your login or permissions.</p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <div className="profile-settings-actions"><button type="submit" disabled={busy}>Save profile</button></div>
     <section className="profile-dashboard-access" aria-label="Dashboard access">

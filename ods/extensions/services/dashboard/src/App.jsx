@@ -1,6 +1,8 @@
 import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react'
 import Sidebar from './components/Sidebar'
+import ODSLogo from './components/ODSLogo'
+import { SELECT_EVENT } from './lib/pixelConversations'
 import WallpaperVideo from './components/WallpaperVideo'
 import PanelResizeHandle from './components/PanelResizeHandle'
 import MetalMetricIcon from './components/MetalMetricIcon'
@@ -11,7 +13,7 @@ import { useVersion } from './hooks/useVersion'
 import { useFirstRun } from './hooks/useFirstRun'
 import { useSessionBootstrap } from './hooks/useSessionBootstrap'
 import { getInternalRoutes } from './plugins/registry'
-import { X, PanelRightClose, PanelRightOpen, Loader2 } from 'lucide-react'
+import {X, PanelRightClose, PanelRightOpen, Loader2, Menu, SquarePen} from 'lucide-react'
 import { PortalIdentityProvider } from './contexts/PortalIdentityContext'
 
 // Phone-first first-boot wizard. Mounted instead of the normal app shell
@@ -82,6 +84,29 @@ function App() {
 
   const routes = useMemo(() => getInternalRoutes({ status, loading }), [status, loading])
   const handleToggle = useCallback(() => setSidebarCollapsed(c => !c), [])
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), [])
+
+  useEffect(() => {
+    setMobileNavOpen(false)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    const onSelect = () => setMobileNavOpen(false)
+    const onKey = (event) => { if (event.key === 'Escape') setMobileNavOpen(false) }
+    window.addEventListener(SELECT_EVENT, onSelect)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener(SELECT_EVENT, onSelect)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
+
+  const handleMobileNewChat = useCallback(() => {
+    setMobileNavOpen(false)
+    if (panelOpen) navigate('/')
+    window.dispatchEvent(new CustomEvent(SELECT_EVENT, { detail: null }))
+  }, [navigate, panelOpen])
 
   if (isTalkPath) {
     return (
@@ -118,12 +143,48 @@ function App() {
 
   return (
     <PortalIdentityProvider>
-    <div className={`pixel-app flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`pixel-app flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
       <WallpaperVideo />
+      <header className="mobile-topbar" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className="mobile-topbar-btn"
+          aria-label="Open menu"
+          aria-expanded={mobileNavOpen}
+          onClick={() => setMobileNavOpen(true)}
+        >
+          <Menu size={20} />
+        </button>
+        <button
+          type="button"
+          className="mobile-topbar-brand"
+          aria-label="Orvyn home"
+          onClick={() => { setMobileNavOpen(false); navigate('/') }}
+        >
+          <ODSLogo />
+        </button>
+        <button
+          type="button"
+          className="mobile-topbar-btn"
+          aria-label="New chat"
+          onClick={handleMobileNewChat}
+        >
+          <SquarePen size={19} />
+        </button>
+      </header>
+      {mobileNavOpen && (
+        <div
+          className="mobile-nav-backdrop"
+          aria-hidden="true"
+          onClick={closeMobileNav}
+        />
+      )}
       <Sidebar
         status={status}
         collapsed={sidebarCollapsed}
         onToggle={handleToggle}
+        mobileOpen={mobileNavOpen}
+        onMobileClose={closeMobileNav}
       />
 
       <main className="pixel-workspace dashboard-market-shell portal-workspace flex-1 transition-all duration-200">

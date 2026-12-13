@@ -28,7 +28,7 @@ select, select option, select optgroup { color-scheme:dark; }
 select option, select optgroup { background-color:rgb(var(--theme-card)); color:rgb(var(--theme-text)); }
 .pixel-app { background:radial-gradient(ellipse 270px 220px at left top,#ffffff06,transparent 90%),#101112; --navigation-width:248px; }
 .pixel-app.sidebar-collapsed { --navigation-width:64px; }
-.pixel-sidebar { position:fixed; inset:0 auto 0 0; width:var(--navigation-width); display:flex; flex-direction:column; padding:16px 10px; background:transparent; }
+.pixel-sidebar { position:fixed; inset:0 auto 0 0; width:var(--navigation-width); display:flex; flex-direction:column; padding:16px 10px; background:transparent; overflow-x:hidden; }
 .pixel-brand { display:flex; align-items:center; justify-content:space-between; padding:4px 8px 24px; }
 .pixel-brand a { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
 .pixel-brand button { color:#858991; padding:5px; border-radius:6px; }
@@ -59,9 +59,26 @@ select option, select optgroup { background-color:rgb(var(--theme-card)); color:
 @media(prefers-reduced-motion:reduce) { .pixel-applications .rail-chevron { transition:none; } }
 .pixel-applications small { margin-left:auto; font-size:10px; color:#858991; }
 .pixel-applications a[aria-disabled=true] { opacity:.55; cursor:default; }
+.pixel-sidebar.is-collapsed .ods-brand [aria-label="Orvyn"] span { display:none; }
 @media(max-width:639px) {
-  .pixel-sidebar.has-search { width:min(248px,calc(100vw - 24px)); z-index:40; box-shadow:10px 0 30px #0005; }
+  .pixel-sidebar:not(.has-search) .ods-brand [aria-label="Orvyn"] span,
+  .pixel-sidebar:not(.has-search) .pixel-original-sections { display:none; }
+  .pixel-sidebar.has-search,
+  :root[data-wallpaper] .pixel-sidebar.has-search,
+  :root[data-wallpaper-kind=video] .pixel-sidebar.has-search {
+    width:min(264px,calc(100vw - 24px));
+    z-index:50;
+    background:#101112f7;
+    backdrop-filter:blur(24px) saturate(120%);
+    -webkit-backdrop-filter:blur(24px) saturate(120%);
+    border-right:1px solid #ffffff16;
+    box-shadow:16px 0 40px #000a;
+  }
+  .pixel-sidebar.has-search .ods-brand { padding:4px 8px 18px; flex-direction:row; justify-content:space-between; }
   .pixel-sidebar.has-search .pixel-nav-item span { display:inline; }
+  .pixel-sidebar.has-search .pixel-sidebar-sections,
+  .pixel-sidebar.has-search .pixel-sidebar-footer div,
+  .pixel-sidebar.has-search .pixel-original-sections { display:block; }
 }
 .pixel-sidebar-sections details { margin-top:20px; padding:0 8px; }
 .pixel-sidebar-sections summary { cursor:pointer; color:#858991; font-size:12px; }
@@ -535,3 +552,174 @@ select option, select optgroup { background-color:rgb(var(--theme-card)); color:
 .pixel-original-sections .rail-project .rail-empty { padding-left:35px; }
 .pixel-original-sections .rail-task-running { width:11px; height:11px; flex:0 0 11px; border:1.5px solid #33373a; border-top-color:#aaaeb4; border-radius:50%; animation:spin 1s linear infinite; }
 @media(prefers-reduced-motion:reduce) { .pixel-original-sections .rail-chevron { transition:none; } .pixel-original-sections .rail-task-running { animation:none; } }
+
+/* === Orvyn Mobile-First Layout (<=767px) === */
+.mobile-topbar { display:none; }
+.mobile-nav-backdrop { display:none; }
+.sidebar-mobile-close { display:none; }
+
+@media (max-width: 767px) {
+  .pixel-app {
+    --navigation-width: 0px;
+    --mobile-topbar-height: 54px;
+    flex-direction: column;
+  }
+
+  .mobile-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--mobile-topbar-height) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 12px 0;
+    background: rgba(16, 17, 18, 0.88);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mobile-topbar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: #e4e6eb;
+    background: transparent;
+    border: 0;
+    transition: background 140ms ease;
+  }
+  .mobile-topbar-btn:active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .mobile-topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: 4px 8px;
+    transform: scale(0.9);
+  }
+
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  /* Slide-over drawer on mobile */
+  .pixel-sidebar,
+  :root[data-wallpaper] .pixel-sidebar,
+  :root[data-wallpaper-kind=video] .pixel-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(300px, 84vw) !important;
+    z-index: 50;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: #111214 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.78);
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms;
+  }
+
+  .pixel-sidebar.is-mobile-open,
+  :root[data-wallpaper] .pixel-sidebar.is-mobile-open,
+  :root[data-wallpaper-kind=video] .pixel-sidebar.is-mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Restore all labels, logo text, conversations & footer inside mobile drawer */
+  .pixel-sidebar .ods-brand {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 4px 6px 18px !important;
+  }
+  .pixel-sidebar .ods-brand [aria-label="Orvyn"] span,
+  .pixel-sidebar .pixel-nav-item span,
+  .pixel-sidebar .pixel-brand a > span:not(.pixel-mark) {
+    display: inline !important;
+  }
+  .pixel-sidebar .pixel-sidebar-sections,
+  .pixel-sidebar .pixel-sidebar-footer div,
+  .pixel-sidebar .pixel-original-sections {
+    display: block !important;
+  }
+  .pixel-sidebar .pixel-nav-item {
+    justify-content: flex-start !important;
+    min-height: 42px;
+    padding: 10px 12px !important;
+    font-size: 14px;
+  }
+  .pixel-sidebar .pixel-nav-search {
+    font-size: 16px;
+    height: 40px;
+  }
+  .pixel-sidebar .conversation-link {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+  .pixel-sidebar .sidebar-desktop-toggle { display: none !important; }
+  .pixel-sidebar .sidebar-mobile-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    position: static !important;
+    color: #a1a5ad;
+  }
+
+  /* Full-width workspace below mobile topbar */
+  .pixel-workspace.dashboard-market-shell {
+    margin: calc(var(--mobile-topbar-height) + env(safe-area-inset-top, 0px)) 0 0 0 !important;
+    border-radius: 0 !important;
+    min-height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)) !important;
+    width: 100%;
+  }
+
+  .pixel-chat {
+    height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)) !important;
+  }
+
+  /* Full-screen workspace panel (Dashboard / Settings / Models / Extensions) on mobile */
+  .portal-side-panel {
+    position: fixed !important;
+    top: calc(var(--mobile-topbar-height) + env(safe-area-inset-top, 0px)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    z-index: 35;
+    border-left: 0 !important;
+  }
+
+  /* Prevent iOS Safari zoom on input focus & add safe bottom padding */
+  .pixel-composer-input,
+  .pixel-app textarea,
+  .pixel-app input[type="text"],
+  .pixel-app input[type="search"] {
+    font-size: 16px;
+  }
+}

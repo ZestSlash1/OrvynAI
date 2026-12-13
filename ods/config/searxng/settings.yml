@@ -1,13 +1,12 @@
 use_default_settings: true
 server:
-  secret_key: "CHANGEME-run-the-installer-to-generate-a-secure-key"
+  secret_key: "15a2ea50d6886dd635c04fd9b8d4c3500ac27a10894ea3b0"
   bind_address: "0.0.0.0"
   port: 8080
   limiter: false
 search:
   safe_search: 0
-  # Installers write the install locale here (installers/lib/searxng-locale.sh).
-  # API clients send no language, so "auto" would mean "all".
+  # Install locale. API clients send no language, so "auto" would mean "all".
   default_lang: "en"
   formats:
     - html

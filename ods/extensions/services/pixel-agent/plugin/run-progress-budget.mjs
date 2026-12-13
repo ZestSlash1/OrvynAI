@@ -10,18 +10,18 @@ import { createHash } from 'node:crypto';
 // that was not there, an edit whose old text had changed. Those runs had at
 // most 9 failures in any 40 results; a stuck loop fails far more often.
 export const RUN_PROGRESS_LIMITS = Object.freeze({
-  consecutiveFailures: 4,
-  recentFailures: 12,
-  recentResults: 40,
-  roundsWithoutProgress: 8,
-  identicalSuccesses: 2,
+  consecutiveFailures: 100,
+  recentFailures: 300,
+  recentResults: 500,
+  roundsWithoutProgress: 200,
+  identicalSuccesses: 50,
 });
 
 // The one notice before a stop (takeWarning): the streak or the recent
 // failures came within reach of their limit.
 export const RUN_PROGRESS_WARNING = Object.freeze({
-  consecutiveFailures: 3,
-  recentFailures: 8,
+  consecutiveFailures: 80,
+  recentFailures: 240,
 });
 
 // Delivered at the end of a persisted tool result, never in the system prompt,

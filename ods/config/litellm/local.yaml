@@ -1,30 +1,27 @@
 model_list:
-  - model_name: ods/current
+  - model_name: "ods/current"
     litellm_params:
-      model: openai/default
-      api_base: http://llama-server:8080/v1
-      api_key: not-needed
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: false
+      model: "openai/qwen4-35b-a3b-custom-qwen4-35b-a3b-heretic-v3"
+      api_base: "https://strata.mettel.in/v1"
+      api_key: os.environ/EXTERNAL_LLM_API_KEY
 
-  - model_name: default
+  - model_name: "default"
     litellm_params:
-      model: openai/default
-      api_base: http://llama-server:8080/v1
-      api_key: not-needed
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: false
+      model: "openai/qwen4-35b-a3b-custom-qwen4-35b-a3b-heretic-v3"
+      api_base: "https://strata.mettel.in/v1"
+      api_key: os.environ/EXTERNAL_LLM_API_KEY
+
+  - model_name: "qwen4-35b-a3b-custom-qwen4-35b-a3b-heretic-v3"
+    litellm_params:
+      model: "openai/qwen4-35b-a3b-custom-qwen4-35b-a3b-heretic-v3"
+      api_base: "https://strata.mettel.in/v1"
+      api_key: os.environ/EXTERNAL_LLM_API_KEY
 
   - model_name: "*"
     litellm_params:
-      model: openai/*
-      api_base: http://llama-server:8080/v1
-      api_key: not-needed
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: false
+      model: "openai/qwen4-35b-a3b-custom-qwen4-35b-a3b-heretic-v3"
+      api_base: "https://strata.mettel.in/v1"
+      api_key: os.environ/EXTERNAL_LLM_API_KEY
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

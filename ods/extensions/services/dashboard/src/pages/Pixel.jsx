@@ -19,6 +19,7 @@ import PortalAgentDock from '../components/PortalAgentDock'
 import {ACTIVE_TEAMS,agentCommand,teamMetadata,teamProjectTasks,teamRequest,teamSummary,usePortalTeams} from '../lib/portalTeams'
 import PixelTextFileInput from '../components/PixelTextFileInput'
 import PortalImageAttachments, {PortalImagePicker, PortalConversationImages} from '../components/PortalImageAttachments'
+import PortalWorkspaceUpload, {getActiveProject} from '../components/PortalWorkspaceUpload'
 import usePortalImages from '../hooks/usePortalImages'
 import {draftImageReceipts, messageImageRefs, imageRoute} from '../lib/pixelImages'
 import PixelDraftPreview from '../components/PixelDraftPreview'
@@ -1341,8 +1342,12 @@ export default function Pixel({ systemStatus = null }) {
     // A refused send must not replace the identity of a turn that still holds
     // this chat; it is the one that can still be recovered.
     const heldRequestId = requestIdRef.current
+    const sentReceipts = typeof answerOverride === 'string' ? [] : images.receipts
     setMessages([...visibleConversation, { role: 'assistant', content: '', status: 'streaming', revealResponse:makeChatId() }])
-    if (typeof answerOverride !== 'string') setInput('')
+    if (typeof answerOverride !== 'string') {
+      setInput('')
+      if (sentReceipts.length) images.clear()
+    }
     setSending(true)
     setInterrupted(false)
     updateRestoredActivity('idle')
@@ -1355,8 +1360,11 @@ export default function Pixel({ systemStatus = null }) {
     continueRequested.current = null
     setExampleError(null)
     // Text typed while this turn runs is a new draft. A turn that does not
-    // start returns its own text to the composer without replacing that draft.
-    const restoreDraft = () => setInput(current => restoreUnsentDraft(current, trimmed))
+    // start returns its own text (and unsent images) to the composer without replacing newer drafts.
+    const restoreDraft = () => {
+      setInput(current => restoreUnsentDraft(current, trimmed))
+      if (sentReceipts.length && !images.items.length) images.replace(chatIdRef.current, sentReceipts)
+    }
 
     const controller = new AbortController()
     abortRef.current = controller
@@ -1386,7 +1394,16 @@ export default function Pixel({ systemStatus = null }) {
       try {
         const requestId = streamAttemptCount++ === 0 && typeof continuationId === 'string' && SAFE_CHAT_ID.test(continuationId)
           ? continuationId : makeChatId()
-        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:attemptConversation,history_snapshot:snapshot,...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
+        const activeProj = getActiveProject()
+        const scopedMessages = activeProj && Array.isArray(attemptConversation) && attemptConversation.length > 0
+          ? attemptConversation.map((m, idx) => {
+              if (idx === attemptConversation.length - 1 && m?.role === 'user' && typeof m.content === 'string' && !m.content.includes(`uploads/${activeProj}`)) {
+                return {...m, content: `[Active Project Workspace: uploads/${activeProj}] Work directly inside uploads/${activeProj}. Inspect files, edit code, run builds/tests, and verify changes before replying.\n\n${m.content}`}
+              }
+              return m
+            })
+          : attemptConversation
+        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:scopedMessages,history_snapshot:snapshot,...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
         if(new TextEncoder().encode(body).byteLength>8*1024*1024)throw new Error('history-request-too-large')
         requestIdRef.current = requestId
         // Commit the attempt identity before the POST can start tool work.
@@ -1395,7 +1412,7 @@ export default function Pixel({ systemStatus = null }) {
           conversationWriter.current({
             schema: 1, chatId, requestId, inFlight: true, interrupted: false,
             messages: [...visibleConversation, { role: 'assistant', content: '' }], preview,
-            draft: typeof answerOverride === 'string' ? input : '', draftImages:images.receipts, contextStart: contextStartRef.current, compactionRequestId:compactionRequestRef.current, workspaceOpen,
+            draft: typeof answerOverride === 'string' ? input : '', draftImages: typeof answerOverride === 'string' ? images.receipts : [], contextStart: contextStartRef.current, compactionRequestId:compactionRequestRef.current, workspaceOpen,
           })
         } catch (error) {
           requestIdRef.current = null
@@ -2484,8 +2501,8 @@ export default function Pixel({ systemStatus = null }) {
           </div>}
           <div className="pixel-composer-secondary">
             <PixelComposerTools input={input} disabled={isDisabled} onInsert={insertComposerText} onCompact={compactConversation}>
-              <PixelTextFileInput key={`file-input-${chatIdRef.current}`} conversationId={chatIdRef.current} input={input} disabled={isDisabled} limit={MAX_INPUT_LEN} onInsert={insertComposerText}/>
               <PortalImagePicker disabled={isDisabled} onChoose={images.choose}/>
+              <PortalWorkspaceUpload disabled={isDisabled} onInsert={insertComposerText}/>
               <PixelDraftPreview key={`draft-preview-${chatIdRef.current}`} input={command?.task ?? goalDraft?.task ?? input}/>
             </PixelComposerTools>
             <div className="pixel-composer-limits">

@@ -2012,3 +2012,431 @@ async def pixel_chat_stream(request: Request, body: ChatStreamRequest, owner: st
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# --- ODS Workspace Code & Folder Upload (chunked, unlimited size, auto-extract) ---
+_WORKSPACE_UPLOADS_ROOT = Path(os.environ.get("ODS_PIXEL_UPLOADS_DIR", "/workspace-pixel-uploads"))
+
+
+def _safe_upload_relpath(raw_path: str) -> Path:
+    from urllib.parse import unquote
+    decoded = unquote(raw_path or "").replace("\\", "/").strip()
+    if not decoded or "\x00" in decoded or decoded.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid upload path")
+    parts = [p for p in decoded.split("/") if p and p != "."]
+    if not parts or any(p == ".." for p in parts):
+        raise HTTPException(status_code=400, detail="Path traversal is not allowed")
+    return Path(*parts)
+
+
+def _ensure_shared_dir(directory: Path, root: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    cur = directory
+    while True:
+        try:
+            os.chmod(cur, 0o2775)
+        except OSError:
+            pass
+        if cur == root or cur.parent == cur:
+            break
+        cur = cur.parent
+
+
+def _extract_archive_safe(archive_path: Path, root: Path) -> tuple[Path, int]:
+    import tarfile
+    import zipfile
+
+    name_lower = archive_path.name.lower()
+    stem = archive_path.name
+    for suffix in (".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tar", ".zip"):
+        if name_lower.endswith(suffix):
+            stem = archive_path.name[: -len(suffix)] or "archive"
+            break
+    dest_dir = archive_path.parent / stem
+    _ensure_shared_dir(dest_dir, root)
+    dest_resolved = dest_dir.resolve()
+    extracted_count = 0
+
+    if name_lower.endswith(".zip"):
+        with zipfile.ZipFile(archive_path, "r") as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                member_rel = _safe_upload_relpath(info.filename)
+                target = (dest_dir / member_rel).resolve()
+                if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
+                    continue
+                _ensure_shared_dir(target.parent, root)
+                with zf.open(info, "r") as src, open(target, "wb") as dst:
+                    while True:
+                        buf = src.read(1024 * 1024)
+                        if not buf:
+                            break
+                        dst.write(buf)
+                try:
+                    os.chmod(target, 0o664)
+                except OSError:
+                    pass
+                extracted_count += 1
+    elif any(name_lower.endswith(s) for s in (".tar.gz", ".tgz", ".tar.bz2", ".tar.xz", ".tar")):
+        with tarfile.open(archive_path, "r:*") as tf:
+            for member in tf.getmembers():
+                if not member.isfile():
+                    continue
+                try:
+                    member_rel = _safe_upload_relpath(member.name)
+                except HTTPException:
+                    continue
+                target = (dest_dir / member_rel).resolve()
+                if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
+                    continue
+                _ensure_shared_dir(target.parent, root)
+                src = tf.extractfile(member)
+                if src is None:
+                    continue
+                with src, open(target, "wb") as dst:
+                    while True:
+                        buf = src.read(1024 * 1024)
+                        if not buf:
+                            break
+                        dst.write(buf)
+                try:
+                    os.chmod(target, 0o664)
+                except OSError:
+                    pass
+                extracted_count += 1
+    else:
+        return archive_path, 0
+
+    try:
+        archive_path.unlink()
+    except OSError:
+        pass
+    return dest_dir, extracted_count
+
+
+@router.get("/workspace/uploads", dependencies=[Depends(verify_api_key)])
+async def list_workspace_uploads():
+    root = _WORKSPACE_UPLOADS_ROOT
+    if not root.exists():
+        return {"uploads": []}
+    items = []
+    for entry in sorted(root.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        if entry.name.startswith("."):
+            continue
+        if entry.is_dir():
+            file_count = 0
+            total_bytes = 0
+            for dirpath, _, filenames in os.walk(entry):
+                file_count += len(filenames)
+                for fn in filenames:
+                    try:
+                        total_bytes += (Path(dirpath) / fn).stat().st_size
+                    except OSError:
+                        pass
+            items.append({
+                "name": entry.name,
+                "path": f"uploads/{entry.name}",
+                "kind": "folder",
+                "files": file_count,
+                "bytes": total_bytes,
+            })
+        elif entry.is_file():
+            items.append({
+                "name": entry.name,
+                "path": f"uploads/{entry.name}",
+                "kind": "file",
+                "files": 1,
+                "bytes": entry.stat().st_size,
+            })
+    return {"uploads": items}
+
+
+@router.post("/workspace/upload", dependencies=[Depends(verify_api_key)])
+async def upload_workspace_chunk(request: Request):
+    root = _WORKSPACE_UPLOADS_ROOT
+    if not root.exists():
+        raise HTTPException(status_code=503, detail="Workspace uploads directory is not mounted")
+
+    rel_path = _safe_upload_relpath(request.headers.get("x-upload-path", ""))
+    try:
+        offset = int(request.headers.get("x-upload-offset", "0"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid x-upload-offset") from exc
+    if offset < 0:
+        raise HTTPException(status_code=400, detail="Negative x-upload-offset")
+
+    is_final = request.headers.get("x-upload-final", "1") == "1"
+    should_extract = request.headers.get("x-upload-extract", "1") == "1"
+
+    root_resolved = root.resolve()
+    target = (root / rel_path).resolve()
+    if not str(target).startswith(str(root_resolved) + os.sep):
+        raise HTTPException(status_code=400, detail="Upload path escapes workspace root")
+
+    _ensure_shared_dir(target.parent, root)
+
+    mode = "wb" if offset == 0 else "r+b"
+    if offset > 0 and not target.exists():
+        raise HTTPException(status_code=400, detail="Chunk offset > 0 for missing file")
+
+    written = 0
+    with open(target, mode) as fh:
+        if offset > 0:
+            fh.seek(offset)
+        async for chunk in request.stream():
+            if chunk:
+                fh.write(chunk)
+                written += len(chunk)
+
+    try:
+        os.chmod(target, 0o664)
+    except OSError:
+        pass
+
+    result: dict[str, object] = {
+        "ok": True,
+        "path": f"uploads/{rel_path.as_posix()}",
+        "written": written,
+        "bytes": target.stat().st_size if target.exists() else written,
+        "extracted": False,
+    }
+
+    if is_final and should_extract:
+        lower = target.name.lower()
+        if any(lower.endswith(s) for s in (".zip", ".tar.gz", ".tgz", ".tar.bz2", ".tar.xz", ".tar")):
+            try:
+                dest_dir, count = _extract_archive_safe(target, root)
+                rel_dest = dest_dir.resolve().relative_to(root_resolved).as_posix()
+                result["extracted"] = True
+                result["extracted_dir"] = f"uploads/{rel_dest}"
+                result["extracted_files"] = count
+            except Exception as exc:
+                raise HTTPException(status_code=400, detail=f"Archive extraction failed: {exc}") from exc
+
+    return result
+
+
+# --- Orvyn Server-Side Profile & Conversation Sync ---
+_ORVYN_STATE_ROOT = Path(os.environ.get("ORVYN_STATE_DIR", "/data/orvyn-state"))
+
+
+def _read_json_state(filename: str, default: dict) -> dict:
+    p = _ORVYN_STATE_ROOT / filename
+    if not p.exists():
+        return dict(default)
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else dict(default)
+    except Exception:
+        return dict(default)
+
+
+def _write_json_state(filename: str, payload: dict) -> None:
+    _ORVYN_STATE_ROOT.mkdir(parents=True, exist_ok=True)
+    target = _ORVYN_STATE_ROOT / filename
+    tmp = _ORVYN_STATE_ROOT / f".{filename}.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, target)
+
+
+@router.get("/user-profile", dependencies=[Depends(verify_api_key)])
+async def get_orvyn_user_profile():
+    return _read_json_state("profile.json", {"name": "", "photo": "", "updatedAt": 0})
+
+
+@router.post("/user-profile", dependencies=[Depends(verify_api_key)])
+async def save_orvyn_user_profile(request: Request):
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Invalid profile payload")
+    name = str(body.get("name") or "").strip()[:60]
+    photo = str(body.get("photo") or "")
+    if len(photo) > 500_000:
+        raise HTTPException(status_code=400, detail="Profile photo too large")
+    updated_at = int(body.get("updatedAt") or int(time.time() * 1000))
+    payload = {"name": name, "photo": photo, "updatedAt": updated_at}
+    _write_json_state("profile.json", payload)
+    return {"ok": True, **payload}
+
+
+@router.get("/user-conversations", dependencies=[Depends(verify_api_key)])
+async def get_orvyn_user_conversations():
+    return _read_json_state("conversations.json", {"conversations": [], "current": None, "deleted": [], "updatedAt": 0})
+
+
+def _merge_orvyn_conversations(existing: dict, incoming_conversations: list, incoming_deleted: list, incoming_current: object, updated_at: int) -> dict:
+    existing_deleted = existing.get("deleted") if isinstance(existing.get("deleted"), list) else []
+    merged_deleted_set = {str(x) for x in existing_deleted if isinstance(x, str)} | {
+        str(x) for x in incoming_deleted if isinstance(x, str)
+    }
+    existing_list = existing.get("conversations") if isinstance(existing.get("conversations"), list) else []
+
+    by_id: dict[str, dict] = {}
+    for item in [*existing_list, *incoming_conversations]:
+        if not isinstance(item, dict):
+            continue
+        chat_id = item.get("chatId")
+        if not isinstance(chat_id, str) or not chat_id or chat_id in merged_deleted_set:
+            continue
+        prev = by_id.get(chat_id)
+        prev_ts = prev.get("updatedAt", 0) if isinstance(prev, dict) and isinstance(prev.get("updatedAt"), (int, float)) else 0
+        item_ts = item.get("updatedAt", 0) if isinstance(item.get("updatedAt"), (int, float)) else 0
+        if prev is None or item_ts >= prev_ts:
+            by_id[chat_id] = item
+
+    merged_conversations = sorted(
+        by_id.values(),
+        key=lambda c: c.get("updatedAt", 0) if isinstance(c.get("updatedAt"), (int, float)) else 0,
+        reverse=True,
+    )
+
+    resolved_current = None
+    for candidate in (incoming_current, existing.get("current")):
+        if isinstance(candidate, dict):
+            cid = candidate.get("chatId")
+            if isinstance(cid, str) and cid and cid not in merged_deleted_set:
+                resolved_current = by_id.get(cid, candidate)
+                break
+
+    prev_updated_at = existing.get("updatedAt", 0) if isinstance(existing.get("updatedAt"), (int, float)) else 0
+    return {
+        "conversations": merged_conversations,
+        "current": resolved_current,
+        "deleted": sorted(merged_deleted_set),
+        "updatedAt": max(int(updated_at), int(prev_updated_at)),
+    }
+
+
+@router.post("/user-conversations", dependencies=[Depends(verify_api_key)])
+async def save_orvyn_user_conversations(request: Request):
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Invalid conversations payload")
+    conversations = body.get("conversations")
+    if not isinstance(conversations, list):
+        raise HTTPException(status_code=400, detail="conversations must be a list")
+    deleted = body.get("deleted")
+    if not isinstance(deleted, list):
+        deleted = []
+    current = body.get("current")
+    updated_at = int(body.get("updatedAt") or int(time.time() * 1000))
+    existing = _read_json_state("conversations.json", {"conversations": [], "current": None, "deleted": [], "updatedAt": 0})
+    payload = _merge_orvyn_conversations(existing, conversations, deleted, current, updated_at)
+    _write_json_state("conversations.json", payload)
+    return {"ok": True, "count": len(payload["conversations"]), "updatedAt": payload["updatedAt"]}
+
+
+# --- Orvyn Project Create & Download Zip ---
+@router.post("/workspace/project", dependencies=[Depends(verify_api_key)])
+async def create_workspace_project(request: Request):
+    root = _WORKSPACE_UPLOADS_ROOT
+    if not root.exists():
+        raise HTTPException(status_code=503, detail="Workspace uploads directory is not mounted")
+    body = await request.json()
+    raw_name = str((body or {}).get("name") or "").strip()
+    if not raw_name or "/" in raw_name or "\\" in raw_name or raw_name in (".", "..") or not re.fullmatch(r"[A-Za-z0-9._ -]{1,80}", raw_name):
+        raise HTTPException(status_code=400, detail="Use letters, numbers, spaces, dots, hyphens, or underscores (max 80 chars)")
+    safe_name = raw_name.strip().replace(" ", "-")
+    target = (root / safe_name).resolve()
+    if not str(target).startswith(str(root.resolve()) + os.sep):
+        raise HTTPException(status_code=400, detail="Invalid project name")
+    _ensure_shared_dir(target, root)
+    return {"ok": True, "name": safe_name, "path": f"uploads/{safe_name}"}
+
+
+@router.get("/workspace/download", dependencies=[Depends(verify_api_key)])
+async def download_workspace_project(project: str):
+    import tempfile
+    import zipfile
+    from fastapi.responses import FileResponse
+    from starlette.background import BackgroundTask
+
+    root = _WORKSPACE_UPLOADS_ROOT
+    rel = _safe_upload_relpath(project)
+    target = (root / rel).resolve()
+    root_resolved = root.resolve()
+    if not str(target).startswith(str(root_resolved) + os.sep) or not target.exists():
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    tmp = tempfile.NamedTemporaryFile(prefix="orvyn-dl-", suffix=".zip", delete=False)
+    tmp_path = tmp.name
+    tmp.close()
+
+    with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if target.is_file():
+            zf.write(target, arcname=target.name)
+        else:
+            for dirpath, dirnames, filenames in os.walk(target):
+                dirnames[:] = [d for d in dirnames if d not in ("node_modules", ".next", "__pycache__", ".venv", ".git")]
+                for fn in filenames:
+                    full = Path(dirpath) / fn
+                    arc = full.relative_to(target.parent).as_posix()
+                    try:
+                        zf.write(full, arcname=arc)
+                    except OSError:
+                        pass
+
+    filename = f"{target.name}.zip"
+    return FileResponse(
+        tmp_path,
+        media_type="application/zip",
+        filename=filename,
+        background=BackgroundTask(lambda p=tmp_path: os.path.exists(p) and os.unlink(p)),
+    )
+
+
+# --- Orvyn Fast Batch Tar.Gz Extract ---
+@router.post("/workspace/upload-batch", dependencies=[Depends(verify_api_key)])
+async def upload_workspace_batch(request: Request):
+    import tarfile
+    import tempfile
+
+    root = _WORKSPACE_UPLOADS_ROOT
+    if not root.exists():
+        raise HTTPException(status_code=503, detail="Workspace uploads directory is not mounted")
+    root_resolved = root.resolve()
+
+    tmp = tempfile.NamedTemporaryFile(prefix="orvyn-batch-", suffix=".tar.gz", delete=False)
+    tmp_path = tmp.name
+    written = 0
+    try:
+        async for chunk in request.stream():
+            if chunk:
+                tmp.write(chunk)
+                written += len(chunk)
+        tmp.close()
+
+        extracted_count = 0
+        with tarfile.open(tmp_path, "r:*") as tf:
+            for member in tf.getmembers():
+                if not member.isfile():
+                    continue
+                try:
+                    rel = _safe_upload_relpath(member.name)
+                except HTTPException:
+                    continue
+                target = (root / rel).resolve()
+                if not str(target).startswith(str(root_resolved) + os.sep):
+                    continue
+                _ensure_shared_dir(target.parent, root)
+                src = tf.extractfile(member)
+                if src is None:
+                    continue
+                with src, open(target, "wb") as dst:
+                    while True:
+                        buf = src.read(1024 * 1024)
+                        if not buf:
+                            break
+                        dst.write(buf)
+                try:
+                    os.chmod(target, 0o664)
+                except OSError:
+                    pass
+                extracted_count += 1
+        return {"ok": True, "files": extracted_count, "compressed_bytes": written}
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass

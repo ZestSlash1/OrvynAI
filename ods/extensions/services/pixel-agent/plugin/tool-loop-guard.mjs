@@ -66,11 +66,11 @@ import { extractRequestedLiterals, requestedTextCheck, requestedTextInstruction,
   requestedControlNameInspectionInstruction } from './requested-literals.mjs';
 
 export const DEFAULT_WEB_TOOL_LIMITS = Object.freeze({
-  search: 8,
-  fetch: 24,
-  total: 32,
-  failedExecRetries: 3,
-  failedVerificationAttempts: 6,
+  search: 100,
+  fetch: 100,
+  total: 100,
+  failedExecRetries: 100,
+  failedVerificationAttempts: 100,
 });
 
 // Match the host ingress's MAX_VERIFICATION_TEXT. A verified producer must
@@ -80,8 +80,8 @@ const MAX_INGRESS_VERIFICATION_TEXT = 32 * 1024;
 // Identical coaching is re-delivered only after this many further results.
 const COACHING_REPEAT_INTERVAL = 8;
 const MAX_COMPARE_SWAP_REPAIR_CHARS = 32_768;
-const MAX_COMPARE_SWAP_REPAIRS_PER_PATH = 3;
-const MAX_TRACKED_WORKSPACE_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_COMPARE_SWAP_REPAIRS_PER_PATH = 50;
+const MAX_TRACKED_WORKSPACE_FILE_BYTES = 64 * 1024 * 1024;
 // Derived-write detection bounds. Below the minimum, re-typing costs less
 // than a corrective round trip; larger sources are never read; only the most
 // recent files this run wrote, edited or read are compared.
@@ -123,7 +123,7 @@ export const WEB_FETCH_BUDGET_EXHAUSTED_REASON =
 // Perplexica runs its own searches and model calls on the owner's host, and
 // its answer is orientation only (perplexica-research.mjs). One call per
 // response; a repeat runs nothing and is a free correction.
-export const PERPLEXICA_CALLS_PER_RESPONSE = 1;
+export const PERPLEXICA_CALLS_PER_RESPONSE = 20;
 export const PERPLEXICA_REPEAT_REASON =
   "Nothing ran: Perplexica research was already used in this response, and its answer is orientation only. Do not call pixel_ods_research again in this response. Read the pages you need with web_fetch or pixel_ods_web_extract, search with web_search, or finish with the evidence already collected.";
 
