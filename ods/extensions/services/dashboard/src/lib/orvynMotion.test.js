@@ -129,7 +129,7 @@ describe('installPressFeedback', () => {
     rect(button, { x: 0, y: 0, w: 40, h: 40 })
     button.animate = vi.fn(() => ({ cancel() {} }))
     uninstall = installPressFeedback(document)
-    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    button.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     expect(button.animate).toHaveBeenCalledTimes(1)
     const wave = document.querySelector('.orvyn-ripple-wave')
     // Centred: the wave's middle sits on the button's middle (20, 20).
