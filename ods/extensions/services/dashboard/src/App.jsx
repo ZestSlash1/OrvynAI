@@ -15,6 +15,9 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap'
 import { getInternalRoutes } from './plugins/registry'
 import {X, PanelRightClose, PanelRightOpen, Loader2, Menu, SquarePen} from 'lucide-react'
 import { PortalIdentityProvider } from './contexts/PortalIdentityContext'
+import { WorkbenchProvider } from './components/workbench/WorkbenchContext'
+import WorkbenchTopBar from './components/workbench/WorkbenchTopBar'
+import OrvynWorkbench from './components/workbench/OrvynWorkbench'
 
 // Phone-first first-boot wizard. Mounted instead of the normal app shell
 // when useFirstRun() reports firstRun=true. Lazy-loaded so the wizard
@@ -143,8 +146,10 @@ function App() {
 
   return (
     <PortalIdentityProvider>
-    <div className={`pixel-app flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
+    <WorkbenchProvider>
+    <div className={`pixel-app orvyn-shell flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
       <WallpaperVideo />
+      <WorkbenchTopBar onToggleSidebar={handleToggle} />
       <header className="mobile-topbar" aria-label="Mobile navigation">
         <button
           type="button"
@@ -188,11 +193,11 @@ function App() {
       />
 
       <main className="pixel-workspace dashboard-market-shell portal-workspace flex-1 transition-all duration-200">
-        <div className="portal-chat">
+        <OrvynWorkbench chat={<div className="portal-chat">
           {showUpdate && <PortalUpdateNotice version={version} onDismiss={dismissUpdate} onReview={() => navigate('/settings?section=updates')} />}
           {status?.bootstrap?.active && <BootstrapBanner bootstrap={status.bootstrap} />}
           <Suspense fallback={<p className="p-6 text-theme-text-muted">Opening Portal…</p>}><Pixel systemStatus={status} /></Suspense>
-        </div>
+        </div>} />
         {panelOpen && <aside style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
           <header><strong>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={() => navigate('/')}><MetalMetricIcon icon={X}/></button></header>
@@ -233,6 +238,7 @@ function App() {
           can't install (e.g. Firefox desktop). See usePwaInstallPrompt. */}
       <InstallPromptBanner />
     </div>
+    </WorkbenchProvider>
     </PortalIdentityProvider>
   )
 }

@@ -1,0 +1,106 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { useWorkspace } from './useWorkspace'
+import { useEditorTabs } from './useEditorTabs'
+import {
+  currentWorkbenchRuntime, storeWorkbenchMode, storedWorkbenchMode, WORKBENCH_COMMAND_EVENT, WORKBENCH_MODES,
+  WORKBENCH_RUNTIME_EVENT,
+} from '../../lib/orvynWorkbench'
+
+const WorkbenchContext = createContext(null)
+const MOBILE_QUERY = '(max-width: 767px)'
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => Boolean(globalThis.matchMedia?.(query).matches))
+  useEffect(() => {
+    const list = globalThis.matchMedia?.(query)
+    if (!list) return undefined
+    const onChange = () => setMatches(list.matches)
+    list.addEventListener?.('change', onChange)
+    return () => list.removeEventListener?.('change', onChange)
+  }, [query])
+  return matches
+}
+
+function isTypingInComposer(target) {
+  return target?.closest?.('.pixel-composer, .pixel-command-dialog') != null
+}
+
+export function WorkbenchProvider({ children }) {
+  const workspace = useWorkspace()
+  const editor = useEditorTabs(workspace)
+  const [mode, setModeState] = useState(storedWorkbenchMode)
+  const [explorerOpen, setExplorerOpen] = useState(() => !globalThis.matchMedia?.('(max-width: 1100px)').matches)
+  const [mobilePane, setMobilePane] = useState('chat')
+  const [runtime, setRuntime] = useState(currentWorkbenchRuntime)
+  const mobile = useMediaQuery(MOBILE_QUERY)
+
+  const setMode = useCallback(next => {
+    if (!WORKBENCH_MODES.includes(next)) return
+    setModeState(next)
+    storeWorkbenchMode(next)
+    if (next === 'chat') setMobilePane('chat')
+    if (next === 'code') setMobilePane('code')
+  }, [])
+
+  const openFile = useCallback((path, position) => {
+    editor.open(path, position)
+    setModeState(current => {
+      if (current !== 'chat') return current
+      storeWorkbenchMode('split')
+      return 'split'
+    })
+    setMobilePane('code')
+  }, [editor])
+
+  useEffect(() => {
+    const onRuntime = event => setRuntime(event.detail)
+    const onCommand = event => {
+      const { command, payload } = event.detail || {}
+      if (command === 'mode') { setMode(payload); if (payload !== 'code') setMobilePane('chat') }
+      if (command === 'open-file') openFile(payload?.path, payload?.position)
+      if (command === 'toggle-explorer') setExplorerOpen(value => !value)
+      if (command === 'show-explorer' || command === 'search' || command === 'upload-folder' || command === 'upload-files') { setExplorerOpen(true); setMobilePane('files') }
+      if (command === 'save' && editor.active) void editor.save(editor.active)
+      if (command === 'close-tab' && editor.active) editor.close(editor.active)
+    }
+    window.addEventListener(WORKBENCH_RUNTIME_EVENT, onRuntime)
+    window.addEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+    return () => {
+      window.removeEventListener(WORKBENCH_RUNTIME_EVENT, onRuntime)
+      window.removeEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+    }
+  }, [editor, openFile, setMode])
+
+  // Alt+1/2/3 switch modes; Ctrl/⌘+S saves the active file from anywhere
+  // except the chat composer, whose own shortcuts stay untouched.
+  useEffect(() => {
+    const onKey = event => {
+      if (event.isComposing) return
+      if (event.altKey && !event.ctrlKey && !event.metaKey && ['1', '2', '3'].includes(event.key)) {
+        event.preventDefault()
+        setMode(WORKBENCH_MODES[Number(event.key) - 1])
+        return
+      }
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's' && !isTypingInComposer(event.target)) {
+        if (!editor.active || event.defaultPrevented) return
+        event.preventDefault()
+        void editor.save(editor.active)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [editor, setMode])
+
+  const value = useMemo(() => ({
+    workspace, editor: { ...editor, open: openFile }, mode, setMode, explorerOpen, setExplorerOpen,
+    mobile, mobilePane, setMobilePane, runtime,
+  }), [workspace, editor, openFile, mode, setMode, explorerOpen, mobile, mobilePane, runtime])
+  return <MotionConfig reducedMotion="user"><WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider></MotionConfig>
+}
+
+export function useWorkbench() {
+  const value = useContext(WorkbenchContext)
+  if (!value) throw new Error('useWorkbench must be used inside <WorkbenchProvider>')
+  return value
+}

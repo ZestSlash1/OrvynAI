@@ -12,6 +12,7 @@ import {
 import './index.css'
 import './pixel-workspace.css'
 import './wallpaper-themes.css'
+import './styles/orvyn-theme.css'
 
 const RECOVERY_CLEAR_DELAY_MS = 30_000
 

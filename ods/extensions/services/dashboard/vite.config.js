@@ -39,6 +39,7 @@ export function createDashboardConfig(apiKey) {
           manualChunks: {
             vendor: ['react', 'react-dom', 'react-router-dom'],
             icons: ['lucide-react'],
+            motion: ['framer-motion'],
           },
         },
       },

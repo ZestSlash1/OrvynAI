@@ -20,6 +20,7 @@ import {ACTIVE_TEAMS,agentCommand,teamMetadata,teamProjectTasks,teamRequest,team
 import PixelTextFileInput from '../components/PixelTextFileInput'
 import PortalImageAttachments, {PortalImagePicker, PortalConversationImages} from '../components/PortalImageAttachments'
 import PortalWorkspaceUpload, {getActiveProject} from '../components/PortalWorkspaceUpload'
+import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishWorkbenchRuntime} from '../lib/orvynWorkbench'
 import usePortalImages from '../hooks/usePortalImages'
 import {draftImageReceipts, messageImageRefs, imageRoute} from '../lib/pixelImages'
 import PixelDraftPreview from '../components/PixelDraftPreview'
@@ -1990,6 +1991,15 @@ export default function Pixel({ systemStatus = null }) {
     return () => window.removeEventListener('ods:pixel-new-task', startNewChat)
   }, [startNewChat])
 
+  // Orvyn workbench bridge: the editor asks to draft a message, and the
+  // explorer and top bar follow the agent's turn and the active runtime.
+  useEffect(() => {
+    const insert = event => { if (typeof event.detail?.text === 'string') insertComposerText(event.detail.text) }
+    window.addEventListener(WORKBENCH_COMPOSER_INSERT, insert)
+    return () => window.removeEventListener(WORKBENCH_COMPOSER_INSERT, insert)
+  }, [insertComposerText])
+  useEffect(() => { publishAgentActivity(Boolean(sending || restoredActive)) }, [sending, restoredActive])
+
   // The sidebar's example list may have been checked before Portal was ready.
   useEffect(() => {
     if (status === 'available') window.dispatchEvent(new Event(EXAMPLE_REFRESH_EVENT))
@@ -2136,6 +2146,7 @@ export default function Pixel({ systemStatus = null }) {
   })
   const workingElapsed = formatElapsed(workingElapsedSeconds)
   const readinessView = pixelReadinessView(runtimeReadiness, status === 'available')
+  useEffect(() => { publishWorkbenchRuntime({model:activeModel, context:activeContext, status}) }, [activeModel, activeContext, status])
   const statusLabel = contextControl.busy ? (contextControl.phase==='unknown'?'Checking context':'Compacting') : stopping
     ? 'Stopping'
     : teams.busy
