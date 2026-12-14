@@ -13,6 +13,7 @@ import PixelConversationNavigation from './PixelConversationNavigation'
 import {useLocalProfile} from '../lib/localProfile'
 import { ODS_HELP_DISCORD_URL } from '../lib/support'
 import UserAvatar from './UserAvatar'
+import { useNewTaskBlocked } from '../lib/portalTaskState'
 
 export default function Sidebar({ status, collapsed, onToggle, mobileOpen = false, onMobileClose = null }) {
   const profile = useLocalProfile()
@@ -22,6 +23,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const { displayName } = usePortalIdentity()
+  const agentBusy = Boolean(useNewTaskBlocked())
   useEffect(() => {
     if (collapsed) { setSearchOpen(false); setQuery('') }
   }, [collapsed])
@@ -54,7 +56,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
     if (collapsed) onToggle()
     setSearchOpen(true)
   }
-  return <aside className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label={pixelMode ? `${displayName} navigation` : 'ODS navigation'}>
+  return <aside className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label={pixelMode ? `${displayName} navigation` : 'ODS navigation'} data-agent-busy={agentBusy ? 'true' : undefined}>
     <div className={`pixel-brand ${pixelMode ? '' : 'ods-brand'}`}>
       <NavLink to={pixelMode ? '/pixel' : '/'} aria-label={pixelMode ? `${displayName} home` : 'ODS home'}>
         <div hidden={pixelMode}><ODSLogo active={!pixelMode} /></div>

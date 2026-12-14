@@ -12,8 +12,12 @@ import {
 import './index.css'
 import './pixel-workspace.css'
 import './wallpaper-themes.css'
+import './orvyn-motion.css'
+import { installPressFeedback } from './lib/orvynMotion'
 
 const RECOVERY_CLEAR_DELAY_MS = 30_000
+
+installPressFeedback(document)
 
 class ErrorBoundary extends React.Component {
   constructor(props) {

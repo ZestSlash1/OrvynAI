@@ -1,5 +1,5 @@
 import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
-import { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react'
+import { useState, useEffect, useRef, Suspense, useMemo, useCallback, lazy } from 'react'
 import Sidebar from './components/Sidebar'
 import ODSLogo from './components/ODSLogo'
 import { SELECT_EVENT } from './lib/pixelConversations'
@@ -15,6 +15,7 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap'
 import { getInternalRoutes } from './plugins/registry'
 import {X, PanelRightClose, PanelRightOpen, Loader2, Menu, SquarePen} from 'lucide-react'
 import { PortalIdentityProvider } from './contexts/PortalIdentityContext'
+import { PANEL_EXIT, playExit } from './lib/orvynMotion'
 
 // Phone-first first-boot wizard. Mounted instead of the normal app shell
 // when useFirstRun() reports firstRun=true. Lazy-loaded so the wizard
@@ -52,6 +53,18 @@ function App() {
   const [panelCollapsed, setPanelCollapsed] = useState(false)
   const [panelWidth, setPanelWidth] = useState(440)
   useEffect(() => { setPanelCollapsed(false) }, [panelLocation.pathname])
+  const panelRef = useRef(null)
+  const panelExit = useRef(null)
+  // The panel slides out before the route closes it. If the route changes
+  // first (another page was chosen), the exit is cancelled and the panel stays.
+  useEffect(() => () => { panelExit.current?.cancel(); panelExit.current = null }, [location.key])
+  const closePanel = useCallback(() => {
+    if (panelExit.current) return
+    const exit = playExit(panelRef.current, PANEL_EXIT)
+    if (!exit) { navigate('/'); return }
+    panelExit.current = exit
+    exit.onfinish = () => { panelExit.current = null; navigate('/') }
+  }, [navigate])
   const isTalkHost = typeof window !== 'undefined' && window.location.hostname.startsWith('talk.')
   const isTalkPath = isTalkHost || location.pathname.startsWith('/talk')
 
@@ -193,10 +206,10 @@ function App() {
           {status?.bootstrap?.active && <BootstrapBanner bootstrap={status.bootstrap} />}
           <Suspense fallback={<p className="p-6 text-theme-text-muted">Opening Portal…</p>}><Pixel systemStatus={status} /></Suspense>
         </div>
-        {panelOpen && <aside style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
+        {panelOpen && <aside ref={panelRef} style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
-          <header><strong>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={() => navigate('/')}><MetalMetricIcon icon={X}/></button></header>
-          <div className="portal-panel-content" hidden={panelCollapsed}>
+          <header><strong key={panelLocation.pathname}>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={closePanel}><MetalMetricIcon icon={X}/></button></header>
+          <div key={panelLocation.pathname} className="portal-panel-content" hidden={panelCollapsed}>
         <Suspense fallback={
           <div className="p-8 animate-pulse">
             <div className="h-8 bg-theme-card rounded w-1/3 mb-4" />

@@ -69,6 +69,7 @@ import PixelProviderScopes from '../components/PixelProviderScopes.jsx'
 import { usePortalIdentity } from '../contexts/PortalIdentityContext'
 import { serviceUrl } from '../lib/serviceUrls'
 import {usePixelSendKey, shouldSendMessage} from '../lib/usePixelSendKey'
+import { composerGlowState, useComposerGlow } from '../hooks/useComposerGlow'
 import {
   AlertCircle,
   CheckCircle2,
@@ -674,6 +675,7 @@ export default function Pixel({ systemStatus = null }) {
   const persistenceFailed = useRef(false)
   const pendingImport = useRef(null)
   const sendKey = usePixelSendKey()
+  const composerGlowRef = useComposerGlow()
 
   const [status, setStatus] = useState('loading')
   const [statusDetail, setStatusDetail] = useState('')
@@ -2090,6 +2092,7 @@ export default function Pixel({ systemStatus = null }) {
   // Typing never waits for Portal: while it works on this chat the draft stays
   // editable and is saved with the chat. Only sending waits, and says why.
   const composerLocked = conversationDeleted || modelSwitching || status !== 'available'
+  const glowState = composerGlowState({ over: inputOver, working: sending || restoredActive || teams.busy, available: !composerLocked })
   const sendBlocked = sendBlockedReason({deleted:conversationDeleted, stopping, running:sending || restoredActive || teams.busy,
     held:restoredUnconfirmed || (contextControl.historyUnknown && !contextControl.historyChecking && !contextControl.historyActive),
     waiting:restoredChecking || contextControl.busy || contextControl.historyUnknown || modelSwitching, ready:status === 'available'})
@@ -2418,7 +2421,8 @@ export default function Pixel({ systemStatus = null }) {
 
       <div className="pixel-composer px-4 py-3 sm:px-6">
         {chatScroll.showLatest && <div className="mb-2 text-center"><button type="button" onClick={chatScroll.jumpToLatest} className="portal-jump-latest">Jump to latest</button></div>}
-        <div className={`portal-glass-composer mx-auto max-w-5xl ${messages.length===0 ? 'portal-neon-prompt' : ''}`}>
+        <div ref={composerGlowRef} data-glow={glowState} data-has-text={inputEmpty ? undefined : ''} className={`portal-glass-composer mx-auto max-w-5xl ${messages.length===0 ? 'portal-neon-prompt' : ''}`}>
+          <span className="orvyn-composer-glow" aria-hidden="true"><span className="orvyn-glow-sheen"/><span className="orvyn-glow-bloom"><i/></span><span className="orvyn-glow-ring"/><span className="orvyn-glow-burst"/></span>
           <PortalImageAttachments attachments={images} chatId={chatIdRef.current} disabled={isDisabled} hasHistory={hasImageHistory} model={imageModel} onRefresh={()=>void contextControl.refresh(true)}/>
           {command && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-theme-card/70 px-3 py-2 text-xs text-theme-text-secondary" role="group" aria-label="Agent team mode"><span className="font-medium text-theme-text">Agent team</span><span>Describe your task. Portal will choose the team.</span><button type="button" disabled={isDisabled} onClick={()=>setInput(command.task)} className="ml-auto whitespace-nowrap rounded px-2 py-1 hover:bg-theme-border/30">Exit team mode</button></div>}
           {goalDraft && <div className="portal-goal-mode" role="group" aria-label="Goal mode"><span>Goal</span><small>Describe the outcome. Portal will plan, work and check its progress.</small><button type="button" disabled={isDisabled} onClick={()=>setInput(goalDraft.task)}>Exit goal mode</button></div>}
