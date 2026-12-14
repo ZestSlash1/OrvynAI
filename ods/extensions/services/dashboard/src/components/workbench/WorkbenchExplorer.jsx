@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Check, ChevronDown, ChevronRight, Code2, Download, FileArchive, Folder, FolderOpen, FolderPlus, FolderUp,
-  GitCompareArrows, Loader2, RefreshCw, Search, Sparkles, X,
+  ArrowLeft, Check, ChevronDown, ChevronRight, Code2, Download, FileArchive, Folder, FolderOpen, FolderPlus, FolderUp,
+  GitCompareArrows, Loader2, MoreHorizontal, RefreshCw, Search, Sparkles, X,
 } from 'lucide-react'
+import { useWorkbench } from './WorkbenchContext'
 import FileIcon from './FileIcon'
-import { askComposer, announceProjectsChanged, flattenTree, formatBytes, parentFolders, WORKBENCH_COMMAND_EVENT } from '../../lib/orvynWorkbench'
+import { askComposer, announceProjectsChanged, flattenTree, formatBytes, parentFolders, runWorkbenchCommand, WORKBENCH_COMMAND_EVENT } from '../../lib/orvynWorkbench'
 import { UploadSkippedError, uploadWorkspaceFiles } from '../../lib/workspaceUploader'
 import { workspaceApi } from './useWorkspace'
 
@@ -113,13 +114,14 @@ function ProjectSwitcher({ workspace, includeDeps, onIncludeDeps, onUploadFolder
 
   const current = projects.find(item => item.name === project)
   return <div ref={ref} className="orvyn-project-switcher">
-    <button type="button" className="orvyn-project-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-      <span className="orvyn-project-glyph" aria-hidden="true">{(project || '?').slice(0, 1).toUpperCase()}</span>
-      <span className="orvyn-project-copy"><strong>{project || 'Choose a project'}</strong><small className="tabular-nums">{current ? `${current.files} files · ${formatBytes(current.bytes)}` : project ? 'Loading…' : 'uploads/ on your Orvyn server'}</small></span>
-      <ChevronDown size={14} aria-hidden="true" />
+    <button type="button" className="orvyn-project-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} title={project ? `${project} · ${current ? `${current.files} files · ${formatBytes(current.bytes)}` : 'Loading…'}` : 'Choose a project'}>
+      {project ? <FolderOpen size={16} aria-hidden="true" /> : <Folder size={16} aria-hidden="true" />}
+      <span className="orvyn-project-name">{project || 'Choose a project'}</span>
+      {current && <small className="tabular-nums">{current.files} files</small>}
+      <ChevronDown size={13} aria-hidden="true" />
     </button>
     <AnimatePresence>
-      {open && <motion.div role="menu" className="orvyn-popover orvyn-project-menu" initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ type: 'spring', stiffness: 520, damping: 34 }}>
+      {open && <motion.div role="menu" className="orvyn-project-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.16 }}>
         <p className="orvyn-popover-label">Projects</p>
         <div className="orvyn-project-list">
           {projects.length === 0 && <p className="orvyn-popover-empty">No projects yet. Add a folder or create one below.</p>}
@@ -214,9 +216,13 @@ function ChangesPanel({ project, modified, onOpen }) {
   </div>
 }
 
-export default function WorkbenchExplorer({ workspace, editor, onActiveRect }) {
+export default function WorkbenchExplorer() {
+  const { workspace, editor: workbenchEditor, explorerOpen, setExplorerOpen } = useWorkbench()
+  // On a phone the sidebar is a drawer: opening a file should reveal it.
+  const editor = useMemo(() => ({ ...workbenchEditor, open: (path, position) => { workbenchEditor.open(path, position); runWorkbenchCommand('close-sidebar') } }), [workbenchEditor])
   const { project, tree, treeError, loading, modified, refreshTree, selectProject } = workspace
   const [panel, setPanel] = useState('explorer')
+  const [moreOpen, setMoreOpen] = useState(false)
   const [expanded, setExpanded] = useState(() => new Set())
   const [upload, setUpload] = useState(null)
   const [includeDeps, setIncludeDeps] = useState(false)
@@ -242,28 +248,6 @@ export default function WorkbenchExplorer({ workspace, editor, onActiveRect }) {
     else next.add(path)
     return next
   }), [])
-
-  // Report where the active pill sits so the editor edge can glow beside it.
-  const measure = useCallback(() => {
-    const row = scrollRef.current?.querySelector('.orvyn-tree-row.is-active')
-    if (!row || panel !== 'explorer') { onActiveRect(null); return }
-    const rect = row.getBoundingClientRect()
-    const box = scrollRef.current.getBoundingClientRect()
-    const visible = rect.bottom > box.top && rect.top < box.bottom
-    onActiveRect(visible ? rect.top + rect.height / 2 : null)
-  }, [onActiveRect, panel])
-  // Track it every frame while the pill glides and folders unfold.
-  useLayoutEffect(() => {
-    let frame = 0
-    const until = performance.now() + 900
-    const tick = () => { measure(); if (performance.now() < until) frame = requestAnimationFrame(tick) }
-    tick()
-    return () => cancelAnimationFrame(frame)
-  }, [measure, editor.active, expanded, tree])
-  useEffect(() => {
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
 
   const startUpload = useCallback(async (fileList, isFolder) => {
     if (!fileList?.length) return
@@ -292,13 +276,13 @@ export default function WorkbenchExplorer({ workspace, editor, onActiveRect }) {
       const command = event.detail?.command
       if (command === 'upload-folder') folderRef.current?.click()
       if (command === 'upload-files') fileRef.current?.click()
-      if (command === 'search') setPanel('search')
+      if (command === 'search') { setExplorerOpen(true); setPanel('search') }
       if (command === 'explorer') setPanel('explorer')
       if (command === 'refresh-tree') void refreshTree()
     }
     window.addEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
     return () => window.removeEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
-  }, [refreshTree])
+  }, [refreshTree, setExplorerOpen])
 
   function onTreeKey(event) {
     const rows = [...(scrollRef.current?.querySelectorAll('[data-tree-row]') || [])]
@@ -319,57 +303,63 @@ export default function WorkbenchExplorer({ workspace, editor, onActiveRect }) {
 
   const busy = Boolean(upload && !upload.error)
   const percent = upload?.totalBytes ? Math.min(100, Math.round((upload.doneBytes / upload.totalBytes) * 100)) : 0
-  const strip = [
-    { id: 'explorer', label: 'Explorer', icon: FolderOpen, run: () => setPanel('explorer') },
-    { id: 'search', label: 'Search in Project', icon: Search, run: () => setPanel('search') },
-    { id: 'changes', label: 'Changes', icon: GitCompareArrows, run: () => setPanel('changes'), badge: modified.size },
-    { id: 'upload-folder', label: 'Upload Folder', icon: FolderUp, run: () => folderRef.current?.click(), disabled: busy },
-    { id: 'upload-zip', label: 'Upload Files / Zip', icon: FileArchive, run: () => fileRef.current?.click(), disabled: busy },
+  const more = [
+    { label: 'Add folder', icon: FolderUp, run: () => folderRef.current?.click(), disabled: busy },
+    { label: 'Upload files / .zip', icon: FileArchive, run: () => fileRef.current?.click(), disabled: busy },
+    { label: 'Changes', icon: GitCompareArrows, run: () => setPanel('changes'), badge: modified.size },
   ]
-  return <div className="orvyn-explorer">
+  const pick = run => () => { setMoreOpen(false); setExplorerOpen(true); run() }
+  return <section className="orvyn-files" aria-label="Project files">
     <input ref={folderRef} hidden multiple type="file" webkitdirectory="" directory="" aria-label="Upload project folder" onChange={event => { void startUpload(event.target.files, true); event.target.value = '' }} />
     <input ref={fileRef} hidden multiple type="file" aria-label="Upload files or archive" onChange={event => { void startUpload(event.target.files, false); event.target.value = '' }} />
-    <div className="orvyn-utility-strip" role="toolbar" aria-label="Explorer tools">
-      {strip.map(item => <button key={item.id} type="button" className={`orvyn-strip-btn ${panel === item.id ? 'is-active' : ''}`} title={item.label} aria-label={item.label} aria-pressed={['explorer', 'search', 'changes'].includes(item.id) ? panel === item.id : undefined} disabled={item.disabled} onClick={item.run}>
-        <item.icon size={15} />{item.badge > 0 && <span className="orvyn-strip-badge tabular-nums">{item.badge > 99 ? '99+' : item.badge}</span>}
-      </button>)}
-      <a className={`orvyn-strip-btn ${project ? '' : 'is-disabled'}`} href={project ? `/api/pixel/workspace/download?project=${encodeURIComponent(project)}` : undefined} aria-disabled={!project} title={project ? `Download ${project}.zip` : 'Choose a project to download'} aria-label="Download project zip"><Download size={15} /></a>
-      <a className="orvyn-strip-btn" href={OPENCODE_IDE_URL} target="_blank" rel="noopener noreferrer" title="Open in OpenCode IDE" aria-label="Open in OpenCode IDE"><Code2 size={15} /></a>
+    <div className="orvyn-files-head">
+      <button type="button" className="orvyn-files-toggle" aria-expanded={explorerOpen} onClick={() => setExplorerOpen(value => !value)}>
+        <span>Files</span>
+        <ChevronDown size={13} className={explorerOpen ? '' : 'is-folded'} aria-hidden="true" />
+      </button>
+      <span className="orvyn-files-actions">
+        <button type="button" title="Search in project" aria-label="Search in project" onClick={pick(() => setPanel('search'))}><Search size={14} /></button>
+        {project && <button type="button" title="Refresh file tree" aria-label="Refresh file tree" onClick={() => void refreshTree()}><RefreshCw size={13} className={loading || workspace.agentActive ? 'orvyn-spin-slow' : ''} /></button>}
+        <button type="button" title="More" aria-label="More file actions" aria-expanded={moreOpen} onClick={() => setMoreOpen(value => !value)}><MoreHorizontal size={15} />{modified.size > 0 && <span className="orvyn-change-dot" aria-hidden="true" />}</button>
+      </span>
     </div>
-    <ProjectSwitcher workspace={workspace} includeDeps={includeDeps} onIncludeDeps={setIncludeDeps} onUploadFolder={() => folderRef.current?.click()} onUploadFiles={() => fileRef.current?.click()} />
-    <AnimatePresence>
-      {upload && <motion.div className={`orvyn-upload ${upload.error ? 'is-error' : ''}`} role={upload.error ? 'alert' : 'status'} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-        <div className="orvyn-upload-copy">
-          <span className="truncate">{upload.error || `${upload.label} · ${upload.doneFiles}/${upload.totalFiles} files`}</span>
-          {!upload.error && <small className="tabular-nums">{formatBytes(upload.doneBytes)} / {formatBytes(upload.totalBytes)}</small>}
-          <button type="button" aria-label={upload.error ? 'Dismiss' : 'Cancel upload'} onClick={() => upload.error ? setUpload(null) : abortRef.current?.abort()}><X size={12} /></button>
-        </div>
-        {!upload.error && <div className="orvyn-liquid-track" role="progressbar" aria-label="Upload progress" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><motion.div className="orvyn-liquid-fill" animate={{ width: `${Math.max(4, percent)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 24 }} /></div>}
-        {!upload.error && upload.skipped > 0 && <small>Skipped {upload.skipped} dependency/build files</small>}
+    <AnimatePresence initial={false}>
+      {moreOpen && <motion.div key="more" role="menu" className="orvyn-files-more" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.15 }}>
+        {more.map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled} onClick={pick(item.run)}>
+          <item.icon size={14} /><span>{item.label}</span>{item.badge > 0 && <small className="tabular-nums">{item.badge}</small>}
+        </button>)}
+        {project && <a role="menuitem" href={`/api/pixel/workspace/download?project=${encodeURIComponent(project)}`} onClick={() => setMoreOpen(false)}><Download size={14} /><span>Download {project}.zip</span></a>}
+        <a role="menuitem" href={OPENCODE_IDE_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMoreOpen(false)}><Code2 size={14} /><span>Open in OpenCode IDE</span></a>
       </motion.div>}
     </AnimatePresence>
-    <div ref={scrollRef} className="orvyn-explorer-scroll" onScroll={measure}>
-      {panel === 'search' && <SearchPanel project={project} files={files} onOpen={editor.open} />}
-      {panel === 'changes' && <ChangesPanel project={project} modified={modified} onOpen={editor.open} />}
-      {panel === 'explorer' && <>
-        <div className="orvyn-tree-heading">
-          <span>{project ? 'Files' : 'Explorer'}</span>
-          {project && <button type="button" aria-label="Refresh file tree" title="Refresh file tree" onClick={() => void refreshTree()}><RefreshCw size={12} className={loading || workspace.agentActive ? 'orvyn-spin-slow' : ''} /></button>}
-        </div>
-        {!project && <div className="orvyn-explorer-empty">
-          <span className="orvyn-empty-mark" aria-hidden="true" />
-          <p>Pick a project above, or bring one in.</p>
-          <button type="button" className="orvyn-btn-lime" onClick={() => folderRef.current?.click()}><FolderUp size={14} />Add Folder</button>
-          <button type="button" className="orvyn-btn-ghost" onClick={() => fileRef.current?.click()}><FileArchive size={14} />Upload .zip</button>
-        </div>}
-        {project && treeError && <p role="alert" className="orvyn-panel-note">{treeError}</p>}
-        {project && !tree && !treeError && <div className="orvyn-tree-skeleton" aria-label="Loading files">{Array.from({ length: 9 }, (_, i) => <span key={i} style={{ '--w': `${48 + ((i * 37) % 40)}%` }} />)}</div>}
-        {tree && <div role="tree" aria-label={`${project} files`} className="orvyn-tree" onKeyDown={onTreeKey}>
-          {tree.children.length === 0 && <p className="orvyn-panel-note">This project is empty. Ask Orvyn to scaffold something, or upload files.</p>}
-          <TreeRows nodes={tree.children} depth={0} expanded={expanded} toggle={toggle} activePath={editor.active} modified={modified} onOpen={editor.open} />
-          {tree.truncated && <p className="orvyn-panel-note">Showing the first 20,000 entries.</p>}
-        </div>}
-      </>}
-    </div>
-  </div>
+    {explorerOpen && <>
+      <ProjectSwitcher workspace={workspace} includeDeps={includeDeps} onIncludeDeps={setIncludeDeps} onUploadFolder={() => folderRef.current?.click()} onUploadFiles={() => fileRef.current?.click()} />
+      <AnimatePresence>
+        {upload && <motion.div className={`orvyn-upload ${upload.error ? 'is-error' : ''}`} role={upload.error ? 'alert' : 'status'} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+          <div className="orvyn-upload-copy">
+            <span className="truncate">{upload.error || `${upload.label} · ${upload.doneFiles}/${upload.totalFiles} files`}</span>
+            {!upload.error && <small className="tabular-nums">{formatBytes(upload.doneBytes)} / {formatBytes(upload.totalBytes)}</small>}
+            <button type="button" aria-label={upload.error ? 'Dismiss' : 'Cancel upload'} onClick={() => upload.error ? setUpload(null) : abortRef.current?.abort()}><X size={12} /></button>
+          </div>
+          {!upload.error && <div className="orvyn-liquid-track" role="progressbar" aria-label="Upload progress" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><motion.div className="orvyn-liquid-fill" animate={{ width: `${Math.max(4, percent)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 24 }} /></div>}
+          {!upload.error && upload.skipped > 0 && <small>Skipped {upload.skipped} dependency/build files</small>}
+        </motion.div>}
+      </AnimatePresence>
+      <div ref={scrollRef} className="orvyn-explorer-scroll">
+        {panel !== 'explorer' && <button type="button" className="orvyn-panel-back" onClick={() => setPanel('explorer')}><ArrowLeft size={13} />Back to files</button>}
+        {panel === 'search' && <SearchPanel project={project} files={files} onOpen={editor.open} />}
+        {panel === 'changes' && <ChangesPanel project={project} modified={modified} onOpen={editor.open} />}
+        {panel === 'explorer' && <>
+          {!project && <p className="orvyn-panel-note">Pick a project above, or add a folder or .zip from the “…” menu.</p>}
+          {project && treeError && <p role="alert" className="orvyn-panel-note">{treeError}</p>}
+          {project && !tree && !treeError && <div className="orvyn-tree-skeleton" aria-label="Loading files">{Array.from({ length: 7 }, (_, i) => <span key={i} style={{ '--w': `${48 + ((i * 37) % 40)}%` }} />)}</div>}
+          {tree && <div role="tree" aria-label={`${project} files`} className="orvyn-tree" onKeyDown={onTreeKey}>
+            {tree.children.length === 0 && <p className="orvyn-panel-note">This project is empty. Ask Orvyn to scaffold something, or upload files.</p>}
+            <TreeRows nodes={tree.children} depth={0} expanded={expanded} toggle={toggle} activePath={editor.active} modified={modified} onOpen={editor.open} />
+            {tree.truncated && <p className="orvyn-panel-note">Showing the first 20,000 entries.</p>}
+          </div>}
+        </>}
+      </div>
+    </>}
+  </section>
 }

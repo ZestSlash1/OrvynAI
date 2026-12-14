@@ -228,7 +228,8 @@ export function diffStats(rows) {
 export function storedWorkbenchMode() {
   try {
     const value = globalThis.localStorage?.getItem(WORKBENCH_MODE_KEY)
-    return WORKBENCH_MODES.includes(value) ? value : 'split'
+    // Code-only is never restored: the app always opens with the chat next to the code.
+    return value === 'chat' ? value : 'split'
   } catch { return 'split' }
 }
 

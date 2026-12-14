@@ -30,7 +30,8 @@ export function WorkbenchProvider({ children }) {
   const workspace = useWorkspace()
   const editor = useEditorTabs(workspace)
   const [mode, setModeState] = useState(storedWorkbenchMode)
-  const [explorerOpen, setExplorerOpen] = useState(() => !globalThis.matchMedia?.('(max-width: 1100px)').matches)
+  // Whether the Files section of the sidebar is unfolded.
+  const [explorerOpen, setExplorerOpen] = useState(true)
   const [mobilePane, setMobilePane] = useState('chat')
   const [runtime, setRuntime] = useState(currentWorkbenchRuntime)
   const mobile = useMediaQuery(MOBILE_QUERY)
@@ -60,7 +61,8 @@ export function WorkbenchProvider({ children }) {
       if (command === 'mode') { setMode(payload); if (payload !== 'code') setMobilePane('chat') }
       if (command === 'open-file') openFile(payload?.path, payload?.position)
       if (command === 'toggle-explorer') setExplorerOpen(value => !value)
-      if (command === 'show-explorer' || command === 'search' || command === 'upload-folder' || command === 'upload-files') { setExplorerOpen(true); setMobilePane('files') }
+      // The file tree lives in the sidebar; App opens the sidebar itself for these.
+      if (command === 'show-explorer' || command === 'search' || command === 'upload-folder' || command === 'upload-files') setExplorerOpen(true)
       if (command === 'save' && editor.active) void editor.save(editor.active)
       if (command === 'close-tab' && editor.active) editor.close(editor.active)
     }

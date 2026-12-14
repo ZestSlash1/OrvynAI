@@ -42,10 +42,10 @@ The new code is appended from line ~2440. Nothing above that line changed.
   - Holds the palette tokens and remaps the existing `--theme-*` RGB-triplet variables, so every page is themed without per-page rewrites.
   - Also styles the composer dock, the send button, the palette and sign-in.
 - `components/workbench/`:
-  - `WorkbenchContext.jsx`: the provider. Holds mode (split / chat / code, Alt+1–3), the explorer and mobile panes, and global Ctrl+S. Also wraps the app in `MotionConfig reducedMotion="user"`.
+  - `WorkbenchContext.jsx`: the provider. Holds mode (split / chat / code, Alt+1–3; code-only is never restored on load, so chat is always beside the code), whether the sidebar's Files section is unfolded, the mobile panes (Code / Chat), and global Ctrl+S. Also wraps the app in `MotionConfig reducedMotion="user"`.
   - `WorkbenchTopBar.jsx`: the 40px chrome (menus, ⌘K pill, mode switch, status pill).
-  - `OrvynWorkbench.jsx`: the panes, resizers and the lime light bleed. Hidden panes stay mounted with `inert`, so the chat's SSE stream survives mode switches.
-  - `WorkbenchExplorer.jsx`: tree, project switcher, search, Changes panel and utility strip. The active-file pill is `layoutId="active-file-pill"` (spring 420/32).
+  - `OrvynWorkbench.jsx`: the editor and chat panes and the chat resizer. The editor only takes room once a file is open; until then the chat has the whole stage. Hidden panes stay mounted with `inert`, so the chat's SSE stream survives mode switches.
+  - `WorkbenchExplorer.jsx`: the "Files" section of the left sidebar (rendered by `App.jsx` through `Sidebar`'s `files` prop): project row, tree, search, Changes panel and a hover "…" menu. The sidebar itself (`Sidebar.jsx` + `styles/orvyn-sidebar.css`) is a single expanded text sidebar; collapsing hides it (storage key `orvyn-sidebar-collapsed.v2`). The active-file pill is `layoutId="active-file-pill"` (spring 420/32).
   - `WorkbenchEditor.jsx`, plus the lazy-loaded `CodeCanvas.jsx`: tabs, highlighted editor, diff and Markdown preview, conflict banners, toast.
   - `useWorkspace.js`: polls the tree every 3s during an Orvyn turn and every 15s when idle, and tracks change dots.
   - `useEditorTabs.js`: per-project tabs, save with `base_version`, conflict and disk-reload handling.

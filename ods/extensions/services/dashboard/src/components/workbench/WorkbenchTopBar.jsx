@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Code2, Columns2, Command, MessageSquare } from 'lucide-react'
+import { Code2, Columns2, Command, MessageSquare, PanelLeft } from 'lucide-react'
 import { OPEN_PIXEL_SEARCH } from '../PixelCommandSearch'
 import UserAvatar from '../UserAvatar'
 import { useLocalProfile } from '../../lib/localProfile'
@@ -132,9 +132,12 @@ export default function WorkbenchTopBar({ onToggleSidebar }) {
   const model = runtime.model ? String(runtime.model).split('/').pop() : ''
   const tone = runtime.status === 'available' ? 'ok' : ['loading', 'switching'].includes(runtime.status) ? 'busy' : 'down'
   return <header className="orvyn-topbar" aria-label="Orvyn workbench">
-    <button type="button" className="orvyn-brand" aria-label="Orvyn home" onClick={() => navigate('/')}>
-      <OrvynMark /><span>Orvyn</span>
-    </button>
+    <div className="orvyn-brand-group">
+      <button type="button" className="orvyn-sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar" onClick={onToggleSidebar}><PanelLeft size={15} /></button>
+      <button type="button" className="orvyn-brand" aria-label="Orvyn home" onClick={() => navigate('/')}>
+        <OrvynMark /><span>Orvyn</span>
+      </button>
+    </div>
     <MenuBar menus={menus} />
     <button type="button" className="orvyn-command-pill" aria-label="Open command palette" onClick={() => window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH))}>
       <Command size={13} aria-hidden="true" />

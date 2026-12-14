@@ -73,10 +73,12 @@ test('formats byte sizes compactly', () => {
   expect(formatBytes(5 * 1024 * 1024)).toBe('5.0 MB')
 })
 
-test('persists only known workbench modes', () => {
+test('restores chat-only but never code-only, so the chat is always beside the code on load', () => {
   expect(storedWorkbenchMode()).toBe('split')
+  storeWorkbenchMode('chat')
+  expect(storedWorkbenchMode()).toBe('chat')
   storeWorkbenchMode('code')
-  expect(storedWorkbenchMode()).toBe('code')
+  expect(storedWorkbenchMode()).toBe('split')
   localStorage.setItem('orvyn.workbench-mode.v1', 'sideways')
   expect(storedWorkbenchMode()).toBe('split')
 })
