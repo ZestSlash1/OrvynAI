@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Orvyn — matte obsidian + acid-lime design system.
+   Imported last from main.jsx so it re-points the shared --theme-* variables
+   every page (chat, Dashboard, Models, Extensions, Settings, sign-in) reads.
+   ========================================================================== */
+
+html:root, html:root[data-theme] {
+  /* Canvas & surfaces */
+  --orvyn-bg-void: #0D0E10;
+  --orvyn-bg-sidebar: #121316;
+  --orvyn-bg-editor: #15171A;
+  --orvyn-bg-elevated: #1C1E22;
+  --orvyn-bg-hover: #23262B;
+  --orvyn-border: rgba(255, 255, 255, 0.07);
+  --orvyn-border-strong: rgba(255, 255, 255, 0.13);
+
+  /* Signature accent */
+  --orvyn-lime: #C4F82A;
+  --orvyn-lime-hover: #D4FF4D;
+  --orvyn-lime-ink: #0D0E10;
+  --orvyn-lime-glow: rgba(196, 248, 42, 0.24);
+  --orvyn-lime-subtle: rgba(196, 248, 42, 0.08);
+
+  /* Text */
+  --orvyn-text-primary: #F4F5F7;
+  --orvyn-text-secondary: #9CA3AF;
+  --orvyn-text-muted: #5C6370;
+
+  /* Syntax */
+  --orvyn-syn-keyword: #E8799B;
+  --orvyn-syn-type: #F5C77E;
+  --orvyn-syn-function: #93C5FD;
+  --orvyn-syn-property: #E5E7EB;
+  --orvyn-syn-string: #F3A683;
+  --orvyn-syn-comment: #525866;
+  --orvyn-syn-number: #C4B5FD;
+
+  /* Type */
+  --orvyn-font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --orvyn-font-code: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion */
+  --orvyn-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --orvyn-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --orvyn-chrome-h: 40px;
+
+  /* Re-point the app-wide palette (space-separated RGB triplets for Tailwind). */
+  color-scheme: dark;
+  --theme-bg: 21 23 26;
+  --theme-card: 28 30 34;
+  --theme-border: 40 43 48;
+  --theme-text: 244 245 247;
+  --theme-text-secondary: 156 163 175;
+  --theme-text-muted: 92 99 112;
+  --theme-accent: 196 248 42;
+  --theme-accent-hover: 212 255 77;
+  --theme-accent-light: 196 248 42;
+  --theme-surface-hover: 35 38 43;
+  --theme-sidebar: 18 19 22;
+  --theme-focus: #C4F82A;
+  --theme-loading-logo: #C4F82A;
+  --theme-scrollbar-track: transparent;
+  --theme-scrollbar-thumb: rgba(255, 255, 255, 0.09);
+  --theme-scrollbar-hover: rgba(255, 255, 255, 0.18);
+  --theme-gradient-from: rgba(196, 248, 42, 0.10);
+  --theme-gradient-to: rgba(196, 248, 42, 0.02);
+  --theme-card-radius: 12px;
+
+  --pixel-canvas: var(--orvyn-bg-editor);
+  --pixel-surface: var(--orvyn-bg-elevated);
+  --pixel-row: #181A1D;
+  --pixel-border: rgba(255, 255, 255, 0.08);
+  --pixel-text: #E5E7EB;
+  --pixel-muted: var(--orvyn-text-secondary);
+
+  --dashboard-shell-base: var(--orvyn-bg-editor);
+  --tech-panel-fill: var(--orvyn-bg-elevated);
+  --tech-panel-border: var(--orvyn-border);
+  --tech-tile-fill: var(--orvyn-bg-elevated);
+  --tech-tile-border: var(--orvyn-border);
+  --tech-tabs-fill: var(--orvyn-bg-sidebar);
+  --tech-tabs-border: var(--orvyn-border);
+  --liquid-card-fill: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated));
+  --liquid-soft-fill: var(--liquid-card-fill);
+  --liquid-outline-gradient: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1));
+  --liquid-button-fill: linear-gradient(var(--orvyn-lime), var(--orvyn-lime));
+  --liquid-nav-fill: linear-gradient(var(--orvyn-lime-subtle), var(--orvyn-lime-subtle));
+  --sidebar-bg: var(--orvyn-bg-sidebar);
+  --sidebar-accent: var(--orvyn-lime);
+  --sidebar-accent-soft: var(--orvyn-lime-hover);
+  --sidebar-text: #C9CDD4;
+  --sidebar-text-muted: var(--orvyn-text-muted);
+}
+
+html, body { background: var(--orvyn-bg-void); }
+body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+::selection { background: rgba(196, 248, 42, 0.22); color: var(--orvyn-text-primary); }
+.pixel-app h1, .pixel-app h2, .pixel-app h3 { letter-spacing: -0.015em; }
+.tabular-nums, .pixel-app time, .pixel-app [class*="tabular"] { font-variant-numeric: tabular-nums; }
+.pixel-app :focus-visible { outline: 2px solid rgba(196, 248, 42, 0.7); outline-offset: 2px; }
+
+/* Thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.09) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgba(255,255,255,.09); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.18); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* --- Lime surfaces carry dark ink, never white ----------------------------- */
+.pixel-app .bg-theme-accent, .pixel-app .bg-theme-accent.text-white, .ods-signin-submit { color: var(--orvyn-lime-ink) !important; }
+.pixel-app .bg-theme-accent:hover:not(:disabled) { background-color: var(--orvyn-lime-hover); }
+.pixel-app .text-theme-accent { color: var(--orvyn-lime); }
+
+/* --- Tactile feedback ------------------------------------------------------ */
+.pixel-app button, .pixel-app a, .pixel-app summary { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms var(--orvyn-ease), opacity 150ms ease; }
+/* Press scale and ripple come from installPressFeedback (lib/orvynMotion.js); a CSS :active scale here would stack with it. */
+.pixel-app .border-theme-border { border-color: var(--orvyn-border); }
+.pixel-app .bg-theme-card.border:hover, .pixel-app .bg-theme-card.rounded-xl.border:hover { border-color: var(--orvyn-border-strong); }
+
+/* --- Shell: 40px chrome, then sidebar + workbench, edge to edge -------------- */
+.pixel-app.orvyn-shell { background: var(--orvyn-bg-void); }
+.orvyn-shell .pixel-sidebar { top: var(--orvyn-chrome-h); background: var(--orvyn-bg-sidebar); border-right: 1px solid var(--orvyn-border); padding-top: 10px; z-index: 20; }
+.orvyn-shell .pixel-sidebar .pixel-brand > a { display: none; }
+.orvyn-shell .pixel-sidebar .pixel-brand { justify-content: flex-end; padding: 0 2px 6px; min-height: 0; }
+.orvyn-shell .pixel-workspace.dashboard-market-shell {
+  margin: var(--orvyn-chrome-h) 0 0 var(--navigation-width);
+  min-height: calc(100dvh - var(--orvyn-chrome-h));
+  border-radius: 0; background: var(--orvyn-bg-editor);
+}
+.orvyn-shell .portal-workspace { height: calc(100dvh - var(--orvyn-chrome-h)); }
+.orvyn-shell .pixel-chat { height: 100%; }
+.orvyn-shell .portal-side-panel { background: var(--orvyn-bg-sidebar); border-left: 1px solid var(--orvyn-border); }
+.orvyn-shell .portal-side-panel > header { border-bottom: 1px solid var(--orvyn-border); }
+
+/* Navigation rail */
+.orvyn-shell .pixel-nav-item { color: var(--orvyn-text-secondary); border-radius: 8px; position: relative; }
+.orvyn-shell .pixel-nav-item:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
+.orvyn-shell .pixel-nav-item.is-active { color: var(--orvyn-lime-ink); background: var(--orvyn-lime); font-weight: 600; box-shadow: 0 0 22px -6px var(--orvyn-lime-glow); }
+.orvyn-shell .pixel-nav-item.is-active svg { color: var(--orvyn-lime-ink); }
+.orvyn-shell .pixel-nav-search { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border); border-radius: 8px; }
+.orvyn-shell .pixel-nav-search:focus { border-color: rgba(196,248,42,.5) !important; box-shadow: 0 0 0 3px var(--orvyn-lime-subtle) !important; }
+.orvyn-shell .pixel-sidebar-footer { border-top: 1px solid var(--orvyn-border); }
+
+/* Chat stage */
+.orvyn-shell .pixel-chat-header { background: var(--orvyn-bg-editor); border-bottom: 1px solid var(--orvyn-border); min-height: 52px; padding-block: 8px; }
+.orvyn-shell [data-pixel-message-index] { animation: orvyn-message-in 420ms var(--orvyn-ease-out) both; }
+.orvyn-shell [data-pixel-message-index] > .bg-theme-card { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border); }
+@keyframes orvyn-message-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Floating glass composer dock */
+.orvyn-shell .pixel-composer { background: linear-gradient(to top, var(--orvyn-bg-editor) 55%, transparent); }
+.orvyn-shell .portal-glass-composer {
+  background: rgba(28, 30, 34, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
+  padding: 10px; box-shadow: 0 18px 50px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+.orvyn-shell .portal-glass-composer:focus-within { border-color: rgba(196, 248, 42, 0.42); box-shadow: 0 0 0 4px var(--orvyn-lime-subtle), 0 18px 50px -18px rgba(0,0,0,.7); }
+.orvyn-shell .portal-glass-composer .pixel-composer-input { background: transparent; border-color: transparent; }
+.orvyn-shell .pixel-composer-actions button[title="Send"] {
+  background: var(--orvyn-lime); color: var(--orvyn-lime-ink) !important; border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(196,248,42,.4), 0 6px 22px -6px rgba(196,248,42,.55);
+}
+.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled) { background: var(--orvyn-lime-hover); box-shadow: 0 0 0 1px rgba(212,255,77,.6), 0 8px 28px -6px rgba(196,248,42,.7); }
+.orvyn-shell .pixel-composer-actions button[title="Send"]:disabled { box-shadow: none; opacity: .32; }
+.orvyn-shell .pixel-composer-actions button[title="Send"] svg { stroke-width: 2.4; }
+.orvyn-shell .portal-neon-prompt { box-shadow: 0 0 0 1px rgba(196,248,42,.16), 0 30px 80px -30px rgba(196,248,42,.28); }
+
+/* Thinking orb: grows and brightens on active turns */
+.orvyn-orb { transition: transform 420ms var(--orvyn-ease-out), filter 420ms ease; }
+.orvyn-orb:is([data-state="thinking"], [data-state="working"], [data-state="searching"], [data-state="responding"]) { transform: scale(1.08); filter: saturate(1.25) brightness(1.08); }
+.portal-agent-activity[data-active="true"] .portal-agent-shimmer {
+  background: linear-gradient(100deg, var(--orvyn-text-muted) 15%, var(--orvyn-lime) 42%, #F4F5F7 50%, var(--orvyn-lime) 58%, var(--orvyn-text-muted) 85%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ⌘K palette: spring pop-in over a blurred backdrop */
+.pixel-command-dialog { background: rgba(28, 30, 34, 0.96); border: 1px solid var(--orvyn-border-strong); border-radius: 16px; color: var(--orvyn-text-primary); box-shadow: 0 40px 120px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(196,248,42,.05); }
+.pixel-command-dialog[open] { animation: orvyn-pop 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.pixel-command-dialog::backdrop { background: rgba(8, 9, 10, 0.55); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); }
+.pixel-command-dialog .pixel-command-input { border-bottom: 1px solid var(--orvyn-border); }
+.pixel-command-dialog .pixel-command-input input:focus-visible { outline: none; }
+.pixel-command-dialog .pixel-command-input svg { color: var(--orvyn-lime); }
+.pixel-command-dialog .pixel-command-results button.is-active, .pixel-command-dialog .pixel-command-results button:hover { background: var(--orvyn-lime-subtle); box-shadow: inset 2px 0 0 var(--orvyn-lime); }
+.pixel-command-dialog .pixel-command-results button.is-active svg { color: var(--orvyn-lime); }
+@keyframes orvyn-pop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* Code: markdown code blocks in chat share the editor's syntax palette */
+.pixel-app pre code.hljs, .pixel-app .hljs { color: var(--orvyn-syn-property); background: transparent; }
+.pixel-app pre:has(> code.hljs) { background: var(--orvyn-bg-void); border: 1px solid var(--orvyn-border); border-radius: 12px; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-meta .hljs-keyword, .hljs-operator.hljs-keyword { color: var(--orvyn-syn-keyword); }
+.hljs-type, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-built_in, .hljs-name, .hljs-selector-class, .hljs-tag .hljs-name { color: var(--orvyn-syn-type); }
+.hljs-title.function_, .hljs-title, .hljs-section, .hljs-selector-id { color: var(--orvyn-syn-function); }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable, .hljs-params { color: var(--orvyn-syn-property); }
+.hljs-string, .hljs-regexp, .hljs-char.escape_, .hljs-template-tag, .hljs-symbol, .hljs-link, .hljs-addition { color: var(--orvyn-syn-string); }
+.hljs-number, .hljs-bullet { color: var(--orvyn-syn-number); }
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--orvyn-syn-comment); font-style: italic; }
+.hljs-deletion { color: #F87171; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+
+/* Sign-in */
+.ods-signin-card { background: rgba(28, 30, 34, 0.94); border: 1px solid var(--orvyn-border-strong); border-radius: 18px; box-shadow: 0 40px 120px -30px rgba(0,0,0,.9), 0 0 80px -40px var(--orvyn-lime-glow); }
+.ods-signin-field:focus-within { border-color: rgba(196, 248, 42, 0.5); box-shadow: 0 0 0 4px var(--orvyn-lime-subtle); }
+.ods-signin-submit { background: var(--orvyn-lime) !important; box-shadow: 0 6px 24px -8px rgba(196,248,42,.6); }
+.ods-signin-submit:not(:disabled):hover { background: var(--orvyn-lime-hover) !important; }
+
+/* Logo used in the mobile bar and sidebar */
+.orvyn-wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--orvyn-text-primary); line-height: 1; }
+.orvyn-mark { flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(196, 248, 42, 0.3)); }
+
+/* Mobile: the existing top bar replaces the desktop chrome */
+@media (max-width: 767px) {
+  html:root { --orvyn-chrome-h: 0px; }
+  .orvyn-shell .pixel-workspace.dashboard-market-shell { min-height: calc(100dvh - var(--mobile-topbar-height)); }
+  .orvyn-shell .portal-workspace { height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); }
+  .orvyn-shell .pixel-sidebar .pixel-brand > a { display: flex; }
+  .mobile-topbar { background: rgba(13, 14, 16, 0.9) !important; border-bottom-color: var(--orvyn-border) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orvyn-shell [data-pixel-message-index], .pixel-command-dialog[open] { animation: none; }
+  .orvyn-orb { transition: none; }
+}

@@ -1,0 +1,583 @@
+/* ==========================================================================
+   Orvyn motion system
+   One design language for the shell: the orb's RGB spectrum, glass cards
+   that match the chat shell, spring easing, and motion on every interaction.
+   Sections: tokens · press feedback · left rail · workspace panel ·
+   composer glow · chat · keyframes. Reduced motion is honoured by the
+   shared `.pixel-app *` rule in pixel-workspace.css and at the end here.
+   ========================================================================== */
+
+@property --orvyn-angle { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@property --orvyn-fast-angle { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@property --glow-energy { syntax:'<number>'; inherits:true; initial-value:0; }
+@property --glow-working { syntax:'<number>'; inherits:true; initial-value:0; }
+@property --glow-hover { syntax:'<number>'; inherits:true; initial-value:0; }
+@property --glow-focus { syntax:'<number>'; inherits:true; initial-value:0; }
+
+/* ---------- Tokens (the orb's own ring colours) ---------- */
+:root {
+  --orvyn-c1:255 183 3;   /* amber   */
+  --orvyn-c2:255 90 31;   /* ember   */
+  --orvyn-c3:225 29 72;   /* rose    */
+  --orvyn-c4:37 99 235;   /* blue    */
+  --orvyn-c5:6 182 212;   /* cyan    */
+  --orvyn-c6:16 185 129;  /* emerald */
+  --orvyn-spectrum:rgb(var(--orvyn-c1)) 0deg,rgb(var(--orvyn-c2)) 75deg,rgb(var(--orvyn-c3)) 130deg,rgb(var(--orvyn-c4)) 205deg,rgb(var(--orvyn-c5)) 265deg,rgb(var(--orvyn-c6)) 315deg,rgb(var(--orvyn-c1)) 360deg;
+  --orvyn-spectrum-linear:rgb(var(--orvyn-c1)),rgb(var(--orvyn-c2)),rgb(var(--orvyn-c3)),rgb(var(--orvyn-c4)),rgb(var(--orvyn-c5)),rgb(var(--orvyn-c6)),rgb(var(--orvyn-c1));
+  --orvyn-focus:94 234 212;
+  --orvyn-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --orvyn-ease-out:cubic-bezier(.16,1,.3,1);
+  --orvyn-ease-soft:cubic-bezier(.4,0,.2,1);
+  --orvyn-card-fill:linear-gradient(180deg,rgb(255 255 255 / .032),rgb(255 255 255 / .008) 38%,transparent 70%),#131415;
+  --orvyn-card-edge:rgb(255 255 255 / .07);
+  --orvyn-card-shadow:inset 0 1px 0 rgb(255 255 255 / .045),0 22px 48px -30px #000;
+}
+
+/* ---------- Press feedback: ripple layer (see lib/orvynMotion.js) ---------- */
+.orvyn-ripple-layer { position:fixed; z-index:2147483000; overflow:hidden; pointer-events:none; contain:strict; }
+.orvyn-ripple-wave {
+  position:absolute; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,rgb(255 255 255 / .26) 0%,rgb(var(--orvyn-focus) / .12) 45%,transparent 70%);
+  animation:orvyn-ripple .62s var(--orvyn-ease-out) forwards;
+}
+.orvyn-ripple-layer[data-tone=dark] .orvyn-ripple-wave { background:radial-gradient(circle,rgb(0 0 0 / .22) 0%,rgb(0 0 0 / .08) 50%,transparent 70%); }
+
+/* ---------- Shared: focus glow for text fields in the shell ---------- */
+:root .pixel-sidebar :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select),
+:root .portal-side-panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select) {
+  transition:border-color .25s ease,box-shadow .35s ease,background-color .25s ease;
+}
+:root .pixel-sidebar :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select):focus,
+:root .portal-side-panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select):focus {
+  outline:none;
+  border-color:rgb(var(--orvyn-focus) / .55);
+  box-shadow:0 0 0 3px rgb(var(--orvyn-focus) / .12),0 0 22px -10px rgb(var(--orvyn-focus) / .7);
+}
+.portal-side-panel :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color:rgb(var(--orvyn-focus)); }
+
+/* ==========================================================================
+   LEFT RAIL
+   ========================================================================== */
+.pixel-sidebar { isolation:isolate; interpolate-size:allow-keywords; }
+
+/* Ambient aura: the orb's warm and cool light, breathing slowly. */
+.pixel-sidebar::before {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none;
+  background:
+    radial-gradient(260px 180px at 8% -6%,rgb(var(--orvyn-c1) / .085),transparent 70%),
+    radial-gradient(220px 220px at 112% 40%,rgb(var(--orvyn-c5) / .05),transparent 70%),
+    radial-gradient(260px 200px at -8% 106%,rgb(var(--orvyn-c6) / .065),transparent 70%);
+  animation:orvyn-breathe-opacity 9s ease-in-out infinite alternate;
+}
+/* Spectrum hairline around the card, the same ring the composer wears. */
+.pixel-sidebar::after {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; padding:1px;
+  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  --orvyn-angle:200deg;
+  opacity:.16; transition:opacity .6s ease;
+}
+/* While Orvyn works, the rail's ring wakes up and turns like the orb. */
+.pixel-sidebar[data-agent-busy=true]::after { opacity:.55; animation:orvyn-angle-rail 5.5s linear infinite; }
+
+@media (min-width:768px) {
+  .pixel-app { --navigation-width:264px; }
+  .pixel-app.sidebar-collapsed { --navigation-width:76px; }
+  .pixel-sidebar,
+  :root[data-wallpaper] .pixel-sidebar {
+    inset:8px auto 8px 8px;
+    width:calc(var(--navigation-width) - 16px);
+    padding:14px 10px 10px;
+    border:1px solid var(--orvyn-card-edge);
+    border-radius:18px;
+    background:var(--orvyn-card-fill);
+    box-shadow:var(--orvyn-card-shadow);
+    transition:width .5s var(--orvyn-ease-out),padding .5s var(--orvyn-ease-out);
+  }
+  :root[data-wallpaper] .pixel-sidebar {
+    background:linear-gradient(180deg,rgb(255 255 255 / .05),rgb(255 255 255 / .015)),#0b10186b;
+    backdrop-filter:blur(26px) saturate(120%);
+    -webkit-backdrop-filter:blur(26px) saturate(120%);
+    border-color:#ffffff1c;
+  }
+  .pixel-sidebar.is-collapsed { padding:14px 8px 10px; }
+  .pixel-workspace.dashboard-market-shell { transition:margin-left .5s var(--orvyn-ease-out); }
+}
+
+/* Mobile drawer: springier slide, rounded leading edge, fading backdrop. */
+@media (max-width:767px) {
+  .pixel-sidebar,
+  :root[data-wallpaper] .pixel-sidebar,
+  :root[data-wallpaper-kind=video] .pixel-sidebar {
+    border-radius:0 22px 22px 0;
+    transition:transform .48s var(--orvyn-ease-out),visibility .48s;
+  }
+  .mobile-nav-backdrop { animation:orvyn-fade-in .35s ease both; }
+  .mobile-topbar-btn { transition:background-color .2s ease,transform .4s var(--orvyn-ease-spring); }
+  .pixel-sidebar.is-mobile-open .pixel-nav > * { animation:orvyn-rail-in .5s var(--orvyn-ease-out) backwards; }
+}
+
+/* Brand */
+.pixel-sidebar .pixel-brand a { transition:transform .5s var(--orvyn-ease-spring),filter .45s ease; }
+.pixel-sidebar .pixel-brand a:hover {
+  transform:scale(1.035);
+  filter:drop-shadow(0 0 10px rgb(var(--orvyn-c1) / .28)) drop-shadow(0 0 16px rgb(var(--orvyn-c5) / .22));
+}
+.pixel-sidebar .pixel-brand button { border-radius:9px; transition:background-color .25s ease,color .2s ease,transform .45s var(--orvyn-ease-spring); }
+.pixel-sidebar .pixel-brand button:hover { background:rgb(255 255 255 / .06); color:#f1f2f4; }
+.pixel-sidebar .sidebar-desktop-toggle svg { transition:translate .45s var(--orvyn-ease-spring); }
+.pixel-sidebar .sidebar-desktop-toggle:hover svg { translate:-2px 0; }
+.pixel-sidebar.is-collapsed .sidebar-desktop-toggle:hover svg { translate:2px 0; }
+.pixel-sidebar .sidebar-mobile-close svg { transition:rotate .45s var(--orvyn-ease-spring); }
+.pixel-sidebar .sidebar-mobile-close:hover svg { rotate:90deg; }
+
+/* Nav items */
+.pixel-sidebar .pixel-nav-item {
+  position:relative;
+  border-radius:10px;
+  transition:color .25s ease,background-color .3s ease,box-shadow .35s ease,transform .45s var(--orvyn-ease-spring);
+}
+.pixel-sidebar .pixel-nav-item > svg { transition:transform .5s var(--orvyn-ease-spring),filter .35s ease,color .25s ease; }
+.pixel-sidebar .pixel-nav-item:hover { color:#f2f3f5; background:rgb(255 255 255 / .045); transform:translateX(3px); }
+.pixel-sidebar .pixel-nav-item:hover > svg:first-child { transform:scale(1.14) rotate(-6deg); }
+.pixel-sidebar.is-collapsed .pixel-nav-item:hover { transform:scale(1.06); }
+.pixel-sidebar .pixel-nav-item:focus-visible { outline:none; box-shadow:0 0 0 1px rgb(var(--orvyn-focus) / .6),0 0 16px -4px rgb(var(--orvyn-focus) / .45); }
+.pixel-sidebar .pixel-nav-item.is-active {
+  color:#fff;
+  background:linear-gradient(90deg,rgb(255 255 255 / .085),rgb(255 255 255 / .028));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .065),inset 0 1px 0 rgb(255 255 255 / .06),0 10px 22px -16px #000;
+}
+.pixel-sidebar .pixel-nav-item.is-active > svg:first-child { filter:drop-shadow(0 0 6px rgb(var(--orvyn-c5) / .6)); }
+/* Spectrum indicator: grows in with a spring, then its colours keep flowing. */
+.pixel-sidebar .pixel-nav-item.is-active::before,
+.pixel-original-sections .conversation-link.active::before {
+  content:''; position:absolute; left:3px; top:22%; bottom:22%; width:3px; border-radius:3px; pointer-events:none;
+  background:linear-gradient(180deg,var(--orvyn-spectrum-linear)); background-size:100% 220%;
+  box-shadow:0 0 10px rgb(var(--orvyn-c2) / .55),0 0 16px rgb(var(--orvyn-c5) / .35);
+  animation:orvyn-indicator-in .55s var(--orvyn-ease-spring) backwards,orvyn-indicator-flow 5s ease-in-out infinite alternate;
+}
+.pixel-sidebar.is-collapsed .pixel-nav-item.is-active::before { left:1px; }
+
+/* Staggered entrance for everything in the rail. */
+.pixel-sidebar .pixel-brand,
+.pixel-sidebar .pixel-nav > *,
+.pixel-sidebar .pixel-conversation-navigation > *,
+.pixel-sidebar .pixel-sidebar-footer { animation:orvyn-rail-in .55s var(--orvyn-ease-out) backwards; }
+.pixel-sidebar .pixel-nav > :nth-child(2) { animation-delay:.03s; }
+.pixel-sidebar .pixel-nav > :nth-child(3) { animation-delay:.06s; }
+.pixel-sidebar .pixel-nav > :nth-child(4) { animation-delay:.09s; }
+.pixel-sidebar .pixel-nav > :nth-child(5) { animation-delay:.12s; }
+.pixel-sidebar .pixel-nav > :nth-child(6) { animation-delay:.15s; }
+.pixel-sidebar .pixel-nav > :nth-child(7) { animation-delay:.18s; }
+.pixel-sidebar .pixel-nav > :nth-child(8) { animation-delay:.21s; }
+.pixel-sidebar .pixel-nav > :nth-child(n+9) { animation-delay:.24s; }
+.pixel-sidebar .pixel-sidebar-footer { animation-delay:.28s; }
+
+/* Search field drops open. */
+.pixel-sidebar .pixel-nav-search { border-radius:10px; animation:orvyn-drop-in .4s var(--orvyn-ease-spring) backwards; }
+
+/* New task: the rail's primary action wears the orb's ring. */
+.pixel-sidebar .pixel-nav-item.rail-new-task { padding:8px 11px; border:1px solid transparent; }
+.pixel-sidebar .pixel-nav-item.rail-new-task:not([aria-disabled=true]) {
+  color:#eef0f2;
+  background:linear-gradient(#18191b,#18191b) padding-box,conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum)) border-box;
+  box-shadow:0 0 0 0 transparent;
+  animation:orvyn-rail-in .55s var(--orvyn-ease-out) backwards,orvyn-angle 7s linear infinite;
+}
+.pixel-sidebar .pixel-nav-item.rail-new-task:not([aria-disabled=true]):hover {
+  background:linear-gradient(#1f2023,#1f2023) padding-box,conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum)) border-box;
+  box-shadow:0 8px 24px -10px rgb(var(--orvyn-c2) / .5),0 8px 28px -12px rgb(var(--orvyn-c5) / .45);
+}
+.pixel-sidebar .pixel-nav-item.rail-new-task > svg { transition:transform .55s var(--orvyn-ease-spring); }
+.pixel-sidebar .pixel-nav-item.rail-new-task:not([aria-disabled=true]):hover > svg:first-child { transform:rotate(90deg) scale(1.15); }
+:root .pixel-sidebar .pixel-nav-item.rail-new-task[aria-disabled=true]:hover { transform:none; }
+.pixel-conversation-navigation .rail-new-task-reason { animation:orvyn-fade-up .4s var(--orvyn-ease-out) backwards; }
+
+/* Sections: quieter labels, spring chevrons, unfolding content. */
+.pixel-original-sections .rail-section > summary { text-transform:uppercase; letter-spacing:.09em; font-size:10.5px; font-weight:600; color:#70757c; }
+.pixel-original-sections summary,
+.pixel-applications summary { transition:background-color .25s ease,color .2s ease; }
+.pixel-original-sections summary:hover { background:rgb(255 255 255 / .035); color:#d6d9dd; }
+.pixel-original-sections .rail-chevron,
+.pixel-applications .rail-chevron { transition:transform .45s var(--orvyn-ease-spring); }
+.pixel-original-sections .rail-project > summary > svg:first-child { transition:transform .45s var(--orvyn-ease-spring),color .25s ease; }
+.pixel-original-sections .rail-project > summary:hover > svg:first-child { transform:scale(1.12) rotate(-6deg); color:rgb(var(--orvyn-c1)); }
+.pixel-original-sections .rail-project[open] > summary > svg:first-child { color:#e7c27a; }
+@supports selector(::details-content) {
+  .pixel-sidebar details::details-content {
+    block-size:0; opacity:0; overflow:clip;
+    transition:block-size .42s var(--orvyn-ease-out),opacity .32s ease,content-visibility .42s allow-discrete;
+  }
+  .pixel-sidebar details[open]::details-content { block-size:auto; opacity:1; }
+}
+
+/* Conversation rows */
+.pixel-original-sections .conversation-link {
+  position:relative; border-radius:9px;
+  transition:background-color .28s ease,color .2s ease,box-shadow .3s ease,transform .45s var(--orvyn-ease-spring);
+}
+.pixel-original-sections .conversation-link:hover { background:rgb(255 255 255 / .042); color:#f0f2f4; transform:translateX(3px); }
+.pixel-original-sections .conversation-link.active {
+  color:#fff;
+  background:linear-gradient(90deg,rgb(255 255 255 / .075),rgb(255 255 255 / .022));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06);
+}
+.pixel-original-sections .conversation-row:hover .conversation-link.active::before { opacity:0; transition:opacity .2s ease; }
+.pixel-original-sections .rail-conversations > * { animation:orvyn-rail-in .45s var(--orvyn-ease-out) backwards; }
+.pixel-original-sections .rail-conversations > :nth-child(2) { animation-delay:.03s; }
+.pixel-original-sections .rail-conversations > :nth-child(3) { animation-delay:.06s; }
+.pixel-original-sections .rail-conversations > :nth-child(4) { animation-delay:.09s; }
+.pixel-original-sections .rail-conversations > :nth-child(5) { animation-delay:.12s; }
+.pixel-original-sections .rail-conversations > :nth-child(n+6) { animation-delay:.15s; }
+.conversation-delete { transition:opacity .2s ease,background-color .2s ease,color .2s ease; }
+/* A running task spins the orb's colours instead of a grey spinner. */
+.pixel-original-sections .rail-task-running {
+  border:0;
+  background:conic-gradient(from 0deg,var(--orvyn-spectrum));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));
+  filter:drop-shadow(0 0 3px rgb(var(--orvyn-c2) / .6));
+  animation:orvyn-spin .9s linear infinite;
+}
+.pixel-original-sections .rail-show-more { transition:color .2s ease,background-color .25s ease,transform .4s var(--orvyn-ease-spring); }
+.pixel-original-sections .rail-show-more:hover { transform:translateX(3px); }
+
+/* Footer profile card */
+.pixel-sidebar-footer { margin-top:6px; padding:10px 0 0; border-top:1px solid rgb(255 255 255 / .05); }
+.pixel-sidebar-footer .sidebar-profile-link {
+  padding:8px; border:1px solid transparent; border-radius:12px;
+  transition:background-color .3s ease,border-color .3s ease,box-shadow .35s ease,transform .45s var(--orvyn-ease-spring);
+}
+.pixel-sidebar-footer .sidebar-profile-link:hover,
+.pixel-sidebar-footer .sidebar-profile-link.active {
+  background:rgb(255 255 255 / .04); border-color:rgb(255 255 255 / .07);
+  box-shadow:0 12px 26px -18px #000;
+}
+.pixel-sidebar-footer .sidebar-profile-link:hover { transform:translateY(-2px); }
+.pixel-sidebar-footer .user-avatar { transition:transform .5s var(--orvyn-ease-spring),box-shadow .4s ease; }
+.pixel-sidebar-footer .sidebar-profile-link:hover .user-avatar {
+  transform:scale(1.07);
+  box-shadow:0 0 0 2px #141516,0 0 0 3.5px rgb(var(--orvyn-focus) / .75),0 0 16px rgb(var(--orvyn-c2) / .45);
+}
+.pixel-sidebar-footer .sidebar-profile-link > svg { transition:transform .7s var(--orvyn-ease-spring),color .25s ease; }
+.pixel-sidebar-footer .sidebar-profile-link:hover > svg { transform:rotate(120deg); }
+
+/* ==========================================================================
+   WORKSPACE PANEL (right)
+   ========================================================================== */
+.portal-side-panel {
+  isolation:isolate;
+  interpolate-size:allow-keywords;
+  animation:orvyn-panel-in .55s var(--orvyn-ease-out) backwards;
+  transition:width .45s var(--orvyn-ease-out);
+}
+/* Dragging the resize handle must track the pointer exactly. */
+.portal-side-panel:has(> .portal-panel-resizer:active) { transition:none; }
+.portal-side-panel::before {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none;
+  background:
+    radial-gradient(320px 160px at 92% -8%,rgb(var(--orvyn-c5) / .07),transparent 70%),
+    radial-gradient(280px 160px at 0% -4%,rgb(var(--orvyn-c1) / .06),transparent 70%);
+  animation:orvyn-breathe-opacity 10s ease-in-out infinite alternate;
+}
+/* A spectrum sheen runs along the panel's top edge. */
+.portal-side-panel::after {
+  content:''; position:absolute; top:0; left:18px; right:18px; height:1px; pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgb(var(--orvyn-c1) / .55),rgb(var(--orvyn-c3) / .45),rgb(var(--orvyn-c5) / .55),transparent);
+  background-size:200% 100%;
+  opacity:.75;
+  animation:orvyn-sheen 7s linear infinite;
+}
+@media (min-width:1101px) {
+  .portal-side-panel,
+  :root[data-wallpaper] .portal-side-panel {
+    margin:8px 8px 8px 0;
+    border:1px solid var(--orvyn-card-edge);
+    border-radius:16px;
+    box-shadow:var(--orvyn-card-shadow);
+  }
+  .portal-side-panel { background:linear-gradient(180deg,rgb(255 255 255 / .03),rgb(255 255 255 / .008) 30%,transparent 60%),#161718; }
+  :root[data-wallpaper] .portal-side-panel { border-color:#ffffff1c; }
+  .portal-side-panel.is-collapsed { width:54px; }
+}
+
+.portal-side-panel > header { border-bottom-color:rgb(255 255 255 / .06); padding:14px 12px 13px 18px; }
+.portal-side-panel > header strong {
+  display:flex; align-items:center; gap:10px; min-width:0;
+  font-size:13.5px; letter-spacing:-.01em; color:#f1f2f4;
+  animation:orvyn-title-in .5s var(--orvyn-ease-out) backwards .06s;
+}
+/* A small orb beside the title, so the panel reads as part of Orvyn. */
+.portal-side-panel > header strong::before {
+  content:''; flex:0 0 8px; width:8px; height:8px; border-radius:50%;
+  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
+  box-shadow:0 0 8px rgb(var(--orvyn-c2) / .6),0 0 14px rgb(var(--orvyn-c5) / .45);
+  animation:orvyn-angle 3s linear infinite,orvyn-dot-pulse 2.6s ease-in-out infinite;
+}
+.portal-side-panel > header button { border-radius:9px; color:#9ea3ab; transition:background-color .25s ease,color .2s ease,transform .45s var(--orvyn-ease-spring),box-shadow .3s ease; }
+.portal-side-panel > header button:hover { background:rgb(255 255 255 / .065); color:#fff; transform:translateY(-1px); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06); }
+.portal-side-panel > header button svg { transition:rotate .5s var(--orvyn-ease-spring),translate .45s var(--orvyn-ease-spring); }
+.portal-side-panel > header button[aria-label^="Close"]:hover svg { rotate:90deg; }
+.portal-side-panel > header button[aria-label^="Collapse"]:hover svg { translate:2px 0; }
+.portal-side-panel > header button[aria-label^="Expand"]:hover svg { translate:-2px 0; }
+
+/* Content arrives in a soft cascade; it replays whenever the page changes. */
+.portal-panel-content { animation:orvyn-fade-up .5s var(--orvyn-ease-out) backwards .08s; }
+
+/* Settings navigation inside the panel */
+:root .portal-side-panel .ods-settings-search {
+  background:rgb(255 255 255 / .03); border-color:rgb(255 255 255 / .09); border-radius:12px;
+  transition:border-color .25s ease,box-shadow .35s ease,background-color .25s ease;
+}
+:root .portal-side-panel .ods-settings-search:hover { border-color:rgb(255 255 255 / .16); }
+:root .portal-side-panel .ods-settings-search:focus-within {
+  background:rgb(255 255 255 / .05); border-color:rgb(var(--orvyn-focus) / .55);
+  box-shadow:0 0 0 3px rgb(var(--orvyn-focus) / .12),0 0 22px -8px rgb(var(--orvyn-focus) / .6);
+}
+:root .portal-side-panel .ods-settings-search input:focus { box-shadow:none; border:0; }
+:root .portal-side-panel .ods-settings-search svg { transition:scale .4s var(--orvyn-ease-spring); }
+:root .portal-side-panel .ods-settings-search:focus-within svg { scale:1.12; }
+:root .portal-side-panel .ods-settings-nav { border-bottom-color:rgb(255 255 255 / .06); }
+:root .portal-side-panel .ods-settings-nav nav button {
+  position:relative; color:#a3a8b0; border-radius:9px;
+  transition:background-color .25s ease,color .2s ease,box-shadow .3s ease,transform .45s var(--orvyn-ease-spring);
+}
+:root .portal-side-panel .ods-settings-nav nav button > svg { transition:transform .5s var(--orvyn-ease-spring); }
+:root .portal-side-panel .ods-settings-nav nav button:hover { background:rgb(255 255 255 / .05); color:#eef0f2; transform:translateY(-1px); }
+:root .portal-side-panel .ods-settings-nav nav button:hover > svg { transform:scale(1.15) rotate(-8deg); }
+:root .portal-side-panel .ods-settings-nav nav button[aria-current] {
+  color:#fff; background:rgb(255 255 255 / .075);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .075),0 8px 18px -14px #000;
+  animation:orvyn-tab-pop .45s var(--orvyn-ease-spring);
+}
+:root .portal-side-panel .ods-settings-nav nav button[aria-current]::after {
+  content:''; position:absolute; left:12px; right:12px; bottom:2px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,var(--orvyn-spectrum-linear)); background-size:200% 100%;
+  box-shadow:0 0 8px rgb(var(--orvyn-c2) / .5);
+  animation:orvyn-underline-in .5s var(--orvyn-ease-spring) backwards,orvyn-sheen 4s linear infinite;
+}
+:root .portal-side-panel .ods-settings-nav nav > * { animation:orvyn-fade-up .45s var(--orvyn-ease-out) backwards; }
+:root .portal-side-panel .ods-settings-nav nav > :nth-child(2) { animation-delay:.03s; }
+:root .portal-side-panel .ods-settings-nav nav > :nth-child(3) { animation-delay:.06s; }
+:root .portal-side-panel .ods-settings-nav nav > :nth-child(4) { animation-delay:.09s; }
+:root .portal-side-panel .ods-settings-nav nav > :nth-child(5) { animation-delay:.12s; }
+:root .portal-side-panel .ods-settings-nav nav > :nth-child(n+6) { animation-delay:.15s; }
+/* A section that becomes visible replays its entrance. */
+:root .portal-side-panel .ods-settings-content > :not([hidden]) > * { animation:orvyn-fade-up .45s var(--orvyn-ease-out) backwards; }
+:root .portal-side-panel .ods-settings-content > :not([hidden]) > :nth-child(2) { animation-delay:.05s; }
+:root .portal-side-panel .ods-settings-content > :not([hidden]) > :nth-child(3) { animation-delay:.1s; }
+:root .portal-side-panel .ods-settings-content > :not([hidden]) > :nth-child(n+4) { animation-delay:.15s; }
+
+/* Buttons and cards in panel content lift under the pointer. */
+:root .portal-panel-content button:not(:disabled):not([role=switch]):not([role=tab]):not([aria-current]) {
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .3s ease,opacity .2s ease,translate .4s var(--orvyn-ease-spring);
+}
+:root .portal-panel-content button:not(:disabled):not([role=switch]):not([role=tab]):not([aria-current]):hover {
+  translate:0 -1px;
+  box-shadow:0 10px 20px -14px #000,inset 0 0 0 1px rgb(255 255 255 / .05);
+}
+:root .portal-panel-content .settings-premium-card { transition:border-color .3s ease,box-shadow .35s ease; }
+
+/* ==========================================================================
+   COMPOSER GLOW
+   Layers (all aria-hidden, inside .orvyn-composer-glow):
+     sheen  – faint light that follows the pointer across the glass
+     bloom  – blurred spectrum outside the rim
+     ring   – crisp 1.5px spectrum rim, with a highlight riding the pointer
+     burst  – one shockwave when a message is sent
+   State: data-glow = ready | working | error | offline (from React),
+          data-typing / data-hover / --glow-x / --glow-y (hooks/useComposerGlow.js)
+   ========================================================================== */
+.portal-glass-composer {
+  --composer-radius:22px;
+  --glow-x:50%; --glow-y:0px;
+  isolation:isolate;
+  border-color:rgb(255 255 255 / .07);
+  transition:
+    --glow-energy 1.2s var(--orvyn-ease-soft),
+    --glow-working .8s ease,
+    --glow-hover .4s ease,
+    --glow-focus .5s ease,
+    border-color .35s ease,box-shadow .45s ease;
+}
+.portal-glass-composer:focus-within { --glow-focus:1; box-shadow:0 22px 50px -28px #000; }
+.portal-glass-composer[data-hover] { --glow-hover:1; }
+.portal-glass-composer[data-glow=working] { --glow-working:1; }
+.portal-glass-composer[data-typing] {
+  --glow-energy:1;
+  transition:--glow-energy .22s ease-out,--glow-working .8s ease,--glow-hover .4s ease,--glow-focus .5s ease,border-color .35s ease,box-shadow .45s ease;
+}
+/* Over the length limit: the spectrum turns to warning colours and shakes once. */
+.portal-glass-composer[data-glow=error] {
+  --orvyn-c1:248 113 113; --orvyn-c2:239 68 68; --orvyn-c3:220 38 38;
+  --orvyn-c4:249 115 22; --orvyn-c5:251 146 60; --orvyn-c6:244 63 94;
+  --glow-energy:.85;
+  animation:orvyn-shake .42s var(--orvyn-ease-soft);
+}
+.portal-glass-composer textarea.pixel-composer-input { caret-color:rgb(var(--orvyn-focus)); }
+
+.orvyn-composer-glow { position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; }
+.orvyn-composer-glow > * { position:absolute; pointer-events:none; }
+.portal-glass-composer[data-glow=offline] .orvyn-composer-glow { filter:grayscale(1) brightness(.75); opacity:.5; }
+
+.orvyn-glow-sheen {
+  inset:0; border-radius:inherit;
+  background:radial-gradient(420px circle at var(--glow-x) var(--glow-y),rgb(255 255 255 / .045),transparent 62%);
+  opacity:var(--glow-hover);
+}
+
+.orvyn-glow-bloom {
+  inset:-44px; padding:44px; border-radius:calc(var(--composer-radius) + 44px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:calc(.1 + var(--glow-focus) * .22 + var(--glow-hover) * .08 + var(--glow-energy) * .4 + var(--glow-working) * .42);
+}
+.orvyn-glow-bloom > i {
+  position:absolute; inset:34px; border-radius:calc(var(--composer-radius) + 10px);
+  background:
+    conic-gradient(from var(--orvyn-fast-angle),
+      rgb(var(--orvyn-c1) / var(--glow-fast)) 0deg,rgb(var(--orvyn-c2) / var(--glow-fast)) 75deg,rgb(var(--orvyn-c3) / var(--glow-fast)) 130deg,
+      rgb(var(--orvyn-c4) / var(--glow-fast)) 205deg,rgb(var(--orvyn-c5) / var(--glow-fast)) 265deg,rgb(var(--orvyn-c6) / var(--glow-fast)) 315deg,
+      rgb(var(--orvyn-c1) / var(--glow-fast)) 360deg),
+    conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
+  filter:blur(calc(12px + var(--glow-energy) * 5px + var(--glow-working) * 4px));
+}
+
+.orvyn-glow-ring {
+  inset:-1px; padding:1.5px; border-radius:calc(var(--composer-radius) + 1px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  background:
+    radial-gradient(200px circle at calc(var(--glow-x) + 1px) calc(var(--glow-y) + 1px),rgb(255 255 255 / calc(var(--glow-hover) * .95)),transparent 70%),
+    conic-gradient(from var(--orvyn-fast-angle),
+      rgb(var(--orvyn-c1) / var(--glow-fast)) 0deg,rgb(var(--orvyn-c2) / var(--glow-fast)) 75deg,rgb(var(--orvyn-c3) / var(--glow-fast)) 130deg,
+      rgb(var(--orvyn-c4) / var(--glow-fast)) 205deg,rgb(var(--orvyn-c5) / var(--glow-fast)) 265deg,rgb(var(--orvyn-c6) / var(--glow-fast)) 315deg,
+      rgb(var(--orvyn-c1) / var(--glow-fast)) 360deg),
+    conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
+  opacity:calc(.28 + var(--glow-focus) * .42 + var(--glow-hover) * .14 + var(--glow-energy) * .3 + var(--glow-working) * .32);
+}
+
+/* Slow drift at rest; a faster counter-layer fades in with typing and work. */
+.orvyn-glow-ring,
+.orvyn-glow-bloom > i {
+  --glow-fast:max(var(--glow-energy),var(--glow-working));
+  animation:orvyn-angle 12s linear infinite,orvyn-fast-angle 2.2s linear infinite reverse;
+}
+.portal-glass-composer[data-glow=working] .orvyn-glow-bloom > i { animation:orvyn-angle 12s linear infinite,orvyn-fast-angle 1.6s linear infinite reverse,orvyn-bloom-breathe 2.3s ease-in-out infinite; }
+.portal-glass-composer[data-glow=offline] :is(.orvyn-glow-ring,.orvyn-glow-bloom > i) { animation-play-state:paused; }
+
+.orvyn-glow-burst {
+  inset:-1px; padding:2px; border-radius:calc(var(--composer-radius) + 1px); opacity:0;
+  background:conic-gradient(from 210deg,var(--orvyn-spectrum));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.portal-glass-composer[data-glow=working] .orvyn-glow-burst { animation:orvyn-burst .9s var(--orvyn-ease-out); }
+
+@media (max-width:600px) { .portal-glass-composer { --composer-radius:18px; } }
+
+/* Send / Stop */
+.portal-glass-composer .pixel-composer-actions button { position:relative; transition:transform .45s var(--orvyn-ease-spring),box-shadow .45s ease,background-color .3s ease,opacity .3s ease; }
+.portal-glass-composer .pixel-composer-actions button svg { transition:translate .45s var(--orvyn-ease-spring),rotate .45s var(--orvyn-ease-spring); }
+.portal-glass-composer[data-has-text] .pixel-composer-actions button[title=Send]:not(:disabled) {
+  box-shadow:0 0 0 1px rgb(255 255 255 / .2),0 0 18px -2px rgb(var(--orvyn-c2) / .55),0 0 26px -4px rgb(var(--orvyn-c5) / .5);
+  animation:orvyn-send-ready .55s var(--orvyn-ease-spring) backwards,orvyn-send-pulse 2.6s ease-in-out .55s infinite;
+}
+.portal-glass-composer .pixel-composer-actions button[title=Send]:not(:disabled):hover { transform:scale(1.08); }
+.portal-glass-composer .pixel-composer-actions button[title=Send]:not(:disabled):hover svg { translate:1.5px -1.5px; rotate:-10deg; }
+/* While working, Stop wears a spinning orb ring. */
+.portal-glass-composer .pixel-composer-actions button[title^=Stop]::before {
+  content:''; position:absolute; inset:-2px; border-radius:inherit; padding:2px; pointer-events:none;
+  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 4px rgb(var(--orvyn-c2) / .55));
+  animation:orvyn-angle 1.4s linear infinite;
+}
+.portal-glass-composer .pixel-composer-actions button[title^=Stop]:hover { transform:scale(1.06); }
+
+/* Composer tools */
+.portal-glass-composer .pixel-composer-tools > :is(button,a),
+.portal-glass-composer .pixel-dictation > button,
+.portal-glass-composer .pixel-composer-tools :is(.pixel-draft-preview,.pixel-text-file-input) > button {
+  transition:background-color .2s ease,color .2s ease,transform .4s var(--orvyn-ease-spring);
+}
+.portal-glass-composer .pixel-composer-tools > :is(button,a):not(:disabled):hover,
+.portal-glass-composer .pixel-dictation > button:not(:disabled):hover,
+.portal-glass-composer .pixel-composer-tools :is(.pixel-draft-preview,.pixel-text-file-input) > button:not(:disabled):hover { transform:translateY(-1.5px); }
+.portal-glass-composer .pixel-composer-tools svg,
+.portal-glass-composer .pixel-dictation svg { transition:scale .4s var(--orvyn-ease-spring); }
+.portal-glass-composer .pixel-composer-tools :is(button,a):not(:disabled):hover svg,
+.portal-glass-composer .pixel-dictation > button:not(:disabled):hover svg { scale:1.14; }
+.pixel-composer-popover { animation:orvyn-pop-up .32s var(--orvyn-ease-spring) backwards; transform-origin:bottom left; }
+
+/* ==========================================================================
+   CHAT
+   ========================================================================== */
+[data-pixel-message-index] { animation:orvyn-message-in .5s var(--orvyn-ease-out) backwards; }
+[data-pixel-message-index]:not([data-pixel-response]) { animation-name:orvyn-user-in; }
+.portal-jump-latest { animation:orvyn-drop-in .45s var(--orvyn-ease-spring) backwards; transition:transform .4s var(--orvyn-ease-spring); }
+.portal-jump-latest:hover { transform:translateY(-2px); }
+.pixel-chat-header-actions > :is(button,a) { transition:background-color .2s ease,color .2s ease,translate .4s var(--orvyn-ease-spring); }
+.pixel-chat-header-actions > :is(button,a):hover { translate:0 -1px; }
+.pixel-preview-panel { animation:orvyn-panel-in .55s var(--orvyn-ease-out) backwards; }
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+@keyframes orvyn-angle { to { --orvyn-angle:360deg; } }
+@keyframes orvyn-fast-angle { to { --orvyn-fast-angle:360deg; } }
+@keyframes orvyn-angle-rail { from { --orvyn-angle:200deg; } to { --orvyn-angle:560deg; } }
+@keyframes orvyn-spin { to { rotate:360deg; } }
+@keyframes orvyn-ripple {
+  0% { scale:0; opacity:1; }
+  60% { opacity:.9; }
+  100% { scale:1; opacity:0; }
+}
+@keyframes orvyn-breathe-opacity { from { opacity:.55; } to { opacity:1; } }
+@keyframes orvyn-rail-in { from { opacity:0; translate:-10px 0; filter:blur(3px); } }
+@keyframes orvyn-fade-in { from { opacity:0; } }
+@keyframes orvyn-fade-up { from { opacity:0; translate:0 8px; } }
+@keyframes orvyn-drop-in { from { opacity:0; translate:0 -6px; scale:.97; } }
+@keyframes orvyn-pop-up { from { opacity:0; translate:0 8px; scale:.96; } }
+@keyframes orvyn-indicator-in { from { scale:1 0; opacity:0; } }
+@keyframes orvyn-indicator-flow { from { background-position:0 0; } to { background-position:0 100%; } }
+@keyframes orvyn-panel-in { from { opacity:0; translate:32px 0; filter:blur(6px); } }
+@keyframes orvyn-title-in { from { opacity:0; translate:-6px 0; } }
+@keyframes orvyn-dot-pulse { 0%,100% { scale:1; } 50% { scale:1.3; } }
+@keyframes orvyn-sheen { from { background-position:200% 0; } to { background-position:-200% 0; } }
+@keyframes orvyn-tab-pop { 0% { scale:.94; } 100% { scale:1; } }
+@keyframes orvyn-underline-in { from { scale:0 1; opacity:0; } }
+@keyframes orvyn-bloom-breathe { 0%,100% { scale:1; } 50% { scale:1.012 1.06; } }
+@keyframes orvyn-burst {
+  0% { opacity:1; scale:1; filter:blur(0); }
+  100% { opacity:0; scale:1.035 1.25; filter:blur(4px); }
+}
+@keyframes orvyn-shake {
+  0%,100% { translate:0 0; }
+  20% { translate:-5px 0; }
+  40% { translate:4px 0; }
+  60% { translate:-3px 0; }
+  80% { translate:2px 0; }
+}
+@keyframes orvyn-send-ready { from { scale:.6; opacity:.4; } }
+@keyframes orvyn-send-pulse {
+  0%,100% { box-shadow:0 0 0 1px rgb(255 255 255 / .2),0 0 18px -2px rgb(var(--orvyn-c2) / .55),0 0 26px -4px rgb(var(--orvyn-c5) / .5); }
+  50% { box-shadow:0 0 0 1px rgb(255 255 255 / .3),0 0 24px 0 rgb(var(--orvyn-c2) / .7),0 0 34px -2px rgb(var(--orvyn-c5) / .65); }
+}
+@keyframes orvyn-message-in { from { opacity:0; translate:0 10px; } }
+@keyframes orvyn-user-in { from { opacity:0; translate:14px 6px; scale:.97; } }
+
+/* ---------- Reduced motion: keep the light, drop the movement ---------- */
+@media (prefers-reduced-motion:reduce) {
+  .orvyn-ripple-layer { display:none; }
+  .pixel-sidebar,.pixel-sidebar *,.pixel-sidebar::before,.pixel-sidebar::after,
+  .portal-side-panel,.portal-side-panel *,.portal-side-panel::before,.portal-side-panel::after,
+  .orvyn-composer-glow *,.portal-glass-composer,[data-pixel-message-index] {
+    animation:none !important; transition:none !important;
+  }
+}
+@media (forced-colors:active) {
+  .orvyn-composer-glow,.pixel-sidebar::before,.pixel-sidebar::after,.portal-side-panel::before,.portal-side-panel::after { display:none; }
+}

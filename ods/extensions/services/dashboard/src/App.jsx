@@ -1,5 +1,5 @@
 import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
-import { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react'
+import { useState, useEffect, useRef, Suspense, useMemo, useCallback, lazy } from 'react'
 import Sidebar from './components/Sidebar'
 import ODSLogo from './components/ODSLogo'
 import { SELECT_EVENT } from './lib/pixelConversations'
@@ -15,6 +15,17 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap'
 import { getInternalRoutes } from './plugins/registry'
 import {X, PanelRightClose, PanelRightOpen, Loader2, Menu, SquarePen} from 'lucide-react'
 import { PortalIdentityProvider } from './contexts/PortalIdentityContext'
+import { PANEL_EXIT, playExit } from './lib/orvynMotion'
+import { WorkbenchProvider } from './components/workbench/WorkbenchContext'
+import WorkbenchTopBar from './components/workbench/WorkbenchTopBar'
+import OrvynWorkbench from './components/workbench/OrvynWorkbench'
+import WorkbenchExplorer from './components/workbench/WorkbenchExplorer'
+import { WORKBENCH_COMMAND_EVENT } from './lib/orvynWorkbench'
+
+// v2: the sidebar is a full text sidebar now; "collapsed" hides it instead of leaving an icon rail,
+// so a collapsed value saved by the old build must not carry over.
+const SIDEBAR_COMMANDS = new Set(['show-explorer', 'search', 'upload-folder', 'upload-files', 'new-project'])
+const SIDEBAR_KEY = 'orvyn-sidebar-collapsed.v2'
 
 // Phone-first first-boot wizard. Mounted instead of the normal app shell
 // when useFirstRun() reports firstRun=true. Lazy-loaded so the wizard
@@ -52,6 +63,18 @@ function App() {
   const [panelCollapsed, setPanelCollapsed] = useState(false)
   const [panelWidth, setPanelWidth] = useState(440)
   useEffect(() => { setPanelCollapsed(false) }, [panelLocation.pathname])
+  const panelRef = useRef(null)
+  const panelExit = useRef(null)
+  // The panel slides out before the route closes it. If the route changes
+  // first (another page was chosen), the exit is cancelled and the panel stays.
+  useEffect(() => () => { panelExit.current?.cancel(); panelExit.current = null }, [location.key])
+  const closePanel = useCallback(() => {
+    if (panelExit.current) return
+    const exit = playExit(panelRef.current, PANEL_EXIT)
+    if (!exit) { navigate('/'); return }
+    panelExit.current = exit
+    exit.onfinish = () => { panelExit.current = null; navigate('/') }
+  }, [navigate])
   const isTalkHost = typeof window !== 'undefined' && window.location.hostname.startsWith('talk.')
   const isTalkPath = isTalkHost || location.pathname.startsWith('/talk')
 
@@ -69,11 +92,11 @@ function App() {
   // API call fails, so the normal app shell is the safe default.
   const { firstRun, refresh: refreshFirstRun } = useFirstRun()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    return getStorageValue('localStorage', 'ods-sidebar-collapsed') === 'true'
+    return getStorageValue('localStorage', SIDEBAR_KEY) === 'true'
   })
 
   useEffect(() => {
-    setStorageValue('localStorage', 'ods-sidebar-collapsed', String(sidebarCollapsed))
+    setStorageValue('localStorage', SIDEBAR_KEY, String(sidebarCollapsed))
   }, [sidebarCollapsed])
 
   const dismissFirstRun = useCallback(() => {
@@ -90,6 +113,18 @@ function App() {
   useEffect(() => {
     setMobileNavOpen(false)
   }, [location.pathname, location.search])
+
+  // Commands that act on the project files (search, upload, show files) live in the sidebar, so bring it up.
+  useEffect(() => {
+    const onCommand = event => {
+      if (event.detail?.command === 'close-sidebar') { setMobileNavOpen(false); return }
+      if (!SIDEBAR_COMMANDS.has(event.detail?.command)) return
+      if (globalThis.matchMedia?.('(max-width: 767px)').matches) setMobileNavOpen(true)
+      else setSidebarCollapsed(false)
+    }
+    window.addEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+    return () => window.removeEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+  }, [])
 
   useEffect(() => {
     const onSelect = () => setMobileNavOpen(false)
@@ -143,8 +178,10 @@ function App() {
 
   return (
     <PortalIdentityProvider>
-    <div className={`pixel-app flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
+    <WorkbenchProvider>
+    <div className={`pixel-app orvyn-shell flex min-h-screen bg-theme-bg text-theme-text relative ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
       <WallpaperVideo />
+      <WorkbenchTopBar onToggleSidebar={handleToggle} />
       <header className="mobile-topbar" aria-label="Mobile navigation">
         <button
           type="button"
@@ -185,18 +222,19 @@ function App() {
         onToggle={handleToggle}
         mobileOpen={mobileNavOpen}
         onMobileClose={closeMobileNav}
+        files={<WorkbenchExplorer />}
       />
 
       <main className="pixel-workspace dashboard-market-shell portal-workspace flex-1 transition-all duration-200">
-        <div className="portal-chat">
+        <OrvynWorkbench chat={<div className="portal-chat">
           {showUpdate && <PortalUpdateNotice version={version} onDismiss={dismissUpdate} onReview={() => navigate('/settings?section=updates')} />}
           {status?.bootstrap?.active && <BootstrapBanner bootstrap={status.bootstrap} />}
           <Suspense fallback={<p className="p-6 text-theme-text-muted">Opening Portal…</p>}><Pixel systemStatus={status} /></Suspense>
-        </div>
-        {panelOpen && <aside style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
+        </div>} />
+        {panelOpen && <aside ref={panelRef} style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
-          <header><strong>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={() => navigate('/')}><MetalMetricIcon icon={X}/></button></header>
-          <div className="portal-panel-content" hidden={panelCollapsed}>
+          <header><strong key={panelLocation.pathname}>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={closePanel}><MetalMetricIcon icon={X}/></button></header>
+          <div key={panelLocation.pathname} className="portal-panel-content" hidden={panelCollapsed}>
         <Suspense fallback={
           <div className="p-8 animate-pulse">
             <div className="h-8 bg-theme-card rounded w-1/3 mb-4" />
@@ -233,6 +271,7 @@ function App() {
           can't install (e.g. Firefox desktop). See usePwaInstallPrompt. */}
       <InstallPromptBanner />
     </div>
+    </WorkbenchProvider>
     </PortalIdentityProvider>
   )
 }

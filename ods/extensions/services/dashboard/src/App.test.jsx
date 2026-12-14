@@ -114,7 +114,7 @@ describe('App', () => {
     vi.stubGlobal('fetch', vi.fn(() =>
       Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
     ))
-    globalThis.localStorage.removeItem('ods-sidebar-collapsed')
+    globalThis.localStorage.removeItem('orvyn-sidebar-collapsed.v2')
     useFirstRun.mockReturnValue({ firstRun: false, loading: false, error: null, refresh: vi.fn() })
   })
 
@@ -258,8 +258,8 @@ describe('App', () => {
     expect(document.querySelector('main')).toHaveClass('pixel-workspace')
   })
 
-  test('keeps the compact shell offset when the desktop sidebar is collapsed', () => {
-    globalThis.localStorage.setItem('ods-sidebar-collapsed', 'true')
+  test('hides the desktop sidebar completely when collapsed', () => {
+    globalThis.localStorage.setItem('orvyn-sidebar-collapsed.v2', 'true')
     render(<App />)
 
     expect(document.querySelector('aside')).toHaveClass('is-collapsed')
