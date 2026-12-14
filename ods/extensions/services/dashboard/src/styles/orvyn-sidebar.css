@@ -1,0 +1,43 @@
+/* Orvyn sidebar: one full text sidebar (New task, Search, pages, project files, chats).
+   Desktop never shrinks to an icon rail: collapsing hides it, the top bar brings it back. */
+
+.orvyn-shell .pixel-nav { padding: 0 2px 10px; }
+.orvyn-shell .pixel-nav { display: flex; flex-direction: column; }
+.orvyn-shell .pixel-nav > *, .orvyn-shell .pixel-conversation-navigation > * { flex-shrink: 0; order: 1; }
+/* The conversation block dissolves into the nav so its pieces can sit between the page links and the file tree:
+   New task, Search, pages, Files, Pinned / Projects / Recent, Archived, then help. */
+.orvyn-shell .pixel-conversation-navigation { display: contents; }
+.orvyn-shell .pixel-conversation-navigation > .rail-new-task, .orvyn-shell .pixel-conversation-navigation > .rail-new-task-reason { order: 0; }
+.orvyn-shell .pixel-nav > .orvyn-files { order: 2; margin-top: 14px; }
+.orvyn-shell .pixel-conversation-navigation > .pixel-original-sections { order: 3; }
+.orvyn-shell .pixel-conversation-navigation > .rail-archive-toggle { order: 4; }
+.orvyn-shell .pixel-nav > :is(.pixel-sidebar-sections, .pixel-help) { order: 5; }
+
+/* Rows: quiet text, neutral hover and selection (no lime pill, no heavy borders) */
+.orvyn-shell .pixel-nav-item { min-height: 32px; padding: 6px 11px; gap: 10px; margin: 1px 0; font-size: 13px; font-weight: 400; color: #c8ccd1; border-radius: 7px; }
+.orvyn-shell .pixel-nav-item svg { color: var(--orvyn-text-secondary); }
+.orvyn-shell .pixel-nav-item:hover { background: rgba(255, 255, 255, .055); color: #eceef1; }
+.orvyn-shell .pixel-nav-item.is-active,
+.orvyn-shell .pixel-nav-item.is-active:hover { background: rgba(255, 255, 255, .09); color: #f4f5f7; font-weight: 500; box-shadow: none; }
+.orvyn-shell .pixel-nav-item.is-active svg { color: #f4f5f7; }
+.orvyn-shell .pixel-nav-item.rail-new-task { margin-bottom: 2px; }
+
+/* Section headers: small, muted, chevron on the right (Pinned, Projects, Recent) */
+.orvyn-shell .pixel-original-sections { padding-top: 10px; }
+.orvyn-shell .pixel-original-sections .conversation-link:hover { background: rgba(255, 255, 255, .055); }
+.orvyn-shell .pixel-original-sections .conversation-link.active { background: rgba(255, 255, 255, .09); }
+.orvyn-shell .pixel-original-sections summary:hover { background: rgba(255, 255, 255, .045); }
+.orvyn-shell .pixel-nav-search { margin: 2px 4px 6px; }
+
+/* Desktop: collapsed means hidden, not a 64px icon rail */
+@media (min-width: 768px) {
+  .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width: 0px; }
+  .pixel-app.orvyn-shell.sidebar-collapsed .pixel-sidebar { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
+  .pixel-app.orvyn-shell .pixel-sidebar { transition: transform 260ms var(--orvyn-ease), visibility 260ms; }
+  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition: margin-left 260ms var(--orvyn-ease); }
+}
+
+/* Phones: the drawer sits above its backdrop and covers the full height (the 40px top chrome is hidden there) */
+@media (max-width: 767px) {
+  .orvyn-shell .pixel-sidebar { z-index: 50; top: 0; }
+}

@@ -1,6 +1,6 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ChevronLeft, ChevronRight, Grid2X2, LifeBuoy, Search, Sparkles, Settings, X } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, Grid2X2, LifeBuoy, Search, Sparkles, Settings, X } from 'lucide-react'
 import { getSidebarExternalLinks, getSidebarNavItems } from '../plugins/registry'
 import { usePortalIdentity } from '../contexts/PortalIdentityContext'
 import { fallbackServiceUrl } from '../lib/serviceUrls'
@@ -15,7 +15,12 @@ import { ODS_HELP_DISCORD_URL } from '../lib/support'
 import UserAvatar from './UserAvatar'
 import { useNewTaskBlocked } from '../lib/portalTaskState'
 
-export default function Sidebar({ status, collapsed, onToggle, mobileOpen = false, onMobileClose = null }) {
+function SidebarLink({ item: { path, label, icon: Icon }, onClick }) {
+  return <NavLink to={path} end title={label} aria-label={label} onClick={event => onClick(event, path)} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`}><Icon size={16} /><span>{label}</span></NavLink>
+}
+
+// `files` is the project file tree, supplied by the app shell so the sidebar stays usable on its own.
+export default function Sidebar({ status, collapsed, onToggle, mobileOpen = false, onMobileClose = null, files = null }) {
   const profile = useLocalProfile()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -41,6 +46,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
     { path: '/pixel', label: displayName, icon: Sparkles },
     { path: '/pixel/settings', label: 'Settings', icon: Settings },
   ] : getSidebarNavItems({ status }).map(item => item.id === 'pixel' ? { ...item, label: displayName } : item)
+  const matches = item => item.label.toLowerCase().includes(query.toLowerCase())
   function closeSearch() { setSearchOpen(false); setQuery('') }
   function navigatePanel(event, path) {
     closeSearch()
@@ -53,7 +59,6 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
   }
   function toggleSearch() {
     if (searchOpen) { closeSearch(); return }
-    if (collapsed) onToggle()
     setSearchOpen(true)
   }
   return <aside className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label={pixelMode ? `${displayName} navigation` : 'ODS navigation'} data-agent-busy={agentBusy ? 'true' : undefined}>
@@ -62,30 +67,27 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
         <div hidden={pixelMode}><ODSLogo active={!pixelMode} /></div>
         {pixelMode && <><PixelMascot brand /><span>{displayName}</span></>}
       </NavLink>
-      <button className="pixel-metal-control sidebar-desktop-toggle" onClick={onToggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><MetalMetricIcon icon={collapsed ? ChevronRight : ChevronLeft} size={16}/></button>
+      <button className="pixel-metal-control sidebar-desktop-toggle" onClick={onToggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><MetalMetricIcon icon={ChevronLeft} size={16}/></button>
       {onMobileClose && <button type="button" className="pixel-metal-control sidebar-mobile-close" onClick={onMobileClose} aria-label="Close menu"><X size={18}/></button>}
     </div>
     <nav className="pixel-nav">
-      {pixelMode && <>
-        <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>
-      </>}
+      {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>}
       <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>
-      {searchOpen && (!collapsed || mobileOpen) && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
-      {links.filter(item => item.label.toLowerCase().includes(query.toLowerCase())).map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end title={label} aria-label={label} onClick={event => navigatePanel(event, path)} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`}><Icon size={16} /><span>{label}</span></NavLink>)}
-      {!pixelMode && applications.length > 0 && <details className="pixel-applications" open={query ? true : undefined}>
-        <summary className="pixel-nav-item" aria-label="Applications" title="Applications"><Grid2X2 size={16}/><span>Applications</span><svg className="rail-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></summary>
-        {applications.filter(link => link.label.toLowerCase().includes(query.toLowerCase())).map(({ key, label, icon: Icon, healthy, url, internalPath, stateLabel }) => {
-          if (internalPath) {
-            return <NavLink key={key} to={internalPath} onClick={closeSearch} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`} title={stateLabel ? `${label} · ${stateLabel}` : label} aria-label={label}><Icon size={16} /><span>{label}</span>{stateLabel && !collapsed && <small>{stateLabel}</small>}</NavLink>
-          }
-          return <a key={key} className="pixel-nav-item" title={healthy ? label : `${label} · Offline`} aria-label={label} aria-disabled={!healthy} href={healthy ? url : undefined} target={healthy ? '_blank' : undefined} rel="noopener noreferrer" onClick={opensWithOdsSession(key) ? openWithFreshSession : undefined}><Icon size={16} /><span>{label}</span>{!healthy && !collapsed && <small>Offline</small>}</a>
-        })}
-      </details>}
-      <PixelConversationNavigation collapsed={mobileOpen ? false : collapsed} />
-      {pixelMode && !collapsed && <div className="pixel-sidebar-sections">
-        <PixelHandoffApproval label="Approvals" />
-      </div>}
-      <a className="pixel-nav-item" href={ODS_HELP_DISCORD_URL} target="_blank" rel="noopener noreferrer" title="Get help on Discord" aria-label="Get help on Discord"><LifeBuoy size={16} /><span>Get help</span></a>
+      {searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
+      {links.filter(matches).map(item => <SidebarLink key={item.path} item={item} onClick={navigatePanel} />)}
+        {!pixelMode && applications.length > 0 && <details className="pixel-applications" open={query ? true : undefined}>
+          <summary className="pixel-nav-item" aria-label="Applications" title="Applications"><Grid2X2 size={16}/><span>Applications</span><svg className="rail-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></summary>
+          {applications.filter(matches).map(({ key, label, icon: Icon, healthy, url, internalPath, stateLabel }) => {
+            if (internalPath) {
+              return <NavLink key={key} to={internalPath} onClick={closeSearch} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`} title={stateLabel ? `${label} · ${stateLabel}` : label} aria-label={label}><Icon size={16} /><span>{label}</span>{stateLabel && <small>{stateLabel}</small>}</NavLink>
+            }
+            return <a key={key} className="pixel-nav-item" title={healthy ? label : `${label} · Offline`} aria-label={label} aria-disabled={!healthy} href={healthy ? url : undefined} target={healthy ? '_blank' : undefined} rel="noopener noreferrer" onClick={opensWithOdsSession(key) ? openWithFreshSession : undefined}><Icon size={16} /><span>{label}</span>{!healthy && <small>Offline</small>}</a>
+          })}
+        </details>}
+      {files}
+      <PixelConversationNavigation collapsed={false} />
+      {pixelMode && !collapsed && <div className="pixel-sidebar-sections"><PixelHandoffApproval label="Approvals" /></div>}
+      <a className="pixel-nav-item pixel-help" href={ODS_HELP_DISCORD_URL} target="_blank" rel="noopener noreferrer" title="Get help on Discord" aria-label="Get help on Discord"><LifeBuoy size={16} /><span>Get help</span></a>
     </nav>
     <footer className="pixel-sidebar-footer"><NavLink to="/settings?section=profile" className="sidebar-profile-link" aria-label="Edit your profile" title="Edit your profile"><UserAvatar profile={profile}/><div className="sidebar-profile-copy"><strong>{profile.name || 'Your profile'}</strong><small>{status?.version ? `Orvyn ${status.version}` : 'Local workspace'}</small></div><MetalMetricIcon icon={Settings} size={14}/></NavLink></footer>
   </aside>

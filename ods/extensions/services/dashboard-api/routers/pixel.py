@@ -2440,3 +2440,208 @@ async def upload_workspace_batch(request: Request):
             os.unlink(tmp_path)
         except OSError:
             pass
+
+
+# --- Orvyn Workbench: project tree, file read, and atomic file save ---
+_WORKBENCH_EXCLUDED_DIRS = frozenset({
+    "node_modules", ".next", ".git", "__pycache__", ".venv", ".pytest_cache", ".mypy_cache",
+})
+_WORKBENCH_PROJECT_NAME = re.compile(r"[A-Za-z0-9._ -]{1,80}")
+_WORKBENCH_MAX_FILE_BYTES = 5 * 1024 * 1024
+_WORKBENCH_MAX_TREE_ENTRIES = 20_000
+_WORKBENCH_BINARY_SNIFF_BYTES = 8192
+
+
+class WorkspaceFileWrite(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project: str = Field(min_length=1, max_length=80)
+    path: str = Field(min_length=1, max_length=4096)
+    content: str = Field(max_length=_WORKBENCH_MAX_FILE_BYTES)
+    base_version: str | None = Field(default=None, max_length=64)
+
+
+def _workspace_project_dir(project: str) -> Path:
+    """Resolve an existing top-level project folder under the uploads root."""
+    root = _WORKSPACE_UPLOADS_ROOT
+    if not root.is_dir():
+        raise HTTPException(status_code=503, detail="Workspace uploads directory is not mounted")
+    if not _WORKBENCH_PROJECT_NAME.fullmatch(project or "") or project.strip(" .") == "":
+        raise HTTPException(status_code=400, detail="Invalid project name")
+    target = (root / project).resolve()
+    if target.parent != root.resolve() or not target.is_dir():
+        raise HTTPException(status_code=404, detail="Project not found")
+    return target
+
+
+def _workspace_file_target(project_dir: Path, raw_path: str) -> tuple[Path, str]:
+    """Resolve a project-relative path, refusing traversal and symlink escapes."""
+    rel = _safe_upload_relpath(raw_path)
+    target = (project_dir / rel).resolve()
+    if not str(target).startswith(str(project_dir) + os.sep):
+        raise HTTPException(status_code=400, detail="Path escapes the project")
+    return target, rel.as_posix()
+
+
+def _file_version(stat_result: os.stat_result) -> str:
+    # mtime_ns exceeds JavaScript's safe integer range, so the token is a string.
+    return f"{stat_result.st_mtime_ns}-{stat_result.st_size}"
+
+
+def _file_extension(name: str) -> str:
+    stem, dot, ext = name.rpartition(".")
+    return ext.lower() if dot and stem else ""
+
+
+def _build_workspace_tree(project_dir: Path) -> dict[str, object]:
+    budget = {"left": _WORKBENCH_MAX_TREE_ENTRIES, "truncated": False}
+
+    def walk(directory: Path, rel_prefix: str) -> list[dict[str, object]]:
+        with os.scandir(directory) as it:
+            entries = sorted(it, key=lambda e: (not e.is_dir(follow_symlinks=False), e.name.lower()))
+        nodes: list[dict[str, object]] = []
+        for entry in entries:
+            # Symlinks are not listed: they could loop or point outside the project.
+            if entry.is_symlink():
+                continue
+            if budget["left"] <= 0:
+                budget["truncated"] = True
+                break
+            rel = f"{rel_prefix}{entry.name}"
+            if entry.is_dir(follow_symlinks=False):
+                if entry.name in _WORKBENCH_EXCLUDED_DIRS:
+                    continue
+                budget["left"] -= 1
+                nodes.append({"name": entry.name, "path": rel, "type": "dir",
+                              "children": walk(Path(entry.path), f"{rel}/")})
+            elif entry.is_file(follow_symlinks=False):
+                budget["left"] -= 1
+                stat_result = entry.stat(follow_symlinks=False)
+                nodes.append({"name": entry.name, "path": rel, "type": "file",
+                              "size": stat_result.st_size, "ext": _file_extension(entry.name),
+                              "version": _file_version(stat_result)})
+        return nodes
+
+    children = walk(project_dir, "")
+    return {"project": project_dir.name, "children": children, "truncated": budget["truncated"],
+            "excluded": sorted(_WORKBENCH_EXCLUDED_DIRS)}
+
+
+def _read_workspace_file(target: Path, rel: str, project: str) -> dict[str, object]:
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    stat_result = target.stat()
+    base = {"project": project, "path": rel, "size": stat_result.st_size, "version": _file_version(stat_result)}
+    if stat_result.st_size > _WORKBENCH_MAX_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="File is larger than 5 MB; download the project to open it")
+    raw = target.read_bytes()
+    if b"\x00" in raw[:_WORKBENCH_BINARY_SNIFF_BYTES]:
+        return {**base, "binary": True, "content": None}
+    try:
+        content = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return {**base, "binary": True, "content": None}
+    return {**base, "binary": False, "content": content}
+
+
+def _write_workspace_file(project_dir: Path, target: Path, rel: str, body: WorkspaceFileWrite) -> dict[str, object]:
+    if target.is_dir():
+        raise HTTPException(status_code=400, detail="Path is a folder")
+    if body.base_version is not None and target.exists() and _file_version(target.stat()) != body.base_version:
+        raise HTTPException(status_code=409, detail="File changed on disk since it was opened")
+    data = body.content.encode("utf-8")
+    if len(data) > _WORKBENCH_MAX_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="File is larger than 5 MB")
+    _ensure_shared_dir(target.parent, project_dir)
+    tmp = target.parent / f".{target.name}.orvyn-{os.getpid()}-{time.monotonic_ns()}.tmp"
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        # Shared group-writable mode so Orvyn/OpenClaw (same group) sees and edits it.
+        os.chmod(tmp, 0o664)
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    stat_result = target.stat()
+    return {"ok": True, "project": body.project, "path": rel, "size": stat_result.st_size,
+            "version": _file_version(stat_result)}
+
+
+@router.get("/workspace/tree", dependencies=[Depends(verify_api_key)])
+async def workspace_tree(project: str):
+    project_dir = _workspace_project_dir(project)
+    return await asyncio.to_thread(_build_workspace_tree, project_dir)
+
+
+@router.get("/workspace/file", dependencies=[Depends(verify_api_key)])
+async def workspace_file_read(project: str, path: str):
+    project_dir = _workspace_project_dir(project)
+    target, rel = _workspace_file_target(project_dir, path)
+    return await asyncio.to_thread(_read_workspace_file, target, rel, project_dir.name)
+
+
+@router.post("/workspace/file", dependencies=[Depends(verify_api_key)])
+async def workspace_file_write(body: WorkspaceFileWrite):
+    project_dir = _workspace_project_dir(body.project)
+    target, rel = _workspace_file_target(project_dir, body.path)
+    return await asyncio.to_thread(_write_workspace_file, project_dir, target, rel, body)
+
+
+_WORKBENCH_SEARCH_MAX_FILE_BYTES = 1024 * 1024
+_WORKBENCH_SEARCH_MAX_SCAN_BYTES = 60 * 1024 * 1024
+_WORKBENCH_SEARCH_MAX_MATCHES = 300
+_WORKBENCH_SEARCH_PREVIEW_CHARS = 200
+
+
+def _search_workspace(project_dir: Path, query: str) -> dict[str, object]:
+    """Case-insensitive substring search over the project's text files."""
+    needle = query.lower()
+    matches: list[dict[str, object]] = []
+    scanned = 0
+    truncated = False
+    for dirpath, dirnames, filenames in os.walk(project_dir):
+        dirnames[:] = sorted(d for d in dirnames if d not in _WORKBENCH_EXCLUDED_DIRS
+                             and not (Path(dirpath) / d).is_symlink())
+        for filename in sorted(filenames):
+            path = Path(dirpath) / filename
+            if path.is_symlink():
+                continue
+            size = path.stat().st_size
+            if size > _WORKBENCH_SEARCH_MAX_FILE_BYTES:
+                continue
+            if scanned + size > _WORKBENCH_SEARCH_MAX_SCAN_BYTES or len(matches) >= _WORKBENCH_SEARCH_MAX_MATCHES:
+                truncated = True
+                break
+            scanned += size
+            raw = path.read_bytes()
+            if b"\x00" in raw[:_WORKBENCH_BINARY_SNIFF_BYTES]:
+                continue
+            text = raw.decode("utf-8", errors="replace")
+            if needle not in text.lower():
+                continue
+            rel = path.relative_to(project_dir).as_posix()
+            for number, line in enumerate(text.splitlines(), start=1):
+                column = line.lower().find(needle)
+                if column < 0:
+                    continue
+                start = max(0, column - 60)
+                matches.append({"path": rel, "line": number, "column": column + 1,
+                                "preview": line[start:start + _WORKBENCH_SEARCH_PREVIEW_CHARS],
+                                "offset": column - start})
+                if len(matches) >= _WORKBENCH_SEARCH_MAX_MATCHES:
+                    truncated = True
+                    break
+        if truncated:
+            break
+    return {"project": project_dir.name, "query": query, "matches": matches, "truncated": truncated}
+
+
+@router.get("/workspace/search", dependencies=[Depends(verify_api_key)])
+async def workspace_search(project: str, q: str):
+    query = q.strip()
+    if not 2 <= len(query) <= 200:
+        raise HTTPException(status_code=400, detail="Search for 2 to 200 characters")
+    project_dir = _workspace_project_dir(project)
+    return await asyncio.to_thread(_search_workspace, project_dir, query)

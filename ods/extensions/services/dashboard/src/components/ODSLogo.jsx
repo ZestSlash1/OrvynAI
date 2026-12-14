@@ -1,41 +1,14 @@
 import './ods-logo.css'
 
+// Orvyn wordmark: acid-lime rounded-square glyph + bold white name.
 export default function ODSLogo() {
   return (
-    <div
-      className="inline-flex items-center gap-2.5 select-none py-1"
-      aria-label="Orvyn"
-    >
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 64 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <circle cx="32" cy="32" r="22" stroke="url(#orvynGrad)" strokeWidth="5.5" />
-        <path d="M22 32L32 18L42 32L32 46Z" fill="url(#orvynGrad)" fillOpacity="0.92" />
-        <defs>
-          <linearGradient id="orvynGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#fafafa" />
-            <stop offset="1" stopColor="#71717a" />
-          </linearGradient>
-        </defs>
+    <div className="orvyn-wordmark select-none py-1" aria-label="Orvyn">
+      <svg className="orvyn-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="22" rx="6.5" fill="#C4F82A" />
+        <path d="M12 6.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Zm0 3.1a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z" fill="#0D0E10" />
       </svg>
-      <span
-        style={{
-          fontSize: '18px',
-          fontWeight: 700,
-          letterSpacing: '0.22em',
-          background: 'linear-gradient(135deg, #fafafa 0%, #a1a1aa 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          lineHeight: 1,
-        }}
-      >
-        ORVYN
-      </span>
+      <span>Orvyn</span>
     </div>
   )
 }
