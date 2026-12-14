@@ -113,7 +113,7 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 
 /* --- Tactile feedback ------------------------------------------------------ */
 .pixel-app button, .pixel-app a, .pixel-app summary { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms var(--orvyn-ease), opacity 150ms ease; }
-.pixel-app button:active:not(:disabled):not([aria-disabled="true"]):not(.pixel-pet-button) { transform: scale(0.97); }
+/* Press scale and ripple come from installPressFeedback (lib/orvynMotion.js); a CSS :active scale here would stack with it. */
 .pixel-app .border-theme-border { border-color: var(--orvyn-border); }
 .pixel-app .bg-theme-card.border:hover, .pixel-app .bg-theme-card.rounded-xl.border:hover { border-color: var(--orvyn-border-strong); }
 
@@ -220,6 +220,5 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 
 @media (prefers-reduced-motion: reduce) {
   .orvyn-shell [data-pixel-message-index], .pixel-command-dialog[open] { animation: none; }
-  .pixel-app button:active:not(:disabled) { transform: none; }
   .orvyn-orb { transition: none; }
 }

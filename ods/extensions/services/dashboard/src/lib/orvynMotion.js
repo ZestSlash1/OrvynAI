@@ -4,7 +4,7 @@
 // Ripples live in a fixed layer appended to <body> (or the open dialog), never
 // inside React-owned nodes, so components and their tests see unchanged DOM.
 
-const PRESSABLE = 'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"]'
+const PRESSABLE = 'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="radio"], [role="treeitem"], [role="option"], [role="switch"]'
 // Text fields keep native caret behaviour; resize handles must not jitter.
 const NOT_PRESSABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="separator"], [data-no-press]'
 const RIPPLE_LIFETIME_MS = 700

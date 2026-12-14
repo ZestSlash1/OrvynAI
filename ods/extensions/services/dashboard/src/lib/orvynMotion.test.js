@@ -22,6 +22,12 @@ describe('pressTarget', () => {
     for (const id of ['t', 's', 'd', 'a']) expect(pressTarget(document.getElementById(id))).toBeNull()
   })
 
+  test('presses workbench tree rows, layout radios and checkable menu items', () => {
+    document.body.innerHTML = '<div role="treeitem" id="t"><span id="tn">a.ts</span></div><div role="radio" id="r"></div><div role="menuitemradio" id="m"></div>'
+    expect(pressTarget(document.getElementById('tn'))).toBe(document.getElementById('t'))
+    for (const id of ['r', 'm']) expect(pressTarget(document.getElementById(id))).toBe(document.getElementById(id))
+  })
+
   test('ignores plain content', () => {
     document.body.innerHTML = '<p id="p">text</p>'
     expect(pressTarget(document.getElementById('p'))).toBeNull()
