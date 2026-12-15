@@ -107,6 +107,7 @@ select option, select optgroup { background-color:rgb(var(--theme-card)); color:
 .pixel-reply-character { width:24px; height:24px; flex-basis:24px; margin-top:13px; }
 .pixel-composer-tools { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:3px; padding:0; color:#989ea6; font-size:11px; }
 .pixel-composer-tools > button,.pixel-composer-tools > a { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:5px 7px; border-radius:6px; }
+.pixel-composer-tools > a.pixel-access-unknown { color:#dcad67; }
 .pixel-composer-tools > button:hover,.pixel-composer-tools > a:hover { color:#e3e6e9; background:#25272a; }
 .pixel-composer-tools > button:disabled { opacity:.4; }
 .pixel-composer-agent .pixel-character { width:22px; height:22px; flex-basis:22px; }

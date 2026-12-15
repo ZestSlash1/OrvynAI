@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AtSign, Slash, ShieldCheck, ListChecks, Globe2, CheckCheck, Users, Minimize2, Package } from 'lucide-react'
+import { AtSign, Slash, ShieldCheck, AlertTriangle, ListChecks, Globe2, CheckCheck, Users, Minimize2, Package } from 'lucide-react'
 import PortalExtensionMention, { extensionMentionQuery } from './PortalExtensionMention'
 import PixelMascot from './PixelMascot'
 import PixelPromptLibrary from './PixelPromptLibrary'
@@ -19,7 +19,7 @@ const sources = [
   { title: 'Current task', detail: 'Reference the current conversation', icon: AtSign, text: '@current-task ' },
   { title: 'Retained evidence', detail: 'Request evidence; no files are attached automatically', icon: AtSign, text: '@retained-evidence ' },
 ]
-export default function PixelComposerTools({ disabled, input, onInsert, onCompact, children }) {
+export default function PixelComposerTools({ disabled, input, onInsert, onCompact, accessUnknown = false, children }) {
   const {displayName} = usePortalIdentity()
   const [menu, setMenu] = useState(null)
   const [dismissedMention, setDismissedMention] = useState(null)
@@ -58,6 +58,13 @@ export default function PixelComposerTools({ disabled, input, onInsert, onCompac
     <button type="button" disabled={disabled} title="Prompt commands" aria-label="Open prompt commands" aria-expanded={menu === 'commands'} onClick={event => toggle('commands', event)}><Slash size={16}/></button>
     <span className="pixel-tool-divider" aria-hidden="true"/>
     <Link to="/models" className="pixel-composer-agent" title="Choose the agent model"><PixelMascot name={displayName}/><span>{displayName} agent</span></Link>
-    <Link to="/pixel/settings?section=access" title="Portal access settings"><ShieldCheck size={15}/><span>Permissions</span></Link>
+    <Link
+      to="/pixel/settings?section=access"
+      className={accessUnknown ? 'pixel-access-unknown text-amber-400' : undefined}
+      title={accessUnknown ? "Couldn't confirm whether the agent is sandboxed. Open Settings -> Portal access." : 'Portal access settings'}
+    >
+      {accessUnknown ? <AlertTriangle size={15}/> : <ShieldCheck size={15}/>}
+      <span>{accessUnknown ? 'Access unknown' : 'Permissions'}</span>
+    </Link>
   </div>
 }

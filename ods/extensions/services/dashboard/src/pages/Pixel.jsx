@@ -2515,7 +2515,7 @@ export default function Pixel({ systemStatus = null }) {
             {['unknown','unavailable'].includes(contextControl.phase) && <button type="button" onClick={compactConversation}>Retry request</button>}
           </div>}
           <div className="pixel-composer-secondary">
-            <PixelComposerTools input={input} disabled={isDisabled} onInsert={insertComposerText} onCompact={compactConversation}>
+            <PixelComposerTools input={input} disabled={isDisabled} onInsert={insertComposerText} onCompact={compactConversation} accessUnknown={status !== 'loading' && readinessView.access !== 'Verified'}>
               <PortalImagePicker disabled={isDisabled} onChoose={images.choose}/>
               <PortalWorkspaceUpload disabled={isDisabled} onInsert={insertComposerText}/>
               <PixelDraftPreview key={`draft-preview-${chatIdRef.current}`} input={command?.task ?? goalDraft?.task ?? input}/>
