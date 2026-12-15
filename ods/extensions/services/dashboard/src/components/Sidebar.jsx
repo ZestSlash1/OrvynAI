@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ChevronLeft, Grid2X2, LifeBuoy, Search, Sparkles, Settings, X } from 'lucide-react'
 import { getSidebarExternalLinks, getSidebarNavItems } from '../plugins/registry'
 import { usePortalIdentity } from '../contexts/PortalIdentityContext'
-import { fallbackServiceUrl } from '../lib/serviceUrls'
+import { fallbackServiceUrl, resolveAppLink } from '../lib/serviceUrls'
 import { openWithFreshSession, opensWithOdsSession } from '../lib/odsSession'
 import PixelHandoffApproval from './PixelHandoffApproval'
 import PixelMascot from './PixelMascot'
@@ -81,7 +81,11 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
             if (internalPath) {
               return <NavLink key={key} to={internalPath} onClick={closeSearch} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`} title={stateLabel ? `${label} · ${stateLabel}` : label} aria-label={label}><Icon size={16} /><span>{label}</span>{stateLabel && <small>{stateLabel}</small>}</NavLink>
             }
-            return <a key={key} className="pixel-nav-item" title={healthy ? label : `${label} · Offline`} aria-label={label} aria-disabled={!healthy} href={healthy ? url : undefined} target={healthy ? '_blank' : undefined} rel="noopener noreferrer" onClick={opensWithOdsSession(key) ? openWithFreshSession : undefined}><Icon size={16} /><span>{label}</span>{!healthy && <small>Offline</small>}</a>
+            const rawLink = apiLinks.find(item => item.id === key)
+            const resolvedUrl = resolveAppLink({ public_url: rawLink?.public_url, url }, typeof window !== 'undefined' ? window.location : undefined)
+            const disabled = !healthy || !resolvedUrl
+            const title = !resolvedUrl ? 'Not exposed on this domain' : (healthy ? label : `${label} · Offline`)
+            return <a key={key} className="pixel-nav-item" title={title} aria-label={label} aria-disabled={disabled} href={!disabled ? resolvedUrl : undefined} target={!disabled ? '_blank' : undefined} rel="noopener noreferrer" onClick={!disabled && opensWithOdsSession(key) ? openWithFreshSession : undefined}><Icon size={16} /><span>{label}</span>{!healthy && <small>Offline</small>}</a>
           })}
         </details>}
       {files}
