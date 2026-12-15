@@ -33,5 +33,5 @@ export function portalResponseFailure(error) {
   if (isProviderRateLimit(error)) {
     return 'The model provider reached its rate limit. Wait before continuing, then check the saved work and resume from it.'
   }
-  return 'Portal could not complete the response.'
+  return 'Orvyn could not complete the response.'
 }

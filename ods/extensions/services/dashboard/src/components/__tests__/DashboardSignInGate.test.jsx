@@ -10,7 +10,7 @@ const response = (body, status = 200, headers = {}) => ({
   json: async () => body,
 })
 const signInRequired = () => response(
-  { detail: 'Sign in to the ODS dashboard to continue.' }, 401, { 'x-ods-sign-in': 'required' },
+  { detail: 'Sign in to Orvyn to continue.' }, 401, { 'x-ods-sign-in': 'required' },
 )
 const json = (body, status = 200) => response(body, status)
 

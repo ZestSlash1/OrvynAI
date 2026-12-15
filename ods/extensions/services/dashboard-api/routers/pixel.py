@@ -1646,7 +1646,7 @@ async def _produce_retained_result(store, identity, body, config, messages, *, o
                                         # owned here, never by an upstream SSE
                                         # producer that may already have run.
                                         if isinstance(event["error"], dict) and event["error"].get("type") == "pixel_dashboard_error":
-                                            line = _error_event("Portal could not complete the response.").rstrip(b"\n") + b"\n"
+                                            line = _error_event("Orvyn could not complete the response.").rstrip(b"\n") + b"\n"
                                         # A syntactically terminal SSE stream can still be
                                         # a failed attempt. Keep its sanitized error bytes
                                         # for replay, but never publish it as complete.
@@ -1732,7 +1732,7 @@ async def _produce_retained_result(store, identity, body, config, messages, *, o
                 text = ("Portal was stopped." if cancelled else
                         "This image turn exceeds the 16 MiB encoded limit. Reduce attachments or conversation text." if oversized_image else
                         "Portal did not accept this turn. Check the conversation's context status before continuing." if rejected else
-                        "Portal could not complete the response. Check saved work before continuing.")
+                        "Orvyn could not complete the response. Check saved work before continuing.")
                 if admission_rejected:
                     event = {"error": {"type": "pixel_dashboard_error", "code": admission_code}}
                     data = f"data: {json.dumps(event)}\n\ndata: [DONE]\n\n".encode()

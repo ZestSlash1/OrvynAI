@@ -4,7 +4,7 @@ import HelpLink from './HelpLink'
 import PortalStreamingText from './PortalStreamingText'
 import './portal-agent-experience.css'
 
-const GENERIC_FAILURE='Portal could not complete the response.'
+const GENERIC_FAILURE='Orvyn could not complete the response.'
 
 // A reply that failed without a known cause asks why the latest model call
 // failed. The relay reports only its HTTP status, and the dashboard turns that

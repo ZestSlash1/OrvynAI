@@ -239,7 +239,7 @@ function SignInScreen({ message, onSubmit, setup = false, onCancel = null }) {
       <div className="ods-signin-veil">
         <form className="ods-signin-card" onSubmit={submit} aria-labelledby="ods-signin-title">
           <ODSLogo />
-          <h1 id="ods-signin-title">{setup ? 'Choose your password' : 'Sign in to ODS'}</h1>
+          <h1 id="ods-signin-title">{setup ? 'Choose your password' : 'Sign in to Orvyn'}</h1>
           <p className="ods-signin-lede">{setup ? 'Choose a password to sign in on your devices.' : 'Welcome back. Enter your password to continue.'}</p>
           <div className="ods-signin-field">
             <input

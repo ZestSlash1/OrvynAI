@@ -981,7 +981,7 @@ export default function Pixel({ systemStatus = null }) {
                       task: recordedTask(recovered.task || source.messages.at(-1)?.task),
                     } : {
                       content: result.state === 'cancelled' ? stoppedContent(recovered.content)
-                        : recovered.content || (successful ? 'Completed without a text response.' : 'Portal could not complete the response. Check saved work before continuing.'),
+                        : recovered.content || (successful ? 'Completed without a text response.' : 'Orvyn could not complete the response. Check saved work before continuing.'),
                       status: result.state === 'cancelled' ? 'stopped' : successful ? 'done' : 'error',
                       ...recoveredTask,
                       ...(successful && recovered.questions ? {questions:recovered.questions} : {}),
@@ -2229,7 +2229,7 @@ export default function Pixel({ systemStatus = null }) {
         </div>
         <div className="min-w-0">
           <h1 className="text-base font-semibold leading-tight truncate max-w-[40vw]" title={displayName}>{displayName}</h1>
-          <p className="text-[11px] text-theme-text-muted">Your local ODS owner agent</p>
+          <p className="text-[11px] text-theme-text-muted">Your Orvyn agent</p>
         </div>
         <PortalAgentDock controller={teams} onOpen={openAgents}/>
         </div>
