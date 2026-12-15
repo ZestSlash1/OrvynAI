@@ -126,7 +126,7 @@ export default function PortalWorkspaceUpload({disabled, onInsert}) {
       </button>
 
       {open && (
-        <div role="menu" className="absolute bottom-full left-0 z-50 mb-2 w-72 rounded-xl border border-white/10 bg-[#141518] p-2 text-xs text-zinc-200 shadow-2xl">
+        <div role="menu" className="absolute bottom-full left-0 z-50 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-white/10 bg-[#141518] p-2 text-xs text-zinc-200 shadow-2xl">
           <div className="mb-1.5 flex items-center justify-between px-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
             <span>Workspace Projects</span>
             <a href="https://code.slatebase.dev" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 normal-case tracking-normal text-zinc-300 hover:text-white" title="Open full OpenCode IDE">

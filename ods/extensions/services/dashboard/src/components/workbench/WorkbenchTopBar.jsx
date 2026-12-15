@@ -22,7 +22,7 @@ const MODES = [
   { id: 'code', label: 'Focus Code', icon: Code2, key: 'Alt+3' },
 ]
 
-function useMenus({ navigate, workspace, editor, mode, setMode, onToggleSidebar }) {
+function useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggleSidebar }) {
   const tab = editor.activeTab
   const dirty = Boolean(tab && tab.saved != null && tab.content !== tab.saved)
   const go = path => () => navigate(path)
@@ -45,6 +45,7 @@ function useMenus({ navigate, workspace, editor, mode, setMode, onToggleSidebar 
     { id: 'view', label: 'View', items: [
       ...MODES.map(item => ({ label: item.label, hint: item.key, checked: mode === item.id, run: () => setMode(item.id) })),
       { separator: true },
+      { label: 'Projects Hub', run: openHub },
       { label: 'Toggle Explorer', run: () => runWorkbenchCommand('toggle-explorer') },
       { label: 'Toggle Navigation Sidebar', run: onToggleSidebar },
     ] },
@@ -127,8 +128,8 @@ const STATUS_COPY = { available: 'Connected', loading: 'Connecting', switching: 
 export default function WorkbenchTopBar({ onToggleSidebar }) {
   const navigate = useNavigate()
   const profile = useLocalProfile()
-  const { workspace, editor, mode, setMode, runtime } = useWorkbench()
-  const menus = useMenus({ navigate, workspace, editor, mode, setMode, onToggleSidebar })
+  const { workspace, editor, mode, setMode, openHub, runtime } = useWorkbench()
+  const menus = useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggleSidebar })
   const model = runtime.model ? String(runtime.model).split('/').pop() : ''
   const tone = runtime.status === 'available' ? 'ok' : ['loading', 'switching'].includes(runtime.status) ? 'busy' : 'down'
   return <header className="orvyn-topbar" aria-label="Orvyn workbench">

@@ -79,7 +79,8 @@
 .orvyn-chat-inner { min-width: 340px; }
 .orvyn-workbench[data-mode="chat"]:not([data-mobile]) .orvyn-pane-chat { flex-grow: 1; border-left-color: transparent; }
 .orvyn-workbench[data-mode="code"]:not([data-mobile]) .orvyn-pane-chat { flex-basis: 0; border-left-color: transparent; }
-.orvyn-chat-inner > .portal-chat { flex: 1; height: 100%; }
+.orvyn-chat-inner > .portal-chat { flex: 1 1 0; min-height: 0; height: auto; overflow: hidden; display: flex; flex-direction: column; }
+.orvyn-chat-inner > .portal-chat .pixel-chat { flex: 1 1 0; min-height: 0; height: 100% !important; }
 /* A side panel (Settings, Models…) narrows the workbench: the chat gives up width before the editor gets crushed. */
 .orvyn-workbench[data-mode="split"]:not([data-mobile]) .orvyn-pane-chat { flex-shrink: 1; min-width: 340px; }
 .orvyn-workbench[data-mode="split"]:not([data-mobile]) .orvyn-pane-editor[data-open] { min-width: 300px; }
@@ -92,16 +93,12 @@
 
 
 
-/* Mobile: one pane at a time */
-.orvyn-mobile-panes { position: absolute; z-index: 8; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(18,19,22,.92); backdrop-filter: blur(12px); }
-/* Every mobile pane is absolutely positioned, so the workbench has no content height: stretch it instead. */
-.orvyn-workbench[data-mobile] { padding-top: 44px; height: auto; align-self: stretch; }
-.orvyn-workbench[data-mobile] .orvyn-pane { position: absolute; inset: 44px 0 0 0; flex: none; border: 0; transition: opacity 260ms ease, transform 340ms var(--orvyn-ease), filter 260ms ease; }
-.orvyn-workbench[data-mobile] .orvyn-pane:not([data-open]) { transform: translateY(10px) scale(.99); }
+/* Mobile: single-row header + one pane at a time */
+.orvyn-mobile-panes { background: rgba(18,19,22,.92); backdrop-filter: blur(12px); }
+.orvyn-workbench[data-mobile] { flex-direction: column; height: 100%; align-self: stretch; }
+.orvyn-workbench[data-mobile] .orvyn-pane { flex: 1 1 0; min-height: 0; border: 0; }
+.orvyn-workbench[data-mobile] .orvyn-pane:not([data-open]) { display: none; }
 .orvyn-workbench[data-mobile] .orvyn-pane-inner { min-width: 0; }
-.orvyn-workbench[data-mobile="chat"] { padding-top: 0; }
-.orvyn-workbench[data-mobile="chat"] .orvyn-pane-chat { inset: 0; }
-.orvyn-workbench[data-mobile="chat"] .pixel-chat-header { padding-top: 52px; }
 
 /* ---------- Explorer ---------- */
 

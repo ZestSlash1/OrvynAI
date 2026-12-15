@@ -27,6 +27,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 COPY *.py ./
 COPY performance_evidence.json ./
 COPY routers/ routers/
+COPY services/ services/
 # A strict host umask can make copied source 0600/0700. Only the public code
 # copied into this image needs to be readable by the non-root runtime user.
 RUN chmod -R a+rX /app

@@ -1,3 +1,4 @@
+import { getMachineTree, listMachineProjects } from '../../lib/machinesApi'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ACTIVE_PROJECT_EVENT, AGENT_ACTIVITY_EVENT, PROJECTS_CHANGED_EVENT,
@@ -24,7 +25,9 @@ export async function workspaceApi(path, options = {}) {
 }
 
 // Projects, the active project's tree, and which files changed while open.
-export function useWorkspace() {
+export function useWorkspace(machineId = null) {
+  const machineIdRef = useRef(machineId)
+  machineIdRef.current = machineId
   const [projects, setProjects] = useState([])
   const [project, setProject] = useState(getActiveProject)
   const [tree, setTree] = useState(null)
@@ -39,10 +42,24 @@ export function useWorkspace() {
   projectRef.current = project
 
   const refreshProjects = useCallback(async () => {
-    const data = await workspaceApi('/api/pixel/workspace/uploads')
-    const list = (Array.isArray(data?.uploads) ? data.uploads : []).filter(item => item.kind === 'folder')
-    setProjects(list)
-    return list
+    const currentMachine = machineIdRef.current
+    if (currentMachine) {
+      const items = await listMachineProjects(currentMachine)
+      const list = items.map(item => (typeof item === 'string'
+        ? { name: item, id: item, kind: 'folder', files: 0, bytes: 0 }
+        : { ...item, name: item.name || item.id, id: item.id || item.name, kind: 'folder' }))
+      setProjects(list)
+      return list
+    }
+    try {
+      const data = await workspaceApi('/api/pixel/workspace/uploads')
+      const list = (Array.isArray(data?.uploads) ? data.uploads : []).filter(item => item.kind === 'folder')
+      setProjects(list)
+      return list
+    } catch {
+      setProjects([])
+      return []
+    }
   }, [])
 
   const refreshTree = useCallback(async ({ quiet = false } = {}) => {
@@ -50,7 +67,10 @@ export function useWorkspace() {
     if (!name) { setTree(null); setVersions(new Map()); return }
     if (!quiet) setLoading(true)
     try {
-      const data = await workspaceApi(`/api/pixel/workspace/tree?project=${encodeURIComponent(name)}`)
+      const currentMachine = machineIdRef.current
+      const data = currentMachine
+        ? await getMachineTree(currentMachine, name)
+        : await workspaceApi(`/api/pixel/workspace/tree?project=${encodeURIComponent(name)}`)
       if (projectRef.current !== name) return
       const next = versionMap(data.children)
       const previous = baseline.current.project === name ? baseline.current.versions : null
@@ -93,12 +113,16 @@ export function useWorkspace() {
   }, [refreshProjects, refreshTree])
 
   useEffect(() => {
+    refreshProjects().catch(error => setTreeError(error.message))
+  }, [machineId, refreshProjects])
+
+  useEffect(() => {
     setTree(null)
     setModified(new Map())
     ownSaves.current = new Map()
     publishProjectFiles(project, [])
     void refreshTree()
-  }, [project, refreshTree])
+  }, [machineId, project, refreshTree])
 
   // Follow Orvyn while it works; settle once more when its turn ends.
   const wasActive = useRef(agentActive)
@@ -130,7 +154,7 @@ export function useWorkspace() {
   }, [])
 
   return {
-    projects, project, tree, treeError, loading, versions, modified, agentActive,
+    machineId, projects, project, tree, treeError, loading, versions, modified, agentActive,
     refreshProjects, refreshTree, selectProject, markSaved, clearModified,
   }
 }

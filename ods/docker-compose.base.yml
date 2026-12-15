@@ -295,6 +295,9 @@ services:
       - ODS_DATA_DIR=/data
       - ODS_EXTENSIONS_LIBRARY_DIR=/data/extensions-library
       - ODS_MODE=${ODS_MODE:-local}
+      - ORVYN_HOMELAB_BRIDGE_URL=${ORVYN_HOMELAB_BRIDGE_URL:-https://strata.mettel.in/bridge}
+      - ORVYN_BRIDGE_TOKEN=${ORVYN_BRIDGE_TOKEN:-}
+      - ORVYN_VPS_WORKSPACE_ROOTS=${ORVYN_VPS_WORKSPACE_ROOTS:-/ods}
       # Service status reads this live from .env. An install owner other than
       # UID 1000 leaves the 0600 .env unreadable here, and the status must then
       # fall back to this copy instead of counting Open WebUI as a core service down.

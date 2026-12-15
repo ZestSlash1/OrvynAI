@@ -30,15 +30,43 @@ function currentConversation() {
   }
 }
 
+const VALID_CONVERSATION_STATUSES = new Set(['idle', 'running', 'unread'])
+
+export function normalizeConversation(chat) {
+  if (!chat || typeof chat !== 'object') return chat
+  const next = { ...chat }
+  if (typeof chat.machineId === 'string' && chat.machineId.trim()) {
+    next.machineId = chat.machineId.trim()
+  } else if ('machineId' in next) {
+    delete next.machineId
+  }
+  if (typeof chat.projectId === 'string' && chat.projectId.trim()) {
+    next.projectId = chat.projectId.trim()
+  } else if ('projectId' in next) {
+    delete next.projectId
+  }
+  if (VALID_CONVERSATION_STATUSES.has(chat.status)) {
+    next.status = chat.status
+  } else if ('status' in next) {
+    delete next.status
+  }
+  if (Number.isFinite(chat.updatedAt)) {
+    next.updatedAt = chat.updatedAt
+  }
+  return next
+}
+
 function loadConversations(preserveInvalid = false) {
   const stored = storedArray(LIBRARY_KEY)
-  let entries = preserveInvalid ? stored : stored.filter(valid)
+  let entries = preserveInvalid ? stored : stored.filter(valid).map(normalizeConversation)
   const current = currentConversation()
   if (valid(current) && (current.persistenceVersion === 2 || !entries.some(item => valid(item) && item.chatId === current.chatId))) {
     // The active record is committed first. Reconcile a library write that
     // failed afterward, including deletion of an emptied unsent draft.
     entries = entries.filter(item => !valid(item) || item.chatId !== current.chatId)
-    if (current.messages.length || current.draft?.trim() || current.draftImages?.length) entries.push(current)
+    if (current.messages.length || current.draft?.trim() || current.draftImages?.length) {
+      entries.push(preserveInvalid ? current : normalizeConversation(current))
+    }
   }
   const deleted = deletedIds()
   return entries.filter(item => !valid(item) || !deleted.includes(item.chatId))
@@ -76,7 +104,8 @@ const terminalOutcome = message => JSON.stringify({status:message?.status,
   content:message?.content || (message?.status === 'done' ? 'Completed without a text response.' : '')})
 
 const EMPTY_DRAFT_KEYS = new Set(['schema', 'chatId', 'messages', 'draft', 'requestId', 'inFlight',
-  'interrupted', 'contextStart', 'compactionRequestId', 'preview', 'workspaceOpen', 'updatedAt', 'persistenceVersion', 'persistenceRevision', 'draftImages'])
+  'interrupted', 'contextStart', 'compactionRequestId', 'preview', 'workspaceOpen', 'updatedAt', 'persistenceVersion', 'persistenceRevision', 'draftImages',
+  'machineId', 'projectId', 'status'])
 function omittedEmptyBaseline(chat) {
   // The library omits an empty draft. Moving the shared active pointer does
   // not edit that draft, but pending operations and unknown metadata stay strict.
@@ -380,4 +409,88 @@ if (typeof window !== 'undefined' && !convSyncListenersAttached) {
   if (window.__odsAuthReady) {
     setTimeout(() => { void syncConversationsFromServer() }, 100)
   }
+}
+
+export function writeConversations(conversations) {
+  const entries = (Array.isArray(conversations) ? conversations : [])
+    .filter(valid)
+    .map(normalizeConversation)
+    .sort((a, b) => (Number.isFinite(b?.updatedAt) ? b.updatedAt : 0) - (Number.isFinite(a?.updatedAt) ? a.updatedAt : 0))
+  localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries))
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LIBRARY_EVENT))
+  return entries
+}
+
+export function upsertConversation(chat) {
+  const normalized = normalizeConversation(chat)
+  if (!valid(normalized)) throw new Error('Invalid conversation')
+  const entries = loadConversations(true)
+  const existing = entries.find(item => valid(item) && item.chatId === normalized.chatId)
+  const merged = normalizeConversation({
+    ...existing,
+    ...normalized,
+    updatedAt: Number.isFinite(normalized.updatedAt) ? normalized.updatedAt : Date.now(),
+  })
+  const remaining = entries.filter(item => !valid(item) || item.chatId !== merged.chatId)
+  const next = [merged, ...remaining]
+  localStorage.setItem(LIBRARY_KEY, JSON.stringify(next))
+  const current = currentConversation()
+  if (valid(current) && current.chatId === merged.chatId) {
+    localStorage.setItem(CHAT_KEY, JSON.stringify(merged))
+  }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LIBRARY_EVENT))
+  return merged
+}
+
+export function markConversationStatus(chatId, status) {
+  if (typeof chatId !== 'string' || !VALID_CONVERSATION_STATUSES.has(status)) return null
+  const entries = loadConversations(true)
+  const index = entries.findIndex(item => valid(item) && item.chatId === chatId)
+  let updated = null
+  if (index >= 0) {
+    updated = normalizeConversation({ ...entries[index], status })
+    entries[index] = updated
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries))
+  }
+  const current = currentConversation()
+  if (valid(current) && current.chatId === chatId) {
+    updated = normalizeConversation({ ...current, status })
+    localStorage.setItem(CHAT_KEY, JSON.stringify(updated))
+  }
+  if (updated && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(LIBRARY_EVENT))
+  }
+  return updated
+}
+
+export function groupConversationsByProject(conversations, machineId = null) {
+  const grouped = {}
+  const list = Array.isArray(conversations) ? conversations : []
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue
+    if (machineId != null && item.machineId !== machineId) continue
+    const key = (typeof item.projectId === 'string' && item.projectId.trim()) ? item.projectId.trim() : '__unassigned__'
+    if (!grouped[key]) grouped[key] = []
+    grouped[key].push(item)
+  }
+  for (const key of Object.keys(grouped)) {
+    grouped[key].sort((a, b) => (Number.isFinite(b?.updatedAt) ? b.updatedAt : 0) - (Number.isFinite(a?.updatedAt) ? a.updatedAt : 0))
+  }
+  return grouped
+}
+
+export function formatRelativeAge(ts) {
+  if (!Number.isFinite(ts) || ts <= 0) return ''
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000))
+  if (diffSec < 60) return 'just now'
+  const diffMin = Math.floor(diffSec / 60)
+  if (diffMin < 60) return `${diffMin}m`
+  const diffHr = Math.floor(diffMin / 60)
+  if (diffHr < 24) return `${diffHr}h`
+  const diffDay = Math.floor(diffHr / 24)
+  if (diffDay < 30) return `${diffDay}d`
+  const diffMo = Math.floor(diffDay / 30)
+  if (diffMo < 12) return `${diffMo}mo`
+  const diffYr = Math.floor(diffDay / 365)
+  return `${diffYr}y`
 }

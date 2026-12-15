@@ -14,6 +14,7 @@ export const AGENT_ACTIVITY_EVENT = 'orvyn:agent-activity'
 export const WORKBENCH_RUNTIME_EVENT = 'orvyn:runtime'
 export const WORKBENCH_COMMAND_EVENT = 'orvyn:workbench-command'
 export const WORKBENCH_FILES_EVENT = 'orvyn:workbench-files'
+export const CONVERSATION_CONTEXT_EVENT = 'orvyn:conversation-context'
 
 export const WORKBENCH_MODES = ['split', 'chat', 'code']
 
@@ -64,6 +65,16 @@ export function publishProjectFiles(project, files) {
   emit(WORKBENCH_FILES_EVENT, projectFiles)
 }
 export function currentProjectFiles() { return projectFiles }
+
+let conversationContext = { machineId: null, projectId: null }
+export function publishConversationContext(next) {
+  conversationContext = {
+    machineId: next?.machineId || null,
+    projectId: next?.projectId || null,
+  }
+  emit(CONVERSATION_CONTEXT_EVENT, conversationContext)
+}
+export function currentConversationContext() { return conversationContext }
 
 export function askComposer(text) { emit(WORKBENCH_COMPOSER_INSERT, { text }) }
 export function runWorkbenchCommand(command, payload = null) { emit(WORKBENCH_COMMAND_EVENT, { command, payload }) }

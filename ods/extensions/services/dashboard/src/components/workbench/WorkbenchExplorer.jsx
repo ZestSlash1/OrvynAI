@@ -8,6 +8,7 @@ import { useWorkbench } from './WorkbenchContext'
 import FileIcon from './FileIcon'
 import { askComposer, announceProjectsChanged, flattenTree, formatBytes, parentFolders, runWorkbenchCommand, WORKBENCH_COMMAND_EVENT } from '../../lib/orvynWorkbench'
 import { UploadSkippedError, uploadWorkspaceFiles } from '../../lib/workspaceUploader'
+import { searchMachineFiles } from '../../lib/machinesApi'
 import { workspaceApi } from './useWorkspace'
 
 export const OPENCODE_IDE_URL = 'https://code.slatebase.dev'
@@ -150,7 +151,7 @@ function ProjectSwitcher({ workspace, includeDeps, onIncludeDeps, onUploadFolder
   </div>
 }
 
-function SearchPanel({ project, files, onOpen }) {
+function SearchPanel({ machineId, project, files, onOpen }) {
   const [query, setQuery] = useState('')
   const [result, setResult] = useState(null)
   const [state, setState] = useState('idle')
@@ -163,7 +164,9 @@ function SearchPanel({ project, files, onOpen }) {
     const timer = setTimeout(async () => {
       setState('loading')
       try {
-        const data = await workspaceApi(`/api/pixel/workspace/search?project=${encodeURIComponent(project)}&q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        const data = machineId
+          ? await searchMachineFiles(machineId, project, q, { signal: controller.signal })
+          : await workspaceApi(`/api/pixel/workspace/search?project=${encodeURIComponent(project)}&q=${encodeURIComponent(q)}`, { signal: controller.signal })
         setResult(data)
         setState('done')
       } catch (error) {
@@ -171,7 +174,7 @@ function SearchPanel({ project, files, onOpen }) {
       }
     }, 280)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [query, project])
+  }, [query, project, machineId])
   const q = query.trim().toLowerCase()
   const nameMatches = q.length >= 1 ? files.filter(path => path.toLowerCase().includes(q)).slice(0, 12) : []
   const grouped = useMemo(() => {
@@ -347,7 +350,7 @@ export default function WorkbenchExplorer() {
       </AnimatePresence>
       <div ref={scrollRef} className="orvyn-explorer-scroll">
         {panel !== 'explorer' && <button type="button" className="orvyn-panel-back" onClick={() => setPanel('explorer')}><ArrowLeft size={13} />Back to files</button>}
-        {panel === 'search' && <SearchPanel project={project} files={files} onOpen={editor.open} />}
+        {panel === 'search' && <SearchPanel machineId={workspace.machineId} project={project} files={files} onOpen={editor.open} />}
         {panel === 'changes' && <ChangesPanel project={project} modified={modified} onOpen={editor.open} />}
         {panel === 'explorer' && <>
           {!project && <p className="orvyn-panel-note">Pick a project above, or add a folder or .zip from the “…” menu.</p>}

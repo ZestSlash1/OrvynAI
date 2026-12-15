@@ -94,6 +94,7 @@ from routers import (
     pixel_sharing,
     pixel_model_failure,
     opencode_app,
+    workspaces,
 )
 from settings import (
     _ENV_ASSIGNMENT_RE, _ENV_COMMENTED_ASSIGNMENT_RE, _SETTINGS_APPLY_ALLOWED_SERVICES, _parse_env_text,
@@ -1310,6 +1311,7 @@ app.include_router(pixel_advice_runtime.router)
 app.include_router(pixel_sharing.router)
 app.include_router(pixel_model_failure.router)
 app.include_router(opencode_app.router)
+app.include_router(workspaces.router)
 
 
 # ================================================================

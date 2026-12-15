@@ -191,6 +191,8 @@ class ChatStreamRequest(BaseModel):
     messages: list[_Message] = Field(min_length=1, max_length=50)
     history_snapshot: HistorySnapshot | None = None
     image_route: ImageRoute | None = None
+    machine_id: str | None = Field(default=None, max_length=64)
+    project_id: str | None = Field(default=None, max_length=256)
 
     @field_validator("chat_id")
     @classmethod
@@ -1573,7 +1575,7 @@ async def _produce_retained_result(store, identity, body, config, messages, *, o
         async with async_timeout(_CHAT_STREAM_TIMEOUT_SECONDS):
             async with httpx.AsyncClient(timeout=timeout, trust_env=False, follow_redirects=False) as client:
                 async with client.stream("POST", f"{edge_url}/v1/chat/completions",
-                        **_edge_request_arguments(_edge_chat_body(body, messages, extension_context=extension_context),
+                        **_edge_request_arguments(_edge_chat_body(body, messages, extension_context=extension_context, workspace_context=_build_workspace_context(body.machine_id, body.project_id)),
                                                   image_turn=bool(body.messages[-1].images)),
                         headers=_edge_headers(key, accept="text/event-stream", image_turn=bool(body.messages[-1].images))) as upstream:
                     rejected = 400 <= upstream.status_code < 500
@@ -1804,13 +1806,48 @@ def _edge_request_arguments(payload, *, image_turn):
     return {"content": encoded()}
 
 
-def _edge_chat_body(body, messages, *, extension_context=None):
+def _build_workspace_context(machine_id: str | None, project_id: str | None) -> dict[str, str] | None:
+    if not machine_id or not project_id:
+        return None
+    try:
+        from services.workspace_providers import get_provider
+        provider = get_provider(machine_id)
+    except Exception:
+        provider = None
+    if provider is None:
+        return {
+            "role": "system",
+            "content": (
+                f"[ACTIVE WORKSPACE]\n"
+                f"Machine: {machine_id} (unknown or unavailable)\n"
+                f"Project: {project_id}"
+            ),
+        }
+    machine_label = getattr(provider, "label", machine_id)
+    lines = [
+        "[ACTIVE WORKSPACE]",
+        f"Machine: {machine_label} ({machine_id})",
+        f"Project: {project_id}",
+        (
+            f"Workspace API: /api/pixel/machines/{machine_id}/tree, "
+            f"/api/pixel/machines/{machine_id}/file, "
+            f"/api/pixel/machines/{machine_id}/search, "
+            f"/api/pixel/machines/{machine_id}/exec (pass project={project_id!r})"
+        ),
+    ]
+    if machine_id == "uploads":
+        lines.append(f"Uploads Path: uploads/{project_id} (legacy /api/pixel/workspace/* endpoints also supported)")
+    return {"role": "system", "content": "\n".join(lines)}
+
+
+def _edge_chat_body(body, messages, *, extension_context=None, workspace_context=None):
     from extension_requests import model_request_context
     latest = body.messages[-1] if body.messages else None
     context = extension_context or (model_request_context(latest.content, body.chat_id, body.request_id) if latest and latest.role == 'user' else None)
-    if context:
+    extra_contexts = [item for item in (workspace_context, context) if item]
+    if extra_contexts:
         position = next((index for index, item in enumerate(messages) if item['role'] != 'system'), len(messages))
-        messages = [*messages[:position], context, *messages[position:]]
+        messages = [*messages[:position], *extra_contexts, *messages[position:]]
     result = {"model": _MODEL, "stream": True, "user": body.chat_id, "messages": messages}
     if body.history_snapshot is not None:
         result["history_snapshot"] = body.history_snapshot.model_dump()
@@ -1880,7 +1917,7 @@ async def pixel_chat_stream(request: Request, body: ChatStreamRequest, owner: st
         _state, detail = readiness_issue
         raise HTTPException(status_code=409, detail=detail)
     edge_url, key = config
-    edge_body = _edge_chat_body(body, await messages_with_identity(body.messages))
+    edge_body = _edge_chat_body(body, await messages_with_identity(body.messages), workspace_context=_build_workspace_context(body.machine_id, body.project_id))
 
     # Pixel Edge is capped at 33 minutes; retain one bounded minute of outer
     # headroom so this bridge never aborts a valid CPU-only first turn first.

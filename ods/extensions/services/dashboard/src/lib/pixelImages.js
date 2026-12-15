@@ -2,6 +2,9 @@
 import {sha256} from './pixelArtifacts'
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+export const NORMALIZE_MAX_BYTES = 7 * 1024 * 1024
+export const NORMALIZE_MAX_DIMENSION = 4096
+export const NORMALIZE_JPEG_QUALITY = 0.88
 export const MAX_IMAGES = 4
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const sha = value => typeof value === 'string' && value.length === 64 && /^[a-f0-9]{64}$/.test(value)
@@ -52,11 +55,74 @@ function fileBytes(file, signal) {
     reader.readAsArrayBuffer(file)
   })
 }
+async function loadImageSource(file) {
+  if (typeof globalThis.createImageBitmap === 'function') {
+    const bitmap = await globalThis.createImageBitmap(file)
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+      cleanup: () => bitmap.close?.(),
+    }
+  }
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('Image decode failed'))
+      el.src = url
+    })
+    return {
+      width: img.naturalWidth || img.width,
+      height: img.naturalHeight || img.height,
+      draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      cleanup: () => URL.revokeObjectURL(url),
+    }
+  } catch (error) {
+    URL.revokeObjectURL(url)
+    throw error
+  }
+}
+
+export async function normalizePortalImage(file) {
+  if (!file || !IMAGE_TYPES.includes(file.type) || !file.size || typeof document === 'undefined') return file
+  const probeCanvas = document.createElement('canvas')
+  if (!probeCanvas?.getContext?.('2d')) return file
+  try {
+    const source = await loadImageSource(file)
+    try {
+      const maxSide = Math.max(source.width, source.height)
+      if (!maxSide || (file.size <= NORMALIZE_MAX_BYTES && maxSide <= NORMALIZE_MAX_DIMENSION)) return file
+      const scale = maxSide > NORMALIZE_MAX_DIMENSION ? NORMALIZE_MAX_DIMENSION / maxSide : 1
+      const targetWidth = Math.max(1, Math.round(source.width * scale))
+      const targetHeight = Math.max(1, Math.round(source.height * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return file
+      source.draw(ctx, targetWidth, targetHeight)
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', NORMALIZE_JPEG_QUALITY))
+      if (!blob || !blob.size) return file
+      const baseName = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image'
+      return new File([blob], `${baseName}.jpg`, {type: 'image/jpeg', lastModified: file.lastModified || Date.now()})
+    } finally {
+      source.cleanup()
+    }
+  } catch {
+    return file
+  }
+}
+
 export async function uploadPortalImage(chatId, file, signal) {
-  if (!chat(chatId) || !IMAGE_TYPES.includes(file.type) || !file.size || file.size > MAX_IMAGE_BYTES) throw new Error('Choose a nonempty PNG, JPEG or WebP image, up to 8 MiB.')
-  const digest = await sha256(await fileBytes(file,signal))
+  if (!chat(chatId) || !file || !IMAGE_TYPES.includes(file.type) || !file.size) throw new Error('Choose a nonempty PNG, JPEG or WebP image, up to 8 MiB.')
+  const normalized = await normalizePortalImage(file)
   if (signal?.aborted) throw new DOMException('Aborted','AbortError')
-  const response = await fetch(`/api/pixel/images/${encodeURIComponent(chatId)}`, {method:'POST', headers:{'Content-Type':file.type}, body:file, signal})
+  if (!normalized.size || normalized.size > MAX_IMAGE_BYTES) throw new Error('Choose a nonempty PNG, JPEG or WebP image, up to 8 MiB.')
+  const digest = await sha256(await fileBytes(normalized,signal))
+  if (signal?.aborted) throw new DOMException('Aborted','AbortError')
+  const response = await fetch(`/api/pixel/images/${encodeURIComponent(chatId)}`, {method:'POST', headers:{'Content-Type':normalized.type}, body:normalized, signal})
   let body
   try {body = await response.json()} catch {
     const message = response.status === 413 ? 'Image exceeds the upload limit.'
@@ -67,7 +133,7 @@ export async function uploadPortalImage(chatId, file, signal) {
   }
   if (!response.ok) throw new Error(typeof body?.detail === 'string' && body.detail.length < 240 ? body.detail : 'The image could not be uploaded. Your draft is unchanged.')
   const receipt = imageReceipt(body)
-  if (receipt.sha256 !== digest || receipt.bytes !== file.size || receipt.media_type !== file.type) throw new Error('The uploaded image differs from your selected file. Your draft is unchanged.')
+  if (receipt.sha256 !== digest || receipt.bytes !== normalized.size || receipt.media_type !== normalized.type) throw new Error('The uploaded image differs from your selected file. Your draft is unchanged.')
   return receipt
 }
 export const imageRouteIdentity = model => {

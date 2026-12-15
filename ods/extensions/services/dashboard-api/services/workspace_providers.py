@@ -1,0 +1,537 @@
+"""Workspace providers for local filesystems and remote bridge machines."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import os
+import time
+from typing import Any, Sequence
+
+import httpx
+
+SKIP_DIRS = frozenset({
+    ".git",
+    "node_modules",
+    ".venv",
+    "__pycache__",
+    ".next",
+    "dist",
+    "build",
+})
+
+SENSITIVE_TOP_LEVEL_DOTDIRS = frozenset({
+    ".ssh",
+    ".aws",
+    ".gnupg",
+    ".kube",
+    ".cache",
+    ".local",
+    ".config",
+})
+
+_MAX_SEARCH_FILE_BYTES = 2 * 1024 * 1024
+_HEALTH_CACHE_TTL_SEC = 15.0
+_health_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+class MachineOfflineError(Exception):
+    """Raised when a remote machine bridge is unreachable or returns 502/504."""
+
+    def __init__(self, machine_id: str, detail: str = "Machine is offline") -> None:
+        self.machine_id = machine_id
+        self.detail = detail
+        super().__init__(detail)
+
+
+class WorkspaceError(Exception):
+    """Domain error with an HTTP status code and detail message."""
+
+    def __init__(self, status_code: int, detail: str) -> None:
+        self.status_code = status_code
+        self.detail = detail
+        super().__init__(detail)
+
+
+def _sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+class LocalFsProvider:
+    """Workspace provider backed by one or more local filesystem root directories."""
+
+    kind = "local"
+
+    def __init__(
+        self,
+        machine_id: str,
+        label: str,
+        roots: str | Sequence[str],
+        allow_create: bool = True,
+    ) -> None:
+        self.machine_id = machine_id
+        self.label = label
+        if isinstance(roots, str):
+            raw_roots = [r.strip() for r in roots.split(",") if r.strip()]
+        else:
+            raw_roots = [str(r).strip() for r in roots if str(r).strip()]
+        self.roots = [os.path.realpath(r) for r in raw_roots]
+        self.allow_create = allow_create
+
+    def _is_within(self, root: str, target: str) -> bool:
+        try:
+            return os.path.commonpath([root, target]) == root
+        except ValueError:
+            return False
+
+    def _resolve_project(self, project: str) -> str:
+        if not project or project in (".", ".."):
+            raise WorkspaceError(403, "Invalid project name.")
+        if os.path.isabs(project):
+            real_proj = os.path.realpath(project)
+            for root in self.roots:
+                if self._is_within(root, real_proj) and real_proj != root:
+                    rel = os.path.relpath(real_proj, root)
+                    top = rel.split(os.sep)[0]
+                    if top in SENSITIVE_TOP_LEVEL_DOTDIRS or top in SKIP_DIRS:
+                        raise WorkspaceError(403, "Access to restricted directory denied.")
+                    if os.path.isdir(real_proj):
+                        return real_proj
+            raise WorkspaceError(403, "Project path outside allowed roots.")
+
+        if "/" in project or "\\" in project:
+            for root in self.roots:
+                candidate = os.path.realpath(os.path.join(root, project))
+                if not self._is_within(root, candidate):
+                    raise WorkspaceError(403, "Path traversal denied.")
+            raise WorkspaceError(400, "Project must be a directory name.")
+
+        if project in SENSITIVE_TOP_LEVEL_DOTDIRS or project in SKIP_DIRS:
+            raise WorkspaceError(403, "Access to restricted directory denied.")
+
+        for root in self.roots:
+            candidate = os.path.realpath(os.path.join(root, project))
+            if not self._is_within(root, candidate):
+                raise WorkspaceError(403, "Path traversal denied.")
+            if os.path.isdir(candidate):
+                return candidate
+
+        raise WorkspaceError(404, f"Project '{project}' not found.")
+
+    def _resolve_path(self, project_dir: str, rel_path: str) -> str:
+        if not rel_path:
+            raise WorkspaceError(400, "File path is required.")
+        if os.path.isabs(rel_path):
+            real_target = os.path.realpath(rel_path)
+        else:
+            real_target = os.path.realpath(os.path.join(project_dir, rel_path))
+        if not self._is_within(project_dir, real_target) or real_target == project_dir:
+            raise WorkspaceError(403, "Path traversal denied.")
+        return real_target
+
+    async def health(self) -> dict[str, Any]:
+        return {
+            "machine_id": self.machine_id,
+            "label": self.label,
+            "kind": self.kind,
+            "online": True,
+        }
+
+    async def list_projects(self) -> list[dict[str, Any]]:
+        projects: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for root in self.roots:
+            if not os.path.isdir(root):
+                continue
+            try:
+                entries = sorted(os.scandir(root), key=lambda e: e.name.lower())
+            except OSError:
+                continue
+            for entry in entries:
+                if entry.name in SKIP_DIRS or entry.name in SENSITIVE_TOP_LEVEL_DOTDIRS:
+                    continue
+                if not entry.is_dir(follow_symlinks=False):
+                    continue
+                real_path = os.path.realpath(entry.path)
+                if not self._is_within(root, real_path) or real_path in seen:
+                    continue
+                seen.add(real_path)
+                projects.append({
+                    "name": entry.name,
+                    "path": real_path,
+                    "root": root,
+                    "is_git": os.path.isdir(os.path.join(real_path, ".git")),
+                })
+        return projects
+
+    async def create_project(self, name: str, git_url: str | None = None) -> dict[str, Any]:
+        if not self.allow_create:
+            raise WorkspaceError(403, "Project creation is disabled on this machine.")
+        if not name or name in (".", "..") or "/" in name or "\\" in name:
+            raise WorkspaceError(400, "Invalid project name.")
+        if name in SKIP_DIRS or name in SENSITIVE_TOP_LEVEL_DOTDIRS:
+            raise WorkspaceError(403, "Restricted project name.")
+        if not self.roots:
+            raise WorkspaceError(500, "No workspace roots configured.")
+
+        root = self.roots[0]
+        os.makedirs(root, exist_ok=True)
+        target = os.path.realpath(os.path.join(root, name))
+        if not self._is_within(root, target) or target == root:
+            raise WorkspaceError(403, "Path traversal denied.")
+        if os.path.exists(target):
+            raise WorkspaceError(409, f"Project '{name}' already exists.")
+
+        if git_url:
+            proc = await asyncio.create_subprocess_exec(
+                "git", "clone", "--", git_url, target,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            _, stderr = await proc.communicate()
+            if proc.returncode != 0:
+                msg = stderr.decode("utf-8", errors="replace").strip() or "git clone failed"
+                raise WorkspaceError(400, msg)
+        else:
+            os.makedirs(target, exist_ok=False)
+
+        return {
+            "name": name,
+            "path": target,
+            "root": root,
+            "is_git": os.path.isdir(os.path.join(target, ".git")),
+        }
+
+    async def get_tree(self, project: str, max_depth: int = 4) -> dict[str, Any]:
+        project_dir = self._resolve_project(project)
+        entries: list[dict[str, Any]] = []
+
+        def _walk(current: str, depth: int) -> None:
+            if depth > max_depth:
+                return
+            try:
+                items = sorted(
+                    os.scandir(current),
+                    key=lambda e: (not e.is_dir(follow_symlinks=False), e.name.lower()),
+                )
+            except OSError:
+                return
+            for item in items:
+                if item.name in SKIP_DIRS:
+                    continue
+                real_item = os.path.realpath(item.path)
+                if not self._is_within(project_dir, real_item):
+                    continue
+                rel = os.path.relpath(real_item, project_dir).replace(os.sep, "/")
+                is_dir = item.is_dir(follow_symlinks=False)
+                entry: dict[str, Any] = {
+                    "name": item.name,
+                    "path": rel,
+                    "type": "dir" if is_dir else "file",
+                    "depth": depth,
+                }
+                if not is_dir:
+                    try:
+                        entry["size"] = item.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        entry["size"] = 0
+                entries.append(entry)
+                if is_dir and depth < max_depth:
+                    _walk(real_item, depth + 1)
+
+        _walk(project_dir, 1)
+        return {"project": project, "entries": entries}
+
+    async def read_file(self, project: str, path: str) -> dict[str, Any]:
+        project_dir = self._resolve_project(project)
+        file_path = self._resolve_path(project_dir, path)
+        if not os.path.isfile(file_path):
+            raise WorkspaceError(404, f"File not found: {path}")
+        with open(file_path, "rb") as f:
+            raw = f.read()
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise WorkspaceError(415, "Binary file cannot be read as UTF-8 text.") from exc
+        return {
+            "path": path,
+            "content": content,
+            "version": _sha256_hex(raw),
+            "size": len(raw),
+        }
+
+    async def write_file(
+        self,
+        project: str,
+        path: str,
+        content: str,
+        base_version: str | None = None,
+    ) -> dict[str, Any]:
+        project_dir = self._resolve_project(project)
+        file_path = self._resolve_path(project_dir, path)
+
+        if base_version is not None:
+            if os.path.isfile(file_path):
+                with open(file_path, "rb") as f:
+                    current_version = _sha256_hex(f.read())
+                if current_version != base_version:
+                    raise WorkspaceError(409, "File modified since last read (version conflict).")
+            elif base_version != "":
+                raise WorkspaceError(409, "File does not exist (version conflict).")
+
+        parent = os.path.dirname(file_path)
+        os.makedirs(parent, exist_ok=True)
+        if not self._is_within(project_dir, os.path.realpath(parent)):
+            raise WorkspaceError(403, "Path traversal denied.")
+
+        data = content.encode("utf-8")
+        with open(file_path, "wb") as f:
+            f.write(data)
+
+        return {
+            "path": path,
+            "version": _sha256_hex(data),
+            "size": len(data),
+        }
+
+    async def search(self, project: str, q: str, max_results: int = 50) -> dict[str, Any]:
+        if not q:
+            raise WorkspaceError(400, "Search query 'q' is required.")
+        project_dir = self._resolve_project(project)
+        q_lower = q.lower()
+        matches: list[dict[str, Any]] = []
+        truncated = False
+
+        for dirpath, dirnames, filenames in os.walk(project_dir):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            for fname in sorted(filenames):
+                full = os.path.realpath(os.path.join(dirpath, fname))
+                if not self._is_within(project_dir, full):
+                    continue
+                try:
+                    if os.path.getsize(full) > _MAX_SEARCH_FILE_BYTES:
+                        continue
+                    with open(full, "rb") as f:
+                        raw = f.read()
+                    if b"\x00" in raw[:1024]:
+                        continue
+                    text = raw.decode("utf-8", errors="replace")
+                except OSError:
+                    continue
+                rel = os.path.relpath(full, project_dir).replace(os.sep, "/")
+                for idx, line in enumerate(text.splitlines(), start=1):
+                    if q_lower in line.lower():
+                        matches.append({
+                            "path": rel,
+                            "line": idx,
+                            "text": line[:300],
+                        })
+                        if len(matches) >= max_results:
+                            truncated = True
+                            return {
+                                "project": project,
+                                "query": q,
+                                "matches": matches,
+                                "truncated": truncated,
+                            }
+
+        return {
+            "project": project,
+            "query": q,
+            "matches": matches,
+            "truncated": truncated,
+        }
+
+    async def exec_command(
+        self,
+        project: str,
+        command: str,
+        timeout_sec: int = 60,
+    ) -> dict[str, Any]:
+        if not command or not command.strip():
+            raise WorkspaceError(400, "Command is required.")
+        project_dir = self._resolve_project(project)
+        proc = await asyncio.create_subprocess_shell(
+            command,
+            cwd=project_dir,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout_sec)
+        except asyncio.TimeoutError as exc:
+            proc.kill()
+            await proc.wait()
+            raise WorkspaceError(408, f"Command timed out after {timeout_sec}s.") from exc
+
+        return {
+            "exit_code": proc.returncode,
+            "stdout": stdout.decode("utf-8", errors="replace"),
+            "stderr": stderr.decode("utf-8", errors="replace"),
+        }
+
+
+class RemoteBridgeProvider:
+    """Workspace provider forwarding operations to a remote bridge HTTP service."""
+
+    kind = "remote"
+
+    def __init__(self, machine_id: str, label: str, base_url: str, token: str) -> None:
+        self.machine_id = machine_id
+        self.label = label
+        self.base_url = base_url.rstrip("/")
+        self.token = token
+
+    def _headers(self) -> dict[str, str]:
+        if self.token:
+            return {"Authorization": f"Bearer {self.token}"}
+        return {}
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json_body: dict[str, Any] | None = None,
+        timeout: float = 15.0,
+    ) -> Any:
+        url = f"{self.base_url}{path}"
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.request(
+                    method,
+                    url,
+                    params=params,
+                    json=json_body,
+                    headers=self._headers(),
+                )
+        except httpx.RequestError as exc:
+            raise MachineOfflineError(self.machine_id, f"Bridge unreachable: {exc}") from exc
+
+        if resp.status_code in (502, 504):
+            raise MachineOfflineError(self.machine_id, f"Bridge returned {resp.status_code}")
+
+        if resp.status_code >= 400:
+            detail = resp.text
+            try:
+                payload = resp.json()
+                if isinstance(payload, dict) and "detail" in payload:
+                    detail = str(payload["detail"])
+            except Exception:
+                pass
+            raise WorkspaceError(resp.status_code, detail)
+
+        return resp.json()
+
+    async def health(self) -> dict[str, Any]:
+        data = await self._request("GET", "/health", timeout=15.0)
+        return {
+            "machine_id": self.machine_id,
+            "label": self.label,
+            "kind": self.kind,
+            "online": True,
+            **(data if isinstance(data, dict) else {}),
+        }
+
+    async def list_projects(self) -> list[dict[str, Any]]:
+        data = await self._request("GET", "/projects")
+        if isinstance(data, dict) and "projects" in data:
+            return list(data["projects"])
+        return list(data) if isinstance(data, list) else []
+
+    async def create_project(self, name: str, git_url: str | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {"name": name}
+        if git_url is not None:
+            body["git_url"] = git_url
+        return await self._request("POST", "/projects", json_body=body)
+
+    async def get_tree(self, project: str, max_depth: int = 4) -> dict[str, Any]:
+        return await self._request("GET", "/tree", params={"project": project, "max_depth": max_depth})
+
+    async def read_file(self, project: str, path: str) -> dict[str, Any]:
+        return await self._request("GET", "/file", params={"project": project, "path": path})
+
+    async def write_file(
+        self,
+        project: str,
+        path: str,
+        content: str,
+        base_version: str | None = None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {"project": project, "path": path, "content": content}
+        if base_version is not None:
+            body["base_version"] = base_version
+        return await self._request("PUT", "/file", json_body=body)
+
+    async def search(self, project: str, q: str, max_results: int = 50) -> dict[str, Any]:
+        return await self._request(
+            "GET",
+            "/search",
+            params={"project": project, "q": q, "max_results": max_results},
+        )
+
+    async def exec_command(
+        self,
+        project: str,
+        command: str,
+        timeout_sec: int = 60,
+    ) -> dict[str, Any]:
+        return await self._request(
+            "POST",
+            "/exec",
+            json_body={"project": project, "command": command, "timeout_sec": timeout_sec},
+            timeout=125.0,
+        )
+
+
+def get_providers() -> dict[str, LocalFsProvider | RemoteBridgeProvider]:
+    """Build the configured workspace provider map."""
+    homelab_url = os.environ.get("ORVYN_HOMELAB_BRIDGE_URL", "https://strata.mettel.in/bridge")
+    homelab_token = os.environ.get("ORVYN_BRIDGE_TOKEN", "")
+    vps_roots = os.environ.get("ORVYN_VPS_WORKSPACE_ROOTS", "/home/ubuntu")
+    uploads_dir = os.environ.get("ODS_PIXEL_UPLOADS_DIR", "/workspace-pixel-uploads")
+
+    return {
+        "homelab-2": RemoteBridgeProvider("homelab-2", "HOMELAB 2", homelab_url, homelab_token),
+        "zebi-sg-01": LocalFsProvider("zebi-sg-01", "zebi-sg-01", vps_roots),
+        "uploads": LocalFsProvider("uploads", "Orvyn Uploads", uploads_dir),
+    }
+
+
+def get_provider(machine_id: str) -> LocalFsProvider | RemoteBridgeProvider | None:
+    """Return the configured workspace provider for machine_id, or None if unknown."""
+    return get_providers().get(machine_id)
+
+
+async def list_machines_status() -> list[dict[str, Any]]:
+    """Return status for all configured machines, using a 15s TTL cache for health pings."""
+    providers = get_providers()
+    now = time.monotonic()
+
+    async def _check(provider: LocalFsProvider | RemoteBridgeProvider) -> dict[str, Any]:
+        cached = _health_cache.get(provider.machine_id)
+        if cached and (now - cached[0]) < _HEALTH_CACHE_TTL_SEC:
+            return cached[1]
+        try:
+            status = await provider.health()
+        except MachineOfflineError as exc:
+            status = {
+                "machine_id": provider.machine_id,
+                "label": provider.label,
+                "kind": provider.kind,
+                "online": False,
+                "error": exc.detail,
+            }
+        except WorkspaceError as exc:
+            status = {
+                "machine_id": provider.machine_id,
+                "label": provider.label,
+                "kind": provider.kind,
+                "online": False,
+                "error": exc.detail,
+            }
+        _health_cache[provider.machine_id] = (now, status)
+        return status
+
+    return await asyncio.gather(*(_check(p) for p in providers.values()))

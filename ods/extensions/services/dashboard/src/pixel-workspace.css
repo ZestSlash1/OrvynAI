@@ -722,4 +722,18 @@ select option, select optgroup { background-color:rgb(var(--theme-card)); color:
   .pixel-app input[type="search"] {
     font-size: 16px;
   }
+
+  .orvyn-workbench[data-mobile] .pixel-chat {
+    height: 100% !important;
+  }
+
+  .pixel-chat-header {
+    padding: 8px 12px;
+    min-height: 44px;
+    gap: 8px;
+  }
+
+  .pixel-composer-tools {
+    gap: 6px;
+  }
 }

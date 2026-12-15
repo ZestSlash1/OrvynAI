@@ -14,6 +14,23 @@ function LimitedList({items,children,label}) {
   return <>{children(expanded?items:items.slice(0,5))}{items.length>5 && <button type="button" className="rail-show-more" aria-label={`${expanded?'Show fewer':'Show more'} ${label}`} aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?'Show fewer':`Show more (${items.length-5})`}</button>}</>
 }
 
+function OrvynNewTaskOrb() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <defs>
+        <linearGradient id="orvyn-new-task-ring" x1="1.5" y1="1.5" x2="14.5" y2="14.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffb703" />
+          <stop offset="35%" stopColor="#e11d48" />
+          <stop offset="70%" stopColor="#06b6d4" />
+          <stop offset="100%" stopColor="#10b981" />
+        </linearGradient>
+      </defs>
+      <circle cx="8" cy="8" r="6.5" fill="#0d0e11" stroke="url(#orvyn-new-task-ring)" strokeWidth="1.5" />
+      <path d="M8 5.25v5.5M5.25 8h5.5" stroke="#f4f4f5" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export default function PixelConversationNavigation({ collapsed }) {
   const [chats, setChats] = useState(readConversations)
   const [active, setActive] = useState('')
@@ -90,7 +107,7 @@ export default function PixelConversationNavigation({ collapsed }) {
   }, [])
   // aria-disabled, not disabled: a click or tap still reaches Portal, which
   // shows the reason beside the composer instead of doing nothing.
-  if (collapsed) return <button ref={newTask} className="pixel-nav-item rail-new-task" aria-label="New task" title={newTaskBlocked || 'New task'} aria-disabled={newTaskBlocked ? 'true' : undefined} onClick={() => window.dispatchEvent(new Event('ods:pixel-new-task'))}><Plus size={16}/></button>
+  if (collapsed) return <button ref={newTask} className="pixel-nav-item rail-new-task" aria-label="New task" title={newTaskBlocked || 'New task'} aria-disabled={newTaskBlocked ? 'true' : undefined} onClick={() => window.dispatchEvent(new Event('ods:pixel-new-task'))}><OrvynNewTaskOrb/></button>
   const labeled = chats.map(chat => ({chat, labels:conversationLabels(chat.chatId)}))
   const visible = labeled.filter(item => item.labels.archived === showArchived)
   const pinned = visible.filter(item => item.labels.pinned).map(item => item.chat)
@@ -127,7 +144,7 @@ export default function PixelConversationNavigation({ collapsed }) {
       {deleteError && <p role="alert">{deleteError}</p>}
       <footer><button autoFocus disabled={deleting} onClick={closeDelete}>Cancel</button><button disabled={deleting} onClick={confirmDelete}>{deleting?'Deleting…':'Delete chat'}</button></footer>
     </dialog>
-    <button ref={newTask} className="pixel-nav-item rail-new-task" aria-disabled={newTaskBlocked ? 'true' : undefined} aria-describedby={newTaskBlocked ? 'pixel-new-task-reason' : undefined} onClick={() => window.dispatchEvent(new Event('ods:pixel-new-task'))}><Plus size={16}/><span>New task</span></button>
+    <button ref={newTask} className="pixel-nav-item rail-new-task" aria-disabled={newTaskBlocked ? 'true' : undefined} aria-describedby={newTaskBlocked ? 'pixel-new-task-reason' : undefined} onClick={() => window.dispatchEvent(new Event('ods:pixel-new-task'))}><OrvynNewTaskOrb/><span>New task</span></button>
     {/* Described, not announced: the header already announces that Portal is working. */}
     {newTaskBlocked && <p id="pixel-new-task-reason" className="rail-new-task-reason">{newTaskBlocked}</p>}
     <div className="pixel-original-sections">

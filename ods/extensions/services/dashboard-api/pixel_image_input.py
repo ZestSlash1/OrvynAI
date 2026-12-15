@@ -14,9 +14,14 @@ from PIL import Image, UnidentifiedImageError
 
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
-MAX_IMAGE_PIXELS = 16_000_000
-MAX_IMAGE_DIMENSION = 8192
-SUPPORTED_FORMATS = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}
+MAX_IMAGE_PIXELS = 64_000_000
+MAX_IMAGE_DIMENSION = 12000
+SUPPORTED_FORMATS = {
+    "PNG": "image/png",
+    "JPEG": "image/jpeg",
+    "MPO": "image/jpeg",
+    "WEBP": "image/webp",
+}
 
 
 class ImageInputError(ValueError):
@@ -47,7 +52,8 @@ def validate_image(data: bytes, media_type: str) -> ValidatedImage:
                 if (width < 1 or height < 1 or max(width, height) > MAX_IMAGE_DIMENSION
                         or width * height > MAX_IMAGE_PIXELS):
                     raise ImageInputError("The image exceeds the supported dimensions or pixel limit.")
-                if getattr(image, "n_frames", 1) != 1:
+                # iPhone Portrait/Depth JPEGs are often MPO containers with auxiliary frames.
+                if image.format != "MPO" and getattr(image, "n_frames", 1) != 1:
                     raise ImageInputError("Animated images are not supported; choose a still image.")
                 image.verify()
             # Verify checks structure; load also requires complete decodable pixels.

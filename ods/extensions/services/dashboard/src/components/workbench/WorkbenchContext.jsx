@@ -3,8 +3,8 @@ import { MotionConfig } from 'framer-motion'
 import { useWorkspace } from './useWorkspace'
 import { useEditorTabs } from './useEditorTabs'
 import {
-  currentWorkbenchRuntime, storeWorkbenchMode, storedWorkbenchMode, WORKBENCH_COMMAND_EVENT, WORKBENCH_MODES,
-  WORKBENCH_RUNTIME_EVENT,
+  CONVERSATION_CONTEXT_EVENT, currentConversationContext, currentWorkbenchRuntime, setActiveProject,
+  storeWorkbenchMode, storedWorkbenchMode, WORKBENCH_COMMAND_EVENT, WORKBENCH_MODES, WORKBENCH_RUNTIME_EVENT,
 } from '../../lib/orvynWorkbench'
 
 const WorkbenchContext = createContext(null)
@@ -27,11 +27,14 @@ function isTypingInComposer(target) {
 }
 
 export function WorkbenchProvider({ children }) {
-  const workspace = useWorkspace()
+  const [conversationCtx, setConversationCtx] = useState(currentConversationContext)
+  const workspace = useWorkspace(conversationCtx.machineId)
   const editor = useEditorTabs(workspace)
   const [mode, setModeState] = useState(storedWorkbenchMode)
   // Whether the Files section of the sidebar is unfolded.
   const [explorerOpen, setExplorerOpen] = useState(true)
+  const [filesOpen, setFilesOpen] = useState(false)
+  const [codeView, setCodeView] = useState('hub')
   const [mobilePane, setMobilePane] = useState('chat')
   const [runtime, setRuntime] = useState(currentWorkbenchRuntime)
   const mobile = useMediaQuery(MOBILE_QUERY)
@@ -44,8 +47,19 @@ export function WorkbenchProvider({ children }) {
     if (next === 'code') setMobilePane('code')
   }, [])
 
+  const bindContext = useCallback(({ machineId = null, projectId = null } = {}) => {
+    setConversationCtx({ machineId: machineId || null, projectId: projectId || null })
+    if (projectId) setActiveProject(projectId)
+  }, [])
+
+  const openHub = useCallback(() => {
+    setCodeView('hub')
+    setMode('code')
+  }, [setMode])
+
   const openFile = useCallback((path, position) => {
     editor.open(path, position)
+    setCodeView('files')
     setModeState(current => {
       if (current !== 'chat') return current
       storeWorkbenchMode('split')
@@ -56,6 +70,11 @@ export function WorkbenchProvider({ children }) {
 
   useEffect(() => {
     const onRuntime = event => setRuntime(event.detail)
+    const onConvCtx = event => {
+      const next = { machineId: event.detail?.machineId || null, projectId: event.detail?.projectId || null }
+      setConversationCtx(next)
+      if (next.projectId) setActiveProject(next.projectId)
+    }
     const onCommand = event => {
       const { command, payload } = event.detail || {}
       if (command === 'mode') { setMode(payload); if (payload !== 'code') setMobilePane('chat') }
@@ -68,9 +87,11 @@ export function WorkbenchProvider({ children }) {
     }
     window.addEventListener(WORKBENCH_RUNTIME_EVENT, onRuntime)
     window.addEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+    window.addEventListener(CONVERSATION_CONTEXT_EVENT, onConvCtx)
     return () => {
       window.removeEventListener(WORKBENCH_RUNTIME_EVENT, onRuntime)
       window.removeEventListener(WORKBENCH_COMMAND_EVENT, onCommand)
+      window.removeEventListener(CONVERSATION_CONTEXT_EVENT, onConvCtx)
     }
   }, [editor, openFile, setMode])
 
@@ -96,8 +117,10 @@ export function WorkbenchProvider({ children }) {
 
   const value = useMemo(() => ({
     workspace, editor: { ...editor, open: openFile }, mode, setMode, explorerOpen, setExplorerOpen,
+    filesOpen, setFilesOpen, codeView, setCodeView, openHub,
+    activeMachineId: conversationCtx.machineId, activeProjectId: conversationCtx.projectId, bindContext,
     mobile, mobilePane, setMobilePane, runtime,
-  }), [workspace, editor, openFile, mode, setMode, explorerOpen, mobile, mobilePane, runtime])
+  }), [workspace, editor, openFile, mode, setMode, explorerOpen, filesOpen, codeView, openHub, conversationCtx, bindContext, mobile, mobilePane, runtime])
   return <MotionConfig reducedMotion="user"><WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider></MotionConfig>
 }
 

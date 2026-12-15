@@ -4,7 +4,7 @@ import PortalApprovalTerminal from '../components/PortalApprovalTerminal'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PixelConversationRecovery from '../components/PixelConversationRecovery'
 import {validSourceReview} from '../lib/pixelSourceReview'
-import { readConversations, saveConversation, createConversationWriter, SELECT_EVENT, DELETE_EVENT, deleteConversation, purgeConversationImages, isConversationDeleted } from '../lib/pixelConversations'
+import { readConversations, saveConversation, createConversationWriter, markConversationStatus, SELECT_EVENT, DELETE_EVENT, deleteConversation, purgeConversationImages, isConversationDeleted } from '../lib/pixelConversations'
 import {usePixelAutoScroll} from '../lib/usePixelAutoScroll'
 import {EXAMPLE_OPEN_EVENT, EXAMPLE_REFRESH_EVENT, openExampleProject} from '../lib/exampleProjects'
 import { Link } from 'react-router-dom'
@@ -20,7 +20,7 @@ import {ACTIVE_TEAMS,agentCommand,teamMetadata,teamProjectTasks,teamRequest,team
 import PixelTextFileInput from '../components/PixelTextFileInput'
 import PortalImageAttachments, {PortalImagePicker, PortalConversationImages} from '../components/PortalImageAttachments'
 import PortalWorkspaceUpload, {getActiveProject} from '../components/PortalWorkspaceUpload'
-import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishWorkbenchRuntime} from '../lib/orvynWorkbench'
+import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishConversationContext, publishWorkbenchRuntime} from '../lib/orvynWorkbench'
 import usePortalImages from '../hooks/usePortalImages'
 import {draftImageReceipts, messageImageRefs, imageRoute} from '../lib/pixelImages'
 import PixelDraftPreview from '../components/PixelDraftPreview'
@@ -633,6 +633,9 @@ function loadStoredChat(selected) {
       requestId: SAFE_CHAT_ID.test(stored.requestId || '') ? stored.requestId : null,
       interrupted: stored.inFlight === true || stored.interrupted === true,
       conversationDeleted: stored.conversationDeleted === true,
+      machineId: typeof stored.machineId === 'string' && stored.machineId.trim() ? stored.machineId.trim() : null,
+      projectId: typeof stored.projectId === 'string' && stored.projectId.trim() ? stored.projectId.trim() : null,
+      status: stored.status || null,
     }
   } catch {
     return null
@@ -751,6 +754,16 @@ export default function Pixel({ systemStatus = null }) {
   const stopRequestRef = useRef(null)
   const restoredActivityRef = useRef(restoredActivity)
   const chatIdRef = useRef(initialChat?.chatId || makeChatId())
+  const [machineId, setMachineId] = useState(() => initialChat?.machineId || null)
+  const [projectId, setProjectId] = useState(() => initialChat?.projectId || null)
+  const machineIdRef = useRef(machineId)
+  const projectIdRef = useRef(projectId)
+  machineIdRef.current = machineId
+  projectIdRef.current = projectId
+  const pendingInitialPromptRef = useRef(null)
+  useEffect(() => {
+    publishConversationContext({ machineId, projectId })
+  }, [machineId, projectId])
   const images = usePortalImages(chatIdRef.current, initialChat?.draftImages)
   const imageWorkPending = useRef(false)
   imageWorkPending.current = images.busy
@@ -1259,6 +1272,8 @@ export default function Pixel({ systemStatus = null }) {
         compactionRequestId: compactionRequestRef.current,
         preview,
         workspaceOpen,
+        ...(machineId ? { machineId } : {}),
+        ...(projectId ? { projectId } : {}),
       }
       const view = JSON.stringify(snapshot)
       // Hydration is a view operation, including in StrictMode. In particular,
@@ -1373,6 +1388,7 @@ export default function Pixel({ systemStatus = null }) {
     abortRef.current = controller
     // Stop releases the UI before the old reader necessarily settles. Only
     // this generation may update the response, workspace, or sending state.
+    const turnChatId = chatIdRef.current
     const isCurrentTurn = () => !controller.signal.aborted && abortRef.current === controller
     let latestAssistantText = ''
     // Preserve actual model text, not a synthetic stream failure shown while
@@ -1397,7 +1413,7 @@ export default function Pixel({ systemStatus = null }) {
       try {
         const requestId = streamAttemptCount++ === 0 && typeof continuationId === 'string' && SAFE_CHAT_ID.test(continuationId)
           ? continuationId : makeChatId()
-        const activeProj = getActiveProject()
+        const activeProj = machineIdRef.current ? '' : getActiveProject()
         const scopedMessages = activeProj && Array.isArray(attemptConversation) && attemptConversation.length > 0
           ? attemptConversation.map((m, idx) => {
               if (idx === attemptConversation.length - 1 && m?.role === 'user' && typeof m.content === 'string' && !m.content.includes(`uploads/${activeProj}`)) {
@@ -1406,7 +1422,7 @@ export default function Pixel({ systemStatus = null }) {
               return m
             })
           : attemptConversation
-        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:scopedMessages,history_snapshot:snapshot,...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
+        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:scopedMessages,history_snapshot:snapshot,...(machineIdRef.current?{machine_id:machineIdRef.current}:{}),...(projectIdRef.current?{project_id:projectIdRef.current}:{}),...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
         if(new TextEncoder().encode(body).byteLength>8*1024*1024)throw new Error('history-request-too-large')
         requestIdRef.current = requestId
         // Commit the attempt identity before the POST can start tool work.
@@ -1416,7 +1432,11 @@ export default function Pixel({ systemStatus = null }) {
             schema: 1, chatId, requestId, inFlight: true, interrupted: false,
             messages: [...visibleConversation, { role: 'assistant', content: '' }], preview,
             draft: typeof answerOverride === 'string' ? input : '', draftImages: typeof answerOverride === 'string' ? images.receipts : [], contextStart: contextStartRef.current, compactionRequestId:compactionRequestRef.current, workspaceOpen,
+            ...(machineIdRef.current ? { machineId: machineIdRef.current } : {}),
+            ...(projectIdRef.current ? { projectId: projectIdRef.current } : {}),
+            status: 'running',
           })
+          markConversationStatus(chatId, 'running')
         } catch (error) {
           requestIdRef.current = null
           throw new Error(error?.code === 'conversation-changed' ? 'chat-recovery-conversation-changed' : 'chat-recovery-storage-unavailable')
@@ -1788,6 +1808,7 @@ export default function Pixel({ systemStatus = null }) {
       // until that bounded acknowledgement settles. A normal DONE already
       // clears requestIdRef, so its successful answer still wins the race.
       if (isCurrentTurn() && stopRequestRef.current?.settled) await stopRequestRef.current.settled
+      markConversationStatus(turnChatId, chatIdRef.current === turnChatId ? 'idle' : 'unread')
       if (isCurrentTurn()) {
         setSending(false)
         setStopping(false)
@@ -1926,8 +1947,21 @@ export default function Pixel({ systemStatus = null }) {
   useEffect(() => { publishNewTaskBlocked(newTaskBlocked) }, [newTaskBlocked])
   useEffect(() => () => publishNewTaskBlocked(''), [])
 
-  const startNewChat = useCallback((preserveDraft = false) => {
+  const startNewChat = useCallback((preserveDraftOrEvent = false) => {
     if (newTaskBlocked) { setStopError(newTaskBlocked); return }
+    const detail = preserveDraftOrEvent && typeof preserveDraftOrEvent === 'object' && 'detail' in preserveDraftOrEvent
+      ? preserveDraftOrEvent.detail
+      : null
+    const preserveDraft = preserveDraftOrEvent === true
+    const nextMachineId = detail && typeof detail.machineId === 'string' && detail.machineId.trim() ? detail.machineId.trim() : null
+    const nextProjectId = detail && typeof detail.projectId === 'string' && detail.projectId.trim() ? detail.projectId.trim() : null
+    const initialPrompt = detail && typeof detail.initialPrompt === 'string' && detail.initialPrompt.trim() ? detail.initialPrompt.trim() : ''
+    const initialImageFile = detail && detail.initialImageFile ? detail.initialImageFile : null
+    setMachineId(nextMachineId)
+    setProjectId(nextProjectId)
+    machineIdRef.current = nextMachineId
+    projectIdRef.current = nextProjectId
+    pendingInitialPromptRef.current = initialPrompt || null
     setRefusal('')
     holdSend(null)
     setContinuing('')
@@ -1935,6 +1969,7 @@ export default function Pixel({ systemStatus = null }) {
     setSendHint(false)
     chatIdRef.current = makeChatId()
     images.replace(chatIdRef.current)
+    if (initialImageFile) images.choose([initialImageFile])
     requestIdRef.current = null
     contextStartRef.current = 0
     compactionRequestRef.current = null
@@ -1949,7 +1984,7 @@ export default function Pixel({ systemStatus = null }) {
     setExampleError(null)
     updateRestoredActivity('idle')
     inputRef.current?.focus?.()
-  }, [newTaskBlocked, updateRestoredActivity, images.replace, input, holdSend])
+  }, [newTaskBlocked, updateRestoredActivity, images.replace, images.choose, input, holdSend])
 
   useEffect(() => {
     const remove = async event => {
@@ -1992,6 +2027,13 @@ export default function Pixel({ systemStatus = null }) {
     window.addEventListener('ods:pixel-new-task', startNewChat)
     return () => window.removeEventListener('ods:pixel-new-task', startNewChat)
   }, [startNewChat])
+
+  useEffect(() => {
+    const prompt = pendingInitialPromptRef.current
+    if (!prompt || sending || status !== 'available' || restoredActive || restoredChecking) return
+    pendingInitialPromptRef.current = null
+    void sendMessage(prompt)
+  }, [machineId, projectId, messages.length, sending, status, restoredActive, restoredChecking, sendMessage])
 
   // Orvyn workbench bridge: the editor asks to draft a message, and the
   // explorer and top bar follow the agent's turn and the active runtime.
@@ -2085,6 +2127,11 @@ export default function Pixel({ systemStatus = null }) {
       continueRequested.current = null
       setSendHint(false)
       setExampleError(null)
+      setMachineId(chat.machineId || null)
+      setProjectId(chat.projectId || null)
+      machineIdRef.current = chat.machineId || null
+      projectIdRef.current = chat.projectId || null
+      if (chat.status === 'unread') markConversationStatus(chat.chatId, 'idle')
       setInterrupted(chat.interrupted)
       setConversationDeleted(chat.conversationDeleted)
       updateRestoredActivity(chat.interrupted ? 'checking' : 'idle')
@@ -2229,7 +2276,7 @@ export default function Pixel({ systemStatus = null }) {
         </div>
         <div className="min-w-0">
           <h1 className="text-base font-semibold leading-tight truncate max-w-[40vw]" title={displayName}>{displayName}</h1>
-          <p className="text-[11px] text-theme-text-muted">Your local ODS owner agent</p>
+          <p className="hidden text-[11px] text-theme-text-muted md:block">Your local ODS owner agent</p>
         </div>
         <PortalAgentDock controller={teams} onOpen={openAgents}/>
         </div>
@@ -2525,7 +2572,7 @@ export default function Pixel({ systemStatus = null }) {
               <PortalContextRing capacityLabel={activeContext} context={contextControl.context} capacity={contextControl.observedCapacity || agentRuntime?.contextLength} pending={sending || restoredActive || contextControl.busy} onRefresh={()=>void contextControl.refresh()}/>
             </div>
           </div>
-          <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[10px] text-theme-text-muted/70">
+          <div className="mt-1.5 hidden sm:flex items-center justify-between gap-3 px-1 text-[10px] text-theme-text-muted/70">
             <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active ODS model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
           </div>
         </div>

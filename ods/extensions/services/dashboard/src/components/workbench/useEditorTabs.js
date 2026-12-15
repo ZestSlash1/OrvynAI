@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { languageForPath, lineDiff } from '../../lib/orvynWorkbench'
+import { readMachineFile, writeMachineFile } from '../../lib/machinesApi'
 import { workspaceApi } from './useWorkspace'
 
 const TABS_KEY = 'orvyn.workbench-tabs.v1'
@@ -32,7 +33,9 @@ function addedLines(before, after) {
 // Open files for the active project: load, edit, save with conflict checks,
 // and follow edits Orvyn makes on disk.
 export function useEditorTabs(workspace) {
-  const { project, versions, markSaved, clearModified } = workspace
+  const { machineId, project, versions, markSaved, clearModified } = workspace
+  const machineIdRef = useRef(machineId)
+  machineIdRef.current = machineId
   const [tabs, setTabs] = useState([])
   const [active, setActive] = useState('')
   const [jump, setJump] = useState(null)
@@ -56,7 +59,10 @@ export function useEditorTabs(workspace) {
     const name = projectRef.current
     if (!silent) patch(path, { loading: true, error: '' })
     try {
-      const data = await workspaceApi(fileUrl(name, path))
+      const currentMachine = machineIdRef.current
+      const data = currentMachine
+        ? await readMachineFile(currentMachine, name, path)
+        : await workspaceApi(fileUrl(name, path))
       if (projectRef.current !== name) return
       patch(path, tab => {
         const content = data.binary ? '' : data.content
@@ -133,11 +139,15 @@ export function useEditorTabs(workspace) {
     const name = projectRef.current
     patch(path, { saving: true })
     try {
-      const data = await workspaceApi('/api/pixel/workspace/file', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project: name, path, content: tab.content, base_version: force || tab.missing ? null : tab.version }),
-      })
+      const currentMachine = machineIdRef.current
+      const baseVersion = force || tab.missing ? null : tab.version
+      const data = currentMachine
+        ? await writeMachineFile(currentMachine, { project: name, path, content: tab.content, base_version: baseVersion })
+        : await workspaceApi('/api/pixel/workspace/file', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ project: name, path, content: tab.content, base_version: baseVersion }),
+          })
       if (projectRef.current !== name) return
       patch(path, current => ({ saving: false, saved: tab.content, version: data.version, conflict: false, diskChanged: false, missing: false,
         content: current.content }))
@@ -151,7 +161,10 @@ export function useEditorTabs(workspace) {
 
   const compareWithDisk = useCallback(async path => {
     const name = projectRef.current
-    const data = await workspaceApi(fileUrl(name, path))
+    const currentMachine = machineIdRef.current
+    const data = currentMachine
+      ? await readMachineFile(currentMachine, name, path)
+      : await workspaceApi(fileUrl(name, path))
     patch(path, { view: 'diff', diskContent: data.binary ? '' : data.content, diskVersion: data.version })
   }, [patch])
 

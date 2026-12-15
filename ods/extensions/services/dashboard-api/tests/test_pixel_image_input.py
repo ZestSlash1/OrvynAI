@@ -30,8 +30,31 @@ def test_invalid_or_misdeclared_content_rejected(data, mime):
 
 
 def test_long_narrow_image_is_bounded_before_pixel_decode():
+    result = validate_image(encoded(size=(12000, 1)), "image/png")
+    assert (result.width, result.height) == (12000, 1)
     with pytest.raises(ImageInputError, match="dimensions"):
-        validate_image(encoded(size=(8193, 1)), "image/png")
+        validate_image(encoded(size=(12001, 1)), "image/png")
+
+
+def test_high_res_pixel_limit():
+    result = validate_image(encoded(size=(6000, 4000)), "image/png")
+    assert (result.width, result.height) == (6000, 4000)
+    with pytest.raises(ImageInputError, match="pixel limit"):
+        validate_image(encoded(size=(8001, 8001)), "image/png")
+
+
+def test_mpo_jpeg_with_auxiliary_frames_accepted():
+    out = BytesIO()
+    Image.new("RGB", (16, 12), "red").save(
+        out, format="MPO", save_all=True, append_images=[Image.new("RGB", (16, 12), "blue")]
+    )
+    data = out.getvalue()
+    result = validate_image(data, "image/jpeg")
+    assert result.data == data
+    assert result.media_type == "image/jpeg"
+    assert (result.width, result.height) == (16, 12)
+    with pytest.raises(ImageInputError, match="declared format"):
+        validate_image(data, "image/png")
 
 
 def test_animation_not_silently_flattened():

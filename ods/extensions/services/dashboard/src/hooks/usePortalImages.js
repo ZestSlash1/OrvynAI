@@ -66,7 +66,7 @@ export default function usePortalImages(chatId, initial = []) {
     const previous=current.current
     const error=selected.some(file=>!IMAGE_TYPES.includes(file.type) || !file.size)?'Choose nonempty PNG, JPEG or WebP images.'
       :previous.items.length+selected.length>MAX_IMAGES?'Attach up to four images per message.'
-      :previous.items.reduce((sum,item)=>sum+(item.file?.size ?? item.receipt?.bytes ?? 0),0)+selected.reduce((sum,file)=>sum+file.size,0)>MAX_IMAGE_BYTES?'The images exceed the combined 8 MiB limit. Nothing was added.':''
+      :(typeof globalThis.createImageBitmap !== 'function' && previous.items.reduce((sum,item)=>sum+(item.file?.size ?? item.receipt?.bytes ?? 0),0)+selected.reduce((sum,file)=>sum+file.size,0)>MAX_IMAGE_BYTES)?'The images exceed the combined 8 MiB limit. Nothing was added.':''
     if(error){update(value=>({...value,error}));return}
     const added=selected.map(file=>({key:`local-${++counter.current}`,file,preview:URL.createObjectURL(file),status:'uploading'}))
     const next={...previous,error:'',items:[...previous.items,...added]}
