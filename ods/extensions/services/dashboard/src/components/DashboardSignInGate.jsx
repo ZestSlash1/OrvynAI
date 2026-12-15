@@ -125,18 +125,37 @@ export default function DashboardSignInGate({ children }) {
   // leaving every panel in an error state.
   useEffect(() => {
     if (bypass || state !== 'ready') return undefined
+    let active = true
     const original = window.fetch
+    let verifyPromise = null
+    const verifySession = () => {
+      if (!verifyPromise) {
+        verifyPromise = original('/api/auth/verify-session', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        }).finally(() => {
+          verifyPromise = null
+        })
+      }
+      return verifyPromise
+    }
     const guarded = async (...args) => {
       const response = await original(...args)
-      if (signInRequired(response)) {
-        setSession(false)
-        setMessage('Your dashboard session ended. Sign in again to continue.')
-        setState('sign-in')
+      const init = args[1]
+      const credentialsOmitted = init?.credentials === 'omit' || (!init?.credentials && args[0]?.credentials === 'omit')
+      if (!credentialsOmitted && signInRequired(response)) {
+        const verifyResponse = await verifySession()
+        if (active && signInRequired(verifyResponse)) {
+          setSession(false)
+          setMessage('Your dashboard session ended. Sign in again to continue.')
+          setState('sign-in')
+        }
       }
       return response
     }
     window.fetch = guarded
     return () => {
+      active = false
       if (window.fetch === guarded) window.fetch = original
     }
   }, [bypass, state])

@@ -93,9 +93,10 @@ describe('DashboardSignInGate', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('expired or was already used')
   })
 
-  it('returns to sign-in when a later request is turned away, and after signing out', async () => {
+  it('returns to sign-in when a later request is turned away and verify-session also requires sign-in', async () => {
     fetchMock
       .mockResolvedValueOnce(json({ signedIn: true, session: true }))
+      .mockResolvedValueOnce(signInRequired())
       .mockResolvedValueOnce(signInRequired())
     renderGate()
     expect(await screen.findByText('Dashboard content')).toBeInTheDocument()
@@ -103,6 +104,67 @@ describe('DashboardSignInGate', () => {
     await window.fetch('/api/status')
     expect(await screen.findByLabelText('Password')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('session ended')
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/auth/verify-session', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+  })
+
+  it('stays signed in when a stray 401 is followed by a 200 from verify-session', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ signedIn: true, session: true }))
+      .mockResolvedValueOnce(signInRequired())
+      .mockResolvedValueOnce(json({ ok: true }, 200))
+    renderGate()
+    expect(await screen.findByText('Dashboard content')).toBeInTheDocument()
+
+    await window.fetch('/api/status')
+    expect(screen.getByText('Dashboard content')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/auth/verify-session', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+  })
+
+  it('shares one in-flight verify-session call across 3 parallel 401 responses', async () => {
+    let resolveVerify
+    const verifyPending = new Promise(resolve => { resolveVerify = resolve })
+    fetchMock.mockImplementation(url => {
+      if (url === '/api/auth/dashboard-session') return Promise.resolve(json({ signedIn: true, session: true }))
+      if (url === '/api/auth/verify-session') return verifyPending
+      return Promise.resolve(signInRequired())
+    })
+    renderGate()
+    expect(await screen.findByText('Dashboard content')).toBeInTheDocument()
+
+    const requests = Promise.all([
+      window.fetch('/api/a'),
+      window.fetch('/api/b'),
+      window.fetch('/api/c'),
+    ])
+    await waitFor(() => {
+      const verifyCalls = fetchMock.mock.calls.filter(([url]) => url === '/api/auth/verify-session')
+      expect(verifyCalls).toHaveLength(1)
+    })
+    resolveVerify(json({ ok: true }, 200))
+    await requests
+    const verifyCalls = fetchMock.mock.calls.filter(([url]) => url === '/api/auth/verify-session')
+    expect(verifyCalls).toHaveLength(1)
+    expect(screen.getByText('Dashboard content')).toBeInTheDocument()
+  })
+
+  it('skips verify-session and never signs out for requests with credentials: omit', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ signedIn: true, session: true }))
+      .mockResolvedValueOnce(signInRequired())
+    renderGate()
+    expect(await screen.findByText('Dashboard content')).toBeInTheDocument()
+
+    await window.fetch('/api/external', { credentials: 'omit' })
+    expect(screen.getByText('Dashboard content')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('signs out of this browser', async () => {
