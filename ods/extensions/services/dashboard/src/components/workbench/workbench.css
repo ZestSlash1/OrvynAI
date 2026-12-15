@@ -94,8 +94,8 @@
 
 /* Mobile: one pane at a time */
 .orvyn-mobile-panes { position: absolute; z-index: 8; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(18,19,22,.92); backdrop-filter: blur(12px); }
-/* Every mobile pane is absolutely positioned, so the workbench has no content height: stretch it instead. */
-.orvyn-workbench[data-mobile] { padding-top: 44px; height: auto; align-self: stretch; }
+/* Every mobile pane is absolutely positioned, so the workbench has no content height: fill the flex column instead. */
+.orvyn-workbench[data-mobile] { padding-top: 44px; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: 100%; align-self: stretch; }
 .orvyn-workbench[data-mobile] .orvyn-pane { position: absolute; inset: 44px 0 0 0; flex: none; border: 0; transition: opacity 260ms ease, transform 340ms var(--orvyn-ease), filter 260ms ease; }
 .orvyn-workbench[data-mobile] .orvyn-pane:not([data-open]) { transform: translateY(10px) scale(.99); }
 .orvyn-workbench[data-mobile] .orvyn-pane-inner { min-width: 0; }
