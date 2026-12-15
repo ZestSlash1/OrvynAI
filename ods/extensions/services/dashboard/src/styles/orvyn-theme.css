@@ -212,8 +212,9 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 /* Mobile: the existing top bar replaces the desktop chrome */
 @media (max-width: 767px) {
   html:root { --orvyn-chrome-h: 0px; }
-  .orvyn-shell .pixel-workspace.dashboard-market-shell { min-height: calc(100dvh - var(--mobile-topbar-height)); }
-  .orvyn-shell .portal-workspace { height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); }
+  .pixel-app.orvyn-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; }
+  .orvyn-shell .pixel-workspace.dashboard-market-shell { display: flex; flex-direction: column; min-height: 0; }
+  .orvyn-shell .portal-workspace { height: calc(100vh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); min-height: 0; }
   .orvyn-shell .pixel-sidebar .pixel-brand > a { display: flex; }
   .mobile-topbar { background: rgba(13, 14, 16, 0.9) !important; border-bottom-color: var(--orvyn-border) !important; }
 }

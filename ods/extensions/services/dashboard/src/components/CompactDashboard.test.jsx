@@ -31,9 +31,50 @@ it('uses real percentages, neutral meters and readable status labels', () => {
   expect(screen.getByRole('progressbar',{name:'Services online'})).toHaveAttribute('aria-valuenow','50')
   expect(screen.getByRole('progressbar',{name:'CPU utilization'})).toHaveAttribute('aria-valuenow','25')
   expect(screen.queryByRole('progressbar',{name:'Temperature utilization'})).toBeNull()
+  expect(screen.getByText('2 running · 1 not deployed')).toBeVisible()
+  const notDeployedSummary = screen.getByText('Not deployed (1)')
+  expect(notDeployedSummary).toBeVisible()
+  expect(notDeployedSummary.closest('details')).not.toHaveAttribute('open')
+  notDeployedSummary.closest('details').open = true
   expect(screen.getByText('not deployed',{selector:'.dashboard-status-badge'})).toBeVisible()
   const row = screen.getByText('First').closest('details')
   expect(within(row).getByText('healthy',{selector:'.dashboard-status-badge'})).toBeVisible()
+})
+it('orders deployed services unhealthy first then by name and isolates not deployed rows', () => {
+  const services = [
+    {id:'z',name:'Zeta',status:'healthy'},
+    {id:'a',name:'Alpha',status:'healthy'},
+    {id:'m',name:'Mid',status:'unhealthy'},
+    {id:'d',name:'Delta',status:'degraded'},
+    {id:'n1',name:'Dormant One',status:'not_deployed'},
+    {id:'n2',name:'Dormant Two',status:'not_deployed'},
+  ]
+  const {container} = render(<CompactDashboard health={{text:'Online'}} metrics={[]} services={services}/>)
+  const names = Array.from(container.querySelectorAll('.dashboard-service-list .dashboard-service-name'), el => el.textContent)
+  expect(names).toEqual(['Mid','Delta','Alpha','Zeta'])
+  expect(screen.getByText('4 running · 2 not deployed')).toBeVisible()
+  expect(screen.queryByRole('navigation',{name:'Service pages'})).toBeNull()
+  const collapsed = screen.getByText('Not deployed (2)').closest('details')
+  expect(collapsed).not.toHaveAttribute('open')
+  expect(within(collapsed).getByText('Dormant One')).toBeInTheDocument()
+  expect(within(collapsed).getByText('Dormant Two')).toBeInTheDocument()
+})
+it('keeps the first visible service on screen when pageSize changes on resize', () => {
+  let resizeCallback
+  vi.stubGlobal('ResizeObserver',class {constructor(cb){resizeCallback = cb} observe(){} disconnect(){}})
+  let panelHeight = 313 // available = 313 - 80 - 48 = 185 -> floor(185 / 37) = 5
+  vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function () {
+    return {top:this.classList.contains('dashboard-service-list') ? 80 : 0,height:this.tagName === 'SUMMARY' ? 36 : panelHeight}
+  })
+  vi.spyOn(HTMLElement.prototype,'clientHeight','get').mockImplementation(() => panelHeight)
+  render(<div className="portal-panel-content"><CompactDashboard health={{text:'Online'}} metrics={[]} services={Array.from({length:20},(_,index) => ({id:`s-${index}`,name:`Service ${index}`,status:'healthy'}))}/></div>)
+  fireEvent.click(screen.getByRole('button',{name:'Page 3',exact:true}))
+  expect(screen.getByText('Service 10')).toBeVisible()
+  panelHeight = 239 // available = 239 - 80 - 48 = 111 -> floor(111 / 37) = 3
+  fireEvent(window, new Event('resize'))
+  expect(screen.getByRole('button',{name:'Page 4',exact:true})).toHaveAttribute('aria-current','page')
+  expect(screen.getByText('Service 10')).toBeVisible()
+  expect(resizeCallback).toBeTypeOf('function')
 })
 it('does not fabricate a percentage without telemetry', () => {
   render(<CompactDashboard health={{text:'Waiting for telemetry…'}} services={[]} metrics={[]}/>)

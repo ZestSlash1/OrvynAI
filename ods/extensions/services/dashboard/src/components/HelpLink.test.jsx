@@ -13,7 +13,7 @@ it('points at the ODS community Discord and opens it safely in a new tab', () =>
 })
 
 it('offers help under every Portal response failure', () => {
-  render(<PortalResponseError content="Portal could not complete the response." />)
+  render(<PortalResponseError content="Orvyn could not complete the response." />)
   expect(screen.getByRole('link', {name: 'Still stuck? Get help on Discord'}))
     .toHaveAttribute('href', ODS_HELP_DISCORD_URL)
 })

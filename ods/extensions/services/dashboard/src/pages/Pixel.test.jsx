@@ -131,7 +131,7 @@ describe('Pixel', () => {
     const chat = await screen.findByRole('link', {name:'Open local chat'})
     expect(chat).toHaveAttribute('href', 'http://localhost:3000')
     expect(screen.getByText(/Portal's owner agent is not enabled/)).toBeVisible()
-    expect(screen.queryByText('Your local ODS owner agent')).toBeNull()
+    expect(screen.queryByText('Your Orvyn agent')).toBeNull()
     expect(screen.queryByRole('textbox', {name:'Portal is unavailable'})).toBeNull()
   })
 
@@ -152,7 +152,7 @@ describe('Pixel', () => {
     }]}} />)
     await waitFor(() => expect(screen.getByText('Degraded')).toBeInTheDocument())
     expect(screen.queryByRole('link', {name:'Open local chat'})).toBeNull()
-    expect(screen.getByText('Your local ODS owner agent')).toBeVisible()
+    expect(screen.getByText('Your Orvyn agent')).toBeVisible()
   })
 
   it('keeps prompts clean without copy/reuse controls or inline tool-call summaries',async()=>{
@@ -2663,7 +2663,7 @@ describe('Pixel', () => {
     fireEvent.click(screen.getByTitle('Send'))
 
     await waitFor(() => {
-      expect(screen.getByText('Portal could not complete the response.')).toBeInTheDocument()
+      expect(screen.getByText('Orvyn could not complete the response.')).toBeInTheDocument()
     })
     expect(screen.queryByText(/upstream-secret-value/)).not.toBeInTheDocument()
   })
@@ -2732,7 +2732,7 @@ describe('Pixel', () => {
 
   it.each([
     ['partial text', 'Saved edits', 'Saved edits'],
-    ['no text', '', 'Portal could not complete the response. Check saved work before continuing.'],
+    ['no text', '', 'Orvyn could not complete the response. Check saved work before continuing.'],
   ])('keeps the previous wording for a recovered generic failure (%s)', async (_name, partial, expected) => {
     const frames = [
       ...(partial ? [JSON.stringify({choices:[{delta:{content:partial}}]})] : []),
@@ -2786,7 +2786,7 @@ describe('Pixel', () => {
     await screen.findByText('Available')
     fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'test'}})
     fireEvent.click(screen.getByTitle('Send'))
-    await screen.findByText('Portal could not complete the response.')
+    await screen.findByText('Orvyn could not complete the response.')
     expect(screen.getByText('Work already explained')).toBeInTheDocument()
     expect(screen.queryByText(/False late success|private-upstream-error/)).toBeNull()
     await waitFor(()=>{

@@ -93,9 +93,9 @@
 
 
 
-/* Mobile: single-row header + one pane at a time */
+/* Mobile: single-row header + one pane at a time. The workbench fills the app shell's flex column (definite height set in pixel-workspace.css / orvyn-theme.css). */
 .orvyn-mobile-panes { background: rgba(18,19,22,.92); backdrop-filter: blur(12px); }
-.orvyn-workbench[data-mobile] { flex-direction: column; height: 100%; align-self: stretch; }
+.orvyn-workbench[data-mobile] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: 100%; align-self: stretch; }
 .orvyn-workbench[data-mobile] .orvyn-pane { flex: 1 1 0; min-height: 0; border: 0; }
 .orvyn-workbench[data-mobile] .orvyn-pane:not([data-open]) { display: none; }
 .orvyn-workbench[data-mobile] .orvyn-pane-inner { min-width: 0; }

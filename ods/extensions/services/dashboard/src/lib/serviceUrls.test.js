@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appendPath, fallbackServiceUrl, isLoopbackBrowser, serviceUrl } from './serviceUrls'
+import { appendPath, fallbackServiceUrl, isLoopbackBrowser, resolveAppLink, serviceUrl } from './serviceUrls'
 
 describe('service URL helpers', () => {
   it('uses configured public URLs as exact operator-facing links by default', () => {
@@ -39,5 +39,62 @@ describe('service URL helpers', () => {
   it('keeps appendPath and fallback helpers stable for root paths', () => {
     expect(appendPath('https://svc.example.test/', '/')).toBe('https://svc.example.test/')
     expect(fallbackServiceUrl(8080, '/')).toBe('http://localhost:8080')
+  })
+
+  describe('resolveAppLink', () => {
+    it('returns public_url when set even on https public hosts', () => {
+      expect(resolveAppLink(
+        { public_url: 'https://chat.slatebase.dev', url: 'http://aether.slatebase.dev:3000' },
+        { protocol: 'https:', hostname: 'aether.slatebase.dev' },
+      )).toBe('https://chat.slatebase.dev')
+    })
+
+    it('returns null on https public host when public_url is empty', () => {
+      expect(resolveAppLink(
+        { public_url: '', url: 'http://aether.slatebase.dev:3000' },
+        { protocol: 'https:', hostname: 'aether.slatebase.dev' },
+      )).toBeNull()
+    })
+
+    it('returns host:port url on localhost and loopback', () => {
+      expect(resolveAppLink(
+        { url: 'http://localhost:3000' },
+        { protocol: 'https:', hostname: 'localhost' },
+      )).toBe('http://localhost:3000')
+      expect(resolveAppLink(
+        { url: 'http://127.0.0.1:9120' },
+        { protocol: 'https:', hostname: '127.0.0.1' },
+      )).toBe('http://127.0.0.1:9120')
+    })
+
+    it('returns host:port url on LAN private IPv4 and Tailscale addresses', () => {
+      expect(resolveAppLink(
+        { url: 'http://192.168.1.50:3000' },
+        { protocol: 'https:', hostname: '192.168.1.50' },
+      )).toBe('http://192.168.1.50:3000')
+      expect(resolveAppLink(
+        { url: 'http://10.0.0.5:8888' },
+        { protocol: 'https:', hostname: '10.0.0.5' },
+      )).toBe('http://10.0.0.5:8888')
+      expect(resolveAppLink(
+        { url: 'http://172.16.4.2:3000' },
+        { protocol: 'https:', hostname: '172.16.4.2' },
+      )).toBe('http://172.16.4.2:3000')
+      expect(resolveAppLink(
+        { url: 'http://100.64.1.2:3000' },
+        { protocol: 'https:', hostname: '100.64.1.2' },
+      )).toBe('http://100.64.1.2:3000')
+      expect(resolveAppLink(
+        { url: 'http://box.tailnet.ts.net:3000' },
+        { protocol: 'https:', hostname: 'box.tailnet.ts.net' },
+      )).toBe('http://box.tailnet.ts.net:3000')
+    })
+
+    it('returns host:port url when page is http:', () => {
+      expect(resolveAppLink(
+        { url: 'http://aether.slatebase.dev:3000' },
+        { protocol: 'http:', hostname: 'aether.slatebase.dev' },
+      )).toBe('http://aether.slatebase.dev:3000')
+    })
   })
 })

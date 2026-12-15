@@ -51,3 +51,11 @@ test('slash-triggered choices return focus to the composer on Escape', () => {
   fireEvent.keyDown(document.activeElement,{key:'Escape'})
   expect(field).toHaveFocus()
 })
+
+test('renders Access unknown warning chip when access mode is unknown', () => {
+  render(<MemoryRouter><PixelComposerTools input="" onInsert={() => {}} accessUnknown/></MemoryRouter>)
+  const link = screen.getByTitle("Couldn't confirm whether the agent is sandboxed. Open Settings -> Portal access.")
+  expect(link).toHaveAttribute('href', '/pixel/settings?section=access')
+  expect(link).toHaveTextContent('Access unknown')
+  expect(link).toHaveClass('pixel-access-unknown')
+})

@@ -116,7 +116,12 @@ export default function Models({ compact = false }) {
   const [unloadConfirmOpen, setUnloadConfirmOpen] = useState(false)
   const [activationConfigModel, setActivationConfigModel] = useState(null)
   const [libraryScope, setLibraryScope] = useState('recommended')
+  const [showLocalModelsInApiMode, setShowLocalModelsInApiMode] = useState(false)
   const libraryRef = useRef(null)
+  const isApiMode = llmBackend === 'external'
+  const localCatalogCollapsed = isApiMode && !showLocalModelsInApiMode
+  const apiModelId = [externalApi?.model, currentModel, loadedModel, activeRuntime?.model]
+    .find(value => typeof value === 'string' && value.trim())?.trim() || null
 
   useEffect(() => {
     const terminalProgress = downloadProgress.progress?.error ||
@@ -318,7 +323,7 @@ export default function Models({ compact = false }) {
 
   return (
     <div className={compact ? 'models-refined' : 'p-3 sm:p-6 lg:p-8'}>
-      {compact ? <header className="models-toolbar"><h2>Your models</h2><button type="button" className="models-browse-link" onClick={() => { setLibraryScope('recommended'); libraryRef.current?.scrollIntoView?.({ block: 'start' }) }}>Browse {odsCatalogModels.length} {odsCatalogModels.length === 1 ? 'model' : 'models'} ↓</button><span>Runtime: {runtimeLabel(odsMode, configuredMode, externalApi, activeRemoteRuntime)}</span><button className="pixel-metal-control" title="Refresh models" onClick={refresh}><MetalMetricIcon icon={RefreshCw} size={14}/></button></header> : <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {compact ? <header className="models-toolbar"><h2>Your models</h2><button type="button" className="models-browse-link" onClick={() => { if (isApiMode) setShowLocalModelsInApiMode(true); setLibraryScope('recommended'); libraryRef.current?.scrollIntoView?.({ block: 'start' }) }}>Browse {odsCatalogModels.length} {odsCatalogModels.length === 1 ? 'model' : 'models'} ↓</button><span>Runtime: {runtimeLabel(odsMode, configuredMode, externalApi, activeRemoteRuntime)}</span><button className="pixel-metal-control" title="Refresh models" onClick={refresh}><MetalMetricIcon icon={RefreshCw} size={14}/></button></header> : <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           {!compact && <h1 className="text-2xl font-bold text-theme-text">Models</h1>}
           <p className="mt-1 text-sm text-theme-text-muted">
@@ -332,7 +337,7 @@ export default function Models({ compact = false }) {
           </span>
           <button
             type="button"
-            onClick={() => libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() => { if (isApiMode) setShowLocalModelsInApiMode(true); libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-theme-border bg-theme-bg/45 px-3 text-xs font-medium text-theme-text-secondary transition-colors hover:border-theme-accent/35 hover:text-theme-text"
           >
             <Library size={14} />
@@ -408,6 +413,7 @@ export default function Models({ compact = false }) {
         compact={compact}
         model={activeModel}
         currentModel={currentModel || loadedModel}
+        apiModelId={apiModelId}
         gpu={gpu}
         externalApi={externalApi}
         activeRuntime={activeRemoteRuntime}
@@ -432,16 +438,33 @@ export default function Models({ compact = false }) {
       )}
 
       <div ref={libraryRef}>
-      <ModelSourceTabs
-        compact={compact}
-        value={libraryScope}
-        onChange={setLibraryScope}
-        installedCount={installedModels.length}
-        recommendedCount={odsCatalogModels.length}
-      />
+        {isApiMode && (
+          <div className={compact ? 'models-results' : 'mb-4'}>
+            <button
+              type="button"
+              aria-expanded={showLocalModelsInApiMode}
+              onClick={() => setShowLocalModelsInApiMode(open => !open)}
+              className={compact
+                ? 'models-browse-link'
+                : 'inline-flex items-center gap-2 rounded-lg border border-theme-border bg-theme-bg/45 px-3 py-2 text-xs font-semibold text-theme-text-secondary transition-colors hover:border-theme-accent/35 hover:text-theme-text'}
+            >
+              <ChevronRight size={14} className={showLocalModelsInApiMode ? 'rotate-90 transition-transform' : 'transition-transform'} />
+              Show local models (inactive in API mode)
+            </button>
+          </div>
+        )}
+        {!localCatalogCollapsed && (
+          <ModelSourceTabs
+            compact={compact}
+            value={libraryScope}
+            onChange={setLibraryScope}
+            installedCount={installedModels.length}
+            recommendedCount={odsCatalogModels.length}
+          />
+        )}
       </div>
 
-      {libraryScope === 'huggingface' ? (
+      {!localCatalogCollapsed && (libraryScope === 'huggingface' ? (
         <section
           className={compact ? 'models-hub' : 'rounded-lg border p-4 sm:p-5'}
           style={compact ? undefined : TECH_PANEL_STYLE}
@@ -518,7 +541,7 @@ export default function Models({ compact = false }) {
           </div>
         </section>}
       </div>
-      )}
+      ))}
 
       {deleteConfirmModel && (
         <DeleteModelDialog
@@ -550,8 +573,8 @@ export default function Models({ compact = false }) {
   )
 }
 
-function CurrentModelPanel({ model, currentModel, gpu, compact = false, externalApi = null, activeRuntime = null, showProfile = false, lifecycleActive = false }) {
-  if (externalApi) return <ExternalApiPanel compact={compact} externalApi={externalApi} />
+function CurrentModelPanel({ model, currentModel, apiModelId = null, gpu, compact = false, externalApi = null, activeRuntime = null, showProfile = false, lifecycleActive = false }) {
+  if (externalApi) return <ExternalApiPanel compact={compact} externalApi={externalApi} modelId={apiModelId} />
   if (activeRuntime?.source === 'remote-provider') return <RemoteProviderPanel compact={compact} activeRuntime={activeRuntime} />
   const modelLabel = currentModel || model?.id
   const speed = getSpeedDisplay(model, gpu)
@@ -916,16 +939,19 @@ function ModelTableRow({
   })
   const runWarning = isRuntimeManaged ? null : getRunMemoryWarning({ model, gpu, pixelMinimumContext })
   const runNote = runDisabledReason || runWarning
+  const hideSpeed = apiMode && speed.value === null && speed.label === 'Speed unavailable'
+  const hideFit = apiMode && compatibility.label === 'Fit unknown'
+  const visiblePerformanceBadge = performanceBadge && !(hideSpeed && performanceBadge.label === 'Speed unavailable') ? performanceBadge : null
 
   if (compact) return <article className="model-entry" aria-label={model.name}>
     <header><span className="model-entry-symbol"><ModelPublisherIcon model={model} tone={iconTone}/></span><div><h3 title={model.name}>{model.name}</h3><span>{model.quantization || 'Quantization unspecified'}{model.size ? ` · ${model.size}` : ''}</span></div><span className={isLoaded && !isLoadedLocally ? 'models-live model-state' : 'model-state'}>{isLoadedLocally ? 'Loaded locally' : isLoaded ? 'Active' : isDownloaded ? 'Installed' : 'Available'}</span></header>
-    <dl className="model-entry-metrics"><div><dt>Context</dt><dd>{formatContext(model.contextLength)}</dd></div><div><dt>VRAM estimate</dt><dd>{memory.value}</dd></div><div className="model-speed-reading"><dt>Speed</dt><dd>{speed.label}</dd></div></dl>
-    <div className="model-fit"><span>{compatibility.label}</span><span>{compatibility.detail}</span></div>
+    <dl className="model-entry-metrics"><div><dt>Context</dt><dd>{formatContext(model.contextLength)}</dd></div><div><dt>VRAM estimate</dt><dd>{memory.value}</dd></div>{!hideSpeed && <div className="model-speed-reading"><dt>Speed</dt><dd>{speed.label}</dd></div>}</dl>
+    {!hideFit && <div className="model-fit"><span>{compatibility.label}</span><span>{compatibility.detail}</span></div>}
     <footer><div className="model-entry-actions">
       <PrimaryAction model={model} isLoaded={isLoaded} isDownloaded={isDownloaded} isLoading={isLoading} activationBusy={activationBusy} downloadBusy={downloadBusy} downloadStarting={downloadStarting} runDisabledReason={runDisabledReason} runWarning={runWarning} apiMode={apiMode} hermesMinimumContext={hermesMinimumContext} onDownload={onDownload} onLoad={onLoad} onBenchmark={onBenchmark}/>
       {isLoaded && !isRuntimeManaged && <button aria-label={`Configure context for ${model.name}`} title={activationModeError || `Configure context for ${model.name}`} disabled={activationBusy || !canActivateModels} onClick={onLoad}><MetalMetricIcon icon={SlidersHorizontal} size={14}/></button>}
       <DeleteAction model={model} isLoaded={isLoaded} isDownloaded={isDownloaded} isLoading={isLoading} activationBusy={activationBusy} onDelete={onDelete}/>
-    </div><details className="model-entry-details"><summary>Details <ChevronRight size={12}/></summary><div><p>{model.description || 'No description available.'}</p><p>{tags.join(' · ')}</p>{performanceBadge && <p>{performanceBadge.label}</p>}<p>{compatibility.label}: {compatibility.detail}</p>{compatibilityNotes.map(note => <p key={note}>{note}</p>)}{runNote && <p>{runNote}</p>}</div></details></footer>
+    </div><details className="model-entry-details"><summary>Details <ChevronRight size={12}/></summary><div><p>{model.description || 'No description available.'}</p><p>{tags.join(' · ')}</p>{visiblePerformanceBadge && <p>{visiblePerformanceBadge.label}</p>}{!hideFit && <p>{compatibility.label}: {compatibility.detail}</p>}{compatibilityNotes.map(note => <p key={note}>{note}</p>)}{runNote && <p>{runNote}</p>}</div></details></footer>
   </article>
 
   return (
@@ -941,7 +967,7 @@ function ModelTableRow({
             <p className="mt-1 truncate text-[11px] text-theme-text-muted/75">{model.description}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {tags.map(tag => <Badge key={tag} subdued>{tag}</Badge>)}
-              {performanceBadge && <Badge tone={performanceBadge.tone}>{performanceBadge.label}</Badge>}
+              {visiblePerformanceBadge && <Badge tone={visiblePerformanceBadge.tone}>{visiblePerformanceBadge.label}</Badge>}
               {model.recommended && !isLoaded && <Badge tone="amber">Selected install</Badge>}
               {isLoadedLocally && <Badge tone="green">Loaded locally</Badge>}
               {isLoaded && !isLoadedLocally && <Badge tone="green">Active</Badge>}
@@ -1009,9 +1035,13 @@ function ModelTableRow({
       </div>
 
       <div className="self-center">
-        <MobileMetricLabel>Speed</MobileMetricLabel>
-        <div className="mb-1.5 font-mono text-xs text-theme-text-secondary">{speed.label}</div>
-        <ModelSpeedVisual model={model} speed={speed} />
+        {!hideSpeed && (
+          <>
+            <MobileMetricLabel>Speed</MobileMetricLabel>
+            <div className="mb-1.5 font-mono text-xs text-theme-text-secondary">{speed.label}</div>
+            <ModelSpeedVisual model={model} speed={speed} />
+          </>
+        )}
       </div>
 
       <div className="self-center font-mono text-xs text-theme-text-secondary">
@@ -1019,10 +1049,14 @@ function ModelTableRow({
         {formatContext(model.contextLength)}
       </div>
 
-      <div className="col-span-2 self-center lg:col-span-1" title={compatibilityNotes.join(' ') || undefined}>
-        <MobileMetricLabel>Compatibility</MobileMetricLabel>
-        <Badge tone={compatibility.tone}>{compatibility.label}</Badge>
-        <p className="mt-1 text-[10px] text-theme-text-muted">{compatibility.detail}</p>
+      <div className="col-span-2 self-center lg:col-span-1" title={!hideFit ? (compatibilityNotes.join(' ') || undefined) : undefined}>
+        {!hideFit && (
+          <>
+            <MobileMetricLabel>Compatibility</MobileMetricLabel>
+            <Badge tone={compatibility.tone}>{compatibility.label}</Badge>
+            <p className="mt-1 text-[10px] text-theme-text-muted">{compatibility.detail}</p>
+          </>
+        )}
       </div>
     </div>
   )
@@ -1107,6 +1141,8 @@ function PrimaryAction({
       </button>
     )
   }
+
+  if (apiMode) return null
 
   return (
     <button
@@ -1757,8 +1793,10 @@ function hasGpuCapacity(gpu) {
 }
 
 // API mode: chat uses the model the API serves, not a model on this computer.
-function ExternalApiPanel({ externalApi, compact = false }) {
-  const name = externalApi.model || 'The API\'s model'
+function ExternalApiPanel({ externalApi, modelId = null, compact = false }) {
+  const resolvedModel = [externalApi.model, modelId]
+    .find(value => typeof value === 'string' && value.trim())?.trim()
+  const name = resolvedModel || 'The API\'s model'
   const where = externalApi.host ? `Served by the API at ${externalApi.host}` : 'Served by a model API'
   if (compact) return (
     <section className="models-active" aria-label="Model runtime">
