@@ -1,7 +1,7 @@
 {
   "name": "Orvyn",
   "short_name": "Orvyn",
-  "description": "Orvyn â€” Autonomous AI Engineering Workspace",
+  "description": "Orvyn \u2014 Autonomous AI Engineering Workspace",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
