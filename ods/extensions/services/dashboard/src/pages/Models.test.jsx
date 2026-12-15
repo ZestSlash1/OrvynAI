@@ -261,24 +261,34 @@ test.each([true, false])('a downloaded model in API mode says API mode instead o
   }))
   render(createElement(MemoryRouter, null, createElement(Models, {compact})))
 
+  fireEvent.click(screen.getByRole('button', { name: 'Show local models (inactive in API mode)' }))
   const button = screen.getByRole('button', { name: 'API mode' })
   expect(button).toBeDisabled()
   expect(button).toHaveAttribute('title', 'ODS uses a model API at api.example.test.')
   expect(screen.queryByRole('button', { name: 'Run' })).toBeNull()
 })
 
-test('compact external mode keeps the catalog visible without promising local activation', () => {
+test('compact external mode collapses local models, hides download buttons and unavailable speed/fit, and uses loaded model id', () => {
   useModelsMock.mockReturnValue(baseState({
-    models: [model()], llmBackend: 'external', canActivateModels: false,
+    models: [model({ fitsVram: false, tokensPerSec: null, performance: { source: 'benchmark_required' } })],
+    gpu: null,
+    currentModel: 'qwen3-coder-30b',
+    llmBackend: 'external',
+    canActivateModels: false,
     activationModeError: 'ODS uses a model API.',
     externalApi: { model: null, host: null },
   }))
   render(createElement(MemoryRouter, null, createElement(Models, {compact:true})))
 
   expect(screen.getByText('Using a model API')).toBeVisible()
-  expect(screen.getByRole('button',{name:'Browse 1 model ↓'})).toBeVisible()
-  expect(screen.getByRole('tab',{name:/ODS Recommended/})).toHaveAttribute('aria-selected','true')
-  expect(screen.getByRole('button',{name:'Download'})).toBeVisible()
+  expect(screen.getByText('qwen3-coder-30b')).toBeVisible()
+  expect(screen.queryByRole('tab', { name: /ODS Recommended/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Show local models (inactive in API mode)' }))
+  expect(screen.getByRole('tab', { name: /ODS Recommended/ })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+  expect(screen.queryByText('Speed unavailable')).toBeNull()
+  expect(screen.queryByText('Fit unknown')).toBeNull()
   expect(screen.queryByText(/--no-external-llm/)).not.toBeInTheDocument()
 })
 
