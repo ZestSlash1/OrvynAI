@@ -39,10 +39,15 @@ async def _forward(method: str, path: str, **kwargs: Any) -> Response:
         raise HTTPException(status_code=502, detail="upscayl host unreachable") from exc
     except httpx.ReadTimeout as exc:
         raise HTTPException(status_code=504, detail="upscayl host timed out") from exc
+    headers: dict[str, str] = {}
+    offload = resp.headers.get("x-qwen-offload")
+    if offload is not None:
+        headers["X-Qwen-Offload"] = offload
     return Response(
         content=resp.content,
         status_code=resp.status_code,
         media_type=resp.headers.get("content-type"),
+        headers=headers,
     )
 
 

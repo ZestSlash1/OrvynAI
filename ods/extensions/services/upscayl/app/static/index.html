@@ -360,7 +360,8 @@
         downloadLink.href = objectUrl;
         downloadLink.download = filename;
         resultEl.classList.add("visible");
-        statusEl.textContent = "Done.";
+        const qwenOffload = res.headers.get("X-Qwen-Offload");
+        statusEl.textContent = qwenOffload ? `Done. Qwen: ${qwenOffload}` : "Done.";
       } catch (err) {
         statusEl.classList.add("error");
         statusEl.textContent = err.message || "Request failed";
