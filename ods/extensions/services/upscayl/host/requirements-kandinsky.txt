@@ -1,0 +1,6 @@
+diffusers
+transformers
+accelerate
+sentencepiece
+protobuf
+pillow

@@ -9,6 +9,9 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
+from pydantic import BaseModel, Field, field_validator
+
+import kandinsky
 
 UPSCAYL_BIN = os.environ.get("UPSCAYL_BIN", "bin/upscayl-bin.exe")
 UPSCAYL_MODELS = os.environ.get("UPSCAYL_MODELS", "models")
@@ -128,3 +131,53 @@ async def upscale(
         output_bytes = out_path.read_bytes()
 
     return Response(content=output_bytes, media_type="image/png")
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=1000)
+    negative: str = Field(default="", max_length=1000)
+    width: int = Field(default=768, ge=512, le=1024)
+    height: int = Field(default=768, ge=512, le=1024)
+    steps: int = Field(default=25, ge=10, le=50)
+    seed: int | None = None
+
+    @field_validator("width", "height")
+    @classmethod
+    def _must_be_multiple_of_64(cls, value: int) -> int:
+        if value % 64 != 0:
+            raise ValueError("must be a multiple of 64")
+        return value
+
+
+@app.get("/tools", dependencies=[Depends(require_auth)])
+def tools() -> dict[str, list[dict[str, object]]]:
+    return {
+        "tools": [
+            {"id": "upscayl", "available": bool(list_models())},
+            {"id": "kandinsky", "available": kandinsky.available()},
+        ]
+    }
+
+
+@app.post("/generate", dependencies=[Depends(require_auth)])
+async def generate(req: GenerateRequest) -> Response:
+    if not kandinsky.available():
+        raise HTTPException(
+            status_code=503, detail="kandinsky is not installed on this host"
+        )
+
+    async with _gpu_lock:
+        try:
+            image_bytes = await asyncio.to_thread(
+                kandinsky.generate,
+                req.prompt,
+                req.negative,
+                req.width,
+                req.height,
+                req.steps,
+                req.seed,
+            )
+        except kandinsky.GpuBusy as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    return Response(content=image_bytes, media_type="image/png")
