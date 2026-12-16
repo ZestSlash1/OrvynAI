@@ -13,5 +13,10 @@ Image upscaling for Orvyn via two parts:
 1. Rename `compose.yaml.disabled` to `compose.yaml`.
 2. Set `UPSCAYL_REMOTE_URL` (e.g. `http://<tailscale-ip>:8000`) and `UPSCAYL_TOKEN` in your environment.
 
+## Tools
+- **Upscayl**: upscale an image.
+- **Kandinsky 3**: text to image (heavy; first call downloads ~25 GB of weights on the host, needs most of a 12 GB GPU free; install with `host/install-kandinsky.ps1`).
+- Web UI is served at `/` on port 3055.
+
 ## License Note
 `upscayl-bin` and its models are licensed under AGPL-3.0 and are not bundled in this repository.
