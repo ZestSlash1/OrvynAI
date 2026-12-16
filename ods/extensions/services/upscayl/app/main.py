@@ -1,10 +1,12 @@
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
 UPSCAYL_TOKEN = os.environ["UPSCAYL_TOKEN"]
@@ -27,6 +29,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 async def _forward(method: str, path: str, **kwargs: Any) -> Response:
@@ -34,16 +37,33 @@ async def _forward(method: str, path: str, **kwargs: Any) -> Response:
         resp = await app.state.client.request(method, path, **kwargs)
     except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
         raise HTTPException(status_code=502, detail="upscayl host unreachable") from exc
+    except httpx.ReadTimeout as exc:
+        raise HTTPException(status_code=504, detail="upscayl host timed out") from exc
+    headers: dict[str, str] = {}
+    offload = resp.headers.get("x-qwen-offload")
+    if offload is not None:
+        headers["X-Qwen-Offload"] = offload
     return Response(
         content=resp.content,
         status_code=resp.status_code,
         media_type=resp.headers.get("content-type"),
+        headers=headers,
     )
+
+
+@app.get("/")
+async def index() -> FileResponse:
+    return FileResponse(INDEX_HTML)
 
 
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/tools")
+async def tools() -> Response:
+    return await _forward("GET", "/tools")
 
 
 @app.get("/models")
@@ -54,8 +74,8 @@ async def models() -> Response:
 @app.post("/upscale")
 async def upscale(
     file: UploadFile = File(...),
-    model: str = Form(...),
-    scale: str = Form(...),
+    model: str = Form("upscayl-standard-4x"),
+    scale: str = Form("4"),
 ) -> Response:
     content = await file.read()
     files = {
@@ -70,4 +90,16 @@ async def upscale(
         "/upscale",
         files=files,
         data={"model": model, "scale": scale},
+    )
+
+
+@app.post("/generate")
+async def generate(request: Request) -> Response:
+    body = await request.body()
+    return await _forward(
+        "POST",
+        "/generate",
+        content=body,
+        headers={"content-type": "application/json"},
+        timeout=900,
     )
