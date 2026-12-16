@@ -1,0 +1,27 @@
+schema_version: ods.services.v1
+
+compatibility:
+  ods_min: "2.0.0"
+
+service:
+  id: upscayl
+  name: Upscayl (image upscaling)
+  aliases: []
+  container_name: ods-upscayl
+  host_env: UPSCAYL_HOST
+  default_host: upscayl
+  port: 8000
+  external_port_env: UPSCAYL_PORT
+  external_port_default: 3055
+  external_link: false
+  health: /health
+  health_source: container
+  type: docker
+  gpu_backends: [all]
+  compose_file: compose.yaml
+  category: optional
+  depends_on: []
+  startup_check: false
+  description: >-
+    Disabled by default. Forwards image upscaling to the Upscayl host service
+    on a GPU machine over Tailscale (needs UPSCAYL_REMOTE_URL and UPSCAYL_TOKEN).
