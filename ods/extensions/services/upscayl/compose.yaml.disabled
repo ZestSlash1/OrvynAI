@@ -1,0 +1,20 @@
+services:
+  upscayl:
+    build: .
+    container_name: ods-upscayl
+    restart: unless-stopped
+    environment:
+      - UPSCAYL_REMOTE_URL=${UPSCAYL_REMOTE_URL:?UPSCAYL_REMOTE_URL is required}
+      - UPSCAYL_TOKEN=${UPSCAYL_TOKEN:?UPSCAYL_TOKEN is required}
+    ports:
+      - "127.0.0.1:${UPSCAYL_PORT:-3055}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
