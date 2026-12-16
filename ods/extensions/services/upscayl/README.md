@@ -17,6 +17,7 @@ Image upscaling for Orvyn via two parts:
 - **Upscayl**: upscale an image.
 - **Kandinsky 3**: text to image (heavy; first call downloads ~25 GB of weights on the host, needs most of a 12 GB GPU free; install with `host/install-kandinsky.ps1`).
 - Web UI is served at `/` on port 3055.
+- The UI is reachable in the dashboard at `/image-tools/` (sign-in required).
 
 ## Qwen GPU Offload
 - Image jobs automatically stop running Strata Qwen instances before using the GPU.
