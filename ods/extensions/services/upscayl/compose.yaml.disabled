@@ -1,6 +1,8 @@
 services:
   upscayl:
-    build: .
+    build:
+      context: ./extensions/services/upscayl
+      dockerfile: Dockerfile
     container_name: ods-upscayl
     restart: unless-stopped
     environment:
