@@ -1,6 +1,6 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ChevronLeft, Grid2X2, LifeBuoy, Search, Sparkles, Settings, X } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, Grid2X2, ImageUp, LifeBuoy, Search, Sparkles, Settings, X } from 'lucide-react'
 import { getSidebarExternalLinks, getSidebarNavItems } from '../plugins/registry'
 import { usePortalIdentity } from '../contexts/PortalIdentityContext'
 import { fallbackServiceUrl, resolveAppLink } from '../lib/serviceUrls'
@@ -75,6 +75,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
       <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>
       {searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
       {links.filter(matches).map(item => <SidebarLink key={item.path} item={item} onClick={navigatePanel} />)}
+      {matches({ label: 'Image tools' }) && <a className="pixel-nav-item" href="/image-tools/" target="_blank" rel="noopener noreferrer" title="Upscale or generate images (Upscayl / Kandinsky)" aria-label="Image tools" onClick={() => { closeSearch(); onMobileClose?.() }}><ImageUp size={16} /><span>Image tools</span></a>}
         {!pixelMode && applications.length > 0 && <details className="pixel-applications" open={query ? true : undefined}>
           <summary className="pixel-nav-item" aria-label="Applications" title="Applications"><Grid2X2 size={16}/><span>Applications</span><svg className="rail-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></summary>
           {applications.filter(matches).map(({ key, label, icon: Icon, healthy, url, internalPath, stateLabel }) => {

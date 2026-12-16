@@ -29,7 +29,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
-INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+INDEX_HTML = STATIC_DIR / "index.html"
 
 
 async def _forward(method: str, path: str, **kwargs: Any) -> Response:
@@ -54,6 +55,11 @@ async def _forward(method: str, path: str, **kwargs: Any) -> Response:
 @app.get("/")
 async def index() -> FileResponse:
     return FileResponse(INDEX_HTML)
+
+
+@app.get("/app.js")
+async def app_js() -> FileResponse:
+    return FileResponse(STATIC_DIR / "app.js", media_type="text/javascript")
 
 
 @app.get("/health")
