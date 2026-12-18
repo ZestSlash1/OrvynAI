@@ -109,7 +109,7 @@
 .orvyn-project-item { display: flex; align-items: center; border-radius: 8px; }
 .orvyn-project-item:hover { background: var(--orvyn-bg-hover); }
 .orvyn-project-item.is-current { background: var(--orvyn-bg-hover); }
-.orvyn-project-item > button { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; padding: 6px 7px; color: #DADDE2; font-size: 12px; text-align: left; }
+.orvyn-project-item > button { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; padding: 6px 7px; color: var(--orvyn-text-primary); font-size: 12px; text-align: left; }
 .orvyn-project-item small { margin-left: auto; font-size: 10px; color: var(--orvyn-text-muted); white-space: nowrap; }
 .orvyn-project-item > a { padding: 6px; color: var(--orvyn-text-muted); border-radius: 6px; }
 .orvyn-project-item > a:hover { color: var(--orvyn-text-primary); }
@@ -124,13 +124,13 @@
 .orvyn-btn-lime { background: var(--orvyn-action-primary-bg); color: var(--orvyn-action-primary-fg); box-shadow: none; }
 .orvyn-btn-lime:hover:not(:disabled) { background: var(--orvyn-action-primary-hover); }
 .orvyn-btn-lime:disabled { opacity: .35; box-shadow: none; }
-.orvyn-btn-ghost { border: 1px solid var(--orvyn-border-strong); color: #DADDE2; background: transparent; }
+.orvyn-btn-ghost { border: 1px solid var(--orvyn-border-strong); color: var(--orvyn-text-primary); background: transparent; }
 .orvyn-btn-ghost:hover { border-color: rgba(255,255,255,.22); background: var(--orvyn-bg-hover); }
 
 .orvyn-upload { margin: 4px 8px 2px; padding: 8px 9px; border-radius: 10px; border: 1px solid var(--orvyn-border); background: var(--orvyn-bg-elevated); font-size: 11.5px; overflow: hidden; flex-shrink: 0; }
 .orvyn-upload.is-error { border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.06); color: #FCA5A5; }
 .orvyn-upload-copy { display: flex; align-items: center; gap: 8px; }
-.orvyn-upload-copy span { flex: 1; color: #E5E7EB; }
+.orvyn-upload-copy span { flex: 1; color: var(--orvyn-text-primary); }
 .orvyn-upload-copy small, .orvyn-upload > small { color: var(--orvyn-text-muted); font-size: 10.5px; }
 .orvyn-liquid-track { position: relative; height: 5px; margin-top: 7px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; }
 .orvyn-liquid-fill { position: relative; height: 100%; border-radius: inherit; background: var(--orvyn-action-primary-bg); overflow: hidden; }
@@ -144,14 +144,14 @@
 
 .orvyn-tree-row {
   position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; width: 100%; height: 27px;
-  padding: 0 8px 0 calc(6px + var(--depth) * 14px); border-radius: 8px; color: #C9CDD4; font-size: 12.5px; text-align: left; white-space: nowrap;
+  padding: 0 8px 0 calc(6px + var(--depth) * 14px); border-radius: 8px; color: var(--orvyn-text-secondary); font-size: 12.5px; text-align: left; white-space: nowrap;
 }
 .orvyn-tree-row:hover { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
 .orvyn-tree-row:focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
 .orvyn-tree-row.is-active, .orvyn-tree-row.is-active:hover { background: transparent; color: var(--orvyn-text-primary); font-weight: 500; }
 .orvyn-active-pill { position: absolute; inset: 0; z-index: -1; border-radius: 8px; background: rgba(255,255,255,.085); }
 .orvyn-tree-caret { display: grid; place-items: center; width: 13px; flex-shrink: 0; color: var(--orvyn-text-muted); }
-.orvyn-folder-icon { color: #E9EBEE; flex-shrink: 0; }
+.orvyn-folder-icon { color: var(--orvyn-text-primary); flex-shrink: 0; }
 .orvyn-tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .orvyn-tree-children { overflow: hidden; }
 .orvyn-tree-empty { padding: 3px 0 3px calc(26px + var(--depth) * 14px); font-size: 11px; color: var(--orvyn-text-muted); font-style: italic; }
@@ -185,7 +185,7 @@
 .orvyn-search-field { display: flex; align-items: center; gap: 7px; color: var(--orvyn-text-muted); }
 .orvyn-search-field input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--orvyn-text-primary); font-size: 12px; }
 .orvyn-search-group { display: flex; flex-direction: column; gap: 1px; }
-.orvyn-search-hit, .orvyn-search-file-name { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 7px; font-size: 12px; color: #DADDE2; min-width: 0; }
+.orvyn-search-hit, .orvyn-search-file-name { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 7px; font-size: 12px; color: var(--orvyn-text-primary); min-width: 0; }
 .orvyn-search-hit:hover, .orvyn-search-line:hover, .orvyn-change-row:hover { background: var(--orvyn-bg-hover); }
 .orvyn-search-file { margin-bottom: 4px; }
 .orvyn-search-file-name small { font-variant-numeric: tabular-nums; margin-left: auto; padding: 0 6px; border-radius: 8px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-muted); font-size: 10px; }
@@ -195,7 +195,7 @@
 .orvyn-search-line mark { background: var(--orvyn-border-strong); color: var(--orvyn-text-primary); border-radius: 3px; padding: 0 1px; }
 .orvyn-change-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; border-radius: 8px; text-align: left; }
 .orvyn-change-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.orvyn-change-copy strong { font-size: 12px; font-weight: 600; color: #E5E7EB; }
+.orvyn-change-copy strong { font-size: 12px; font-weight: 600; color: var(--orvyn-text-primary); }
 .orvyn-change-copy small { font-size: 10.5px; color: var(--orvyn-text-muted); }
 .orvyn-change-tag { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); font-size: 10px; font-weight: 600; }
 .orvyn-change-tag.is-yours { background: rgba(147,197,253,.1); color: #93C5FD; }
@@ -326,7 +326,7 @@
 [data-theme="alabaster"] .orvyn-diff-row.is-remove > span:nth-child(3),
 [data-theme="alabaster"] .orvyn-diff-row.is-remove > code { color: #BE123C; }
 
-.orvyn-markdown-preview { flex: 1; overflow: auto; padding: 28px 40px 60px; max-width: 860px; color: #D1D5DB; font-size: 14px; line-height: 1.7; }
+.orvyn-markdown-preview { flex: 1; overflow: auto; padding: 28px 40px 60px; max-width: 860px; color: var(--orvyn-text-primary); font-size: 14px; line-height: 1.7; }
 .orvyn-markdown-preview :is(h1, h2, h3) { color: var(--orvyn-text-primary); margin: 1.2em 0 .5em; letter-spacing: -0.02em; }
 .orvyn-markdown-preview h1 { font-size: 26px; } .orvyn-markdown-preview h2 { font-size: 20px; } .orvyn-markdown-preview h3 { font-size: 16px; }
 .orvyn-markdown-preview p, .orvyn-markdown-preview ul, .orvyn-markdown-preview ol { margin: .7em 0; }
@@ -354,7 +354,7 @@
 .orvyn-files { min-width: 0; }
 .orvyn-files-head { display: flex; align-items: center; justify-content: space-between; padding-right: 2px; }
 .orvyn-files-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 7px; color: var(--orvyn-text-muted); font: 500 .74rem/20px Inter, ui-sans-serif, system-ui, sans-serif; }
-.orvyn-files-toggle:hover { color: #c8ccd1; }
+.orvyn-files-toggle:hover { color: var(--orvyn-text-secondary); }
 .orvyn-files-toggle svg { transition: transform .15s ease; }
 .orvyn-files-toggle svg.is-folded { transform: rotate(-90deg); }
 .orvyn-files-actions { display: inline-flex; gap: 1px; opacity: 0; transition: opacity .12s ease; }
@@ -369,7 +369,7 @@
 .orvyn-files-more span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orvyn-files-more small { margin-left: auto; font-size: 10px; color: var(--orvyn-text-muted); }
 .orvyn-project-switcher { padding: 0 0 2px; }
-.orvyn-project-button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 5px 11px; border-radius: 7px; color: #c8ccd1; font-size: 13px; text-align: left; }
+.orvyn-project-button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 5px 11px; border-radius: 7px; color: var(--orvyn-text-primary); font-size: 13px; text-align: left; }
 .orvyn-project-button:hover, .orvyn-project-button[aria-expanded="true"] { background: rgba(255,255,255,.055); }
 .orvyn-project-button > svg:first-child { flex-shrink: 0; color: var(--orvyn-text-secondary); }
 .orvyn-project-button > svg:last-child { flex-shrink: 0; margin-left: 2px; color: var(--orvyn-text-muted); }

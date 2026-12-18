@@ -149,7 +149,12 @@ describe('deriveProcessStage & MorphingComposer', () => {
     fireEvent.click(screen.getByRole('button', { name: /stop/i }));
     expect(onStop).toHaveBeenCalledTimes(1);
 
-    // Escape key triggers onStop
+    // First Escape closes trace drawer without calling onStop
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: /process trace/i })).toBeNull();
+    expect(onStop).toHaveBeenCalledTimes(1);
+
+    // Second Escape when trace is closed triggers onStop
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onStop).toHaveBeenCalledTimes(2);
   });

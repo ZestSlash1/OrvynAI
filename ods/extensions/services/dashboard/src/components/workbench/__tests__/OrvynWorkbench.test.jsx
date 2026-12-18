@@ -114,6 +114,34 @@ describe('OrvynWorkbench individual chat vs project mode', () => {
     expect(onToggleColorMode).toHaveBeenCalledTimes(1)
   })
 
+  it('renders full nav instead of rail actions when collapsed is true and mobileOpen is true', () => {
+    render(
+      <MemoryRouter>
+        <ThemeProvider>
+          <WorkbenchProvider initialProjectId={null}>
+            <Sidebar
+              status={{ version: '2.6.0' }}
+              collapsed={true}
+              mobileOpen={true}
+              onToggle={() => {}}
+              onMobileClose={() => {}}
+              colorMode="obsidian"
+              onToggleColorMode={() => {}}
+            />
+          </WorkbenchProvider>
+        </ThemeProvider>
+      </MemoryRouter>
+    )
+    const aside = document.querySelector('aside.pixel-sidebar')
+    expect(aside).not.toHaveAttribute('data-collapsed', 'true')
+    expect(aside.classList.contains('is-collapsed')).toBe(false)
+    expect(aside.classList.contains('is-mobile-open')).toBe(true)
+    expect(document.querySelector('.orvyn-rail-actions')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Search' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Toggle theme' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Get help on Discord' })).toBeTruthy()
+  })
+
   it('renders streamedChanges from WorkbenchProvider inside GitDiffViewer when Diffs is toggled', async () => {
     const { container } = render(
       <MemoryRouter>

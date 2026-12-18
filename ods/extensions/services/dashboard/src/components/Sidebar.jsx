@@ -26,6 +26,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const workbench = useOptionalWorkbench()
+  const railCollapsed = Boolean(collapsed) && !mobileOpen
   const pixelMode = pathname.startsWith('/pixel')
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -41,8 +42,8 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
   const agentBusy = Boolean(useNewTaskBlocked())
 
   useEffect(() => {
-    if (collapsed) { setSearchOpen(false); setQuery('') }
-  }, [collapsed])
+    if (railCollapsed) { setSearchOpen(false); setQuery('') }
+  }, [railCollapsed])
 
   const [apiLinks, setApiLinks] = useState([])
   useEffect(() => {
@@ -92,8 +93,8 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
 
   return (
     <aside
-      className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
-      data-collapsed={collapsed ? 'true' : undefined}
+      className={`pixel-sidebar ${railCollapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
+      data-collapsed={railCollapsed ? 'true' : undefined}
       aria-label={pixelMode ? `${displayName} navigation` : 'ODS navigation'}
       data-agent-busy={agentBusy ? 'true' : undefined}
     >
@@ -107,9 +108,9 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
       </div>
       <nav className="pixel-nav">
         {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>}
-        {!collapsed && <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>}
-        {!collapsed && searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
-        {collapsed && (
+        {!railCollapsed && <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>}
+        {!railCollapsed && searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
+        {railCollapsed && (
           <div className="orvyn-rail-actions">
             <button
               type="button"
@@ -151,7 +152,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
           </div>
         )}
         {links.filter(matches).map(item => <SidebarLink key={item.path} item={item} onClick={navigatePanel} />)}
-        {!collapsed && matches({ label: 'Image tools' }) && <a className="pixel-nav-item" href="/image-tools/" target="_blank" rel="noopener noreferrer" title="Upscale or generate images (Upscayl / Kandinsky)" aria-label="Image tools" onClick={() => { closeSearch(); onMobileClose?.() }}><ImageUp size={16} /><span>Image tools</span></a>}
+        {!railCollapsed && matches({ label: 'Image tools' }) && <a className="pixel-nav-item" href="/image-tools/" target="_blank" rel="noopener noreferrer" title="Upscale or generate images (Upscayl / Kandinsky)" aria-label="Image tools" onClick={() => { closeSearch(); onMobileClose?.() }}><ImageUp size={16} /><span>Image tools</span></a>}
         {!pixelMode && applications.length > 0 && (
           <details className="pixel-applications" open={query ? true : undefined}>
             <summary className="pixel-nav-item" aria-label="Applications" title="Applications"><Grid2X2 size={16} /><span>Applications</span><svg className="rail-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3" /></svg></summary>
@@ -167,10 +168,10 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
             })}
           </details>
         )}
-        {!collapsed && files}
-        <PixelConversationNavigation collapsed={Boolean(collapsed)} />
-        {pixelMode && !collapsed && <div className="pixel-sidebar-sections"><PixelHandoffApproval label="Approvals" /></div>}
-        {!collapsed && <a className="pixel-nav-item pixel-help" href={ODS_HELP_DISCORD_URL} target="_blank" rel="noopener noreferrer" title="Get help on Discord" aria-label="Get help on Discord"><LifeBuoy size={16} /><span>Get help</span></a>}
+        {!railCollapsed && files}
+        <PixelConversationNavigation collapsed={railCollapsed} />
+        {pixelMode && !railCollapsed && <div className="pixel-sidebar-sections"><PixelHandoffApproval label="Approvals" /></div>}
+        {!railCollapsed && <a className="pixel-nav-item pixel-help" href={ODS_HELP_DISCORD_URL} target="_blank" rel="noopener noreferrer" title="Get help on Discord" aria-label="Get help on Discord"><LifeBuoy size={16} /><span>Get help</span></a>}
       </nav>
       <footer className="pixel-sidebar-footer">
         <div className="orvyn-footer-row">
@@ -182,7 +183,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
             </div>
             <MetalMetricIcon icon={Settings} size={14} />
           </NavLink>
-          {!collapsed && (
+          {!railCollapsed && (
             <button
               type="button"
               className="orvyn-theme-toggle-btn"

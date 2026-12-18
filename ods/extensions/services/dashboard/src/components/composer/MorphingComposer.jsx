@@ -27,6 +27,7 @@ export default function MorphingComposer({
   useEffect(() => {
     if (!isRunning) {
       setTraceOpen(false);
+      setGlintActive(false);
     }
     if (!prevRunningRef.current && isRunning && !prefersReduced) {
       setGlintActive(true);
@@ -38,16 +39,22 @@ export default function MorphingComposer({
   }, [isRunning, prefersReduced]);
 
   useEffect(() => {
-    if (!isRunning || stopping || !onStop) return;
+    if (!isRunning) return;
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+      if (traceOpen) {
+        event.preventDefault();
+        setTraceOpen(false);
+        return;
+      }
+      if (stopping || !onStop) return;
       event.preventDefault();
       onStop();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isRunning, stopping, onStop]);
+  }, [isRunning, traceOpen, stopping, onStop]);
 
   const springTransition = prefersReduced ? { duration: 0 } : MORPH_SPRING;
   const events = Array.isArray(stage?.events) ? stage.events : [];
@@ -112,6 +119,7 @@ export default function MorphingComposer({
 
             <motion.div
               key="process-pill"
+              layoutId={prefersReduced ? undefined : 'orvyn-composer-shell'}
               layout
               transition={springTransition}
               initial={prefersReduced ? false : { opacity: 0.9, scale: 0.96 }}
@@ -185,6 +193,7 @@ export default function MorphingComposer({
           <motion.div
             key="composer-card"
             ref={composerRef}
+            layoutId={prefersReduced ? undefined : 'orvyn-composer-shell'}
             layout
             transition={springTransition}
             initial={prefersReduced ? false : { opacity: 0.94, scale: 0.985 }}
