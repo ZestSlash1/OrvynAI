@@ -248,7 +248,7 @@ export default function ProjectsHub() {
               aria-label="Select machine"
               value={activeMachineId}
               onChange={event => handleSelectMachine(event.target.value)}
-              className="rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-1 text-xs font-medium text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-lime,#c8f135)]"
+              className="rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-1 text-xs font-medium text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]"
             >
               {machines.map(machine => (
                 <option key={machine.machine_id} value={machine.machine_id}>
@@ -273,7 +273,7 @@ export default function ProjectsHub() {
             aria-label="Filter projects and conversations"
             title="Search projects & chats"
             onClick={() => setSearchOpen(value => !value)}
-            className={`rounded-lg p-1.5 text-xs transition hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.06))] ${searchOpen ? 'text-[var(--orvyn-lime,#c8f135)]' : 'text-[var(--orvyn-text-secondary,#b4b8c2)]'}`}
+            className={`rounded-lg p-1.5 text-xs transition hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.06))] ${searchOpen ? 'text-[var(--orvyn-text-primary,#F5F6F8)]' : 'text-[var(--orvyn-text-secondary,#b4b8c2)]'}`}
           >
             <Search size={14} />
           </button>
@@ -291,7 +291,7 @@ export default function ProjectsHub() {
             aria-label="New project"
             title="New project"
             onClick={() => { setCreateError(''); setModalOpen(true) }}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-1 text-xs font-medium text-[var(--orvyn-text-primary,#f4f4f5)] transition hover:border-[var(--orvyn-lime,#c8f135)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-1 text-xs font-medium text-[var(--orvyn-text-primary,#f4f4f5)] transition hover:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]"
           >
             <Plus size={13} />
             <span>New Project</span>
@@ -357,7 +357,7 @@ export default function ProjectsHub() {
                   className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-semibold text-[var(--orvyn-text-primary,#f4f4f5)] hover:text-white"
                 >
                   {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                  <Folder size={14} className="shrink-0 text-[var(--orvyn-lime,#c8f135)]" aria-hidden="true" />
+                  <Folder size={14} className="shrink-0 text-[var(--orvyn-text-primary,#F5F6F8)]" aria-hidden="true" />
                   <span className="truncate">{group.name}</span>
                   <span className="ml-1 text-[11px] font-normal text-[var(--orvyn-text-muted,#8e929b)] tabular-nums">
                     {group.conversations.length}
@@ -368,7 +368,7 @@ export default function ProjectsHub() {
                   aria-label={`New conversation in ${group.name}`}
                   title={`New conversation in ${group.name}`}
                   onClick={() => startProjectConversation(group.id)}
-                  className="rounded-md p-1 text-[var(--orvyn-text-secondary,#b4b8c2)] transition hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.08))] hover:text-[var(--orvyn-lime,#c8f135)]"
+                  className="rounded-md p-1 text-[var(--orvyn-text-secondary,#b4b8c2)] transition hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.08))] hover:text-[var(--orvyn-text-primary,#F5F6F8)]"
                 >
                   <Plus size={14} />
                 </button>
@@ -389,7 +389,7 @@ export default function ProjectsHub() {
                             {chat.status === 'running' && (
                               <Loader2
                                 size={12}
-                                className="shrink-0 animate-spin text-[var(--orvyn-lime,#c8f135)]"
+                                className="shrink-0 animate-spin text-[var(--orvyn-text-primary,#F5F6F8)]"
                                 aria-label="Running"
                               />
                             )}
@@ -431,7 +431,7 @@ export default function ProjectsHub() {
             aria-label="Target project"
             value={targetProject}
             onChange={event => setTargetProject(event.target.value)}
-            className="rounded-full border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-lime,#c8f135)]"
+            className="rounded-full border border-[var(--orvyn-border,rgba(255,255,255,0.1))] bg-[var(--orvyn-bg-elevated,#181a20)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]"
           >
             {projects.length === 0 && <option value="">General</option>}
             {projects.map(proj => (
@@ -439,7 +439,7 @@ export default function ProjectsHub() {
             ))}
           </select>
         </div>
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--orvyn-border-strong,rgba(255,255,255,0.14))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-2 focus-within:border-[var(--orvyn-lime,#c8f135)]">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--orvyn-border-strong,rgba(255,255,255,0.14))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-2 focus-within:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]">
           <input
             ref={imageInputRef}
             type="file"
@@ -477,7 +477,7 @@ export default function ProjectsHub() {
             type="submit"
             aria-label="Send prompt"
             disabled={!prompt.trim()}
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--orvyn-lime,#c8f135)] text-zinc-950 transition disabled:opacity-40"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--orvyn-action-primary-bg,#F5F6F8)] text-[var(--orvyn-action-primary-fg,#07080A)] transition disabled:opacity-40"
           >
             <Send size={13} />
           </button>
@@ -497,7 +497,7 @@ export default function ProjectsHub() {
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--orvyn-text-primary,#f4f4f5)]">
-                <FolderPlus size={15} className="text-[var(--orvyn-lime,#c8f135)]" />
+                <FolderPlus size={15} className="text-[var(--orvyn-text-primary,#F5F6F8)]" />
                 <span>New Project on {activeMachineLabel}</span>
               </h2>
               <button type="button" aria-label="Close modal" onClick={() => setModalOpen(false)}>
@@ -512,7 +512,7 @@ export default function ProjectsHub() {
                 value={newProjectName}
                 onChange={event => setNewProjectName(event.target.value)}
                 placeholder="my-app"
-                className="mt-1 w-full rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.12))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-1.5 text-xs text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-lime,#c8f135)]"
+                className="mt-1 w-full rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.12))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-1.5 text-xs text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]"
               />
             </label>
             <label className="mt-3 block text-xs text-[var(--orvyn-text-secondary,#b4b8c2)]">
@@ -522,7 +522,7 @@ export default function ProjectsHub() {
                 value={newProjectGitUrl}
                 onChange={event => setNewProjectGitUrl(event.target.value)}
                 placeholder="https://github.com/org/repo.git"
-                className="mt-1 w-full rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.12))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-1.5 text-xs text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-lime,#c8f135)]"
+                className="mt-1 w-full rounded-lg border border-[var(--orvyn-border,rgba(255,255,255,0.12))] bg-[var(--orvyn-bg-void,#0c0d10)] px-3 py-1.5 text-xs text-[var(--orvyn-text-primary,#f4f4f5)] outline-none focus:border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))]"
               />
             </label>
             {createError && <p role="alert" className="mt-2 text-xs text-red-400">{createError}</p>}
@@ -537,7 +537,7 @@ export default function ProjectsHub() {
               <button
                 type="submit"
                 disabled={!newProjectName.trim() || creatingProject}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--orvyn-lime,#c8f135)] px-3 py-1.5 text-xs font-semibold text-zinc-950 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--orvyn-action-primary-bg,#F5F6F8)] px-3 py-1.5 text-xs font-semibold text-[var(--orvyn-action-primary-fg,#07080A)] disabled:opacity-40"
               >
                 {creatingProject && <Loader2 size={12} className="animate-spin" />}
                 <span>Create</span>

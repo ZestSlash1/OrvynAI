@@ -128,7 +128,7 @@ function ProjectSwitcher({ workspace, includeDeps, onIncludeDeps, onUploadFolder
           {projects.length === 0 && <p className="orvyn-popover-empty">No projects yet. Add a folder or create one below.</p>}
           {projects.map(item => <div key={item.name} className={`orvyn-project-item ${item.name === project ? 'is-current' : ''}`}>
             <button type="button" role="menuitemradio" aria-checked={item.name === project} onClick={() => { selectProject(item.name); setOpen(false) }}>
-              {item.name === project ? <Check size={13} className="text-[color:var(--orvyn-lime)]" /> : <Folder size={13} />}
+              {item.name === project ? <Check size={13} className="text-[color:var(--orvyn-text-primary)]" /> : <Folder size={13} />}
               <span className="truncate">{item.name}</span>
               <small className="tabular-nums">{item.files}f · {formatBytes(item.bytes)}</small>
             </button>

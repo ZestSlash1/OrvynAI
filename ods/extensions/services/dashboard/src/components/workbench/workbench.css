@@ -302,8 +302,10 @@
 .orvyn-diff-row { display: grid; grid-template-columns: 46px 46px 20px max-content; min-width: 100%; }
 .orvyn-diff-row > span { padding-right: 8px; text-align: right; color: var(--orvyn-syn-comment); user-select: none; font-variant-numeric: tabular-nums; }
 .orvyn-diff-row > code { white-space: pre; color: #D1D5DB; padding-right: 24px; }
-.orvyn-diff-row.is-add { background: rgba(196, 248, 42, 0.08); }
-.orvyn-diff-row.is-add > span:nth-child(3), .orvyn-diff-row.is-add > code { color: #DFF7A0; }
+.orvyn-diff-row.is-add { background: rgba(34, 197, 94, 0.10); }
+.orvyn-diff-row.is-add > span:nth-child(3), .orvyn-diff-row.is-add > code { color: var(--orvyn-diff-add-fg, #4ADE80); }
+[data-theme="alabaster"] .orvyn-diff-row.is-add > span:nth-child(3),
+[data-theme="alabaster"] .orvyn-diff-row.is-add > code { color: #16A34A; }
 .orvyn-diff-row.is-remove { background: rgba(248, 113, 113, 0.08); }
 .orvyn-diff-row.is-remove > span:nth-child(3), .orvyn-diff-row.is-remove > code { color: #FECACA; }
 

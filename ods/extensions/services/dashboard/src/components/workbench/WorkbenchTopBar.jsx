@@ -11,8 +11,8 @@ import { useWorkbench } from './WorkbenchContext'
 
 export function OrvynMark({ size = 18 }) {
   return <svg className="orvyn-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="1" y="1" width="22" height="22" rx="6.5" fill="var(--orvyn-lime)" />
-    <path d="M12 6.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Zm0 3.1a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z" fill="var(--orvyn-lime-ink)" />
+    <rect x="1" y="1" width="22" height="22" rx="6.5" fill="var(--orvyn-action-primary-bg)" />
+    <path d="M12 6.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Zm0 3.1a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z" fill="var(--orvyn-action-primary-fg)" />
   </svg>
 }
 

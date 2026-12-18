@@ -104,7 +104,7 @@ export default function OrvynWorkbench({ chat }) {
             type="button"
             aria-expanded={filesOpen}
             onClick={() => setFilesOpen(value => !value)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-lime,#c8f135)] text-[var(--orvyn-lime,#c8f135)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-primary,#F5F6F8)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
           >
             <FolderOpen size={12} />
             <span>Files</span>
@@ -139,7 +139,7 @@ export default function OrvynWorkbench({ chat }) {
             type="button"
             aria-expanded={filesOpen}
             onClick={() => setFilesOpen(value => !value)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-lime,#c8f135)] text-[var(--orvyn-lime,#c8f135)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-primary,#F5F6F8)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
           >
             <FolderOpen size={12} />
             <span>Files</span>
