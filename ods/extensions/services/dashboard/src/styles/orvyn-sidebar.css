@@ -1,43 +1,174 @@
-/* Orvyn sidebar: one full text sidebar (New task, Search, pages, project files, chats).
-   Desktop never shrinks to an icon rail: collapsing hides it, the top bar brings it back. */
+/* Orvyn sidebar: unified 248px text sidebar <-> 52px persistent icon rail.
+   Zero RGB / glow; monochrome controls separating Chats and Projects. */
 
-.orvyn-shell .pixel-nav { padding: 0 2px 10px; }
-.orvyn-shell .pixel-nav { display: flex; flex-direction: column; }
+.orvyn-shell .pixel-nav { padding: 0 2px 10px; display: flex; flex-direction: column; }
 .orvyn-shell .pixel-nav > *, .orvyn-shell .pixel-conversation-navigation > * { flex-shrink: 0; order: 1; }
-/* The conversation block dissolves into the nav so its pieces can sit between the page links and the file tree:
-   New task, Search, pages, Files, Pinned / Projects / Recent, Archived, then help. */
+
+/* The conversation block dissolves into the nav so its pieces can sit cleanly:
+   New Chat, Search, pages, Files, Pinned / Recent / Projects, Archived, then help. */
 .orvyn-shell .pixel-conversation-navigation { display: contents; }
-.orvyn-shell .pixel-conversation-navigation > .rail-new-task, .orvyn-shell .pixel-conversation-navigation > .rail-new-task-reason { order: 0; }
+.orvyn-shell .pixel-conversation-navigation > .rail-new-task,
+.orvyn-shell .pixel-conversation-navigation > .rail-new-task-reason { order: 0; }
+.orvyn-shell .pixel-nav > .orvyn-rail-actions { order: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
 .orvyn-shell .pixel-nav > .orvyn-files { order: 2; margin-top: 14px; }
 .orvyn-shell .pixel-conversation-navigation > .pixel-original-sections { order: 3; }
 .orvyn-shell .pixel-conversation-navigation > .rail-archive-toggle { order: 4; }
 .orvyn-shell .pixel-nav > :is(.pixel-sidebar-sections, .pixel-help) { order: 5; }
 
-/* Rows: quiet text, neutral hover and selection (no lime pill, no heavy borders) */
-.orvyn-shell .pixel-nav-item { min-height: 32px; padding: 6px 11px; gap: 10px; margin: 1px 0; font-size: 13px; font-weight: 400; color: #c8ccd1; border-radius: 7px; }
-.orvyn-shell .pixel-nav-item svg { color: var(--orvyn-text-secondary); }
-.orvyn-shell .pixel-nav-item:hover { background: rgba(255, 255, 255, .055); color: #eceef1; }
+/* Rows: quiet text, neutral hover and selection */
+.orvyn-shell .pixel-nav-item { min-height: 32px; padding: 6px 11px; gap: 10px; margin: 1px 0; font-size: 13px; font-weight: 400; color: var(--orvyn-text-secondary); border-radius: 7px; }
+.orvyn-shell .pixel-nav-item svg { color: var(--orvyn-text-secondary); flex-shrink: 0; }
+.orvyn-shell .pixel-nav-item:hover { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
 .orvyn-shell .pixel-nav-item.is-active,
-.orvyn-shell .pixel-nav-item.is-active:hover { background: rgba(255, 255, 255, .09); color: #f4f5f7; font-weight: 500; box-shadow: none; }
-.orvyn-shell .pixel-nav-item.is-active svg { color: #f4f5f7; }
+.orvyn-shell .pixel-nav-item.is-active:hover { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); font-weight: 500; box-shadow: none; }
+.orvyn-shell .pixel-nav-item.is-active svg { color: var(--orvyn-text-primary); }
 .orvyn-shell .pixel-nav-item.rail-new-task { margin-bottom: 2px; }
 
-/* Section headers: small, muted, chevron on the right (Pinned, Projects, Recent) */
+/* Section headers & Projects */
 .orvyn-shell .pixel-original-sections { padding-top: 10px; }
-.orvyn-shell .pixel-original-sections .conversation-link:hover { background: rgba(255, 255, 255, .055); }
-.orvyn-shell .pixel-original-sections .conversation-link.active { background: rgba(255, 255, 255, .09); }
-.orvyn-shell .pixel-original-sections summary:hover { background: rgba(255, 255, 255, .045); }
+.orvyn-shell .pixel-original-sections .conversation-link:hover { background: var(--orvyn-bg-hover); }
+.orvyn-shell .pixel-original-sections .conversation-link.active { background: var(--orvyn-bg-elevated); }
+.orvyn-shell .pixel-original-sections summary:hover { background: var(--orvyn-bg-hover); }
 .orvyn-shell .pixel-nav-search { margin: 2px 4px 6px; }
 
-/* Desktop: collapsed means hidden, not a 64px icon rail */
-@media (min-width: 768px) {
-  .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width: 0px; }
-  .pixel-app.orvyn-shell.sidebar-collapsed .pixel-sidebar { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
-  .pixel-app.orvyn-shell .pixel-sidebar { transition: transform 260ms var(--orvyn-ease), visibility 260ms; }
-  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition: margin-left 260ms var(--orvyn-ease); }
+.orvyn-sidebar-machine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 6px 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--orvyn-border);
+  background: var(--orvyn-bg-elevated);
+}
+.orvyn-machine-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.orvyn-sidebar-machine select {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--orvyn-text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  outline: none;
 }
 
-/* Phones: the drawer sits above its backdrop and covers the full height (the 40px top chrome is hidden there) */
+.orvyn-project-add-btn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border-radius: 5px;
+  color: var(--orvyn-text-muted);
+  flex-shrink: 0;
+}
+.orvyn-project-add-btn:hover {
+  background: var(--orvyn-bg-hover);
+  color: var(--orvyn-text-primary);
+}
+.orvyn-status-dot-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orvyn-text-primary);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.orvyn-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.orvyn-footer-row .sidebar-profile-link {
+  flex: 1;
+  min-width: 0;
+}
+.orvyn-theme-toggle-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--orvyn-text-secondary);
+  flex-shrink: 0;
+}
+.orvyn-theme-toggle-btn:hover {
+  background: var(--orvyn-bg-hover);
+  color: var(--orvyn-text-primary);
+}
+
+/* Calm Individual Chat centered 740px reading column */
+.orvyn-chat-calm {
+  max-width: 740px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Desktop: 248px expanded <-> 52px persistent icon rail */
+@media (min-width: 768px) {
+  .pixel-app.orvyn-shell { --navigation-width: 248px; }
+  .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width: 52px; }
+  .pixel-app.orvyn-shell .pixel-sidebar {
+    position: fixed;
+    inset: var(--orvyn-chrome-h) auto 0 0;
+    width: var(--navigation-width);
+    padding: 10px 8px;
+    border-radius: 0;
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-right: 1px solid var(--orvyn-border);
+    background: var(--orvyn-bg-sidebar);
+    box-shadow: none;
+    transition: width 220ms var(--orvyn-ease), padding 220ms var(--orvyn-ease);
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] {
+    width: 52px;
+    overflow: hidden;
+    padding: 10px 6px;
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-brand {
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .sidebar-desktop-toggle svg {
+    transform: rotate(180deg);
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-nav {
+    align-items: center;
+    padding: 0 0 10px;
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-nav-item {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-nav-item span,
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-nav-item small,
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-applications,
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .orvyn-files,
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .sidebar-profile-copy,
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-sidebar-footer .dashboard-metal-icon {
+    display: none;
+  }
+  .pixel-app.orvyn-shell .pixel-sidebar[data-collapsed="true"] .pixel-sidebar-footer .sidebar-profile-link {
+    justify-content: center;
+    padding: 6px;
+  }
+  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition: margin-left 220ms var(--orvyn-ease); }
+}
+
+/* Phones: the drawer sits above its backdrop and covers the full height */
 @media (max-width: 767px) {
   .orvyn-shell .pixel-sidebar { z-index: 50; top: 0; }
 }

@@ -15,6 +15,7 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap'
 import { getInternalRoutes } from './plugins/registry'
 import {X, PanelRightClose, PanelRightOpen, Loader2, Menu, SquarePen} from 'lucide-react'
 import { PortalIdentityProvider } from './contexts/PortalIdentityContext'
+import { useTheme } from './contexts/ThemeContext'
 import { PANEL_EXIT, playExit } from './lib/orvynMotion'
 import { WorkbenchProvider } from './components/workbench/WorkbenchContext'
 import WorkbenchTopBar from './components/workbench/WorkbenchTopBar'
@@ -91,6 +92,7 @@ function App() {
   // browsers. The hook returns firstRun=false while it's loading or if the
   // API call fails, so the normal app shell is the safe default.
   const { firstRun, refresh: refreshFirstRun } = useFirstRun()
+  const { colorMode, toggleColorMode } = useTheme()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return getStorageValue('localStorage', SIDEBAR_KEY) === 'true'
   })
@@ -128,7 +130,13 @@ function App() {
 
   useEffect(() => {
     const onSelect = () => setMobileNavOpen(false)
-    const onKey = (event) => { if (event.key === 'Escape') setMobileNavOpen(false) }
+    const onKey = (event) => {
+      if (event.key === 'Escape') setMobileNavOpen(false)
+      if (!event.isComposing && !event.defaultPrevented && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'b') {
+        event.preventDefault()
+        setSidebarCollapsed(c => !c)
+      }
+    }
     window.addEventListener(SELECT_EVENT, onSelect)
     window.addEventListener('keydown', onKey)
     return () => {
@@ -223,6 +231,8 @@ function App() {
         mobileOpen={mobileNavOpen}
         onMobileClose={closeMobileNav}
         files={<WorkbenchExplorer />}
+        colorMode={colorMode}
+        onToggleColorMode={toggleColorMode}
       />
 
       <main className="pixel-workspace dashboard-market-shell portal-workspace flex-1 transition-all duration-200">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Code2, FolderOpen, MessageSquare, PanelRight, X } from 'lucide-react'
+import { ArrowLeft, Code2, FolderOpen, GitCompareArrows, MessageSquare, PanelRight, Terminal, X } from 'lucide-react'
 import ProjectsHub from './ProjectsHub'
 import WorkbenchEditor from './WorkbenchEditor'
 import WorkbenchExplorer from './WorkbenchExplorer'
@@ -57,7 +57,8 @@ const MOBILE_PANES = [
 export default function OrvynWorkbench({ chat }) {
   const {
     workspace, editor, mode, setMode, mobile, mobilePane, setMobilePane,
-    codeView, openHub, filesOpen, setFilesOpen, activeMachineId, activeProjectId,
+    codeView, openHub, filesOpen, setFilesOpen, diffsOpen, setDiffsOpen,
+    terminalOpen, setTerminalOpen, activeMachineId, activeProjectId,
   } = useWorkbench()
   const [sizes, setSizes] = useState(readSizes)
   const [resizing, setResizing] = useState(false)
@@ -66,6 +67,7 @@ export default function OrvynWorkbench({ chat }) {
     try { globalThis.localStorage?.setItem(SIZES_KEY, JSON.stringify(sizes)) } catch { /* Session-only sizes. */ }
   }, [sizes])
 
+  const isProjectBound = Boolean(activeProjectId && activeProjectId !== '__unassigned__')
   const hasFiles = editor.tabs.length > 0
   const showHub = codeView !== 'files'
   const showEditor = mobile ? mobilePane === 'code' : mode === 'code' || (mode === 'split' && hasFiles)
@@ -73,6 +75,12 @@ export default function OrvynWorkbench({ chat }) {
   const hidden = visible => visible ? undefined : ''
   const machineLabel = activeMachineId || 'Orvyn Uploads'
   const projectLabel = activeProjectId || workspace.project || 'General'
+
+  const toggleBtnClass = active => `inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+    active
+      ? 'border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-primary,#F5F6F8)]'
+      : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'
+  }`
 
   return <div className="orvyn-workbench" data-mode={mode} data-editor={showEditor ? 'open' : 'closed'} data-mobile={mobile ? mobilePane : undefined} data-resizing={resizing || undefined}
     style={{ '--orvyn-chat-w': `${sizes.chat}px` }}>
@@ -99,12 +107,12 @@ export default function OrvynWorkbench({ chat }) {
         </button>)}
       </div>
       <div className="flex min-w-[76px] items-center justify-end">
-        {mobilePane === 'chat' && (
+        {mobilePane === 'chat' && isProjectBound && (
           <button
             type="button"
             aria-expanded={filesOpen}
             onClick={() => setFilesOpen(value => !value)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-primary,#F5F6F8)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
+            className={toggleBtnClass(filesOpen)}
           >
             <FolderOpen size={12} />
             <span>Files</span>
@@ -123,31 +131,53 @@ export default function OrvynWorkbench({ chat }) {
     <section className="orvyn-pane orvyn-pane-chat" data-open={showChat || undefined} aria-label="Orvyn chat" aria-hidden={showChat ? undefined : 'true'} inert={hidden(showChat)}>
       {!mobile && mode === 'split' && showEditor && <PaneResizer label="Resize chat" value={sizes.chat} limits={CHAT} direction={-1} onDragging={setResizing} onChange={chatWidth => setSizes(current => ({ ...current, chat: chatWidth }))} />}
       <div className="orvyn-pane-inner orvyn-chat-inner flex flex-col min-h-0">
-        <div className="orvyn-chat-bar hidden md:flex items-center justify-between gap-2 border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] px-3 py-1.5 text-xs shrink-0">
-          <button
-            type="button"
-            onClick={() => { openHub(); if (mobile) setMobilePane('code') }}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[var(--orvyn-text-secondary,#b4b8c2)] hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.06))] hover:text-[var(--orvyn-text-primary,#f4f4f5)]"
-          >
-            <ArrowLeft size={13} />
-            <span>Projects</span>
-          </button>
-          <span className="truncate text-[11px] font-medium text-[var(--orvyn-text-muted,#8e929b)]">
-            {machineLabel} / <strong className="text-[var(--orvyn-text-primary,#f4f4f5)]">{projectLabel}</strong>
-          </span>
-          <button
-            type="button"
-            aria-expanded={filesOpen}
-            onClick={() => setFilesOpen(value => !value)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${filesOpen ? 'border-[var(--orvyn-border-strong,rgba(255,255,255,0.16))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-primary,#F5F6F8)]' : 'border-[var(--orvyn-border,rgba(255,255,255,0.1))] text-[var(--orvyn-text-secondary,#b4b8c2)] hover:text-[var(--orvyn-text-primary,#f4f4f5)]'}`}
-          >
-            <FolderOpen size={12} />
-            <span>Files</span>
-          </button>
-        </div>
+        {isProjectBound && (
+          <div className="orvyn-chat-bar hidden md:flex items-center justify-between gap-2 border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] px-3 py-1.5 text-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => { openHub(); if (mobile) setMobilePane('code') }}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[var(--orvyn-text-secondary,#b4b8c2)] hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.06))] hover:text-[var(--orvyn-text-primary,#f4f4f5)]"
+            >
+              <ArrowLeft size={13} />
+              <span>Projects</span>
+            </button>
+            <span className="truncate text-[11px] font-medium text-[var(--orvyn-text-muted,#8e929b)]">
+              {machineLabel} / <strong className="text-[var(--orvyn-text-primary,#f4f4f5)]">{projectLabel}</strong>
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-expanded={filesOpen}
+                onClick={() => setFilesOpen(value => !value)}
+                className={toggleBtnClass(filesOpen)}
+              >
+                <FolderOpen size={12} />
+                <span>Files</span>
+              </button>
+              <button
+                type="button"
+                aria-expanded={diffsOpen}
+                onClick={() => setDiffsOpen(value => !value)}
+                className={toggleBtnClass(diffsOpen)}
+              >
+                <GitCompareArrows size={12} />
+                <span>Diffs</span>
+              </button>
+              <button
+                type="button"
+                aria-expanded={terminalOpen}
+                onClick={() => setTerminalOpen(value => !value)}
+                className={toggleBtnClass(terminalOpen)}
+              >
+                <Terminal size={12} />
+                <span>Terminal</span>
+              </button>
+            </div>
+          </div>
+        )}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="min-w-0 flex-1 flex flex-col min-h-0">{chat}</div>
-          {!mobile && filesOpen && (
+          <div className={isProjectBound ? 'min-w-0 flex-1 flex flex-col min-h-0' : 'orvyn-chat-calm min-w-0 flex-1 flex flex-col min-h-0 mx-auto w-full max-w-[740px]'}>{chat}</div>
+          {!mobile && isProjectBound && filesOpen && (
             <aside aria-label="Project files" className="flex w-[360px] max-w-[48%] shrink-0 flex-col border-l border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] overflow-hidden">
               <div className="min-h-0 flex-1 overflow-y-auto border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))]">
                 <WorkbenchExplorer />
@@ -162,7 +192,7 @@ export default function OrvynWorkbench({ chat }) {
         </div>
       </div>
     </section>
-    {mobile && filesOpen && (
+    {mobile && isProjectBound && filesOpen && (
       <div role="dialog" aria-modal="true" aria-label="Project files" className="fixed inset-0 z-50 flex flex-col bg-[var(--orvyn-bg-void,#0c0d10)]">
         <div className="flex items-center justify-between border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] px-3 py-2 text-xs">
           <span className="font-medium text-[var(--orvyn-text-primary,#f4f4f5)]">{machineLabel} / {projectLabel}</span>

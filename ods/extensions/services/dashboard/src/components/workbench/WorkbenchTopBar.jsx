@@ -128,31 +128,36 @@ const STATUS_COPY = { available: 'Connected', loading: 'Connecting', switching: 
 export default function WorkbenchTopBar({ onToggleSidebar }) {
   const navigate = useNavigate()
   const profile = useLocalProfile()
-  const { workspace, editor, mode, setMode, openHub, runtime } = useWorkbench()
+  const { workspace, editor, mode, setMode, openHub, runtime, activeProjectId } = useWorkbench()
+  const isProjectBound = Boolean(activeProjectId && activeProjectId !== '__unassigned__')
   const menus = useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggleSidebar })
   const model = runtime.model ? String(runtime.model).split('/').pop() : ''
   const tone = runtime.status === 'available' ? 'ok' : ['loading', 'switching'].includes(runtime.status) ? 'busy' : 'down'
   return <header className="orvyn-topbar" aria-label="Orvyn workbench">
     <div className="orvyn-brand-group">
-      <button type="button" className="orvyn-sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar" onClick={onToggleSidebar}><PanelLeft size={15} /></button>
+      <button type="button" className="orvyn-sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)" onClick={onToggleSidebar}><PanelLeft size={15} /></button>
       <button type="button" className="orvyn-brand" aria-label="Orvyn home" onClick={() => navigate('/')}>
         <OrvynMark /><span>Orvyn</span>
       </button>
     </div>
-    <MenuBar menus={menus} />
+    {isProjectBound ? <MenuBar menus={menus} /> : <div aria-hidden="true" />}
     <button type="button" className="orvyn-command-pill" aria-label="Open command palette" onClick={() => window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH))}>
       <Command size={13} aria-hidden="true" />
       <span>Search files, chats & commands</span>
       <kbd>⌘K</kbd>
     </button>
     <div className="orvyn-topbar-right">
-      <ModeSwitch mode={mode} setMode={setMode} />
-      <span className="orvyn-status-pill" data-tone={tone} title={STATUS_COPY[runtime.status] || runtime.status} aria-live="polite">
-        <span className="orvyn-status-dot" aria-hidden="true" />
-        <span className="orvyn-status-model">{model || STATUS_COPY[runtime.status] || 'Orvyn'}</span>
-        {runtime.context && <span className="orvyn-status-context tabular-nums">· {runtime.context}</span>}
-        <span className="sr-only">{STATUS_COPY[runtime.status] || runtime.status}</span>
-      </span>
+      {isProjectBound && (
+        <>
+          <ModeSwitch mode={mode} setMode={setMode} />
+          <span className="orvyn-status-pill" data-tone={tone} title={STATUS_COPY[runtime.status] || runtime.status} aria-live="polite">
+            <span className="orvyn-status-dot" aria-hidden="true" />
+            <span className="orvyn-status-model">{model || STATUS_COPY[runtime.status] || 'Orvyn'}</span>
+            {runtime.context && <span className="orvyn-status-context tabular-nums">· {runtime.context}</span>}
+            <span className="sr-only">{STATUS_COPY[runtime.status] || runtime.status}</span>
+          </span>
+        </>
+      )}
       <button type="button" className="orvyn-avatar-btn" aria-label="Edit your profile" onClick={() => navigate('/settings?section=profile')}><UserAvatar profile={profile} /></button>
     </div>
   </header>

@@ -26,14 +26,22 @@ function isTypingInComposer(target) {
   return target?.closest?.('.pixel-composer, .pixel-command-dialog') != null
 }
 
-export function WorkbenchProvider({ children }) {
-  const [conversationCtx, setConversationCtx] = useState(currentConversationContext)
+export function WorkbenchProvider({ children, initialProjectId, initialMachineId }) {
+  const [conversationCtx, setConversationCtx] = useState(() => {
+    const current = currentConversationContext()
+    return {
+      machineId: initialMachineId !== undefined ? initialMachineId : current.machineId,
+      projectId: initialProjectId !== undefined ? initialProjectId : current.projectId,
+    }
+  })
   const workspace = useWorkspace(conversationCtx.machineId)
   const editor = useEditorTabs(workspace)
   const [mode, setModeState] = useState(storedWorkbenchMode)
   // Whether the Files section of the sidebar is unfolded.
   const [explorerOpen, setExplorerOpen] = useState(true)
   const [filesOpen, setFilesOpen] = useState(false)
+  const [diffsOpen, setDiffsOpen] = useState(false)
+  const [terminalOpen, setTerminalOpen] = useState(false)
   const [codeView, setCodeView] = useState('hub')
   const [mobilePane, setMobilePane] = useState('chat')
   const [runtime, setRuntime] = useState(currentWorkbenchRuntime)
@@ -48,8 +56,15 @@ export function WorkbenchProvider({ children }) {
   }, [])
 
   const bindContext = useCallback(({ machineId = null, projectId = null } = {}) => {
-    setConversationCtx({ machineId: machineId || null, projectId: projectId || null })
-    if (projectId) setActiveProject(projectId)
+    const nextProject = projectId && projectId !== '__unassigned__' ? projectId : null
+    setConversationCtx({ machineId: machineId || null, projectId: nextProject })
+    if (nextProject) {
+      setActiveProject(nextProject)
+    } else {
+      setFilesOpen(false)
+      setDiffsOpen(false)
+      setTerminalOpen(false)
+    }
   }, [])
 
   const openHub = useCallback(() => {
@@ -71,9 +86,17 @@ export function WorkbenchProvider({ children }) {
   useEffect(() => {
     const onRuntime = event => setRuntime(event.detail)
     const onConvCtx = event => {
-      const next = { machineId: event.detail?.machineId || null, projectId: event.detail?.projectId || null }
+      const rawProject = event.detail?.projectId || null
+      const nextProject = rawProject && rawProject !== '__unassigned__' ? rawProject : null
+      const next = { machineId: event.detail?.machineId || null, projectId: nextProject }
       setConversationCtx(next)
-      if (next.projectId) setActiveProject(next.projectId)
+      if (nextProject) {
+        setActiveProject(nextProject)
+      } else {
+        setFilesOpen(false)
+        setDiffsOpen(false)
+        setTerminalOpen(false)
+      }
     }
     const onCommand = event => {
       const { command, payload } = event.detail || {}
@@ -115,12 +138,15 @@ export function WorkbenchProvider({ children }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [editor, setMode])
 
+  const isProjectBound = Boolean(conversationCtx.projectId && conversationCtx.projectId !== '__unassigned__')
+
   const value = useMemo(() => ({
     workspace, editor: { ...editor, open: openFile }, mode, setMode, explorerOpen, setExplorerOpen,
-    filesOpen, setFilesOpen, codeView, setCodeView, openHub,
+    filesOpen, setFilesOpen, diffsOpen, setDiffsOpen, terminalOpen, setTerminalOpen,
+    codeView, setCodeView, openHub, isProjectBound,
     activeMachineId: conversationCtx.machineId, activeProjectId: conversationCtx.projectId, bindContext,
     mobile, mobilePane, setMobilePane, runtime,
-  }), [workspace, editor, openFile, mode, setMode, explorerOpen, filesOpen, codeView, openHub, conversationCtx, bindContext, mobile, mobilePane, runtime])
+  }), [workspace, editor, openFile, mode, setMode, explorerOpen, filesOpen, diffsOpen, terminalOpen, codeView, openHub, isProjectBound, conversationCtx, bindContext, mobile, mobilePane, runtime])
   return <MotionConfig reducedMotion="user"><WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider></MotionConfig>
 }
 
@@ -128,4 +154,8 @@ export function useWorkbench() {
   const value = useContext(WorkbenchContext)
   if (!value) throw new Error('useWorkbench must be used inside <WorkbenchProvider>')
   return value
+}
+
+export function useOptionalWorkbench() {
+  return useContext(WorkbenchContext)
 }
