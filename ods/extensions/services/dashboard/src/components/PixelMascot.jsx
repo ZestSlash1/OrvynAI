@@ -11,6 +11,7 @@ export default function PixelMascot({
   className = '',
   preview = false,
   activityKey = '',
+  size,
 }) {
   const preferences = useMascotPreferences()
   const visible = preview || preferences.enabled
@@ -52,13 +53,11 @@ export default function PixelMascot({
       data-pixel-interactive={interactive ? '' : undefined}
       data-state={effectiveState}
       data-settled={settled ? 'true' : undefined}
+      data-size={size || undefined}
       title={`${name} · ${effectiveState}`}
-      className={`pixel-character orvyn-orb ${playing ? 'is-playing' : ''} ${className}`}
+      className={`pixel-character orvyn-orb ${playing ? 'is-playing' : ''} ${className}`.trim()}
       aria-hidden="true"
     >
-      <span className="orvyn-orb-bloom" />
-      <span className="orvyn-orb-ring-a" />
-      <span className="orvyn-orb-ring-b" />
       <span className="orvyn-orb-core">
         <span className="orvyn-orb-eyes">
           <span className="orvyn-orb-eye" />

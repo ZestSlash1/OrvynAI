@@ -1,0 +1,201 @@
+.orvyn-composer-shell {
+  position: relative;
+  width: 100%;
+}
+
+.orvyn-composer-card {
+  position: relative;
+  border-radius: 22px;
+}
+
+.orvyn-composer-glint {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--orvyn-spec-cyan), var(--orvyn-spec-cobalt), var(--orvyn-spec-violet));
+  transform-origin: left center;
+  z-index: 5;
+}
+
+.orvyn-process-pill-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.orvyn-process-pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 420px;
+  height: 44px;
+  padding: 0 8px 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--orvyn-border-strong);
+  background: var(--orvyn-bg-surface);
+  color: var(--orvyn-text-primary);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.55);
+}
+
+.orvyn-pill-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.orvyn-pill-body:focus-visible {
+  outline: none;
+}
+
+.orvyn-pill-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--orvyn-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orvyn-pill-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.orvyn-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--orvyn-border-strong);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.orvyn-pill-dot.is-done {
+  background: var(--orvyn-spec-cyan);
+}
+
+.orvyn-pill-dot.is-active {
+  background: var(--orvyn-text-primary);
+  transform: scale(1.2);
+}
+
+.orvyn-pill-chevron {
+  flex-shrink: 0;
+  color: var(--orvyn-text-secondary);
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.orvyn-pill-chevron.is-open {
+  transform: rotate(180deg);
+  color: var(--orvyn-text-primary);
+}
+
+.orvyn-pill-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--orvyn-border);
+  background: var(--orvyn-bg-elevated);
+  color: var(--orvyn-text-secondary);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.orvyn-pill-stop:hover:not(:disabled) {
+  color: var(--orvyn-spec-error);
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.orvyn-pill-stop:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.orvyn-process-trace {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 32px));
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--orvyn-border-strong);
+  background: var(--orvyn-bg-elevated);
+  color: var(--orvyn-text-primary);
+  padding: 10px 12px;
+  box-shadow: 0 20px 48px -18px rgba(0, 0, 0, 0.65);
+  z-index: 30;
+}
+
+.orvyn-process-trace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--orvyn-text-secondary);
+  margin-bottom: 8px;
+}
+
+.orvyn-process-trace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orvyn-process-trace-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--orvyn-text-primary);
+}
+
+.orvyn-process-trace-item[data-state="completed"] {
+  color: var(--orvyn-text-secondary);
+}
+
+.orvyn-process-trace-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--orvyn-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orvyn-pill-dot,
+  .orvyn-pill-chevron,
+  .orvyn-pill-stop {
+    transition: none !important;
+  }
+}

@@ -11,6 +11,8 @@ import { Link } from 'react-router-dom'
 import HelpLink from '../components/HelpLink'
 import PixelAdvice from '../components/PixelAdvice.jsx'
 import PixelMascot from '../components/PixelMascot.jsx'
+import MorphingComposer from '../components/composer/MorphingComposer'
+import { deriveProcessStage } from '../components/composer/processStage'
 import UserAvatar from '../components/UserAvatar'
 import {useLocalProfile} from '../lib/localProfile'
 import { pixelHeaderPose, pixelReplyPose } from '../lib/pixelMascotState'
@@ -2150,6 +2152,10 @@ export default function Pixel({ systemStatus = null }) {
   // editable and is saved with the chat. Only sending waits, and says why.
   const composerLocked = conversationDeleted || modelSwitching || status !== 'available'
   const glowState = composerGlowState({ over: inputOver, working: sending || restoredActive || teams.busy, available: !composerLocked })
+  const lastMessage = messages[messages.length - 1]
+  const activeTask = lastMessage?.role === 'assistant' ? (lastMessage.task || null) : null
+  const composerRunning = Boolean(sending || restoredActive)
+  const processStage = deriveProcessStage(activeTask, { sending: composerRunning, stopping })
   const sendBlocked = sendBlockedReason({deleted:conversationDeleted, stopping, running:sending || restoredActive || teams.busy,
     held:restoredUnconfirmed || (contextControl.historyUnknown && !contextControl.historyChecking && !contextControl.historyActive),
     waiting:restoredChecking || contextControl.busy || contextControl.historyUnknown || modelSwitching, ready:status === 'available'})
@@ -2374,7 +2380,7 @@ export default function Pixel({ systemStatus = null }) {
         )}
         {status === 'unavailable' && messages.length === 0 && (
           <div className="pixel-welcome mx-auto text-theme-text-muted">
-            <PixelMascot className="pixel-welcome-character" />
+            <PixelMascot size="welcome" className="pixel-welcome-character" />
             <h2>What do you want to work on?</h2>
             <p className="pixel-welcome-description">Start a private task, explore an idea, or create something new.</p>
             <div className="pixel-offline-notice" role="status">
@@ -2387,7 +2393,7 @@ export default function Pixel({ systemStatus = null }) {
         {status === 'available' && messages.length === 0 && (
           <div className="pixel-welcome mx-auto text-theme-text-muted">
             <div>
-              <PixelMascot interactive activityKey={input} name={displayName} className="pixel-welcome-character" />
+              <PixelMascot size="welcome" interactive activityKey={input} name={displayName} className="pixel-welcome-character" />
               <h2>What do you want to work on?</h2>
               <p className="pixel-welcome-description">Start a private task, explore an idea, or create something new.</p>
             </div>
@@ -2479,8 +2485,17 @@ export default function Pixel({ systemStatus = null }) {
 
       <div className="pixel-composer px-4 py-3 sm:px-6">
         {chatScroll.showLatest && <div className="mb-2 text-center"><button type="button" onClick={chatScroll.jumpToLatest} className="portal-jump-latest">Jump to latest</button></div>}
-        <div ref={composerGlowRef} data-glow={glowState} data-has-text={inputEmpty ? undefined : ''} className={`portal-glass-composer mx-auto max-w-5xl ${messages.length===0 ? 'portal-neon-prompt' : ''}`}>
-          <span className="orvyn-composer-glow" aria-hidden="true"><span className="orvyn-glow-sheen"/><span className="orvyn-glow-bloom"><i/></span><span className="orvyn-glow-ring"/><span className="orvyn-glow-burst"/></span>
+        <MorphingComposer
+          isRunning={composerRunning}
+          stopping={stopping}
+          stage={processStage}
+          onStop={stopStreaming}
+          composerRef={composerGlowRef}
+          glowState={glowState}
+          hasText={!inputEmpty}
+          mascotName={displayName}
+          className={`mx-auto max-w-5xl ${messages.length===0 ? 'portal-neon-prompt' : ''}`}
+        >
           <PortalImageAttachments attachments={images} chatId={chatIdRef.current} disabled={isDisabled} hasHistory={hasImageHistory} model={imageModel} onRefresh={()=>void contextControl.refresh(true)}/>
           {command && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-theme-card/70 px-3 py-2 text-xs text-theme-text-secondary" role="group" aria-label="Agent team mode"><span className="font-medium text-theme-text">Agent team</span><span>Describe your task. Portal will choose the team.</span><button type="button" disabled={isDisabled} onClick={()=>setInput(command.task)} className="ml-auto whitespace-nowrap rounded px-2 py-1 hover:bg-theme-border/30">Exit team mode</button></div>}
           {goalDraft && <div className="portal-goal-mode" role="group" aria-label="Goal mode"><span>Goal</span><small>Describe the outcome. Portal will plan, work and check its progress.</small><button type="button" disabled={isDisabled} onClick={()=>setInput(goalDraft.task)}>Exit goal mode</button></div>}
@@ -2522,16 +2537,7 @@ export default function Pixel({ systemStatus = null }) {
           />
           <div className="pixel-composer-actions">
           <PixelDictation disabled={isDisabled} conversationId={chatIdRef.current} input={input} limit={MAX_INPUT_LEN} onInsert={insertComposerText}/>
-          {teams.busy && teams.teams[0] ? <button type="button" onClick={()=>teams.teams[0].mode==='goal'?teams.stop(teams.teams[0].id):openAgents({teamId:teams.teams[0].id,agentId:'0'})} title={teams.teams[0].mode==='goal'?'Stop goal':'View active agent team'} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-0 text-theme-text"><Square size={16}/></button> : sending || restoredActive ? (
-            <button
-              onClick={stopStreaming}
-              disabled={stopping}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-0 bg-theme-surface text-theme-text transition hover:bg-theme-surface-hover disabled:cursor-wait disabled:opacity-70"
-              title={stopping ? 'Stopping' : 'Stop'}
-            >
-              {stopping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4" />}
-            </button>
-          ) : (
+          {teams.busy && teams.teams[0] ? <button type="button" onClick={()=>teams.teams[0].mode==='goal'?teams.stop(teams.teams[0].id):openAgents({teamId:teams.teams[0].id,agentId:'0'})} title={teams.teams[0].mode==='goal'?'Stop goal':'View active agent team'} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-0 text-theme-text"><Square size={16}/></button> : (
             <button
               onClick={sendFromComposer}
               disabled={isDisabled || restoredUnconfirmed || inputOver || inputEmpty || images.busy}
@@ -2543,7 +2549,6 @@ export default function Pixel({ systemStatus = null }) {
           )}
           </div>
           </div>
-          {stopError && <p role="alert" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{stopError}</p>}
           {sendHint && sendBlocked && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{sendBlocked}</p>}
           {refusal && !inputEmpty && <div className="portal-context-status" role="status" aria-label="Message not started">
             <span>{refusal}</span>
@@ -2575,7 +2580,8 @@ export default function Pixel({ systemStatus = null }) {
           <div className="mt-1.5 hidden sm:flex items-center justify-between gap-3 px-1 text-[10px] text-theme-text-muted/70">
             <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active ODS model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
           </div>
-        </div>
+        </MorphingComposer>
+        {stopError && <p role="alert" className="mx-auto mt-1.5 max-w-5xl px-1 text-xs text-theme-text-secondary">{stopError}</p>}
         {inputOver && (
           <p className="mx-auto mt-1 max-w-5xl px-1 text-xs text-red-400">
             Message too long (max {MAX_INPUT_LEN.toLocaleString()} characters)

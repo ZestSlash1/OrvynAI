@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Check, ChevronUp, Circle, Loader2, X } from 'lucide-react';
+import PixelMascot from '../PixelMascot';
+import { KIND_DEFAULT_LABEL } from './processStage';
+import './morphing-composer.css';
+
+const MORPH_SPRING = { type: 'spring', stiffness: 380, damping: 32 };
+
+export default function MorphingComposer({
+  isRunning = false,
+  stopping = false,
+  stage = { label: 'Thinking…', orbState: 'thinking', stepIndex: 0, stepTotal: 0, events: [] },
+  onStop,
+  composerRef,
+  glowState,
+  hasText = false,
+  mascotName = 'Orvyn',
+  className = '',
+  children,
+}) {
+  const prefersReduced = useReducedMotion();
+  const [traceOpen, setTraceOpen] = useState(false);
+  const [glintActive, setGlintActive] = useState(false);
+  const prevRunningRef = useRef(isRunning);
+
+  useEffect(() => {
+    if (!isRunning) {
+      setTraceOpen(false);
+    }
+    if (!prevRunningRef.current && isRunning && !prefersReduced) {
+      setGlintActive(true);
+      const timer = setTimeout(() => setGlintActive(false), 210);
+      prevRunningRef.current = isRunning;
+      return () => clearTimeout(timer);
+    }
+    prevRunningRef.current = isRunning;
+  }, [isRunning, prefersReduced]);
+
+  useEffect(() => {
+    if (!isRunning || stopping || !onStop) return;
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+      event.preventDefault();
+      onStop();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isRunning, stopping, onStop]);
+
+  const springTransition = prefersReduced ? { duration: 0 } : MORPH_SPRING;
+  const events = Array.isArray(stage?.events) ? stage.events : [];
+  const stepTotal = Math.max(0, Number(stage?.stepTotal) || 0);
+  const stepIndex = Math.max(0, Number(stage?.stepIndex) || 0);
+  const orbState = stage?.orbState || 'thinking';
+  const label = stage?.label || 'Thinking…';
+
+  return (
+    <div className="orvyn-composer-shell">
+      <AnimatePresence initial={false}>
+        {isRunning ? (
+          <div className="orvyn-process-pill-wrap">
+            {traceOpen && (
+              <motion.div
+                role="region"
+                aria-label="Process trace"
+                className="orvyn-process-trace"
+                initial={prefersReduced ? false : { opacity: 0, y: 6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
+                transition={prefersReduced ? { duration: 0 } : { duration: 0.16 }}
+              >
+                <div className="orvyn-process-trace-header">
+                  <span>Live activity</span>
+                  {stepTotal > 0 && (
+                    <span>
+                      {Math.min(stepIndex, stepTotal)} / {stepTotal} steps
+                    </span>
+                  )}
+                </div>
+                {events.length > 0 ? (
+                  <ul className="orvyn-process-trace-list">
+                    {events.map((event, idx) => {
+                      const eventLabel =
+                        event.display?.label || KIND_DEFAULT_LABEL[event.kind] || 'Working…';
+                      const done = event.state === 'completed';
+                      const running = event.state === 'running';
+                      return (
+                        <li
+                          key={event.sequence ?? idx}
+                          className="orvyn-process-trace-item"
+                          data-state={event.state}
+                        >
+                          {running ? (
+                            <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />
+                          ) : done ? (
+                            <Check size={12} className="shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Circle size={10} className="shrink-0" aria-hidden="true" />
+                          )}
+                          <span className="truncate">{eventLabel}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="orvyn-process-trace-empty">Waiting for tool activity…</p>
+                )}
+              </motion.div>
+            )}
+
+            <motion.div
+              key="process-pill"
+              layout
+              transition={springTransition}
+              initial={prefersReduced ? false : { opacity: 0.9, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              data-testid="process-pill"
+              data-state={orbState}
+              className="orvyn-process-pill"
+            >
+              <span className="orvyn-pill-halo" data-state={orbState} aria-hidden="true" />
+              {glintActive && (
+                <motion.span
+                  className="orvyn-composer-glint"
+                  aria-hidden="true"
+                  initial={{ scaleX: 0, opacity: 0.9 }}
+                  animate={{ scaleX: 1, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                />
+              )}
+              <PixelMascot size="pill" state={orbState} name={mascotName} />
+              <button
+                type="button"
+                className="orvyn-pill-body"
+                aria-expanded={traceOpen}
+                aria-label="Toggle process trace"
+                onClick={() => setTraceOpen((open) => !open)}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={label}
+                    className="orvyn-pill-label"
+                    initial={prefersReduced ? false : { opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
+                    transition={prefersReduced ? { duration: 0 } : { duration: 0.14 }}
+                  >
+                    {label}
+                  </motion.span>
+                </AnimatePresence>
+                {stepTotal > 0 && (
+                  <span className="orvyn-pill-dots" data-testid="process-step-dots" aria-hidden="true">
+                    {Array.from({ length: stepTotal }, (_, i) => {
+                      const dotClass =
+                        i < stepIndex ? 'is-done' : i === stepIndex ? 'is-active' : 'is-pending';
+                      return <span key={i} className={`orvyn-pill-dot ${dotClass}`} />;
+                    })}
+                  </span>
+                )}
+                <ChevronUp
+                  size={14}
+                  className={`orvyn-pill-chevron ${traceOpen ? 'is-open' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                type="button"
+                className="orvyn-pill-stop"
+                aria-label={stopping ? 'Stopping' : 'Stop'}
+                title={stopping ? 'Stopping' : 'Stop'}
+                disabled={stopping}
+                onClick={() => onStop?.()}
+              >
+                {stopping ? (
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <X size={14} aria-hidden="true" />
+                )}
+              </button>
+            </motion.div>
+          </div>
+        ) : (
+          <motion.div
+            key="composer-card"
+            ref={composerRef}
+            layout
+            transition={springTransition}
+            initial={prefersReduced ? false : { opacity: 0.94, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            data-glow={glowState}
+            data-has-text={hasText ? '' : undefined}
+            className={`orvyn-composer-card portal-glass-composer ${className}`.trim()}
+          >
+            <span className="orvyn-composer-halo" aria-hidden="true" />
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
