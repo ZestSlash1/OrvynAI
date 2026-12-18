@@ -1,7 +1,7 @@
 import ModelActivationNotice from '../components/ModelActivationNotice'
 import {modelActivationStatus} from '../lib/modelActivationStatus'
 import PortalApprovalTerminal from '../components/PortalApprovalTerminal'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import PixelConversationRecovery from '../components/PixelConversationRecovery'
 import {validSourceReview} from '../lib/pixelSourceReview'
 import { readConversations, saveConversation, createConversationWriter, markConversationStatus, SELECT_EVENT, DELETE_EVENT, deleteConversation, purgeConversationImages, isConversationDeleted } from '../lib/pixelConversations'
@@ -13,6 +13,7 @@ import PixelAdvice from '../components/PixelAdvice.jsx'
 import PixelMascot from '../components/PixelMascot.jsx'
 import MorphingComposer from '../components/composer/MorphingComposer'
 import { deriveProcessStage } from '../components/composer/processStage'
+import WorkspaceMentionPopover, { findWorkspaceMention } from '../components/composer/WorkspaceMentionPopover'
 import UserAvatar from '../components/UserAvatar'
 import {useLocalProfile} from '../lib/localProfile'
 import { pixelHeaderPose, pixelReplyPose } from '../lib/pixelMascotState'
@@ -2159,6 +2160,47 @@ export default function Pixel({ systemStatus = null }) {
   const processStage = deriveProcessStage(activeTask, { sending: composerRunning, stopping })
   const workbench = useOptionalWorkbench()
   const setWorkbenchStreamedChanges = workbench?.setStreamedChanges
+  const activeMachineId = machineId || workbench?.activeMachineId || null
+  const activeProjectId = projectId || workbench?.activeProjectId || null
+  const isProjectBound = Boolean(activeMachineId && activeProjectId && activeProjectId !== '__unassigned__')
+  const composerText = command ? command.task : goalDraft ? goalDraft.task : input
+  const [composerCursor, setComposerCursor] = useState(null)
+  const [dismissedMention, setDismissedMention] = useState(null)
+  const mentionKeyHandlerRef = useRef(null)
+  const pendingCursorRef = useRef(null)
+  useLayoutEffect(() => {
+    if (pendingCursorRef.current === null) return
+    const nextPos = pendingCursorRef.current
+    pendingCursorRef.current = null
+    const el = inputRef.current
+    if (el) {
+      el.focus?.()
+      if (typeof el.setSelectionRange === 'function') {
+        el.setSelectionRange(nextPos, nextPos)
+      }
+    }
+    setComposerCursor(nextPos)
+  }, [composerText])
+  const workspaceMention = useMemo(() => {
+    if (!isProjectBound || composerLocked) return null
+    const found = findWorkspaceMention(composerText, composerCursor)
+    if (!found) return null
+    const key = `${found.start}:${composerText}`
+    return dismissedMention === key ? null : { ...found, key }
+  }, [isProjectBound, composerLocked, composerText, composerCursor, dismissedMention])
+  const insertWorkspaceMention = useCallback((chosenPath) => {
+    if (!chosenPath || conversationDeleted) return
+    const currentText = command ? command.task : goalDraft ? goalDraft.task : input
+    const active = findWorkspaceMention(currentText, composerCursor)
+    if (!active) return
+    const insertion = `@${chosenPath} `
+    const nextText = `${currentText.slice(0, active.start)}${insertion}${currentText.slice(active.end)}`
+    const nextCursor = active.start + insertion.length
+    pendingCursorRef.current = nextCursor
+    setDismissedMention(null)
+    setComposerCursor(nextCursor)
+    setInput(command ? `/agents ${nextText}` : goalDraft ? `/goal ${nextText}` : nextText)
+  }, [command, goalDraft, input, composerCursor, conversationDeleted])
   const activeStreamedChanges = useMemo(() => {
     const events = Array.isArray(activeTask?.events) ? activeTask.events : []
     return events
@@ -2512,11 +2554,33 @@ export default function Pixel({ systemStatus = null }) {
           {command && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-theme-card/70 px-3 py-2 text-xs text-theme-text-secondary" role="group" aria-label="Agent team mode"><span className="font-medium text-theme-text">Agent team</span><span>Describe your task. Portal will choose the team.</span><button type="button" disabled={isDisabled} onClick={()=>setInput(command.task)} className="ml-auto whitespace-nowrap rounded px-2 py-1 hover:bg-theme-border/30">Exit team mode</button></div>}
           {goalDraft && <div className="portal-goal-mode" role="group" aria-label="Goal mode"><span>Goal</span><small>Describe the outcome. Portal will plan, work and check its progress.</small><button type="button" disabled={isDisabled} onClick={()=>setInput(goalDraft.task)}>Exit goal mode</button></div>}
           {teams.error && <p role="alert" className="text-xs text-theme-text-secondary">{teams.error}</p>}
+          <div className="relative">
+          {isProjectBound && (
+            <WorkspaceMentionPopover
+              machineId={activeMachineId}
+              projectId={activeProjectId}
+              query={workspaceMention?.query ?? ''}
+              open={Boolean(workspaceMention)}
+              onSelect={insertWorkspaceMention}
+              onClose={() => {
+                if (workspaceMention?.key) setDismissedMention(workspaceMention.key)
+                inputRef.current?.focus?.()
+              }}
+              keyHandlerRef={mentionKeyHandlerRef}
+            />
+          )}
           <div className="pixel-composer-row">
           <textarea
             ref={inputRef}
             value={command ? command.task : goalDraft ? goalDraft.task : input}
-            onChange={(event) => setInput(command ? `/agents ${event.target.value}` : goalDraft ? `/goal ${event.target.value}` : event.target.value)}
+            onChange={(event) => {
+              setDismissedMention(null)
+              setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)
+              setInput(command ? `/agents ${event.target.value}` : goalDraft ? `/goal ${event.target.value}` : event.target.value)
+            }}
+            onSelect={(event) => { if (pendingCursorRef.current !== null) return; setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart) }}
+            onClick={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
+            onKeyUp={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
             onPaste={event=>{
               const files=Array.from(event.clipboardData?.items || []).filter(item=>item.kind==='file').map(item=>item.getAsFile()).filter(Boolean)
               if(!files.length)return
@@ -2525,6 +2589,7 @@ export default function Pixel({ systemStatus = null }) {
               event.preventDefault();images.choose(files)
             }}
             onKeyDown={(event) => {
+              if (mentionKeyHandlerRef.current?.(event)) return
               if (shouldSendMessage(event, sendKey.mode)) {
                 event.preventDefault()
                 sendFromComposer()
@@ -2559,6 +2624,7 @@ export default function Pixel({ systemStatus = null }) {
               <Send className="h-4 w-4" />
             </button>
           )}
+          </div>
           </div>
           </div>
           {sendHint && sendBlocked && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{sendBlocked}</p>}

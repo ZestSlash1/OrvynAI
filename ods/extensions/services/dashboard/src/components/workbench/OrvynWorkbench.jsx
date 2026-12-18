@@ -5,6 +5,7 @@ import ProjectsHub from './ProjectsHub'
 import WorkbenchEditor from './WorkbenchEditor'
 import WorkbenchExplorer from './WorkbenchExplorer'
 import GitDiffViewer, { mergeDiffFiles } from './GitDiffViewer'
+import WorkbenchTerminal from './WorkbenchTerminal'
 import { getMachineGitDiff } from '../../lib/machinesApi'
 import { useWorkbench } from './WorkbenchContext'
 import './workbench.css'
@@ -237,6 +238,13 @@ export default function OrvynWorkbench({ chat }) {
             </aside>
           )}
         </div>
+        {isProjectBound && terminalOpen && (
+          <WorkbenchTerminal
+            machineId={activeMachineId}
+            projectId={activeProjectId}
+            onClose={() => setTerminalOpen(false)}
+          />
+        )}
       </div>
     </section>
     {mobile && isProjectBound && diffsOpen && (
