@@ -9,7 +9,7 @@ test('keeps Pixel as default and applies each local wallpaper without changing t
   expect(document.documentElement).not.toHaveAttribute('data-wallpaper')
   for (const item of WALLPAPERS.filter(item=>item.image)) {
     fireEvent.click(screen.getByRole('button',{name:item.id,exact:true}))
-    expect(document.documentElement).toHaveAttribute('data-theme','ods')
+    expect(document.documentElement).toHaveAttribute('data-theme','obsidian')
     expect(document.documentElement).toHaveAttribute('data-wallpaper',item.id)
     expect(document.documentElement.style.getPropertyValue('--workspace-wallpaper')).toContain(item.image)
     expect(localStorage.getItem('ods-theme')).toBe(item.id)

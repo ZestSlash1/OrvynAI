@@ -6,14 +6,14 @@
  * provenance-mark: uim1-1ea983e5.866d597c
  * Portal adaptation: theme tokens, real controls, responsive/reduced-motion UI.
  */
-.portal-glass-composer { position:relative; border:1px solid rgb(var(--theme-text) / .12); border-radius:22px; padding:14px 16px 10px; background:rgb(var(--theme-card) / .55); backdrop-filter:blur(28px) saturate(115%); -webkit-backdrop-filter:blur(28px) saturate(115%); box-shadow:0 8px 28px -18px #0006; }
+.portal-glass-composer { position:relative; border:1px solid var(--orvyn-border); border-radius:22px; padding:14px 16px 10px; background:var(--orvyn-bg-surface); box-shadow:0 8px 28px -18px rgba(0,0,0,0.45); }
 :root[data-wallpaper] .portal-glass-composer { background:#151b243d; border-color:#ffffff1a; }
-.portal-neon-prompt:focus-within { border-color:rgb(var(--theme-text) / .25); box-shadow:0 8px 28px -18px #0006,0 0 18px -12px #e4e8f06b; }
+.portal-neon-prompt:focus-within { border-color:var(--orvyn-border-strong); box-shadow:0 8px 28px -18px rgba(0,0,0,0.45); }
 :root .pixel-chat .portal-glass-composer textarea.pixel-composer-input { min-height:48px; background:transparent; border-color:transparent; padding:5px 2px; border-radius:0; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
 :root .pixel-chat .portal-glass-composer textarea.pixel-composer-input.border-red-400 { border-bottom-color:#f87171; }
 .portal-glass-composer .pixel-composer-secondary { border:0; padding-top:5px; }
-.portal-glass-composer .pixel-composer-actions button[title='Send'] { color:rgb(var(--theme-bg)); background:rgb(var(--theme-text)); border:0; border-radius:50%; box-shadow:none; }
-.portal-recovery { display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:14px 16px; border:1px solid rgb(var(--theme-text) / .1); border-radius:14px; background:rgb(var(--theme-card) / .6); color:rgb(var(--theme-text-secondary)); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); font-size:12px; line-height:1.55; }
+.portal-glass-composer .pixel-composer-actions button[title='Send'] { color:var(--orvyn-action-primary-fg); background:var(--orvyn-action-primary-bg); border:0; border-radius:50%; box-shadow:none; }
+.portal-recovery { display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:14px 16px; border:1px solid var(--orvyn-border); border-radius:14px; background:var(--orvyn-bg-elevated); color:var(--orvyn-text-secondary); font-size:12px; line-height:1.55; }
 .portal-recovery-icon { flex-shrink:0; margin-top:2px; color:rgb(var(--theme-text-muted)); }
 .portal-recovery-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
 .portal-recovery-copy > strong { display:block; color:rgb(var(--theme-text)); font-size:13px; font-weight:500; margin-bottom:3px; }
@@ -50,7 +50,7 @@
 .pixel-response-table th,.pixel-response-table td { min-width:7rem; word-break:normal; overflow-wrap:break-word; }
 .portal-citation-tooltip { left:0; right:auto; display:inline-flex; flex-direction:column; font-weight:400; }
 .portal-citation-tooltip > span { font-size:10px; color:rgb(var(--theme-text-muted)); }
-.portal-question-card { background:rgb(var(--theme-card) / .78); backdrop-filter:blur(26px) saturate(110%); -webkit-backdrop-filter:blur(26px) saturate(110%); box-shadow:none; overflow-wrap:anywhere; }
+.portal-question-card { background:var(--orvyn-bg-elevated); box-shadow:none; overflow-wrap:anywhere; }
 :root[data-wallpaper] .portal-question-card { background:#111820b8; border-color:#ffffff20; }
 .portal-question-card textarea { background:rgb(var(--theme-bg) / .25); }
 .portal-response-error { display:flex; align-items:flex-start; gap:7px; margin:8px 0; color:rgb(var(--theme-text-muted)); font-size:12px; line-height:1.6; }

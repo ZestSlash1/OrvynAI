@@ -1,30 +1,39 @@
 /* ==========================================================================
-   Orvyn — matte obsidian + acid-lime design system.
-   Imported last from main.jsx so it re-points the shared --theme-* variables
-   every page (chat, Dashboard, Models, Extensions, Settings, sign-in) reads.
+   Orvyn — minimal-RGB Obsidian (dark) & Alabaster (light) design system.
+   Imported after pixel-workspace.css from main.jsx so it re-points the shared
+   --theme-* variables every page (chat, Dashboard, Models, Extensions, Settings,
+   sign-in) reads.
    ========================================================================== */
 
-html:root, html:root[data-theme] {
+:root,
+html:root,
+[data-theme="obsidian"],
+html:root[data-theme="obsidian"] {
   /* Canvas & surfaces */
-  --orvyn-bg-void: #0D0E10;
-  --orvyn-bg-sidebar: #121316;
-  --orvyn-bg-editor: #15171A;
-  --orvyn-bg-elevated: #1C1E22;
-  --orvyn-bg-hover: #23262B;
-  --orvyn-border: rgba(255, 255, 255, 0.07);
-  --orvyn-border-strong: rgba(255, 255, 255, 0.13);
-
-  /* Signature accent */
-  --orvyn-lime: #C4F82A;
-  --orvyn-lime-hover: #D4FF4D;
-  --orvyn-lime-ink: #0D0E10;
-  --orvyn-lime-glow: rgba(196, 248, 42, 0.24);
-  --orvyn-lime-subtle: rgba(196, 248, 42, 0.08);
+  --orvyn-bg-void: #07080A;
+  --orvyn-bg-sidebar: #0D0E12;
+  --orvyn-bg-surface: #12141A;
+  --orvyn-bg-editor: var(--orvyn-bg-surface);
+  --orvyn-bg-elevated: #181B22;
+  --orvyn-bg-hover: #1E222B;
+  --orvyn-border: rgba(255, 255, 255, 0.08);
+  --orvyn-border-strong: rgba(255, 255, 255, 0.16);
 
   /* Text */
-  --orvyn-text-primary: #F4F5F7;
-  --orvyn-text-secondary: #9CA3AF;
-  --orvyn-text-muted: #5C6370;
+  --orvyn-text-primary: #F5F6F8;
+  --orvyn-text-secondary: #98A0B0;
+  --orvyn-text-muted: #5B6270;
+
+  /* Monochrome primary actions */
+  --orvyn-action-primary-bg: #F5F6F8;
+  --orvyn-action-primary-fg: #07080A;
+  --orvyn-action-primary-hover: #E2E8F0;
+
+  /* 3-stop cool-prismatic spectral signature (restricted to focused composer & running pill) */
+  --orvyn-spec-cyan: #38BDF8;
+  --orvyn-spec-cobalt: #3B82F6;
+  --orvyn-spec-violet: #A855F7;
+  --orvyn-spec-error: #F43F5E;
 
   /* Syntax */
   --orvyn-syn-keyword: #E8799B;
@@ -32,12 +41,14 @@ html:root, html:root[data-theme] {
   --orvyn-syn-function: #93C5FD;
   --orvyn-syn-property: #E5E7EB;
   --orvyn-syn-string: #F3A683;
-  --orvyn-syn-comment: #525866;
+  --orvyn-syn-comment: #5B6270;
   --orvyn-syn-number: #C4B5FD;
 
   /* Type */
-  --orvyn-font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
-  --orvyn-font-code: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --orvyn-font-ui: var(--font-ui);
+  --orvyn-font-code: var(--font-mono);
 
   /* Motion */
   --orvyn-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
@@ -46,34 +57,34 @@ html:root, html:root[data-theme] {
 
   /* Re-point the app-wide palette (space-separated RGB triplets for Tailwind). */
   color-scheme: dark;
-  --theme-bg: 21 23 26;
-  --theme-card: 28 30 34;
-  --theme-border: 40 43 48;
-  --theme-text: 244 245 247;
-  --theme-text-secondary: 156 163 175;
-  --theme-text-muted: 92 99 112;
-  --theme-accent: 196 248 42;
-  --theme-accent-hover: 212 255 77;
-  --theme-accent-light: 196 248 42;
-  --theme-surface-hover: 35 38 43;
-  --theme-sidebar: 18 19 22;
-  --theme-focus: #C4F82A;
-  --theme-loading-logo: #C4F82A;
+  --theme-bg: 18 20 26;
+  --theme-card: 24 27 34;
+  --theme-border: 34 38 46;
+  --theme-text: 245 246 248;
+  --theme-text-secondary: 152 160 176;
+  --theme-text-muted: 91 98 112;
+  --theme-accent: 245 246 248;
+  --theme-accent-hover: 226 232 240;
+  --theme-accent-light: 245 246 248;
+  --theme-surface-hover: 24 27 34;
+  --theme-sidebar: 13 14 18;
+  --theme-focus: #98A0B0;
+  --theme-loading-logo: #F5F6F8;
   --theme-scrollbar-track: transparent;
-  --theme-scrollbar-thumb: rgba(255, 255, 255, 0.09);
-  --theme-scrollbar-hover: rgba(255, 255, 255, 0.18);
-  --theme-gradient-from: rgba(196, 248, 42, 0.10);
-  --theme-gradient-to: rgba(196, 248, 42, 0.02);
+  --theme-scrollbar-thumb: rgba(255, 255, 255, 0.1);
+  --theme-scrollbar-hover: rgba(255, 255, 255, 0.2);
+  --theme-gradient-from: rgba(255, 255, 255, 0.06);
+  --theme-gradient-to: rgba(255, 255, 255, 0.01);
   --theme-card-radius: 12px;
 
-  --pixel-canvas: var(--orvyn-bg-editor);
+  --pixel-canvas: var(--orvyn-bg-surface);
   --pixel-surface: var(--orvyn-bg-elevated);
-  --pixel-row: #181A1D;
-  --pixel-border: rgba(255, 255, 255, 0.08);
-  --pixel-text: #E5E7EB;
+  --pixel-row: #15171E;
+  --pixel-border: var(--orvyn-border);
+  --pixel-text: var(--orvyn-text-primary);
   --pixel-muted: var(--orvyn-text-secondary);
 
-  --dashboard-shell-base: var(--orvyn-bg-editor);
+  --dashboard-shell-base: var(--orvyn-bg-surface);
   --tech-panel-fill: var(--orvyn-bg-elevated);
   --tech-panel-border: var(--orvyn-border);
   --tech-tile-fill: var(--orvyn-bg-elevated);
@@ -82,34 +93,97 @@ html:root, html:root[data-theme] {
   --tech-tabs-border: var(--orvyn-border);
   --liquid-card-fill: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated));
   --liquid-soft-fill: var(--liquid-card-fill);
-  --liquid-outline-gradient: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1));
-  --liquid-button-fill: linear-gradient(var(--orvyn-lime), var(--orvyn-lime));
-  --liquid-nav-fill: linear-gradient(var(--orvyn-lime-subtle), var(--orvyn-lime-subtle));
+  --liquid-outline-gradient: linear-gradient(var(--orvyn-border-strong), var(--orvyn-border-strong));
+  --liquid-button-fill: linear-gradient(var(--orvyn-action-primary-bg), var(--orvyn-action-primary-bg));
+  --liquid-nav-fill: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated));
   --sidebar-bg: var(--orvyn-bg-sidebar);
-  --sidebar-accent: var(--orvyn-lime);
-  --sidebar-accent-soft: var(--orvyn-lime-hover);
-  --sidebar-text: #C9CDD4;
+  --sidebar-accent: var(--orvyn-text-primary);
+  --sidebar-accent-soft: var(--orvyn-text-secondary);
+  --sidebar-text: var(--orvyn-text-secondary);
   --sidebar-text-muted: var(--orvyn-text-muted);
 }
 
-html, body { background: var(--orvyn-bg-void); }
-body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-::selection { background: rgba(196, 248, 42, 0.22); color: var(--orvyn-text-primary); }
+[data-theme="alabaster"],
+html:root[data-theme="alabaster"] {
+  --orvyn-bg-void: #FAFAFB;
+  --orvyn-bg-sidebar: #F4F5F7;
+  --orvyn-bg-surface: #FFFFFF;
+  --orvyn-bg-editor: var(--orvyn-bg-surface);
+  --orvyn-bg-elevated: #ECEEF2;
+  --orvyn-bg-hover: #E2E6EC;
+  --orvyn-border: rgba(15, 23, 42, 0.09);
+  --orvyn-border-strong: rgba(15, 23, 42, 0.18);
+
+  --orvyn-text-primary: #0F172A;
+  --orvyn-text-secondary: #475569;
+  --orvyn-text-muted: #94A3B8;
+
+  --orvyn-action-primary-bg: #0F172A;
+  --orvyn-action-primary-fg: #FFFFFF;
+  --orvyn-action-primary-hover: #1E293B;
+
+  --orvyn-syn-keyword: #BE185D;
+  --orvyn-syn-type: #B45309;
+  --orvyn-syn-function: #1D4ED8;
+  --orvyn-syn-property: #0F172A;
+  --orvyn-syn-string: #047857;
+  --orvyn-syn-comment: #94A3B8;
+  --orvyn-syn-number: #6D28D9;
+
+  color-scheme: light;
+  --theme-bg: 255 255 255;
+  --theme-card: 236 238 242;
+  --theme-border: 226 232 240;
+  --theme-text: 15 23 42;
+  --theme-text-secondary: 71 85 105;
+  --theme-text-muted: 148 163 184;
+  --theme-accent: 15 23 42;
+  --theme-accent-hover: 30 41 59;
+  --theme-accent-light: 15 23 42;
+  --theme-surface-hover: 236 238 242;
+  --theme-sidebar: 244 245 247;
+  --theme-focus: #475569;
+  --theme-loading-logo: #0F172A;
+  --theme-scrollbar-track: transparent;
+  --theme-scrollbar-thumb: rgba(15, 23, 42, 0.14);
+  --theme-scrollbar-hover: rgba(15, 23, 42, 0.26);
+  --theme-gradient-from: rgba(15, 23, 42, 0.04);
+  --theme-gradient-to: rgba(15, 23, 42, 0.01);
+
+  --pixel-canvas: var(--orvyn-bg-surface);
+  --pixel-surface: var(--orvyn-bg-elevated);
+  --pixel-row: #F4F5F7;
+  --pixel-border: var(--orvyn-border);
+  --pixel-text: var(--orvyn-text-primary);
+  --pixel-muted: var(--orvyn-text-secondary);
+}
+
+html, body { background: var(--orvyn-bg-void); color: var(--orvyn-text-primary); }
+body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+::selection { background: var(--orvyn-border-strong); color: var(--orvyn-text-primary); }
 .pixel-app h1, .pixel-app h2, .pixel-app h3 { letter-spacing: -0.015em; }
 .tabular-nums, .pixel-app time, .pixel-app [class*="tabular"] { font-variant-numeric: tabular-nums; }
-.pixel-app :focus-visible { outline: 2px solid rgba(196, 248, 42, 0.7); outline-offset: 2px; }
+.pixel-app :focus-visible { outline: 2px solid var(--orvyn-border-strong); outline-offset: 2px; }
 
 /* Thin, quiet scrollbars */
-* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.09) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--theme-scrollbar-thumb) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: rgba(255,255,255,.09); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
-*::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.18); }
+*::-webkit-scrollbar-thumb { background: var(--theme-scrollbar-thumb); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: var(--theme-scrollbar-hover); }
 *::-webkit-scrollbar-track { background: transparent; }
 
-/* --- Lime surfaces carry dark ink, never white ----------------------------- */
-.pixel-app .bg-theme-accent, .pixel-app .bg-theme-accent.text-white, .ods-signin-submit { color: var(--orvyn-lime-ink) !important; }
-.pixel-app .bg-theme-accent:hover:not(:disabled) { background-color: var(--orvyn-lime-hover); }
-.pixel-app .text-theme-accent { color: var(--orvyn-lime); }
+/* --- Monochrome primary actions ------------------------------------------- */
+.pixel-app .bg-theme-accent,
+.pixel-app .bg-theme-accent.text-white,
+.ods-signin-submit {
+  background: var(--orvyn-action-primary-bg);
+  color: var(--orvyn-action-primary-fg) !important;
+}
+.pixel-app .bg-theme-accent:hover:not(:disabled),
+.ods-signin-submit:not(:disabled):hover {
+  background: var(--orvyn-action-primary-hover);
+}
+.pixel-app .text-theme-accent { color: var(--orvyn-text-primary); }
 
 /* --- Tactile feedback ------------------------------------------------------ */
 .pixel-app button, .pixel-app a, .pixel-app summary { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms var(--orvyn-ease), opacity 150ms ease; }
@@ -125,7 +199,7 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 .orvyn-shell .pixel-workspace.dashboard-market-shell {
   margin: var(--orvyn-chrome-h) 0 0 var(--navigation-width);
   min-height: calc(100dvh - var(--orvyn-chrome-h));
-  border-radius: 0; background: var(--orvyn-bg-editor);
+  border-radius: 0; background: var(--orvyn-bg-surface);
 }
 .orvyn-shell .portal-workspace { height: calc(100dvh - var(--orvyn-chrome-h)); }
 .orvyn-shell .pixel-chat { height: 100%; }
@@ -135,54 +209,53 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 /* Navigation rail */
 .orvyn-shell .pixel-nav-item { color: var(--orvyn-text-secondary); border-radius: 8px; position: relative; }
 .orvyn-shell .pixel-nav-item:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
-.orvyn-shell .pixel-nav-item.is-active { color: var(--orvyn-lime-ink); background: var(--orvyn-lime); font-weight: 600; box-shadow: 0 0 22px -6px var(--orvyn-lime-glow); }
-.orvyn-shell .pixel-nav-item.is-active svg { color: var(--orvyn-lime-ink); }
-.orvyn-shell .pixel-nav-search { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border); border-radius: 8px; }
-.orvyn-shell .pixel-nav-search:focus { border-color: rgba(196,248,42,.5) !important; box-shadow: 0 0 0 3px var(--orvyn-lime-subtle) !important; }
+.orvyn-shell .pixel-nav-item.is-active { color: var(--orvyn-text-primary); background: var(--orvyn-bg-elevated); font-weight: 600; box-shadow: inset 0 0 0 1px var(--orvyn-border); }
+.orvyn-shell .pixel-nav-item.is-active svg { color: var(--orvyn-text-primary); }
+.orvyn-shell .pixel-nav-search { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border); border-radius: 8px; color: var(--orvyn-text-primary); }
+.orvyn-shell .pixel-nav-search:focus { border-color: var(--orvyn-border-strong) !important; box-shadow: none !important; }
 .orvyn-shell .pixel-sidebar-footer { border-top: 1px solid var(--orvyn-border); }
 
 /* Chat stage */
-.orvyn-shell .pixel-chat-header { background: var(--orvyn-bg-editor); border-bottom: 1px solid var(--orvyn-border); min-height: 52px; padding-block: 8px; }
+.orvyn-shell .pixel-chat-header { background: var(--orvyn-bg-surface); border-bottom: 1px solid var(--orvyn-border); min-height: 52px; padding-block: 8px; }
 .orvyn-shell [data-pixel-message-index] { animation: orvyn-message-in 420ms var(--orvyn-ease-out) both; }
 .orvyn-shell [data-pixel-message-index] > .bg-theme-card { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border); }
 @keyframes orvyn-message-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* Floating glass composer dock */
-.orvyn-shell .pixel-composer { background: linear-gradient(to top, var(--orvyn-bg-editor) 55%, transparent); }
+/* Crisp matte composer dock */
+.orvyn-shell .pixel-composer { background: linear-gradient(to top, var(--orvyn-bg-surface) 55%, transparent); }
 .orvyn-shell .portal-glass-composer {
-  background: rgba(28, 30, 34, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
-  padding: 10px; box-shadow: 0 18px 50px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
-  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: var(--orvyn-bg-surface); border: 1px solid var(--orvyn-border); border-radius: 22px;
+  padding: 12px 14px; box-shadow: 0 12px 36px -18px rgba(0,0,0,0.45);
   transition: border-color 180ms ease, box-shadow 220ms ease;
 }
-.orvyn-shell .portal-glass-composer:focus-within { border-color: rgba(196, 248, 42, 0.42); box-shadow: 0 0 0 4px var(--orvyn-lime-subtle), 0 18px 50px -18px rgba(0,0,0,.7); }
-.orvyn-shell .portal-glass-composer .pixel-composer-input { background: transparent; border-color: transparent; }
+.orvyn-shell .portal-glass-composer:focus-within { border-color: var(--orvyn-border-strong); }
+.orvyn-shell .portal-glass-composer .pixel-composer-input { background: transparent; border-color: transparent; color: var(--orvyn-text-primary); }
 .orvyn-shell .pixel-composer-actions button[title="Send"] {
-  background: var(--orvyn-lime); color: var(--orvyn-lime-ink) !important; border-radius: 12px;
-  box-shadow: 0 0 0 1px rgba(196,248,42,.4), 0 6px 22px -6px rgba(196,248,42,.55);
+  background: var(--orvyn-action-primary-bg); color: var(--orvyn-action-primary-fg) !important; border-radius: 12px;
+  box-shadow: none;
 }
-.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled) { background: var(--orvyn-lime-hover); box-shadow: 0 0 0 1px rgba(212,255,77,.6), 0 8px 28px -6px rgba(196,248,42,.7); }
+.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled) { background: var(--orvyn-action-primary-hover); }
 .orvyn-shell .pixel-composer-actions button[title="Send"]:disabled { box-shadow: none; opacity: .32; }
-.orvyn-shell .pixel-composer-actions button[title="Send"] svg { stroke-width: 2.4; }
-.orvyn-shell .portal-neon-prompt { box-shadow: 0 0 0 1px rgba(196,248,42,.16), 0 30px 80px -30px rgba(196,248,42,.28); }
+.orvyn-shell .pixel-composer-actions button[title="Send"] svg { stroke-width: 2.2; }
+.orvyn-shell .portal-neon-prompt { box-shadow: none; }
 
-/* Thinking orb: grows and brightens on active turns */
+/* Thinking orb: calm presence */
 .orvyn-orb { transition: transform 420ms var(--orvyn-ease-out), filter 420ms ease; }
-.orvyn-orb:is([data-state="thinking"], [data-state="working"], [data-state="searching"], [data-state="responding"]) { transform: scale(1.08); filter: saturate(1.25) brightness(1.08); }
+.orvyn-orb:is([data-state="thinking"], [data-state="working"], [data-state="searching"], [data-state="responding"]) { transform: scale(1.04); }
 .portal-agent-activity[data-active="true"] .portal-agent-shimmer {
-  background: linear-gradient(100deg, var(--orvyn-text-muted) 15%, var(--orvyn-lime) 42%, #F4F5F7 50%, var(--orvyn-lime) 58%, var(--orvyn-text-muted) 85%);
+  background: linear-gradient(100deg, var(--orvyn-text-muted) 15%, var(--orvyn-text-primary) 50%, var(--orvyn-text-muted) 85%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
-/* ⌘K palette: spring pop-in over a blurred backdrop */
-.pixel-command-dialog { background: rgba(28, 30, 34, 0.96); border: 1px solid var(--orvyn-border-strong); border-radius: 16px; color: var(--orvyn-text-primary); box-shadow: 0 40px 120px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(196,248,42,.05); }
+/* ⌘K palette: clean elevated surface */
+.pixel-command-dialog { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border-strong); border-radius: 16px; color: var(--orvyn-text-primary); box-shadow: 0 32px 96px -24px rgba(0,0,0,0.65); }
 .pixel-command-dialog[open] { animation: orvyn-pop 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-.pixel-command-dialog::backdrop { background: rgba(8, 9, 10, 0.55); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); }
+.pixel-command-dialog::backdrop { background: rgba(7, 8, 10, 0.65); }
 .pixel-command-dialog .pixel-command-input { border-bottom: 1px solid var(--orvyn-border); }
 .pixel-command-dialog .pixel-command-input input:focus-visible { outline: none; }
-.pixel-command-dialog .pixel-command-input svg { color: var(--orvyn-lime); }
-.pixel-command-dialog .pixel-command-results button.is-active, .pixel-command-dialog .pixel-command-results button:hover { background: var(--orvyn-lime-subtle); box-shadow: inset 2px 0 0 var(--orvyn-lime); }
-.pixel-command-dialog .pixel-command-results button.is-active svg { color: var(--orvyn-lime); }
+.pixel-command-dialog .pixel-command-input svg { color: var(--orvyn-text-secondary); }
+.pixel-command-dialog .pixel-command-results button.is-active, .pixel-command-dialog .pixel-command-results button:hover { background: var(--orvyn-bg-hover); box-shadow: inset 2px 0 0 var(--orvyn-text-primary); }
+.pixel-command-dialog .pixel-command-results button.is-active svg { color: var(--orvyn-text-primary); }
 @keyframes orvyn-pop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
 
 /* Code: markdown code blocks in chat share the editor's syntax palette */
@@ -195,19 +268,19 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 .hljs-string, .hljs-regexp, .hljs-char.escape_, .hljs-template-tag, .hljs-symbol, .hljs-link, .hljs-addition { color: var(--orvyn-syn-string); }
 .hljs-number, .hljs-bullet { color: var(--orvyn-syn-number); }
 .hljs-comment, .hljs-quote, .hljs-meta { color: var(--orvyn-syn-comment); font-style: italic; }
-.hljs-deletion { color: #F87171; }
+.hljs-deletion { color: var(--orvyn-spec-error); }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 700; }
 
 /* Sign-in */
-.ods-signin-card { background: rgba(28, 30, 34, 0.94); border: 1px solid var(--orvyn-border-strong); border-radius: 18px; box-shadow: 0 40px 120px -30px rgba(0,0,0,.9), 0 0 80px -40px var(--orvyn-lime-glow); }
-.ods-signin-field:focus-within { border-color: rgba(196, 248, 42, 0.5); box-shadow: 0 0 0 4px var(--orvyn-lime-subtle); }
-.ods-signin-submit { background: var(--orvyn-lime) !important; box-shadow: 0 6px 24px -8px rgba(196,248,42,.6); }
-.ods-signin-submit:not(:disabled):hover { background: var(--orvyn-lime-hover) !important; }
+.ods-signin-card { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border-strong); border-radius: 18px; box-shadow: 0 32px 96px -30px rgba(0,0,0,0.75); }
+.ods-signin-field:focus-within { border-color: var(--orvyn-border-strong); box-shadow: none; }
+.ods-signin-submit { background: var(--orvyn-action-primary-bg) !important; color: var(--orvyn-action-primary-fg) !important; box-shadow: none; }
+.ods-signin-submit:not(:disabled):hover { background: var(--orvyn-action-primary-hover) !important; }
 
 /* Logo used in the mobile bar and sidebar */
 .orvyn-wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--orvyn-text-primary); line-height: 1; }
-.orvyn-mark { flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(196, 248, 42, 0.3)); }
+.orvyn-mark { flex-shrink: 0; }
 
 /* Mobile: the existing top bar replaces the desktop chrome */
 @media (max-width: 767px) {
@@ -216,7 +289,7 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
   .orvyn-shell .pixel-workspace.dashboard-market-shell { display: flex; flex-direction: column; min-height: 0; }
   .orvyn-shell .portal-workspace { height: calc(100vh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--mobile-topbar-height) - env(safe-area-inset-top, 0px)); min-height: 0; }
   .orvyn-shell .pixel-sidebar .pixel-brand > a { display: flex; }
-  .mobile-topbar { background: rgba(13, 14, 16, 0.9) !important; border-bottom-color: var(--orvyn-border) !important; }
+  .mobile-topbar { background: var(--orvyn-bg-sidebar) !important; border-bottom-color: var(--orvyn-border) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

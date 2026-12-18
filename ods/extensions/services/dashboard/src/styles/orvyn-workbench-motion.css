@@ -1,359 +1,151 @@
 /* ==========================================================================
-   Orvyn workbench motion: the top bar and the sidebar's Files tree wear the
-   same orb spectrum, springs and glass as the rails and the composer
-   (tokens and keyframes live in ../orvyn-motion.css).
-   Imported from main.jsx after orvyn-motion.css, so it also settles how the
-   floating rail sits under the workbench's 40px top bar.
+   Orvyn workbench motion: structural springs and clean monochrome states
+   for the top bar, explorer tree, and panes (zero conic/rainbow chrome).
    ========================================================================== */
 
 /* ---------- Shell: the floating rail sits under the top bar ---------- */
-@media (min-width:768px) {
-  .pixel-app.orvyn-shell { --navigation-width:264px; }
+@media (min-width: 768px) {
+  .pixel-app.orvyn-shell { --navigation-width: 264px; }
   .pixel-app.orvyn-shell .pixel-sidebar {
-    top:calc(var(--orvyn-chrome-h) + 8px); bottom:8px; left:8px;
-    width:248px; padding:12px 10px 10px;
-    border:1px solid var(--orvyn-card-edge); border-radius:18px;
-    background:var(--orvyn-card-fill);
-    transition:transform .5s var(--orvyn-ease-out),opacity .35s ease,visibility .5s;
+    top: calc(var(--orvyn-chrome-h) + 8px); bottom: 8px; left: 8px;
+    width: 248px; padding: 12px 10px 10px;
+    border: 1px solid var(--orvyn-card-edge); border-radius: 16px;
+    background: var(--orvyn-card-fill);
+    transition: transform .35s var(--orvyn-ease-out), opacity .25s ease, visibility .35s;
   }
-  /* Collapsed hides the rail (no icon strip in the workbench): it slides out and fades. */
-  .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width:0px; }
-  .pixel-app.orvyn-shell.sidebar-collapsed .pixel-sidebar { transform:translateX(calc(-100% - 16px)); opacity:0; visibility:hidden; pointer-events:none; }
-  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition:margin-left .5s var(--orvyn-ease-out); }
+  .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width: 0px; }
+  .pixel-app.orvyn-shell.sidebar-collapsed .pixel-sidebar { transform: translateX(calc(-100% - 16px)); opacity: 0; visibility: hidden; pointer-events: none; }
+  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition: margin-left .35s var(--orvyn-ease-out); }
 }
 
 /* ==========================================================================
-   TOP BAR
+   TOP BAR (zero RGB)
    ========================================================================== */
 .orvyn-topbar {
-  isolation:isolate;
-  background:linear-gradient(180deg,rgb(255 255 255 / .022),transparent),var(--orvyn-bg-void);
-  border-bottom-color:rgb(255 255 255 / .05);
+  isolation: isolate;
+  background: var(--orvyn-bg-void);
+  border-bottom-color: var(--orvyn-border);
 }
-/* The orb's spectrum runs along the bottom edge; it brightens and speeds up while Orvyn works. */
-.orvyn-topbar::after {
-  content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; pointer-events:none;
-  background:linear-gradient(90deg,transparent 0%,rgb(var(--orvyn-c1) / .7) 14%,rgb(var(--orvyn-c3) / .6) 32%,rgb(var(--orvyn-c4) / .65) 50%,rgb(var(--orvyn-c5) / .7) 68%,rgb(var(--orvyn-c6) / .6) 84%,transparent 100%);
-  background-size:200% 100%;
-  opacity:.28;
-  transition:opacity .6s ease;
-  animation:orvyn-sheen 14s linear infinite;
-}
-.orvyn-topbar::before {
-  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(240px 60px at 4% 0%,rgb(var(--orvyn-c1) / .07),transparent 70%),
-    radial-gradient(300px 60px at 96% 0%,rgb(var(--orvyn-c5) / .06),transparent 70%);
-  animation:orvyn-breathe-opacity 9s ease-in-out infinite alternate;
-}
-body:has(.pixel-sidebar[data-agent-busy=true]) .orvyn-topbar::after { opacity:.85; animation-duration:3.2s; }
 
-/* Everything in the bar drops in, left to right. */
-.orvyn-topbar > * { animation:orvyn-chrome-in .55s var(--orvyn-ease-out) backwards; }
-.orvyn-topbar > :nth-child(2) { animation-delay:.05s; }
-.orvyn-topbar > :nth-child(3) { animation-delay:.1s; }
-.orvyn-topbar > :nth-child(4) { animation-delay:.15s; }
-.orvyn-menubar > .orvyn-menu { animation:orvyn-chrome-in .5s var(--orvyn-ease-out) backwards; }
-.orvyn-menubar > .orvyn-menu:nth-child(2) { animation-delay:.07s; }
-.orvyn-menubar > .orvyn-menu:nth-child(3) { animation-delay:.09s; }
-.orvyn-menubar > .orvyn-menu:nth-child(4) { animation-delay:.11s; }
-.orvyn-menubar > .orvyn-menu:nth-child(5) { animation-delay:.13s; }
-.orvyn-menubar > .orvyn-menu:nth-child(6) { animation-delay:.15s; }
-.orvyn-menubar > .orvyn-menu:nth-child(n+7) { animation-delay:.17s; }
+.orvyn-sidebar-toggle { transition: background-color .2s ease, color .2s ease; }
+.orvyn-brand { position: relative; isolation: isolate; transition: background-color .2s ease; }
+.orvyn-menu-trigger { position: relative; transition: background-color .2s ease, color .2s ease; }
 
-/* Sidebar toggle */
-.orvyn-sidebar-toggle { transition:background-color .25s ease,color .2s ease; }
-.orvyn-sidebar-toggle svg { transition:translate .45s var(--orvyn-ease-spring),scale .45s var(--orvyn-ease-spring); }
-.orvyn-sidebar-toggle:hover svg { translate:-2px 0; scale:1.08; }
-.pixel-app.sidebar-collapsed .orvyn-sidebar-toggle:hover svg { translate:2px 0; }
-
-/* Brand: the mark lifts and an orb halo wakes behind it (always on while Orvyn works). */
-.orvyn-brand { position:relative; isolation:isolate; transition:background-color .25s ease; }
-.orvyn-brand::before {
-  content:''; position:absolute; z-index:-1; left:0; top:50%; width:22px; height:22px; margin-top:-11px; border-radius:50%; pointer-events:none;
-  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
-  filter:blur(7px); opacity:0; scale:.6;
-  transition:opacity .45s ease,scale .55s var(--orvyn-ease-spring);
-  animation:orvyn-angle 4s linear infinite;
-}
-.orvyn-brand:hover::before, body:has(.pixel-sidebar[data-agent-busy=true]) .orvyn-brand::before { opacity:.75; scale:1.15; }
-.orvyn-brand .orvyn-mark { transition:rotate .55s var(--orvyn-ease-spring),scale .55s var(--orvyn-ease-spring); }
-.orvyn-brand:hover .orvyn-mark { rotate:-10deg; scale:1.12; }
-.orvyn-brand > span { transition:letter-spacing .4s var(--orvyn-ease-out); }
-.orvyn-brand:hover > span { letter-spacing:.005em; }
-
-/* Menu triggers: a spectrum underline grows from the centre; the open menu keeps it. */
-.orvyn-menu-trigger { position:relative; transition:background-color .25s ease,color .2s ease,translate .4s var(--orvyn-ease-spring); }
-.orvyn-menu-trigger::after {
-  content:''; position:absolute; left:9px; right:9px; bottom:1px; height:1.5px; border-radius:2px; pointer-events:none;
-  background:linear-gradient(90deg,var(--orvyn-spectrum-linear)); background-size:200% 100%;
-  scale:0 1; opacity:0;
-  transition:scale .45s var(--orvyn-ease-spring),opacity .25s ease;
-  animation:orvyn-sheen 4s linear infinite;
-}
-.orvyn-menu-trigger:hover { translate:0 -1px; }
-.orvyn-menu-trigger:hover::after { scale:.55 1; opacity:.7; }
-.orvyn-menu-trigger.is-open::after { scale:1 1; opacity:1; }
-
-/* Menus: glass, a spectrum top edge, items cascade in and slide under the pointer. */
 .orvyn-menu-list {
-  background:linear-gradient(180deg,rgb(255 255 255 / .03),transparent 40%),rgb(24 25 28 / .97);
-  box-shadow:0 28px 70px -16px rgb(0 0 0 / .8),0 0 0 1px rgb(255 255 255 / .03),0 0 40px -18px rgb(var(--orvyn-c4) / .35);
+  background: var(--orvyn-bg-elevated);
+  border: 1px solid var(--orvyn-border-strong);
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.55);
 }
-.orvyn-menu-list::before {
-  content:''; position:absolute; top:-1px; left:14px; right:14px; height:1px; pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgb(var(--orvyn-c1) / .7),rgb(var(--orvyn-c3) / .6),rgb(var(--orvyn-c5) / .7),transparent);
-  background-size:200% 100%; animation:orvyn-sheen 5s linear infinite;
-}
-.orvyn-menu-list > * { animation:orvyn-menu-item-in .32s var(--orvyn-ease-out) backwards; }
-.orvyn-menu-list > :nth-child(2) { animation-delay:.02s; }
-.orvyn-menu-list > :nth-child(3) { animation-delay:.04s; }
-.orvyn-menu-list > :nth-child(4) { animation-delay:.06s; }
-.orvyn-menu-list > :nth-child(5) { animation-delay:.08s; }
-.orvyn-menu-list > :nth-child(6) { animation-delay:.1s; }
-.orvyn-menu-list > :nth-child(7) { animation-delay:.12s; }
-.orvyn-menu-list > :nth-child(n+8) { animation-delay:.14s; }
-.orvyn-menu-list > :is(button,a) { position:relative; transition:background-color .2s ease,color .2s ease,padding-left .35s var(--orvyn-ease-spring); }
-.orvyn-menu-list > :is(button,a):is(:hover,:focus-visible) { background:rgb(255 255 255 / .06); padding-left:13px; }
-.orvyn-menu-list > :is(button,a)::before {
-  content:''; position:absolute; left:3px; top:28%; bottom:28%; width:2px; border-radius:2px; pointer-events:none;
-  background:linear-gradient(180deg,var(--orvyn-spectrum-linear)); background-size:100% 220%;
-  scale:1 0; opacity:0; transition:scale .4s var(--orvyn-ease-spring),opacity .2s ease;
-}
-.orvyn-menu-list > :is(button,a):is(:hover,:focus-visible)::before { scale:1 1; opacity:1; animation:orvyn-indicator-flow 3s ease-in-out infinite alternate; }
-.orvyn-menu-list [aria-checked=true] .orvyn-menu-check { animation:orvyn-check-pop .45s var(--orvyn-ease-spring) backwards; }
-.orvyn-menu-list kbd { transition:color .2s ease,translate .35s var(--orvyn-ease-spring); }
-.orvyn-menu-list > button:hover kbd { color:var(--orvyn-text-secondary); translate:-2px 0; }
+.orvyn-menu-list > :is(button, a) { position: relative; transition: background-color .15s ease, color .15s ease; }
+.orvyn-menu-list > :is(button, a):is(:hover, :focus-visible) { background: var(--orvyn-bg-hover); }
 
-/* ⌘K pill: an orb ring fades in around it and turns; the icon and key respond. */
-.orvyn-command-pill { position:relative; isolation:isolate; transition:border-color .3s ease,color .25s ease,box-shadow .4s ease,background-color .3s ease,translate .45s var(--orvyn-ease-spring); }
-.orvyn-command-pill::before {
-  content:''; position:absolute; inset:-1px; border-radius:inherit; padding:1px; pointer-events:none;
-  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  opacity:0; transition:opacity .4s ease;
-  animation:orvyn-angle 5s linear infinite;
+.orvyn-command-pill { position: relative; isolation: isolate; transition: border-color .2s ease, color .2s ease, background-color .2s ease; }
+.orvyn-command-pill:is(:hover, :focus-visible) {
+  border-color: var(--orvyn-border-strong);
+  color: var(--orvyn-text-primary);
+  background: var(--orvyn-bg-elevated);
 }
-.orvyn-command-pill:is(:hover,:focus-visible) {
-  border-color:transparent; color:var(--orvyn-text-secondary); background:rgb(255 255 255 / .03); translate:0 -1px;
-  box-shadow:0 8px 24px -14px rgb(var(--orvyn-c2) / .55),0 8px 26px -14px rgb(var(--orvyn-c5) / .5);
-}
-.orvyn-command-pill:is(:hover,:focus-visible)::before { opacity:.85; }
-.orvyn-command-pill:focus-visible { outline:none; }
-.orvyn-command-pill > svg { transition:rotate .6s var(--orvyn-ease-spring),scale .45s var(--orvyn-ease-spring),color .25s ease; }
-.orvyn-command-pill:hover > svg { rotate:90deg; scale:1.12; color:rgb(var(--orvyn-c5)); }
-.orvyn-command-pill kbd { transition:translate .4s var(--orvyn-ease-spring),box-shadow .3s ease,color .2s ease; }
-.orvyn-command-pill:hover kbd { translate:0 -1px; color:#e6e8eb; box-shadow:0 2px 0 rgb(255 255 255 / .06),0 0 12px -4px rgb(var(--orvyn-c5) / .6); }
+.orvyn-command-pill:focus-visible { outline: none; }
 
-/* Layout switch: the sliding pill gets a spectrum underline; the chosen icon pops. */
-.orvyn-mode-switch { position:relative; }
-.orvyn-mode-switch button { transition:color .25s ease; }
-.orvyn-mode-switch button svg { transition:rotate .5s var(--orvyn-ease-spring),scale .45s var(--orvyn-ease-spring); }
-.orvyn-mode-switch button:hover:not([aria-checked=true]) svg { scale:1.14; rotate:-8deg; }
-.orvyn-mode-switch button[aria-checked=true] svg { color:rgb(var(--orvyn-c5)); filter:drop-shadow(0 0 5px rgb(var(--orvyn-c5) / .6)); animation:orvyn-check-pop .5s var(--orvyn-ease-spring); }
-.orvyn-mode-pill { background:linear-gradient(180deg,rgb(255 255 255 / .1),rgb(255 255 255 / .04)); }
-.orvyn-mode-pill::after {
-  content:''; position:absolute; left:22%; right:22%; bottom:1px; height:1.5px; border-radius:2px;
-  background:linear-gradient(90deg,var(--orvyn-spectrum-linear)); background-size:200% 100%;
-  box-shadow:0 0 8px rgb(var(--orvyn-c5) / .6);
-  animation:orvyn-sheen 4s linear infinite;
-}
+.orvyn-mode-switch { position: relative; }
+.orvyn-mode-switch button { transition: color .2s ease; }
+.orvyn-mode-pill { background: var(--orvyn-bg-elevated); }
 
-/* Status pill: a ping ring when connected, an orb ring that turns while connecting, red when offline. */
-.orvyn-status-pill { position:relative; isolation:isolate; transition:border-color .35s ease,box-shadow .4s ease,translate .45s var(--orvyn-ease-spring); }
-.orvyn-status-pill:hover { translate:0 -1px; border-color:var(--orvyn-border-strong); }
-.orvyn-status-dot { position:relative; }
-.orvyn-status-pill[data-tone=ok] .orvyn-status-dot::after {
-  content:''; position:absolute; inset:0; border-radius:50%; border:1px solid var(--orvyn-lime);
-  animation:orvyn-ping 2.8s var(--orvyn-ease-out) infinite;
-}
-.orvyn-status-pill[data-tone=busy] { border-color:transparent; }
-.orvyn-status-pill[data-tone=busy]::before {
-  content:''; position:absolute; inset:-1px; z-index:-1; border-radius:inherit; padding:1px; pointer-events:none;
-  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:orvyn-angle 1.6s linear infinite;
-}
-.orvyn-status-pill[data-tone=down] { border-color:rgb(248 113 113 / .3); box-shadow:0 0 18px -8px rgb(248 113 113 / .6); }
-.orvyn-status-pill[data-tone=down] .orvyn-status-dot { animation:orvyn-dot-pulse 1.4s ease-in-out infinite; }
-.orvyn-status-model { transition:color .3s ease; }
+.orvyn-status-pill { position: relative; isolation: isolate; transition: border-color .2s ease; }
+.orvyn-status-pill:hover { border-color: var(--orvyn-border-strong); }
+.orvyn-status-dot { position: relative; }
+.orvyn-status-pill[data-tone=down] { border-color: rgba(244, 63, 94, 0.35); }
+.orvyn-status-model { transition: color .2s ease; }
 
-/* Avatar: an orb ring turns around it on hover. */
-.orvyn-avatar-btn { position:relative; isolation:isolate; transition:scale .45s var(--orvyn-ease-spring),box-shadow .3s ease; }
-.orvyn-avatar-btn::before {
-  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:50%; pointer-events:none;
-  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
-  opacity:0; scale:.85; transition:opacity .35s ease,scale .5s var(--orvyn-ease-spring);
-  animation:orvyn-angle 3s linear infinite;
-}
-.orvyn-avatar-btn:hover { scale:1.06; box-shadow:0 0 16px -2px rgb(var(--orvyn-c2) / .45); }
-.orvyn-avatar-btn:hover::before { opacity:1; scale:1; }
+.orvyn-avatar-btn { position: relative; isolation: isolate; transition: opacity .2s ease; }
 
 /* ==========================================================================
-   FILES TREE (sidebar)
+   FILES TREE (sidebar, zero RGB)
    ========================================================================== */
-.orvyn-files { animation:orvyn-rail-in .55s var(--orvyn-ease-out) backwards .12s; }
+.orvyn-files-toggle { text-transform: uppercase; letter-spacing: .09em; font-size: 10.5px; font-weight: 600; color: var(--orvyn-text-muted); transition: color .2s ease, background-color .2s ease; }
+.orvyn-files-toggle:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
+.orvyn-files-toggle svg { transition: transform .25s var(--orvyn-ease-out); }
 
-/* Header matches the rail's other section labels; the chevron springs. */
-.orvyn-files-toggle { text-transform:uppercase; letter-spacing:.09em; font-size:10.5px; font-weight:600; color:#70757c; transition:color .2s ease,background-color .25s ease; }
-.orvyn-files-toggle:hover { color:#d6d9dd; background:rgb(255 255 255 / .035); }
-.orvyn-files-toggle svg { transition:transform .45s var(--orvyn-ease-spring); }
+.orvyn-files-actions { transition: opacity .2s ease; }
+.orvyn-files-actions button { opacity: 0; transition: opacity .2s ease, background-color .2s ease, color .2s ease; }
+.orvyn-files:is(:hover, :focus-within) .orvyn-files-actions button { opacity: 1; }
 
-/* Hover actions fan in one by one; each icon answers the pointer. */
-.orvyn-files-actions { transition:opacity .2s ease; }
-.orvyn-files-actions button { opacity:0; translate:4px 0; transition:opacity .25s ease,translate .4s var(--orvyn-ease-spring),background-color .2s ease,color .2s ease; }
-.orvyn-files:is(:hover,:focus-within) .orvyn-files-actions button { opacity:1; translate:0 0; }
-.orvyn-files:is(:hover,:focus-within) .orvyn-files-actions button:nth-child(2) { transition-delay:.03s; }
-.orvyn-files:is(:hover,:focus-within) .orvyn-files-actions button:nth-child(3) { transition-delay:.06s; }
-.orvyn-files:is(:hover,:focus-within) .orvyn-files-actions button:nth-child(n+4) { transition-delay:.09s; }
-.orvyn-files-actions button svg { transition:rotate .5s var(--orvyn-ease-spring),scale .4s var(--orvyn-ease-spring); }
-.orvyn-files-actions button:hover svg { scale:1.15; rotate:-10deg; }
-.orvyn-files-actions button[aria-label^=Refresh]:hover svg { rotate:180deg; }
-.orvyn-files-actions button[aria-label^=Search]:hover svg { rotate:0deg; scale:1.2; }
-.orvyn-files-actions button[aria-label=More]:hover svg { rotate:90deg; }
-
-/* "…" menu and project picker: glass cards whose rows slide and light up. */
-:is(.orvyn-files-more,.orvyn-project-menu) {
-  background:linear-gradient(180deg,rgb(255 255 255 / .035),rgb(255 255 255 / .01)),#17181b;
-  border-color:rgb(255 255 255 / .08);
-  box-shadow:0 16px 34px -22px #000,inset 0 1px 0 rgb(255 255 255 / .04);
+:is(.orvyn-files-more, .orvyn-project-menu) {
+  background: var(--orvyn-bg-elevated);
+  border-color: var(--orvyn-border);
+  box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.55);
 }
-.orvyn-files-more > * { animation:orvyn-menu-item-in .3s var(--orvyn-ease-out) backwards; }
-.orvyn-files-more > :nth-child(2) { animation-delay:.025s; }
-.orvyn-files-more > :nth-child(3) { animation-delay:.05s; }
-.orvyn-files-more > :nth-child(4) { animation-delay:.075s; }
-.orvyn-files-more > :nth-child(n+5) { animation-delay:.1s; }
-.orvyn-files-more :is(button,a) { transition:background-color .2s ease,color .2s ease,translate .4s var(--orvyn-ease-spring); }
-.orvyn-files-more :is(button,a):hover:not(:disabled) { translate:3px 0; }
-.orvyn-files-more :is(button,a) > svg { transition:rotate .45s var(--orvyn-ease-spring),scale .4s var(--orvyn-ease-spring),color .25s ease; }
-.orvyn-files-more :is(button,a):hover:not(:disabled) > svg { scale:1.14; rotate:-8deg; color:rgb(var(--orvyn-c5)); }
+.orvyn-files-more :is(button, a) { transition: background-color .15s ease, color .15s ease; }
 
-.orvyn-project-button { transition:background-color .25s ease,box-shadow .3s ease,color .2s ease,translate .45s var(--orvyn-ease-spring); }
-.orvyn-project-button:hover { translate:3px 0; color:#f0f2f4; }
-.orvyn-project-button[aria-expanded=true] { translate:0 0; background:linear-gradient(90deg,rgb(255 255 255 / .075),rgb(255 255 255 / .025)); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06); }
-.orvyn-project-button > svg:first-child { transition:rotate .45s var(--orvyn-ease-spring),scale .45s var(--orvyn-ease-spring),color .25s ease; }
-.orvyn-project-button:hover > svg:first-child { rotate:-8deg; scale:1.12; color:rgb(var(--orvyn-c1)); }
-.orvyn-project-button > svg:last-child { transition:rotate .45s var(--orvyn-ease-spring); }
-.orvyn-project-button[aria-expanded=true] > svg:last-child { rotate:180deg; }
-.orvyn-project-list > * { animation:orvyn-menu-item-in .3s var(--orvyn-ease-out) backwards; }
-.orvyn-project-list > :nth-child(2) { animation-delay:.03s; }
-.orvyn-project-list > :nth-child(3) { animation-delay:.06s; }
-.orvyn-project-list > :nth-child(n+4) { animation-delay:.09s; }
-.orvyn-project-item { position:relative; transition:background-color .2s ease,translate .4s var(--orvyn-ease-spring); }
-.orvyn-project-item:hover { translate:2px 0; background:rgb(255 255 255 / .055); }
-.orvyn-project-item.is-current { background:linear-gradient(90deg,rgb(255 255 255 / .08),rgb(255 255 255 / .02)); }
-.orvyn-project-item.is-current::before {
-  content:''; position:absolute; left:2px; top:24%; bottom:24%; width:2px; border-radius:2px; pointer-events:none;
-  background:linear-gradient(180deg,var(--orvyn-spectrum-linear)); background-size:100% 220%;
-  animation:orvyn-indicator-in .5s var(--orvyn-ease-spring) backwards,orvyn-indicator-flow 4s ease-in-out infinite alternate;
-}
+.orvyn-project-button { transition: background-color .2s ease, color .2s ease; }
+.orvyn-project-button:hover { color: var(--orvyn-text-primary); }
+.orvyn-project-button[aria-expanded=true] { background: var(--orvyn-bg-elevated); box-shadow: inset 0 0 0 1px var(--orvyn-border); }
+.orvyn-project-button > svg:last-child { transition: transform .25s var(--orvyn-ease-out); }
+.orvyn-project-button[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
 
-/* Tree rows: spring hover; icons tilt; folders glow warm when opened. */
-.orvyn-tree-row { transition:background-color .22s ease,color .2s ease,box-shadow .3s ease; }
-.orvyn-tree-row:hover { background:rgb(255 255 255 / .05); }
-.orvyn-tree-name { transition:translate .4s var(--orvyn-ease-spring); }
-.orvyn-tree-row:hover .orvyn-tree-name { translate:2px 0; }
-.orvyn-tree-row :is(.orvyn-file-icon,.orvyn-folder-icon) { transition:rotate .45s var(--orvyn-ease-spring),scale .45s var(--orvyn-ease-spring),color .25s ease,filter .3s ease; }
-.orvyn-tree-row:hover :is(.orvyn-file-icon,.orvyn-folder-icon) { rotate:-8deg; scale:1.14; }
-.orvyn-tree-row[aria-expanded=true] .orvyn-folder-icon { color:#f1cf86; filter:drop-shadow(0 0 5px rgb(var(--orvyn-c1) / .45)); animation:orvyn-check-pop .45s var(--orvyn-ease-spring); }
-.orvyn-tree-row:focus-visible { box-shadow:0 0 0 1px rgb(var(--orvyn-focus) / .6),0 0 14px -4px rgb(var(--orvyn-focus) / .45); }
+.orvyn-project-item { position: relative; transition: background-color .15s ease; }
+.orvyn-project-item:hover { background: var(--orvyn-bg-hover); }
+.orvyn-project-item.is-current { background: var(--orvyn-bg-elevated); }
 
-/* Indent guides: a faint spectrum thread down each open folder. */
-.orvyn-tree-children { position:relative; }
+.orvyn-tree-row { transition: background-color .15s ease, color .15s ease; }
+.orvyn-tree-row:hover { background: var(--orvyn-bg-hover); }
+.orvyn-tree-row:focus-visible { box-shadow: inset 0 0 0 1px var(--orvyn-border-strong); }
+
+.orvyn-tree-children { position: relative; }
 .orvyn-tree-children::before {
-  content:''; position:absolute; top:2px; bottom:6px; width:1px; pointer-events:none;
-  left:calc(12px + var(--guide-depth,0) * 14px);
-  background:linear-gradient(180deg,rgb(var(--orvyn-c1) / .3),rgb(var(--orvyn-c4) / .2),rgb(var(--orvyn-c6) / .08));
-  transform-origin:top; animation:orvyn-indicator-in .5s var(--orvyn-ease-out) backwards;
+  content: ''; position: absolute; top: 2px; bottom: 6px; width: 1px; pointer-events: none;
+  left: calc(12px + var(--guide-depth, 0) * 14px);
+  background: var(--orvyn-border);
 }
-.orvyn-tree-children .orvyn-tree-children { --guide-depth:1; }
-.orvyn-tree-children .orvyn-tree-children .orvyn-tree-children { --guide-depth:2; }
-.orvyn-tree-children .orvyn-tree-children .orvyn-tree-children .orvyn-tree-children { --guide-depth:3; }
+.orvyn-tree-children .orvyn-tree-children { --guide-depth: 1; }
+.orvyn-tree-children .orvyn-tree-children .orvyn-tree-children { --guide-depth: 2; }
+.orvyn-tree-children .orvyn-tree-children .orvyn-tree-children .orvyn-tree-children { --guide-depth: 3; }
 
-/* Open file: the sliding pill (framer layoutId) becomes glass with the rail's spectrum indicator. */
-.orvyn-tree-row.is-active, .orvyn-tree-row.is-active:hover { color:#fff; }
+.orvyn-tree-row.is-active, .orvyn-tree-row.is-active:hover { color: var(--orvyn-text-primary); }
 .orvyn-active-pill {
-  background:linear-gradient(90deg,rgb(255 255 255 / .1),rgb(255 255 255 / .03));
-  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .065),inset 0 1px 0 rgb(255 255 255 / .06),0 8px 18px -14px #000;
+  background: var(--orvyn-bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--orvyn-border);
 }
-.orvyn-active-pill::before {
-  content:''; position:absolute; left:2px; top:22%; bottom:22%; width:2.5px; border-radius:3px;
-  background:linear-gradient(180deg,var(--orvyn-spectrum-linear)); background-size:100% 220%;
-  box-shadow:0 0 8px rgb(var(--orvyn-c2) / .55),0 0 12px rgb(var(--orvyn-c5) / .35);
-  animation:orvyn-indicator-in .5s var(--orvyn-ease-spring) backwards,orvyn-indicator-flow 5s ease-in-out infinite alternate;
-}
-.orvyn-tree-row.is-active .orvyn-file-icon { filter:drop-shadow(0 0 5px currentColor); }
 
-/* Change dots: Orvyn's edits wear the orb's colours and ping; yours stay blue. */
 .orvyn-change-dot:not(.is-yours):not(.is-muted) {
-  position:relative;
-  background:conic-gradient(from var(--orvyn-angle),var(--orvyn-spectrum));
-  box-shadow:0 0 8px rgb(var(--orvyn-c2) / .55),0 0 10px rgb(var(--orvyn-c5) / .4);
-  animation:orvyn-dot-in 500ms var(--orvyn-ease-out),orvyn-angle 2.4s linear infinite;
+  background: var(--orvyn-text-primary);
+  box-shadow: none;
+  animation: none;
 }
-.orvyn-change-dot:not(.is-yours):not(.is-muted)::after {
-  content:''; position:absolute; inset:0; border-radius:50%; border:1px solid rgb(var(--orvyn-c5) / .8);
-  animation:orvyn-ping 2.2s var(--orvyn-ease-out) infinite;
-}
-.orvyn-change-dot.is-muted { background:rgb(var(--orvyn-c1) / .8); box-shadow:none; }
+.orvyn-change-dot.is-muted { background: var(--orvyn-text-muted); box-shadow: none; }
 
-/* Search, results and changes */
-.orvyn-search-field { transition:border-color .25s ease,box-shadow .35s ease,background-color .25s ease; }
+.orvyn-search-field { transition: border-color .2s ease, background-color .2s ease; }
 .orvyn-search-field:focus-within, .orvyn-new-project input:focus {
-  border-color:rgb(var(--orvyn-focus) / .55);
-  box-shadow:0 0 0 3px rgb(var(--orvyn-focus) / .12),0 0 22px -10px rgb(var(--orvyn-focus) / .7);
+  border-color: var(--orvyn-border-strong);
+  box-shadow: none;
 }
-.orvyn-search-field > svg { transition:rotate .5s var(--orvyn-ease-spring),color .25s ease; }
-.orvyn-search-field:focus-within > svg { rotate:-12deg; color:rgb(var(--orvyn-focus)); }
-:is(.orvyn-search-file,.orvyn-search-hit,.orvyn-change-row) { animation:orvyn-menu-item-in .32s var(--orvyn-ease-out) backwards; }
-:is(.orvyn-search-hit,.orvyn-search-line,.orvyn-change-row) { transition:background-color .2s ease,translate .4s var(--orvyn-ease-spring); }
-:is(.orvyn-search-hit,.orvyn-search-line,.orvyn-change-row):hover { translate:2px 0; }
-.orvyn-search-line mark { background:linear-gradient(90deg,rgb(var(--orvyn-c1) / .28),rgb(var(--orvyn-c5) / .28)); color:#fff; }
-.orvyn-change-tag:not(.is-yours) { background:linear-gradient(90deg,rgb(var(--orvyn-c2) / .16),rgb(var(--orvyn-c5) / .16)); color:#f0f2f4; }
-.orvyn-panel-back svg { transition:translate .4s var(--orvyn-ease-spring); }
-.orvyn-panel-back:hover svg { translate:-3px 0; }
+.orvyn-search-line mark { background: var(--orvyn-border-strong); color: var(--orvyn-text-primary); }
+.orvyn-change-tag:not(.is-yours) { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); }
 
-/* Loading skeleton shimmers in the orb's colours. */
 .orvyn-tree-skeleton span {
-  background:linear-gradient(90deg,rgb(255 255 255 / .04),rgb(var(--orvyn-c1) / .12),rgb(var(--orvyn-c5) / .12),rgb(255 255 255 / .04));
-  background-size:300% 100%;
+  background: linear-gradient(90deg, var(--orvyn-bg-surface), var(--orvyn-bg-elevated), var(--orvyn-bg-surface));
+  background-size: 200% 100%;
 }
 
-/* Upload progress: the liquid fill is the orb's spectrum, flowing. */
-.orvyn-upload:not(.is-error) { border-color:rgb(255 255 255 / .08); background:linear-gradient(90deg,rgb(var(--orvyn-c1) / .05),rgb(var(--orvyn-c5) / .05)); }
+.orvyn-upload:not(.is-error) { border-color: var(--orvyn-border); background: var(--orvyn-bg-elevated); }
 .orvyn-liquid-fill {
-  background:linear-gradient(90deg,var(--orvyn-spectrum-linear)); background-size:200% 100%;
-  box-shadow:0 0 12px rgb(var(--orvyn-c2) / .5),0 0 14px rgb(var(--orvyn-c5) / .35);
-  animation:orvyn-sheen 3s linear infinite;
+  background: var(--orvyn-action-primary-bg);
+  box-shadow: none;
+  animation: none;
 }
 
-/* The chat/editor divider lights in the orb's colours. */
 .orvyn-resizer:hover::after, .orvyn-resizer:focus-visible::after, .orvyn-workbench[data-resizing] .orvyn-resizer::after {
-  background:linear-gradient(180deg,var(--orvyn-spectrum-linear)); background-size:100% 200%;
-  box-shadow:0 0 10px rgb(var(--orvyn-c5) / .5);
-  animation:orvyn-indicator-flow 3s ease-in-out infinite alternate;
+  background: var(--orvyn-border-strong);
+  box-shadow: none;
+  animation: none;
 }
 
-@keyframes orvyn-chrome-in { from { opacity:0; translate:0 -8px; filter:blur(3px); } }
-@keyframes orvyn-menu-item-in { from { opacity:0; translate:-6px 0; } }
-@keyframes orvyn-check-pop { 0% { scale:.5; } 60% { scale:1.25; } 100% { scale:1; } }
-@keyframes orvyn-ping { 0% { scale:1; opacity:.9; } 80%,100% { scale:2.6; opacity:0; } }
-
-/* ---------- Reduced motion: keep the light, drop the movement ---------- */
-@media (prefers-reduced-motion:reduce) {
-  .orvyn-topbar *, .orvyn-topbar ::before, .orvyn-topbar ::after, .orvyn-topbar::before, .orvyn-topbar::after,
-  .orvyn-files *, .orvyn-files ::before, .orvyn-files ::after,
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .orvyn-topbar *, .orvyn-files *,
   .orvyn-resizer::after, .pixel-app.orvyn-shell .pixel-sidebar, .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell {
-    animation:none !important;
-    transition-duration:.01ms !important;
-    transition-delay:0s !important;
+    animation: none !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
   }
-  .orvyn-files-actions button { translate:none; }
-}
-
-@media (forced-colors:active) {
-  .orvyn-topbar::before, .orvyn-topbar::after, .orvyn-brand::before, .orvyn-command-pill::before,
-  .orvyn-avatar-btn::before, .orvyn-status-pill::before, .orvyn-tree-children::before { display:none; }
 }

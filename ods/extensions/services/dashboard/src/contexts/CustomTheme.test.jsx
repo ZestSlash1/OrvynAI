@@ -42,7 +42,7 @@ it('imports, selects, restores and removes a custom image while retaining the de
   fireEvent.change(screen.getByLabelText('Choose local wallpaper'),{target:{files:[file]}})
   expect(await screen.findByRole('button',{name:'My forest'})).toBeVisible()
   expect(addCustomWallpaper).toHaveBeenCalledWith(file)
-  expect(document.documentElement).toHaveAttribute('data-theme','ods')
+  expect(document.documentElement).toHaveAttribute('data-theme','obsidian')
   expect(document.documentElement).toHaveAttribute('data-wallpaper',row.id)
   expect(localStorage.getItem('ods-theme')).toBe(row.id)
   view.unmount()

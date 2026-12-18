@@ -18,7 +18,8 @@ describe('index.html under the dashboard CSP', () => {
     const head = html.slice(0, html.indexOf('</head>'))
     expect(head).toMatch(/<script src="\/theme-init\.js"><\/script>/)
     expect(html).toMatch(/<script src="\/sw-register\.js" defer><\/script>/)
-    expect(read('public/theme-init.js')).toContain("setAttribute('data-theme', 'ods')")
+    expect(read('public/theme-init.js')).toContain("setAttribute('data-theme', 'obsidian')")
+    expect(read('public/theme-init.js')).toContain("'orvyn-color-mode'")
     expect(read('public/sw-register.js')).toContain("register('/sw.js')")
   })
 

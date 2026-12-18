@@ -3,6 +3,9 @@ import { WALLPAPERS } from '../lib/wallpapers'
 import { readCustomWallpapers, addCustomWallpaper, deleteCustomWallpaper, isCustomWallpaper, CUSTOM_WALLPAPER_EVENT } from '../lib/customWallpapers'
 
 const STORAGE_KEY = 'ods-theme'
+const COLOR_MODE_STORAGE_KEY = 'orvyn-color-mode'
+const COLOR_MODES = ['obsidian', 'alabaster']
+const DEFAULT_COLOR_MODE = 'obsidian'
 const THEMES = WALLPAPERS.map(item => item.id)
 const THEME_LABELS = Object.fromEntries(WALLPAPERS.map(item => [item.id, item.name]))
 const DEFAULT_THEME = 'ods'
@@ -14,6 +17,11 @@ export function ThemeProvider({ children }) {
   const [wallpaperError, setWallpaperError] = useState('')
   const [wallpaperMotion, setWallpaperMotionState] = useState(() => {
     try { return localStorage.getItem('ods-wallpaper-motion') !== 'paused' } catch { return true }
+  })
+  const [colorMode, setColorModeState] = useState(() => {
+    let stored
+    try { stored = localStorage.getItem(COLOR_MODE_STORAGE_KEY) } catch { /* Use obsidian when storage is unavailable. */ }
+    return COLOR_MODES.includes(stored) ? stored : DEFAULT_COLOR_MODE
   })
   const galleryRevision = useRef(0)
   const selectionRevision = useRef(0)
@@ -41,10 +49,15 @@ export function ThemeProvider({ children }) {
       }).catch(error => { if (active && revision === galleryRevision.current) setWallpaperError(error.message) })
     }
     const sync = event => {
-      if (event.key !== null && event.key !== STORAGE_KEY && event.key !== 'ods-wallpaper-motion') return
+      if (event.key !== null && event.key !== STORAGE_KEY && event.key !== 'ods-wallpaper-motion' && event.key !== COLOR_MODE_STORAGE_KEY) return
       try {
         // Storage events can queue behind newer writes from another tab.
         // Read current storage rather than replaying an obsolete event value.
+        if (event.key === null || event.key === COLOR_MODE_STORAGE_KEY) {
+          const storedMode = localStorage.getItem(COLOR_MODE_STORAGE_KEY)
+          setColorModeState(COLOR_MODES.includes(storedMode) ? storedMode : DEFAULT_COLOR_MODE)
+        }
+        if (event.key === COLOR_MODE_STORAGE_KEY) return
         if (event.key === null || event.key === 'ods-wallpaper-motion') {
           setWallpaperMotionState(localStorage.getItem('ods-wallpaper-motion') !== 'paused')
         }
@@ -67,7 +80,12 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement
-    root.setAttribute('data-theme', 'ods')
+    root.setAttribute('data-theme', colorMode)
+    try { localStorage.setItem(COLOR_MODE_STORAGE_KEY, colorMode) } catch { /* Session-only color mode. */ }
+  }, [colorMode])
+
+  useEffect(() => {
+    const root = document.documentElement
     const wallpaper = [...WALLPAPERS, ...custom].find(item => item.id === theme)
     if (wallpaper?.image) {
       root.setAttribute('data-wallpaper', theme)
@@ -80,6 +98,16 @@ export function ThemeProvider({ children }) {
     }
     try { localStorage.setItem(STORAGE_KEY, theme) } catch { /* Session-only theme. */ }
   }, [theme, custom])
+
+  const setColorMode = useCallback((mode) => {
+    if (COLOR_MODES.includes(mode)) {
+      setColorModeState(mode)
+    }
+  }, [])
+
+  const toggleColorMode = useCallback(() => {
+    setColorModeState(prev => (prev === 'alabaster' ? 'obsidian' : 'alabaster'))
+  }, [])
 
   const setWallpaperMotion = useCallback(enabled => {
     setWallpaperMotionState(Boolean(enabled))
@@ -116,7 +144,7 @@ export function ThemeProvider({ children }) {
   }, [])
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, cycleTheme, themes: wallpapers.map(item => item.id), labels: {...THEME_LABELS, ...Object.fromEntries(custom.map(item => [item.id, item.name]))}, wallpapers, addWallpaper, removeWallpaper, wallpaperError, wallpaperMotion, setWallpaperMotion }}>
+    <ThemeContext.Provider value={{ colorMode, setColorMode, toggleColorMode, theme, setTheme, cycleTheme, themes: wallpapers.map(item => item.id), labels: {...THEME_LABELS, ...Object.fromEntries(custom.map(item => [item.id, item.name]))}, wallpapers, addWallpaper, removeWallpaper, wallpaperError, wallpaperMotion, setWallpaperMotion }}>
       {children}
     </ThemeContext.Provider>
   )

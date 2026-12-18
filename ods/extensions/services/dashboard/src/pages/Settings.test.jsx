@@ -262,7 +262,7 @@ describe('Settings', () => {
     expect(screen.queryByRole('button', { name: 'Light' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Portal', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'ods'))
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'obsidian'))
     expect(localStorage.getItem('ods-theme')).toBe('ods')
     const cards = [...container.querySelectorAll('.settings-section')]
     expect(cards.length).toBeGreaterThan(0)
