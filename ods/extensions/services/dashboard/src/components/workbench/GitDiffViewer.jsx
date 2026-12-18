@@ -6,8 +6,8 @@ import FileIcon from './FileIcon'
 
 const STATUS_META = {
   M: { label: 'M', title: 'Modified', className: 'text-[var(--orvyn-syn-type,#F5C77E)]' },
-  A: { label: 'A', title: 'Added', className: 'text-emerald-400' },
-  D: { label: 'D', title: 'Deleted', className: 'text-[var(--orvyn-spec-error,#F43F5E)]' },
+  A: { label: 'A', title: 'Added', className: 'text-[var(--orvyn-diff-add-fg,#4ADE80)]' },
+  D: { label: 'D', title: 'Deleted', className: 'text-[var(--orvyn-diff-remove-fg,#F87171)]' },
   U: { label: 'U', title: 'Untracked', className: 'text-[var(--orvyn-text-secondary,#98A0B0)]' },
 }
 
@@ -206,9 +206,9 @@ export default function GitDiffViewer({
             <span className="tabular-nums text-[11px] text-[var(--orvyn-text-secondary,#98A0B0)]">
               {files.length} {files.length === 1 ? 'file' : 'files'}
               {' Â· '}
-              <span className="text-emerald-400">+{totals.additions}</span>
+              <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{totals.additions}</span>
               {' '}
-              <span className="text-[var(--orvyn-spec-error,#F43F5E)]">âˆ’{totals.deletions}</span>
+              <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{totals.deletions}</span>
             </span>
           )}
         </div>
@@ -292,9 +292,9 @@ export default function GitDiffViewer({
                   <FileIcon path={file.path} size={13} />
                   <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{file.path}</span>
                   <span className="shrink-0 font-mono text-[11px] tabular-nums">
-                    <span className="text-emerald-400">+{file.additions}</span>
+                    <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{file.additions}</span>
                     {' '}
-                    <span className="text-[var(--orvyn-spec-error,#F43F5E)]">âˆ’{file.deletions}</span>
+                    <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{file.deletions}</span>
                   </span>
                 </button>
                 </li>
@@ -307,9 +307,9 @@ export default function GitDiffViewer({
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] px-3 py-1.5 text-[11px]">
                 <span className="truncate font-mono text-[var(--orvyn-text-primary,#F5F6F8)]">{activeFile.path}</span>
                 <span className="shrink-0 font-mono tabular-nums text-[var(--orvyn-text-secondary,#98A0B0)]">
-                  <span className="text-emerald-400">+{activeFile.additions}</span>
+                  <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{activeFile.additions}</span>
                   {' '}
-                  <span className="text-[var(--orvyn-spec-error,#F43F5E)]">âˆ’{activeFile.deletions}</span>
+                  <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{activeFile.deletions}</span>
                 </span>
               </div>
               <div className="orvyn-diff-rows min-h-0 flex-1 overflow-auto font-mono text-[12px] leading-[1.55]">
@@ -323,7 +323,7 @@ export default function GitDiffViewer({
                       return (
                         <div
                           key={idx}
-                          className="border-y border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-elevated,#181B22)] px-3 py-0.5 font-mono text-[11px] tabular-nums text-[var(--orvyn-text-muted,#5B6270)]"
+                          className="orvyn-diff-row is-meta font-mono tabular-nums"
                         >
                           {row.text}
                         </div>

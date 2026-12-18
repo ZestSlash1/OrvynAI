@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { WorkbenchProvider } from '../WorkbenchContext'
 import OrvynWorkbench from '../OrvynWorkbench'
@@ -112,5 +112,36 @@ describe('OrvynWorkbench individual chat vs project mode', () => {
     const themeBtn = screen.getByRole('button', { name: 'Toggle theme' })
     fireEvent.click(themeBtn)
     expect(onToggleColorMode).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders streamedChanges from WorkbenchProvider inside GitDiffViewer when Diffs is toggled', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <WorkbenchProvider
+          initialMachineId="homelab-2"
+          initialProjectId="aether"
+          initialStreamedChanges={[
+            {
+              file: 'src/live-edit.js',
+              kind: 'edit',
+              before: 'const v = 1;',
+              after: 'const v = 2;',
+            },
+          ]}
+        >
+          <OrvynWorkbench chat={<div data-testid="chat-body">Project chat</div>} />
+        </WorkbenchProvider>
+      </MemoryRouter>
+    )
+    const bar = container.querySelector('.orvyn-chat-bar')
+    const badge = within(bar).getByTestId('diffs-count-badge')
+    expect(badge.textContent).toBe('1')
+
+    fireEvent.click(within(bar).getByRole('button', { name: /Diffs/i }))
+    const diffsAside = screen.getByLabelText('Git diffs')
+    await waitFor(() => {
+      expect(within(within(diffsAside).getByRole('list', { name: /Changed files/i })).getByText('src/live-edit.js')).toBeTruthy()
+    })
+    expect(within(diffsAside).getByText('const v = 2;')).toBeTruthy()
   })
 })

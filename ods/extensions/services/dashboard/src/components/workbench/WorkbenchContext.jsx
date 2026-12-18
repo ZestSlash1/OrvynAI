@@ -26,7 +26,7 @@ function isTypingInComposer(target) {
   return target?.closest?.('.pixel-composer, .pixel-command-dialog') != null
 }
 
-export function WorkbenchProvider({ children, initialProjectId, initialMachineId }) {
+export function WorkbenchProvider({ children, initialProjectId, initialMachineId, initialStreamedChanges = [] }) {
   const [conversationCtx, setConversationCtx] = useState(() => {
     const current = currentConversationContext()
     return {
@@ -42,6 +42,7 @@ export function WorkbenchProvider({ children, initialProjectId, initialMachineId
   const [filesOpen, setFilesOpen] = useState(false)
   const [diffsOpen, setDiffsOpen] = useState(false)
   const [terminalOpen, setTerminalOpen] = useState(false)
+  const [streamedChanges, setStreamedChanges] = useState(() => (Array.isArray(initialStreamedChanges) ? initialStreamedChanges : []))
   const [codeView, setCodeView] = useState('hub')
   const [mobilePane, setMobilePane] = useState('chat')
   const [runtime, setRuntime] = useState(currentWorkbenchRuntime)
@@ -56,8 +57,14 @@ export function WorkbenchProvider({ children, initialProjectId, initialMachineId
   }, [])
 
   const bindContext = useCallback(({ machineId = null, projectId = null } = {}) => {
+    const nextMachine = machineId || null
     const nextProject = projectId && projectId !== '__unassigned__' ? projectId : null
-    setConversationCtx({ machineId: machineId || null, projectId: nextProject })
+    setConversationCtx(prev => {
+      if (prev.machineId !== nextMachine || prev.projectId !== nextProject) {
+        setStreamedChanges([])
+      }
+      return { machineId: nextMachine, projectId: nextProject }
+    })
     if (nextProject) {
       setActiveProject(nextProject)
     } else {
@@ -89,7 +96,12 @@ export function WorkbenchProvider({ children, initialProjectId, initialMachineId
       const rawProject = event.detail?.projectId || null
       const nextProject = rawProject && rawProject !== '__unassigned__' ? rawProject : null
       const next = { machineId: event.detail?.machineId || null, projectId: nextProject }
-      setConversationCtx(next)
+      setConversationCtx(prev => {
+        if (prev.machineId !== next.machineId || prev.projectId !== next.projectId) {
+          setStreamedChanges([])
+        }
+        return next
+      })
       if (nextProject) {
         setActiveProject(nextProject)
       } else {
@@ -143,10 +155,11 @@ export function WorkbenchProvider({ children, initialProjectId, initialMachineId
   const value = useMemo(() => ({
     workspace, editor: { ...editor, open: openFile }, mode, setMode, explorerOpen, setExplorerOpen,
     filesOpen, setFilesOpen, diffsOpen, setDiffsOpen, terminalOpen, setTerminalOpen,
+    streamedChanges, setStreamedChanges,
     codeView, setCodeView, openHub, isProjectBound,
     activeMachineId: conversationCtx.machineId, activeProjectId: conversationCtx.projectId, bindContext,
     mobile, mobilePane, setMobilePane, runtime,
-  }), [workspace, editor, openFile, mode, setMode, explorerOpen, filesOpen, diffsOpen, terminalOpen, codeView, openHub, isProjectBound, conversationCtx, bindContext, mobile, mobilePane, runtime])
+  }), [workspace, editor, openFile, mode, setMode, explorerOpen, filesOpen, diffsOpen, terminalOpen, streamedChanges, codeView, openHub, isProjectBound, conversationCtx, bindContext, mobile, mobilePane, runtime])
   return <MotionConfig reducedMotion="user"><WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider></MotionConfig>
 }
 

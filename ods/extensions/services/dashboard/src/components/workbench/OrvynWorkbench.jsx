@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, Code2, FolderOpen, GitCompareArrows, MessageSquare, PanelRight, Terminal, X } from 'lucide-react'
 import ProjectsHub from './ProjectsHub'
 import WorkbenchEditor from './WorkbenchEditor'
 import WorkbenchExplorer from './WorkbenchExplorer'
-import GitDiffViewer from './GitDiffViewer'
+import GitDiffViewer, { mergeDiffFiles } from './GitDiffViewer'
 import { getMachineGitDiff } from '../../lib/machinesApi'
 import { useWorkbench } from './WorkbenchContext'
 import './workbench.css'
@@ -60,11 +60,12 @@ export default function OrvynWorkbench({ chat }) {
   const {
     workspace, editor, mode, setMode, mobile, mobilePane, setMobilePane,
     codeView, openHub, filesOpen, setFilesOpen, diffsOpen, setDiffsOpen,
-    terminalOpen, setTerminalOpen, activeMachineId, activeProjectId,
+    terminalOpen, setTerminalOpen, activeMachineId, activeProjectId, streamedChanges,
   } = useWorkbench()
   const [sizes, setSizes] = useState(readSizes)
   const [resizing, setResizing] = useState(false)
-  const [diffCount, setDiffCount] = useState(0)
+  const [gitDiffFiles, setGitDiffFiles] = useState([])
+  const [liveDiffCount, setLiveDiffCount] = useState(null)
 
   useEffect(() => {
     try { globalThis.localStorage?.setItem(SIZES_KEY, JSON.stringify(sizes)) } catch { /* Session-only sizes. */ }
@@ -73,21 +74,28 @@ export default function OrvynWorkbench({ chat }) {
   const isProjectBound = Boolean(activeProjectId && activeProjectId !== '__unassigned__')
 
   useEffect(() => {
+    setLiveDiffCount(null)
     if (!isProjectBound || !activeMachineId || !activeProjectId) {
-      setDiffCount(0)
+      setGitDiffFiles([])
       return undefined
     }
     const controller = new AbortController()
     getMachineGitDiff(activeMachineId, activeProjectId, { signal: controller.signal })
       .then(data => {
         if (controller.signal.aborted) return
-        setDiffCount(Array.isArray(data?.files) ? data.files.length : 0)
+        setGitDiffFiles(Array.isArray(data?.files) ? data.files : [])
       })
       .catch(() => {
-        if (!controller.signal.aborted) setDiffCount(0)
+        if (!controller.signal.aborted) setGitDiffFiles([])
       })
     return () => controller.abort()
   }, [isProjectBound, activeMachineId, activeProjectId])
+
+  const mergedDiffCount = useMemo(
+    () => mergeDiffFiles(gitDiffFiles, streamedChanges).length,
+    [gitDiffFiles, streamedChanges]
+  )
+  const diffCount = diffsOpen && liveDiffCount !== null ? liveDiffCount : mergedDiffCount
   const hasFiles = editor.tabs.length > 0
   const showHub = codeView !== 'files'
   const showEditor = mobile ? mobilePane === 'code' : mode === 'code' || (mode === 'split' && hasFiles)
@@ -210,7 +218,8 @@ export default function OrvynWorkbench({ chat }) {
               <GitDiffViewer
                 machineId={activeMachineId}
                 projectId={activeProjectId}
-                onCountChange={setDiffCount}
+                streamedChanges={streamedChanges}
+                onCountChange={setLiveDiffCount}
                 onClose={() => setDiffsOpen(false)}
               />
             </aside>
@@ -235,7 +244,8 @@ export default function OrvynWorkbench({ chat }) {
         <GitDiffViewer
           machineId={activeMachineId}
           projectId={activeProjectId}
-          onCountChange={setDiffCount}
+          streamedChanges={streamedChanges}
+          onCountChange={setLiveDiffCount}
           onClose={() => setDiffsOpen(false)}
         />
       </div>

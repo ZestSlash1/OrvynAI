@@ -1,7 +1,7 @@
 import ModelActivationNotice from '../components/ModelActivationNotice'
 import {modelActivationStatus} from '../lib/modelActivationStatus'
 import PortalApprovalTerminal from '../components/PortalApprovalTerminal'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PixelConversationRecovery from '../components/PixelConversationRecovery'
 import {validSourceReview} from '../lib/pixelSourceReview'
 import { readConversations, saveConversation, createConversationWriter, markConversationStatus, SELECT_EVENT, DELETE_EVENT, deleteConversation, purgeConversationImages, isConversationDeleted } from '../lib/pixelConversations'
@@ -23,6 +23,7 @@ import PixelTextFileInput from '../components/PixelTextFileInput'
 import PortalImageAttachments, {PortalImagePicker, PortalConversationImages} from '../components/PortalImageAttachments'
 import PortalWorkspaceUpload, {getActiveProject} from '../components/PortalWorkspaceUpload'
 import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishConversationContext, publishWorkbenchRuntime} from '../lib/orvynWorkbench'
+import { useOptionalWorkbench } from '../components/workbench/WorkbenchContext'
 import usePortalImages from '../hooks/usePortalImages'
 import {draftImageReceipts, messageImageRefs, imageRoute} from '../lib/pixelImages'
 import PixelDraftPreview from '../components/PixelDraftPreview'
@@ -2156,6 +2157,17 @@ export default function Pixel({ systemStatus = null }) {
   const activeTask = lastMessage?.role === 'assistant' ? (lastMessage.task || null) : null
   const composerRunning = Boolean(sending || restoredActive)
   const processStage = deriveProcessStage(activeTask, { sending: composerRunning, stopping })
+  const workbench = useOptionalWorkbench()
+  const setWorkbenchStreamedChanges = workbench?.setStreamedChanges
+  const activeStreamedChanges = useMemo(() => {
+    const events = Array.isArray(activeTask?.events) ? activeTask.events : []
+    return events
+      .filter(event => event?.state === 'completed' && event?.display?.change)
+      .map(event => event.display.change)
+  }, [activeTask])
+  useEffect(() => {
+    setWorkbenchStreamedChanges?.(activeStreamedChanges)
+  }, [setWorkbenchStreamedChanges, activeStreamedChanges])
   const sendBlocked = sendBlockedReason({deleted:conversationDeleted, stopping, running:sending || restoredActive || teams.busy,
     held:restoredUnconfirmed || (contextControl.historyUnknown && !contextControl.historyChecking && !contextControl.historyActive),
     waiting:restoredChecking || contextControl.busy || contextControl.historyUnknown || modelSwitching, ready:status === 'available'})
