@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Play, Terminal as TerminalIcon, Trash2, X } from 'lucide-react'
 import { execMachineCommand } from '../../lib/machinesApi'
+import './workbench.css'
 
 let entryCounter = 0
 function nextEntryId() {
@@ -116,21 +117,21 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
     <section
       aria-label="Workbench terminal"
       data-testid="workbench-terminal"
-      className="flex h-[220px] shrink-0 flex-col border-t border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-surface,#12141A)] text-[var(--orvyn-text-primary,#F5F6F8)]"
+      className="orvyn-terminal-mono flex h-[220px] shrink-0 flex-col border-t border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-surface,#12141A)] text-[var(--orvyn-text-primary,#F5F6F8)]"
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#0D0E12)] px-3 py-1.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <TerminalIcon size={13} className="shrink-0 text-[var(--orvyn-text-secondary,#98A0B0)]" aria-hidden="true" />
           <span className="font-medium text-[var(--orvyn-text-primary,#F5F6F8)]">Terminal</span>
           {projectId && (
-            <span className="truncate font-mono text-[11px] text-[var(--orvyn-text-muted,#5B6270)]">
+            <span className="orvyn-terminal-mono truncate font-mono text-[11px] text-[var(--orvyn-text-muted,#5B6270)]">
               {machineId ? `${machineId} / ${projectId}` : projectId}
             </span>
           )}
           {lastExitCode !== null && (
             <span
               data-testid="terminal-exit-pill"
-              className={`inline-flex items-center rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
+              className={`orvyn-terminal-mono inline-flex items-center rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
                 lastExitCode === 0
                   ? 'border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-elevated,#181B22)] text-[var(--orvyn-text-secondary,#98A0B0)]'
                   : 'border-[#F43F5E]/40 bg-[#F43F5E]/10 text-[#F43F5E]'
@@ -163,7 +164,7 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
 
       <div
         ref={outputRef}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[12px] leading-[1.5] tabular-nums"
+        className="orvyn-terminal-mono min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[12px] leading-[1.5] tabular-nums"
       >
         {entries.length === 0 ? (
           <p className="text-[11px] text-[var(--orvyn-text-muted,#5B6270)]">
@@ -174,8 +175,8 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
             {entries.map(entry => (
               <div key={entry.id} className="space-y-1">
                 <div className="flex items-center gap-2 text-[var(--orvyn-text-secondary,#98A0B0)]">
-                  <span className="select-none text-[var(--orvyn-text-muted,#5B6270)]">$</span>
-                  <span className="text-[var(--orvyn-text-primary,#F5F6F8)]">{entry.command}</span>
+                  <span className="orvyn-terminal-mono select-none text-[var(--orvyn-text-muted,#5B6270)]">$</span>
+                  <span className="orvyn-terminal-mono text-[var(--orvyn-text-primary,#F5F6F8)]">{entry.command}</span>
                   {entry.pending && (
                     <Loader2 size={11} className="animate-spin text-[var(--orvyn-text-muted,#5B6270)]" aria-hidden="true" />
                   )}
@@ -191,7 +192,7 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
                   </pre>
                 )}
                 {entry.error && (
-                  <p className="font-mono text-[12px] text-[#F43F5E]">{entry.error}</p>
+                  <p className="orvyn-terminal-mono font-mono text-[12px] text-[#F43F5E]">{entry.error}</p>
                 )}
               </div>
             ))}
@@ -203,7 +204,7 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
         onSubmit={handleSubmit}
         className="flex shrink-0 items-center gap-2 border-t border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#0D0E12)] px-3 py-1.5"
       >
-        <span className="select-none font-mono text-xs text-[var(--orvyn-text-muted,#5B6270)]">$</span>
+        <span className="orvyn-terminal-mono select-none font-mono text-xs text-[var(--orvyn-text-muted,#5B6270)]">$</span>
         <input
           ref={inputRef}
           type="text"
@@ -215,13 +216,13 @@ export default function WorkbenchTerminal({ machineId, projectId, onClose }) {
           onKeyDown={handleKeyDown}
           placeholder="Run command…"
           aria-label="Run command"
-          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-[var(--orvyn-text-primary,#F5F6F8)] placeholder:text-[var(--orvyn-text-muted,#5B6270)] focus:outline-none"
+          className="orvyn-terminal-mono min-w-0 flex-1 bg-transparent font-mono text-xs text-[var(--orvyn-text-primary,#F5F6F8)] placeholder:text-[var(--orvyn-text-muted,#5B6270)] focus:outline-none"
         />
         <button
           type="submit"
           disabled={running || !command.trim()}
           aria-label="Execute command"
-          className="inline-flex items-center gap-1 rounded-md border border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-elevated,#181B22)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--orvyn-text-primary,#F5F6F8)] hover:bg-[var(--orvyn-bg-hover,#1E222B)] disabled:opacity-40"
+          className="orvyn-terminal-mono inline-flex items-center gap-1 rounded-md border border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-elevated,#181B22)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--orvyn-text-primary,#F5F6F8)] hover:bg-[var(--orvyn-bg-hover,#1E222B)] disabled:opacity-40"
         >
           <Play size={11} aria-hidden="true" />
           <span>Run</span>

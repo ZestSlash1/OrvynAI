@@ -385,3 +385,13 @@
 .orvyn-brand-group { display: flex; align-items: center; gap: 2px; }
 .orvyn-sidebar-toggle { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; color: var(--orvyn-text-muted); }
 .orvyn-sidebar-toggle:hover { color: var(--orvyn-text-primary); background: rgba(255,255,255,.07); }
+
+.orvyn-terminal-mono,
+.orvyn-mention-mono,
+.pixel-app .orvyn-terminal-mono,
+.pixel-app .orvyn-mention-mono,
+.pixel-app .orvyn-terminal-mono.font-mono:not(code):not(pre),
+.pixel-app .orvyn-mention-mono.font-mono:not(code):not(pre) {
+  font-family: var(--orvyn-font-code, 'JetBrains Mono', monospace);
+  font-variant-numeric: tabular-nums;
+}

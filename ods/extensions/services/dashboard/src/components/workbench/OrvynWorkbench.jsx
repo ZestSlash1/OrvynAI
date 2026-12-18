@@ -240,6 +240,7 @@ export default function OrvynWorkbench({ chat }) {
         </div>
         {isProjectBound && terminalOpen && (
           <WorkbenchTerminal
+            key={`${activeMachineId || ''}:${activeProjectId || ''}`}
             machineId={activeMachineId}
             projectId={activeProjectId}
             onClose={() => setTerminalOpen(false)}

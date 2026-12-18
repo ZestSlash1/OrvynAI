@@ -3,6 +3,7 @@ import { Folder, Loader2 } from 'lucide-react'
 import { getMachineTree } from '../../lib/machinesApi'
 import { extensionMentionQuery } from '../PortalExtensionMention'
 import FileIcon from '../workbench/FileIcon'
+import '../workbench/workbench.css'
 
 const MAX_RESULTS = 40
 
@@ -235,7 +236,7 @@ export default function WorkspaceMentionPopover({
     >
       <div className="flex items-center justify-between border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#0D0E12)] px-3 py-1.5 text-[11px] text-[var(--orvyn-text-secondary,#98A0B0)]">
         <span className="font-medium text-[var(--orvyn-text-primary,#F5F6F8)]">Workspace files</span>
-        <span className="font-mono text-[10px] text-[var(--orvyn-text-muted,#5B6270)]">↑↓ navigate · ↵ insert</span>
+        <span className="orvyn-mention-mono font-mono text-[10px] text-[var(--orvyn-text-muted,#5B6270)]">↑↓ navigate · ↵ insert</span>
       </div>
 
       {state.loading ? (
@@ -272,10 +273,10 @@ export default function WorkspaceMentionPopover({
                 ) : (
                   <FileIcon path={entry.path} size={14} />
                 )}
-                <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-[var(--orvyn-text-primary,#F5F6F8)]">
+                <span className="orvyn-mention-mono min-w-0 flex-1 truncate font-mono text-[12px] text-[var(--orvyn-text-primary,#F5F6F8)]">
                   {entry.path}
                 </span>
-                <span className="shrink-0 font-mono text-[10px] text-[var(--orvyn-text-muted,#5B6270)]">
+                <span className="orvyn-mention-mono shrink-0 font-mono text-[10px] text-[var(--orvyn-text-muted,#5B6270)]">
                   {entry.type === 'dir' ? 'folder' : 'file'}
                 </span>
               </button>
