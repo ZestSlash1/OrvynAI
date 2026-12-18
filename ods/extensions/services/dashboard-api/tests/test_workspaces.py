@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -105,6 +106,40 @@ class TestLocalFsProvider(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res["exit_code"], 0)
         self.assertIn("README.md", res["stdout"])
 
+    async def test_get_git_diff_structured_non_git_and_uploads(self) -> None:
+        non_git = await self.provider.get_git_diff("alpha")
+        self.assertEqual(non_git, {"is_git": False, "files": []})
+
+        repo = os.path.join(self.root, "repo-proj")
+        os.makedirs(repo)
+        subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "a@b.c"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
+        app_py = os.path.join(repo, "app.py")
+        with open(app_py, "w", encoding="utf-8") as f:
+            f.write("print('one')\n")
+        subprocess.run(["git", "add", "app.py"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True)
+        with open(app_py, "w", encoding="utf-8") as f:
+            f.write("print('two')\n")
+        with open(os.path.join(repo, "notes.txt"), "w", encoding="utf-8") as f:
+            f.write("added line\n")
+
+        diff_res = await self.provider.get_git_diff("repo-proj")
+        self.assertTrue(diff_res["is_git"])
+        by_path = {f["path"]: f for f in diff_res["files"]}
+        self.assertIn("app.py", by_path)
+        self.assertEqual(by_path["app.py"]["status"], "M")
+        self.assertEqual(by_path["app.py"]["additions"], 1)
+        self.assertEqual(by_path["app.py"]["deletions"], 1)
+        self.assertIn("+print('two')", by_path["app.py"]["patch"])
+        self.assertIn("notes.txt", by_path)
+        self.assertEqual(by_path["notes.txt"]["status"], "U")
+        self.assertEqual(by_path["notes.txt"]["additions"], 1)
+
+        uploads = LocalFsProvider("uploads", "Orvyn Uploads", [self.root])
+        self.assertEqual(await uploads.get_git_diff("repo-proj"), {"is_git": False, "files": []})
+
 
 class TestRemoteBridgeProvider(unittest.IsolatedAsyncioTestCase):
     async def test_request_error_raises_offline(self) -> None:
@@ -152,6 +187,57 @@ class TestRemoteBridgeProvider(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(second), 3)
         # Health ping for homelab-2 should be cached (called once across two calls)
         self.assertEqual(mock_client.request.call_count, 1)
+
+    async def test_get_git_diff_proxies_bridge(self) -> None:
+        provider = RemoteBridgeProvider("homelab-2", "HOMELAB 2", "https://example.invalid/bridge", "tok")
+        resp = MagicMock()
+        resp.status_code = 200
+        resp.json.return_value = {
+            "is_git": True,
+            "files": [{"path": "app.py", "status": "M", "additions": 1, "deletions": 1, "patch": "@@ -1 +1 @@\n-a\n+b\n"}],
+        }
+        mock_client = MagicMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+        mock_client.request = AsyncMock(return_value=resp)
+
+        with patch("services.workspace_providers.httpx.AsyncClient", return_value=mock_client):
+            result = await provider.get_git_diff("demo")
+
+        self.assertTrue(result["is_git"])
+        self.assertEqual(result["files"][0]["path"], "app.py")
+        mock_client.request.assert_awaited_once()
+        call_args = mock_client.request.call_args
+        self.assertEqual(call_args.args[0], "GET")
+        self.assertTrue(call_args.args[1].endswith("/git-diff"))
+        self.assertEqual(call_args.kwargs["params"], {"project": "demo"})
+
+
+class TestWorkspacesRouterGitDiff(unittest.TestCase):
+    def test_git_diff_route_requires_auth_and_returns_provider_diff(self) -> None:
+        os.environ.setdefault("DASHBOARD_API_KEY", "test-api-key")
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from routers.workspaces import router
+        import security
+
+        app = FastAPI()
+        app.include_router(router)
+        client = TestClient(app)
+
+        unauth = client.get("/api/pixel/machines/zebi-sg-01/git-diff", params={"project": "alpha"})
+        self.assertEqual(unauth.status_code, 401)
+
+        fake_provider = MagicMock()
+        fake_provider.get_git_diff = AsyncMock(return_value={"is_git": True, "files": []})
+        with patch("routers.workspaces._get_provider", return_value=fake_provider):
+            ok = client.get(
+                "/api/pixel/machines/zebi-sg-01/git-diff",
+                params={"project": "alpha"},
+                headers={"Authorization": f"Bearer {security.DASHBOARD_API_KEY}"},
+            )
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.json(), {"is_git": True, "files": []})
 
 
 if __name__ == "__main__":

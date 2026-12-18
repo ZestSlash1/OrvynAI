@@ -31,6 +31,7 @@ SENSITIVE_TOP_LEVEL_DOTDIRS = frozenset({
 })
 
 _MAX_SEARCH_FILE_BYTES = 2 * 1024 * 1024
+_MAX_GIT_DIFF_BYTES = 128 * 1024
 _HEALTH_CACHE_TTL_SEC = 15.0
 _health_cache: dict[str, tuple[float, dict[str, Any]]] = {}
 
@@ -55,6 +56,118 @@ class WorkspaceError(Exception):
 
 def _sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+
+
+def _unquote_git_path(raw: str) -> str:
+    text = raw.strip()
+    if len(text) >= 2 and text.startswith('"') and text.endswith('"'):
+        text = text[1:-1]
+        text = (
+            text.replace('\\\\', '\\')
+            .replace('\\"', '"')
+            .replace('\\t', '\t')
+            .replace('\\n', '\n')
+        )
+    return text.replace("\\", "/")
+
+
+def _parse_porcelain_status(output: str) -> list[tuple[str, str]]:
+    entries: list[tuple[str, str]] = []
+    for line in output.splitlines():
+        if len(line) < 4:
+            continue
+        xy = line[:2]
+        raw_path = line[3:]
+        if " -> " in raw_path:
+            raw_path = raw_path.split(" -> ", 1)[1]
+        path = _unquote_git_path(raw_path)
+        if not path:
+            continue
+        if xy == "??":
+            status = "U"
+        elif "D" in xy:
+            status = "D"
+        elif "A" in xy:
+            status = "A"
+        else:
+            status = "M"
+        entries.append((path, status))
+    return entries
+
+
+def _parse_unified_diff(diff_text: str) -> dict[str, tuple[int, int, str]]:
+    parsed: dict[str, tuple[int, int, str]] = {}
+    if not diff_text:
+        return parsed
+
+    sections: list[list[str]] = []
+    current: list[str] = []
+    for line in diff_text.splitlines(keepends=True):
+        if line.startswith("diff --git "):
+            if current:
+                sections.append(current)
+            current = [line]
+        elif current:
+            current.append(line)
+    if current:
+        sections.append(current)
+
+    for sec in sections:
+        header = sec[0].rstrip("\r\n")
+        plus_path = ""
+        minus_path = ""
+        additions = 0
+        deletions = 0
+        in_hunk = False
+
+        for line in sec[1:]:
+            stripped = line.rstrip("\r\n")
+            if stripped.startswith("@@ "):
+                in_hunk = True
+                continue
+            if not in_hunk:
+                if stripped.startswith("+++ "):
+                    cand = stripped[4:].strip()
+                    if cand != "/dev/null":
+                        plus_path = _unquote_git_path(cand[2:] if cand.startswith("b/") else cand)
+                elif stripped.startswith("--- "):
+                    cand = stripped[4:].strip()
+                    if cand != "/dev/null":
+                        minus_path = _unquote_git_path(cand[2:] if cand.startswith("a/") else cand)
+            else:
+                if line.startswith("+") and not line.startswith("+++"):
+                    additions += 1
+                elif line.startswith("-") and not line.startswith("---"):
+                    deletions += 1
+
+        rel_path = plus_path or minus_path
+        if not rel_path and " b/" in header:
+            rel_path = _unquote_git_path(header.split(" b/", 1)[1])
+        if rel_path:
+            parsed[rel_path] = (additions, deletions, "".join(sec))
+
+    return parsed
+
+
+def _cap_git_patches(files: list[dict[str, Any]], max_bytes: int = _MAX_GIT_DIFF_BYTES) -> list[dict[str, Any]]:
+    remaining = max_bytes
+    for item in files:
+        patch = item.get("patch") or ""
+        encoded = patch.encode("utf-8")
+        if len(encoded) <= remaining:
+            remaining -= len(encoded)
+        elif remaining > 0:
+            truncated = encoded[:remaining].decode("utf-8", errors="ignore")
+            last_nl = truncated.rfind("\n")
+            if last_nl > 0:
+                truncated = truncated[: last_nl + 1]
+            item["patch"] = truncated
+            remaining = 0
+        else:
+            item["patch"] = ""
+    return files
 
 
 class LocalFsProvider:
@@ -371,6 +484,103 @@ class LocalFsProvider:
         }
 
 
+
+    async def get_git_diff(self, project: str) -> dict[str, Any]:
+        project_dir = self._resolve_project(project)
+        if self.machine_id == "uploads" or not os.path.exists(os.path.join(project_dir, ".git")):
+            return {"is_git": False, "files": []}
+
+        async def _run_git(*args: str, timeout: float = 20.0) -> tuple[int, str, str]:
+            proc = await asyncio.create_subprocess_exec(
+                "git",
+                *args,
+                cwd=project_dir,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            try:
+                stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+            except asyncio.TimeoutError as exc:
+                proc.kill()
+                await proc.wait()
+                raise WorkspaceError(408, f"git {args[0]} timed out") from exc
+            return (
+                proc.returncode,
+                stdout.decode("utf-8", errors="replace"),
+                stderr.decode("utf-8", errors="replace"),
+            )
+
+        rc, out, _ = await _run_git("rev-parse", "--is-inside-work-tree", timeout=10.0)
+        if rc != 0 or out.strip().lower() != "true":
+            return {"is_git": False, "files": []}
+
+        status_rc, status_out, status_err = await _run_git("status", "--porcelain", "-uall")
+        if status_rc != 0:
+            raise WorkspaceError(500, f"git status failed: {status_err.strip()}")
+
+        head_rc, _, _ = await _run_git("rev-parse", "--verify", "HEAD", timeout=10.0)
+        if head_rc == 0:
+            diff_rc, diff_out, _ = await _run_git("diff", "HEAD", "--unified=3", "--no-color", timeout=30.0)
+            diff_text = diff_out if diff_rc == 0 else ""
+        else:
+            _, cached_out, _ = await _run_git("diff", "--cached", "--unified=3", "--no-color", timeout=30.0)
+            _, work_out, _ = await _run_git("diff", "--unified=3", "--no-color", timeout=30.0)
+            diff_text = (cached_out or "") + (work_out or "")
+
+        diff_map = _parse_unified_diff(diff_text)
+        status_entries = _parse_porcelain_status(status_out)
+
+        files: list[dict[str, Any]] = []
+        seen_paths: set[str] = set()
+        for path, status in status_entries:
+            if path in seen_paths:
+                continue
+            seen_paths.add(path)
+            if status == "U":
+                try:
+                    target = self._resolve_path(project_dir, path)
+                except WorkspaceError:
+                    additions, deletions, patch = 0, 0, ""
+                else:
+                    if os.path.isfile(target):
+                        with open(target, "rb") as f:
+                            raw = f.read(_MAX_GIT_DIFF_BYTES)
+                        if b"\x00" in raw[:1024]:
+                            additions, deletions, patch = 0, 0, f"Binary file {path} added\n"
+                        else:
+                            lines = raw.decode("utf-8", errors="replace").splitlines()
+                            additions = len(lines)
+                            deletions = 0
+                            body = "\n".join(f"+{ln}" for ln in lines)
+                            header = f"--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{max(1, additions)} @@\n"
+                            patch = header + (body + "\n" if body else "")
+                    else:
+                        additions, deletions, patch = 0, 0, ""
+            else:
+                additions, deletions, patch = diff_map.get(path, (0, 0, ""))
+            files.append({
+                "path": path,
+                "status": status,
+                "additions": additions,
+                "deletions": deletions,
+                "patch": patch,
+            })
+
+        for path, (additions, deletions, patch) in diff_map.items():
+            if path not in seen_paths:
+                seen_paths.add(path)
+                files.append({
+                    "path": path,
+                    "status": "M",
+                    "additions": additions,
+                    "deletions": deletions,
+                    "patch": patch,
+                })
+
+        _cap_git_patches(files, _MAX_GIT_DIFF_BYTES)
+        return {"is_git": True, "files": files}
+
+
 class RemoteBridgeProvider:
     """Workspace provider forwarding operations to a remote bridge HTTP service."""
 
@@ -483,6 +693,11 @@ class RemoteBridgeProvider:
             json_body={"project": project, "command": command, "timeout_sec": timeout_sec},
             timeout=125.0,
         )
+
+
+
+    async def get_git_diff(self, project: str) -> dict[str, Any]:
+        return await self._request("GET", "/git-diff", params={"project": project})
 
 
 def get_providers() -> dict[str, LocalFsProvider | RemoteBridgeProvider]:

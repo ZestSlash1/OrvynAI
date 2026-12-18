@@ -158,3 +158,15 @@ async def exec_command(machine_id: str, body: ExecCommandRequest):
         )
     except (MachineOfflineError, WorkspaceError) as exc:
         return _handle_error(exc)
+
+
+@router.get("/{machine_id}/git-diff")
+async def get_git_diff(
+    machine_id: str,
+    project: str = Query(...),
+):
+    provider = _get_provider(machine_id)
+    try:
+        return await provider.get_git_diff(project)
+    except (MachineOfflineError, WorkspaceError) as exc:
+        return _handle_error(exc)

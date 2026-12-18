@@ -92,3 +92,8 @@ export async function execMachineCommand(machineId, { project, command, timeout_
     signal,
   })
 }
+
+export async function getMachineGitDiff(machineId, project, { signal } = {}) {
+  const params = new URLSearchParams({ project })
+  return request(`${BASE}/${encodeURIComponent(machineId)}/git-diff?${params.toString()}`, { signal })
+}

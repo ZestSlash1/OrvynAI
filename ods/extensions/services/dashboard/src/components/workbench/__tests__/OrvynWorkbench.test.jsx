@@ -80,6 +80,7 @@ describe('OrvynWorkbench individual chat vs project mode', () => {
 
     fireEvent.click(diffsBtn)
     expect(diffsBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByLabelText('Git diffs')).toBeTruthy()
     fireEvent.click(terminalBtn)
     expect(terminalBtn).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('radiogroup', { name: /Workbench layout/i })).toBeTruthy()

@@ -4,6 +4,8 @@ import { ArrowLeft, Code2, FolderOpen, GitCompareArrows, MessageSquare, PanelRig
 import ProjectsHub from './ProjectsHub'
 import WorkbenchEditor from './WorkbenchEditor'
 import WorkbenchExplorer from './WorkbenchExplorer'
+import GitDiffViewer from './GitDiffViewer'
+import { getMachineGitDiff } from '../../lib/machinesApi'
 import { useWorkbench } from './WorkbenchContext'
 import './workbench.css'
 
@@ -62,12 +64,30 @@ export default function OrvynWorkbench({ chat }) {
   } = useWorkbench()
   const [sizes, setSizes] = useState(readSizes)
   const [resizing, setResizing] = useState(false)
+  const [diffCount, setDiffCount] = useState(0)
 
   useEffect(() => {
     try { globalThis.localStorage?.setItem(SIZES_KEY, JSON.stringify(sizes)) } catch { /* Session-only sizes. */ }
   }, [sizes])
 
   const isProjectBound = Boolean(activeProjectId && activeProjectId !== '__unassigned__')
+
+  useEffect(() => {
+    if (!isProjectBound || !activeMachineId || !activeProjectId) {
+      setDiffCount(0)
+      return undefined
+    }
+    const controller = new AbortController()
+    getMachineGitDiff(activeMachineId, activeProjectId, { signal: controller.signal })
+      .then(data => {
+        if (controller.signal.aborted) return
+        setDiffCount(Array.isArray(data?.files) ? data.files.length : 0)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDiffCount(0)
+      })
+    return () => controller.abort()
+  }, [isProjectBound, activeMachineId, activeProjectId])
   const hasFiles = editor.tabs.length > 0
   const showHub = codeView !== 'files'
   const showEditor = mobile ? mobilePane === 'code' : mode === 'code' || (mode === 'split' && hasFiles)
@@ -162,6 +182,14 @@ export default function OrvynWorkbench({ chat }) {
               >
                 <GitCompareArrows size={12} />
                 <span>Diffs</span>
+                {diffCount > 0 && (
+                  <span
+                    data-testid="diffs-count-badge"
+                    className="ml-0.5 rounded-full bg-[var(--orvyn-bg-hover,#1E222B)] px-1.5 text-[10px] font-medium tabular-nums text-[var(--orvyn-text-primary,#F5F6F8)]"
+                  >
+                    {diffCount}
+                  </span>
+                )}
               </button>
               <button
                 type="button"
@@ -177,6 +205,16 @@ export default function OrvynWorkbench({ chat }) {
         )}
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <div className={isProjectBound ? 'min-w-0 flex-1 flex flex-col min-h-0' : 'orvyn-chat-calm min-w-0 flex-1 flex flex-col min-h-0 mx-auto w-full max-w-[740px]'}>{chat}</div>
+          {!mobile && isProjectBound && diffsOpen && (
+            <aside aria-label="Git diffs" className="flex w-[400px] max-w-[50%] shrink-0 flex-col border-l border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#0D0E12)] overflow-hidden">
+              <GitDiffViewer
+                machineId={activeMachineId}
+                projectId={activeProjectId}
+                onCountChange={setDiffCount}
+                onClose={() => setDiffsOpen(false)}
+              />
+            </aside>
+          )}
           {!mobile && isProjectBound && filesOpen && (
             <aside aria-label="Project files" className="flex w-[360px] max-w-[48%] shrink-0 flex-col border-l border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] overflow-hidden">
               <div className="min-h-0 flex-1 overflow-y-auto border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))]">
@@ -192,6 +230,16 @@ export default function OrvynWorkbench({ chat }) {
         </div>
       </div>
     </section>
+    {mobile && isProjectBound && diffsOpen && (
+      <div role="dialog" aria-modal="true" aria-label="Git diffs" className="fixed inset-0 z-50 flex flex-col bg-[var(--orvyn-bg-void,#0c0d10)]">
+        <GitDiffViewer
+          machineId={activeMachineId}
+          projectId={activeProjectId}
+          onCountChange={setDiffCount}
+          onClose={() => setDiffsOpen(false)}
+        />
+      </div>
+    )}
     {mobile && isProjectBound && filesOpen && (
       <div role="dialog" aria-modal="true" aria-label="Project files" className="fixed inset-0 z-50 flex flex-col bg-[var(--orvyn-bg-void,#0c0d10)]">
         <div className="flex items-center justify-between border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] px-3 py-2 text-xs">
