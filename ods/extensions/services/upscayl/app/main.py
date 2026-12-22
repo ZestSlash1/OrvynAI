@@ -1,25 +1,42 @@
 import asyncio
-import time
-import uuid
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
+
+from app.colab import Colab, ColabError, config_from_env
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
 UPSCAYL_TOKEN = os.environ["UPSCAYL_TOKEN"]
 KANDINSKY_SR_URL = os.environ.get("KANDINSKY_SR_URL", "https://strata.mettel.in/enhance").strip().rstrip("/")
 KANDINSKY_HEALTH_URL = os.environ.get("KANDINSKY_HEALTH_URL", "https://strata.mettel.in/health").strip().rstrip("/")
+KANDINSKY_BASE_URL = KANDINSKY_HEALTH_URL.removesuffix("/health")
+
+JobId = Annotated[str, PathParam(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
 
 if not UPSCAYL_REMOTE_URL:
     raise RuntimeError("UPSCAYL_REMOTE_URL must be set")
 if not UPSCAYL_TOKEN:
     raise RuntimeError("UPSCAYL_TOKEN must be set")
+
+
+async def _read_kandinsky_health() -> dict[str, Any] | None:
+    """The GPU proxy's status, or None while it cannot be reached."""
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get(KANDINSKY_HEALTH_URL)
+    except httpx.RequestError:
+        return None
+    return resp.json() if resp.status_code == 200 else None
+
+
+colab = Colab(config_from_env(), _read_kandinsky_health)
 
 
 @asynccontextmanager
@@ -30,7 +47,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         timeout=330,
     ) as client:
         application.state.client = client
+        leftover = asyncio.create_task(colab.stop_leftover())
         yield
+        await leftover
+        await colab.close()
 
 
 app = FastAPI(lifespan=lifespan)
@@ -72,67 +92,97 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+async def _kandinsky(method: str, url: str, timeout: float, **kwargs: Any) -> httpx.Response:
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            return await client.request(method, url, **kwargs)
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Kandinsky SR backend timed out") from exc
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=502, detail="Kandinsky SR backend unreachable") from exc
+
+
+def _relay(resp: httpx.Response) -> Response:
+    headers = {
+        name: resp.headers[name]
+        for name in ("x-output-width", "x-output-height", "x-elapsed-ms", "x-kandinsky-backend")
+        if name in resp.headers
+    }
+    return Response(
+        content=resp.content,
+        status_code=resp.status_code,
+        media_type=resp.headers.get("content-type"),
+        headers=headers,
+    )
+
+
 @app.get("/kandinsky-sr/status")
 async def kandinsky_sr_status() -> dict[str, Any]:
-    if not KANDINSKY_HEALTH_URL:
-        return {"backend": "offline", "label": "Offline", "remote_online": False, "local_online": False, "busy": False}
-    try:
-        async with httpx.AsyncClient(timeout=4.0) as client:
-            r = await client.get(KANDINSKY_HEALTH_URL)
-            if r.status_code == 200:
-                data = r.json()
-                active = data.get("active_kandinsky_backend", "offline")
-                remote_provider = str(data.get("remote_provider") or "kaggle").strip().lower()
-                remote_gpu = str(data.get("remote_gpu") or "").strip()
-                if active == "remote":
-                    backend = "colab" if remote_provider == "colab" else "kaggle"
-                    label = f"Colab {remote_gpu}".strip() if backend == "colab" else "Kaggle GPU"
-                elif active == "local":
-                    backend = "rtx3060"
-                    label = "Local RTX 3060"
-                else:
-                    backend = "offline"
-                    label = "Offline"
-                return {
-                    "backend": backend,
-                    "label": label,
-                    "remote_provider": remote_provider,
-                    "remote_gpu": remote_gpu,
-                    "colab_cu": data.get("colab_cu"),
-                    "remote_resources": data.get("remote_resources"),
-                    "remote_history": data.get("remote_history") or [],
-                    "remote_online": bool(data.get("kandinsky_remote_reachable")),
-                    "local_online": bool(data.get("kandinsky_local_reachable")),
-                    "waking": bool(data.get("kaggle_waking")),
-                    "wake_available": bool(data.get("kaggle_wake_available")),
-                    "busy": bool(data.get("busy")),
-                }
-    except Exception:
-        pass
-    return {"backend": "offline", "label": "Offline", "remote_online": False, "local_online": False, "waking": False, "wake_available": False, "busy": False}
+    resp = await _kandinsky("GET", KANDINSKY_HEALTH_URL, 4.0)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Kandinsky SR status returned HTTP {resp.status_code}")
+    data = resp.json()
+    active = data.get("active_kandinsky_backend", "offline")
+    remote_provider = str(data.get("remote_provider") or "kaggle").strip().lower()
+    remote_gpu = str(data.get("remote_gpu") or "").strip()
+    if active == "remote" and remote_provider == "colab":
+        backend, label = "colab", f"Colab {remote_gpu}".strip()
+    elif active == "remote":
+        backend, label = "kaggle", "Kaggle GPU"
+    elif active == "local":
+        backend, label = "rtx3060", "Local RTX 3060"
+    else:
+        backend, label = "offline", "Offline"
+    return {
+        "backend": backend,
+        "label": label,
+        "remote_provider": remote_provider,
+        "remote_gpu": remote_gpu,
+        "colab_cu": data.get("colab_cu"),
+        "remote_resources": data.get("remote_resources"),
+        "remote_history": data.get("remote_history") or [],
+        "remote_online": bool(data.get("kandinsky_remote_reachable")),
+        "local_online": bool(data.get("kandinsky_local_reachable")),
+        "waking": bool(data.get("kaggle_waking")),
+        "wake_available": bool(data.get("kaggle_wake_available")),
+        "busy": bool(data.get("busy")),
+    }
 
 
 @app.post("/kandinsky-sr/wake")
 async def kandinsky_sr_wake() -> Response:
-    wake_url = KANDINSKY_HEALTH_URL.rsplit("/health", 1)[0] + "/kandinsky-sr/wake"
-    try:
-        async with httpx.AsyncClient(timeout=65.0) as client:
-            r = await client.post(wake_url)
-            return Response(content=r.content, status_code=r.status_code, media_type="application/json")
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to contact wake endpoint: {exc}") from exc
+    return _relay(await _kandinsky("POST", f"{KANDINSKY_BASE_URL}/kandinsky-sr/wake", 65.0))
 
 
 @app.post("/kandinsky-sr/colab-cu")
 async def kandinsky_sr_colab_cu(request: Request) -> Response:
-    cu_url = KANDINSKY_HEALTH_URL.rsplit("/health", 1)[0] + "/colab/cu"
-    body = await request.body()
+    return _relay(await _kandinsky(
+        "POST",
+        f"{KANDINSKY_BASE_URL}/colab/cu",
+        10.0,
+        content=await request.body(),
+        headers={"Content-Type": "application/json"},
+    ))
+
+
+@app.get("/colab/status")
+async def colab_status() -> dict[str, Any]:
+    return colab.status()
+
+
+@app.post("/colab/start", status_code=202)
+async def colab_start() -> dict[str, Any]:
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            r = await client.post(cu_url, content=body, headers={"Content-Type": "application/json"})
-            return Response(content=r.content, status_code=r.status_code, media_type="application/json")
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to sync Colab CU: {exc}") from exc
+        colab.start()
+    except ColabError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return colab.status()
+
+
+@app.post("/colab/stop")
+async def colab_stop() -> dict[str, Any]:
+    await colab.stop()
+    return colab.status()
 
 
 @app.get("/tools")
@@ -179,183 +229,28 @@ async def generate(request: Request) -> Response:
     )
 
 
-@app.post("/kandinsky-sr")
-async def kandinsky_sr(
-    file: UploadFile = File(...),
-    scale: str = Form("2"),
-    creativity: str = Form("4"),
-) -> Response:
-    content = await file.read()
-    if KANDINSKY_SR_URL:
-        files = {
-            "image": (
-                file.filename or "image.png",
-                content,
-                file.content_type or "application/octet-stream",
-            )
-        }
-        try:
-            async with httpx.AsyncClient(timeout=600.0) as sr_client:
-                resp = await sr_client.post(
-                    KANDINSKY_SR_URL,
-                    files=files,
-                    data={"scale": scale, "creativity": creativity},
-                )
-        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
-            raise HTTPException(status_code=502, detail="Kandinsky SR backend unreachable") from exc
-        except httpx.ReadTimeout as exc:
-            raise HTTPException(status_code=504, detail="Kandinsky SR backend timed out") from exc
-        headers: dict[str, str] = {}
-        for h in ("x-output-width", "x-output-height", "x-elapsed-ms", "x-kandinsky-backend"):
-            val = resp.headers.get(h)
-            if val is not None:
-                headers[h] = val
-        return Response(
-            content=resp.content,
-            status_code=resp.status_code,
-            media_type=resp.headers.get("content-type"),
-            headers=headers,
-        )
-
-    files = {
-        "file": (
-            file.filename or "image.png",
-            content,
-            file.content_type or "application/octet-stream",
-        )
-    }
-    return await _forward(
-        "POST",
-        "/kandinsky-sr",
-        files=files,
-        data={"scale": scale, "creativity": creativity},
-        timeout=900,
-    )
-
-
-_local_jobs: dict[str, dict[str, Any]] = {}
-
-
-async def _run_sync_fallback_job(job_id: str, filename: str, content: bytes, content_type: str, scale: str, creativity: str) -> None:
-    job = _local_jobs[job_id]
-    job["status"] = "running"
-    t0 = time.monotonic()
-    try:
-        files = {"image": (filename, content, content_type)}
-        async with httpx.AsyncClient(timeout=600.0) as client:
-            resp = await client.post(KANDINSKY_SR_URL, files=files, data={"scale": scale, "creativity": creativity})
-        if resp.status_code != 200:
-            job["status"] = "error"
-            job["error"] = resp.text[:400] or f"HTTP {resp.status_code}"
-            return
-        job["status"] = "done"
-        job["png_bytes"] = resp.content
-        job["width"] = resp.headers.get("x-output-width")
-        job["height"] = resp.headers.get("x-output-height")
-        job["elapsed_ms"] = int(resp.headers.get("x-elapsed-ms") or int((time.monotonic() - t0) * 1000))
-        job["backend"] = resp.headers.get("x-kandinsky-backend", "remote")
-    except Exception as exc:
-        job["status"] = "error"
-        job["error"] = str(exc) or repr(exc)
-
-
 @app.post("/kandinsky-sr/jobs")
 async def kandinsky_sr_create_job(
     file: UploadFile = File(...),
     scale: str = Form("2"),
     creativity: str = Form("4"),
 ) -> Response:
-    content = await file.read()
-    filename = file.filename or "image.png"
-    content_type = file.content_type or "application/octet-stream"
-    jobs_url = KANDINSKY_SR_URL + "/jobs"
-    files = {"image": (filename, content, content_type)}
-    try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(jobs_url, files=files, data={"scale": scale, "creativity": creativity})
-            if resp.status_code == 200:
-                return Response(content=resp.content, status_code=200, media_type="application/json")
-            if resp.status_code not in (401, 404, 405):
-                return Response(content=resp.content, status_code=resp.status_code, media_type=resp.headers.get("content-type", "application/json"))
-    except Exception:
-        pass
-
-    # Fallback: run synchronous /enhance in ods-upscayl background task until OrvynProxy is restarted
-    while len(_local_jobs) >= 15:
-        _local_jobs.pop(next(iter(_local_jobs)), None)
-    job_id = "loc_" + uuid.uuid4().hex[:12]
-    _local_jobs[job_id] = {
-        "status": "queued",
-        "created_at": time.monotonic(),
-        "png_bytes": None,
-        "width": None,
-        "height": None,
-        "elapsed_ms": None,
-        "backend": "remote",
-        "error": None,
-    }
-    asyncio.create_task(_run_sync_fallback_job(job_id, filename, content, content_type, scale, creativity))
-    import json
-    return Response(content=json.dumps({"job_id": job_id, "status": "queued"}), status_code=200, media_type="application/json")
+    colab.touch()
+    image = (file.filename or "image.png", await file.read(), file.content_type or "application/octet-stream")
+    return _relay(await _kandinsky(
+        "POST",
+        f"{KANDINSKY_SR_URL}/jobs",
+        60.0,
+        files={"image": image},
+        data={"scale": scale, "creativity": creativity},
+    ))
 
 
 @app.get("/kandinsky-sr/jobs/{job_id}")
-async def kandinsky_sr_get_job(job_id: str) -> Response:
-    if job_id.startswith("loc_"):
-        import json
-        job = _local_jobs.get(job_id)
-        if not job:
-            raise HTTPException(status_code=404, detail="Job not found")
-        elapsed_ms = job["elapsed_ms"] if job["elapsed_ms"] is not None else int((time.monotonic() - job["created_at"]) * 1000)
-        return Response(
-            content=json.dumps({
-                "job_id": job_id,
-                "status": job["status"],
-                "backend": job["backend"],
-                "width": job["width"],
-                "height": job["height"],
-                "elapsed_ms": elapsed_ms,
-                "error": job["error"],
-            }),
-            status_code=200,
-            media_type="application/json",
-        )
-    url = f"{KANDINSKY_SR_URL}/jobs/{job_id}"
-    try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.get(url)
-            return Response(content=resp.content, status_code=resp.status_code, media_type=resp.headers.get("content-type", "application/json"))
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to poll job: {exc}") from exc
+async def kandinsky_sr_get_job(job_id: JobId) -> Response:
+    return _relay(await _kandinsky("GET", f"{KANDINSKY_SR_URL}/jobs/{job_id}", 15.0))
 
 
 @app.get("/kandinsky-sr/jobs/{job_id}/result")
-async def kandinsky_sr_get_job_result(job_id: str) -> Response:
-    if job_id.startswith("loc_"):
-        job = _local_jobs.get(job_id)
-        if not job:
-            raise HTTPException(status_code=404, detail="Job not found")
-        if job["status"] != "done" or job["png_bytes"] is None:
-            raise HTTPException(status_code=409, detail=f"Job not ready (status={job['status']})")
-        return Response(
-            content=job["png_bytes"],
-            media_type="image/png",
-            headers={
-                "X-Output-Width": str(job["width"] or "?"),
-                "X-Output-Height": str(job["height"] or "?"),
-                "X-Elapsed-Ms": str(job["elapsed_ms"] or 0),
-                "X-Kandinsky-Backend": str(job["backend"] or "remote"),
-            },
-        )
-    url = f"{KANDINSKY_SR_URL}/jobs/{job_id}/result"
-    try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.get(url)
-            headers = {}
-            for h in ("x-output-width", "x-output-height", "x-elapsed-ms", "x-kandinsky-backend"):
-                val = resp.headers.get(h)
-                if val is not None:
-                    headers[h] = val
-            return Response(content=resp.content, status_code=resp.status_code, media_type=resp.headers.get("content-type", "image/png"), headers=headers)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch result: {exc}") from exc
+async def kandinsky_sr_get_job_result(job_id: JobId) -> Response:
+    return _relay(await _kandinsky("GET", f"{KANDINSKY_SR_URL}/jobs/{job_id}/result", 60.0))

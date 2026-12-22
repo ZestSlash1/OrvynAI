@@ -8,6 +8,14 @@ services:
     environment:
       - UPSCAYL_REMOTE_URL=${UPSCAYL_REMOTE_URL:?UPSCAYL_REMOTE_URL is required}
       - UPSCAYL_TOKEN=${UPSCAYL_TOKEN:?UPSCAYL_TOKEN is required}
+      # Optional: lets the page start a Colab GPU. See README.md.
+      - ORVYN_REGISTER_TOKEN=${ORVYN_REGISTER_TOKEN:-}
+      - COLAB_GPU=${COLAB_GPU:-L4}
+      - COLAB_IDLE_MINUTES=${COLAB_IDLE_MINUTES:-5}
+    volumes:
+      - upscayl-data:/data
+    # Time to stop a running Colab machine before the container goes away.
+    stop_grace_period: 90s
     ports:
       - "127.0.0.1:${UPSCAYL_PORT:-3055}:8000"
     healthcheck:
@@ -20,3 +28,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  upscayl-data:

@@ -1,85 +1,47 @@
-const tabs = {
-  upscayl: document.getElementById("tab-upscayl"),
-  kandinsky: document.getElementById("tab-kandinsky"),
-  "kandinsky-sr": document.getElementById("tab-kandinsky-sr"),
+const byId = (id) => document.getElementById(id);
+
+// Uploads above this are refused by the dashboard proxy (client_max_body_size).
+const MAX_UPLOAD_BYTES = 29 * 1024 * 1024;
+const POLL_MS = 2000;
+// A long job survives brief network drops; its result stays on the server.
+const MAX_POLL_FAILURES = 5;
+
+const MAX_RESULTS = 12;
+
+const TOOLS = {
+  "kandinsky-sr": { prefix: "ksr", takesImage: true, usesHost: false, title: "Drop a picture here to enhance it", empty: "It comes back larger, with fine detail redrawn. You can compare it with the original." },
+  upscayl: { prefix: "u", takesImage: true, usesHost: true, title: "Drop a picture here to upscale it", empty: "Fast, and best for sharp lines and illustrations." },
+  kandinsky: { prefix: "k", takesImage: false, usesHost: true, title: "Describe a picture to generate it", empty: "" },
 };
-const panels = {
-  upscayl: document.getElementById("panel-upscayl"),
-  kandinsky: document.getElementById("panel-kandinsky"),
-  "kandinsky-sr": document.getElementById("panel-kandinsky-sr"),
-};
-
-const srGpuPill = document.getElementById("sr-gpu-pill");
-const srGpuText = document.getElementById("sr-gpu-text");
-const wakeKaggleBtn = document.getElementById("wake-kaggle-btn");
-let wakePollId = null;
-const progressCard = document.getElementById("progress-card");
-const progressPhase = document.getElementById("progress-phase");
-const progressTime = document.getElementById("progress-time");
-const progressFill = document.getElementById("progress-fill");
-const progressGpu = document.getElementById("progress-gpu");
-const progressDetail = document.getElementById("progress-detail");
-
-const errorBanner = document.getElementById("error-banner");
-const stageEl = document.getElementById("stage");
-const stageMeta = document.getElementById("stage-meta");
-const emptyState = document.getElementById("empty-state");
-const loadingState = document.getElementById("loading-state");
-const loadingTimer = document.getElementById("loading-timer");
-const resultWrap = document.getElementById("result");
-const resultImg = document.getElementById("result-img");
-const downloadLink = document.getElementById("download-link");
-const compareBtn = document.getElementById("compare-btn");
-
-const uSubmit = document.getElementById("u-submit");
-const kSubmit = document.getElementById("k-submit");
-const ksrSubmit = document.getElementById("ksr-submit");
-const creativityInput = document.getElementById("ksr-creativity");
-const creativityVal = document.getElementById("ksr-creativity-val");
+const tabFor = (name) => byId(`tab-${name}`);
+const panelFor = (name) => byId(`panel-${name}`);
 
 let activeTool = "kandinsky-sr";
-let timerId = null;
-let statusPollId = null;
-let jobActive = false;
-let currentSrBackend = { backend: "offline", label: "Checking…", remote_online: false, local_online: false, busy: false };
-let resultUrl = null;
-let lastSourceUrl = null;
-let showingOriginal = false;
-const sourceUrls = { upscayl: null, "kandinsky-sr": null };
-const selectedFiles = { upscayl: null, "kandinsky-sr": null };
+let job = null; // { source, startedAt } while a job runs
+const results = []; // newest first: { url, source, filename, caption }
+let result = null; // the one on the table
+let showSource = false; // the chosen image is shown instead of the last result
+let hostReady = null; // null until the first check finishes
+let hostTools = {};
+let srStatus = null; // null while unknown
+const sources = { upscayl: null, "kandinsky-sr": null }; // { file, url, width, height }
 
-function fillSizes(selectEl) {
-  for (let v = 512; v <= 1024; v += 64) {
-    const opt = document.createElement("option");
-    opt.value = String(v);
-    opt.textContent = `${v} px`;
-    if (v === 768) opt.selected = true;
-    selectEl.appendChild(opt);
-  }
+/* ---------- small helpers ---------- */
+
+function showError(message) {
+  byId("error-banner").textContent = message;
+  byId("error-banner").classList.add("visible");
 }
-fillSizes(document.getElementById("k-width"));
-fillSizes(document.getElementById("k-height"));
 
-function syncCreativitySlider() {
-  const val = Number(creativityInput.value);
-  const pct = (val / 8) * 100;
-  creativityVal.textContent = `${val} / 8`;
-  creativityInput.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--surface-elevated) ${pct}%, var(--surface-elevated) 100%)`;
+function clearError() {
+  byId("error-banner").textContent = "";
+  byId("error-banner").classList.remove("visible");
 }
-creativityInput.value = "4";
-syncCreativitySlider();
-creativityInput.addEventListener("input", syncCreativitySlider);
 
-document.querySelectorAll(".pill-group").forEach((group) => {
-  const targetInput = document.getElementById(group.dataset.target);
-  group.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      group.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      targetInput.value = btn.dataset.value;
-    });
-  });
-});
+function releaseUrl(url) {
+  const inUse = [...results.flatMap((r) => [r.url, r.source?.url]), job?.source?.url, ...Object.values(sources).map((s) => s?.url)];
+  if (url && !inUse.includes(url)) URL.revokeObjectURL(url);
+}
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -87,111 +49,419 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function wireFileInput(toolKey, zoneId, inputId, nameId, dimsId) {
-  const zone = document.getElementById(zoneId);
-  const input = document.getElementById(inputId);
-  const nameEl = document.getElementById(nameId);
-  const dimsEl = document.getElementById(dimsId);
-
-  function handleFile(file) {
-    if (!file) return;
-    clearError();
-    selectedFiles[toolKey] = file;
-    nameEl.textContent = file.name || "photo.jpg";
-    dimsEl.textContent = `${formatBytes(file.size)} · Ready`;
-    zone.classList.add("visible");
-  }
-
-  input.addEventListener("change", () => handleFile(input.files && input.files[0]));
+function formatClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m > 0 ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
 }
 
-wireFileInput("upscayl", "u-dropzone", "u-file", "u-fname", "u-fdims");
-wireFileInput("kandinsky-sr", "ksr-dropzone", "ksr-file", "ksr-fname", "ksr-fdims");
+function cleanErrorText(raw, status) {
+  if (!raw) return `Request failed (HTTP ${status})`;
+  if (raw.includes("<!DOCTYPE html") || raw.includes("<html")) {
+    const m = raw.match(/<title>([^<]+)<\/title>/i);
+    return m ? m[1].trim() : `Server error (HTTP ${status})`;
+  }
+  return raw;
+}
+
+/* ---------- stage ---------- */
+
+function renderStage() {
+  const source = job ? job.source : sources[activeTool];
+  const showResult = !job && result && !showSource;
+  const image = showResult ? result.url : source?.url;
+  const comparing = Boolean(showResult && result.source?.url);
+
+  byId("empty-title").textContent = TOOLS[activeTool].title;
+  byId("empty-text").textContent = TOOLS[activeTool].empty;
+  byId("empty-pick").classList.toggle("hidden", !TOOLS[activeTool].takesImage);
+  byId("empty-state").classList.toggle("hidden", Boolean(image || job));
+  byId("progress-card").classList.toggle("hidden", !job);
+
+  const viewer = byId("viewer");
+  viewer.classList.toggle("hidden", !image);
+  viewer.classList.toggle("pending", Boolean(job));
+  viewer.classList.toggle("comparing", comparing);
+  if (image) {
+    if (byId("main-img").src !== image) byId("main-img").src = image;
+    byId("main-img").alt = showResult ? "Result" : "Source image";
+  }
+  if (comparing && byId("before-img").src !== result.source.url) byId("before-img").src = result.source.url;
+  if (!showResult) setActualSize(false);
+
+  byId("download-link").classList.toggle("hidden", !showResult);
+  byId("zoom-btn").classList.toggle("hidden", !showResult);
+  if (showResult) {
+    byId("download-link").href = result.url;
+    byId("download-link").download = result.filename;
+  }
+
+  let caption = "";
+  if (showResult) caption = result.caption;
+  else if (source && !job) caption = source.width ? `Original, ${source.width} × ${source.height}` : "Original";
+  byId("stage-meta").textContent = caption;
+  byId("caption").classList.toggle("hidden", !caption);
+  renderHistory(showResult);
+}
+
+function renderHistory(showResult) {
+  byId("history").classList.toggle("hidden", !results.length);
+  byId("table").classList.toggle("has-history", results.length > 0);
+  byId("history").replaceChildren(...results.map((entry) => {
+    const button = document.createElement("button");
+    const thumb = new Image();
+    thumb.src = entry.url;
+    thumb.alt = "";
+    button.type = "button";
+    button.setAttribute("aria-label", `${entry.filename}, ${entry.caption}`);
+    button.setAttribute("aria-current", String(showResult && entry === result));
+    button.append(thumb);
+    button.addEventListener("click", () => {
+      result = entry;
+      showSource = false;
+      setActualSize(false);
+      setComparePosition(50);
+      renderStage();
+    });
+    return button;
+  }));
+}
+
+function setActualSize(on) {
+  byId("viewer").classList.toggle("actual", on);
+  byId("zoom-btn").setAttribute("aria-pressed", String(on));
+  byId("zoom-btn").textContent = on ? "Fit to view" : "Actual size";
+}
+
+function setComparePosition(value) {
+  byId("compare-range").value = String(value);
+  byId("viewer").style.setProperty("--pos", `${value}%`);
+}
+
+byId("compare-range").addEventListener("input", (e) => setComparePosition(e.target.value));
+byId("zoom-btn").addEventListener("click", () => setActualSize(byId("zoom-btn").getAttribute("aria-pressed") !== "true"));
+byId("empty-pick").addEventListener("click", () => byId(`${TOOLS[activeTool].prefix}-file`).click());
+
+/* ---------- controls ---------- */
+
+// Why the tool cannot run right now, or "" when it can.
+function blockedReason(name) {
+  if (job) return "A job is already running.";
+  if (TOOLS[name].usesHost && hostReady === false) return "Your home PC is offline.";
+  if (TOOLS[name].usesHost && hostTools[name] === false) return "This tool is not installed on your home PC.";
+  if (name === "kandinsky-sr" && colabLeaving()) return "Switching GPUs after stopping Colab. This takes about a minute.";
+  if (name === "kandinsky-sr" && srStatus?.backend === "offline") return "No GPU is online. Start one from the GPU menu.";
+  if (TOOLS[name].takesImage && !sources[name]) return "Choose an image first.";
+  return "";
+}
+
+function renderControls() {
+  for (const [name, tool] of Object.entries(TOOLS)) {
+    const reason = blockedReason(name);
+    byId(`${tool.prefix}-submit`).disabled = Boolean(reason);
+    // Only say what the page does not already show: a running job, an empty
+    // image slot and an offline host are all visible.
+    byId(`${tool.prefix}-note`).textContent = job || (tool.takesImage && !sources[name] && reason.startsWith("Choose")) || (tool.usesHost && hostReady === false) ? "" : reason;
+
+    if (tool.usesHost) panelFor(name).querySelector("[data-host-notice]").classList.toggle("hidden", hostReady !== false);
+    if (tool.takesImage) {
+      const source = sources[name];
+      const scale = Number(byId(`${tool.prefix}-scale`).value);
+      byId(`${tool.prefix}-output`).textContent = source?.width ? `${source.width * scale} × ${source.height * scale}` : "";
+    }
+  }
+}
+
+function render() {
+  renderStage();
+  renderControls();
+}
 
 function selectTool(name) {
   activeTool = name;
-  for (const key of Object.keys(tabs)) {
-    const isSelected = key === name;
-    tabs[key].classList.toggle("active", isSelected);
-    tabs[key].setAttribute("aria-selected", String(isSelected));
-    panels[key].classList.toggle("hidden", !isSelected);
+  for (const key of Object.keys(TOOLS)) {
+    const selected = key === name;
+    tabFor(key).classList.toggle("active", selected);
+    tabFor(key).setAttribute("aria-selected", String(selected));
+    tabFor(key).tabIndex = selected ? 0 : -1;
+    panelFor(key).classList.toggle("hidden", !selected);
   }
+  clearError();
+  render();
+  renderMachines();
 }
 
-Object.entries(tabs).forEach(([name, btn]) => {
-  btn.addEventListener("click", () => {
-    if (!btn.disabled) selectTool(name);
+const toolNames = Object.keys(TOOLS);
+toolNames.forEach((name, index) => {
+  tabFor(name).addEventListener("click", () => selectTool(name));
+  tabFor(name).addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = toolNames[(index + step + toolNames.length) % toolNames.length];
+    selectTool(next);
+    tabFor(next).focus();
   });
 });
 
-compareBtn.addEventListener("click", () => {
-  if (!resultUrl || !lastSourceUrl) return;
-  showingOriginal = !showingOriginal;
-  resultImg.src = showingOriginal ? lastSourceUrl : resultUrl;
-  compareBtn.textContent = showingOriginal ? "Show enhanced" : "Show original";
-  compareBtn.classList.toggle("active", showingOriginal);
+document.querySelectorAll(".segments").forEach((group) => {
+  const buttons = [...group.querySelectorAll("button")];
+  const mark = (active) => buttons.forEach((b) => {
+    b.classList.toggle("active", b === active);
+    b.setAttribute("aria-pressed", String(b === active));
+  });
+  mark(group.querySelector(".active"));
+  buttons.forEach((btn) => btn.addEventListener("click", () => {
+    mark(btn);
+    byId(group.dataset.target).value = btn.dataset.value;
+    renderControls();
+  }));
 });
 
-const colabCuCard = document.getElementById("colab-cu-card");
-const cuGpuLabel = document.getElementById("cu-gpu-label");
-const cuBalanceVal = document.getElementById("cu-balance-val");
-const cuBarFill = document.getElementById("cu-bar-fill");
-const cuHoursLeft = document.getElementById("cu-hours-left");
-const cuSessionInfo = document.getElementById("cu-session-info");
-const cuSyncBtn = document.getElementById("cu-sync-btn");
-let lastColabCu = null;
-
-function formatDurationShort(sec) {
-  const s = Math.max(0, Math.floor(sec || 0));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m`;
-  return `${s}s`;
+for (const id of ["k-width", "k-height"]) {
+  for (let v = 512; v <= 1024; v += 64) byId(id).add(new Option(String(v), String(v), v === 768, v === 768));
 }
 
-function renderColabCu(cu) {
-  if (!colabCuCard || !cu || typeof cu.available !== "number") return;
-  lastColabCu = cu;
-  colabCuCard.classList.remove("hidden");
-  const gpuLabel = cu.gpu || "Tesla T4";
-  cuGpuLabel.textContent = `Colab Pro+ · ${gpuLabel}`;
-  cuBalanceVal.textContent = `${cu.available.toFixed(2)} / ${Number(cu.total || 600).toFixed(0)} CU`;
-  const pct = Math.max(0, Math.min(100, Number(cu.percent ?? 100)));
-  cuBarFill.style.width = `${pct}%`;
-  cuBarFill.classList.toggle("warn", pct < 20);
-  cuHoursLeft.textContent = `~${Number(cu.est_hours_left || 0).toFixed(1)}h left @ ${Number(cu.rate_per_hr || 1.7).toFixed(1)} CU/hr`;
-  if (cu.active) {
-    cuSessionInfo.textContent = `Active ${formatDurationShort(cu.session_uptime_sec)} · -${Number(cu.session_burned_cu || 0).toFixed(2)} CU`;
-  } else {
-    cuSessionInfo.textContent = "Standby · 0 CU/hr";
-  }
+function syncCreativity() {
+  const input = byId("ksr-creativity");
+  const value = Number(input.value);
+  const words = value <= 2 ? "Faithful" : value <= 5 ? "Balanced" : "Creative";
+  byId("ksr-creativity-val").textContent = `${words}, ${value} of 8`;
+  input.style.setProperty("--fill", `${(value / 8) * 100}%`);
 }
+byId("ksr-creativity").addEventListener("input", syncCreativity);
+syncCreativity();
 
-if (cuSyncBtn) {
-  cuSyncBtn.addEventListener("click", async () => {
-    const current = lastColabCu ? lastColabCu.available.toFixed(2) : "599.96";
-    const input = window.prompt("Enter your current Google Colab Compute Units balance:", current);
-    if (input === null) return;
-    const parsed = parseFloat(input.trim());
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      showError("Please enter a valid compute unit number (e.g. 599.96).");
-      return;
-    }
-    try {
-      const res = await fetch("kandinsky-sr/colab-cu", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ available: parsed }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const out = await res.json();
-      if (out?.colab_cu) renderColabCu(out.colab_cu);
-    } catch (err) {
-      showError(err.message || "Failed to update Colab CU balance.");
-    }
+/* ---------- source image ---------- */
+
+function readSize(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    // Formats this browser cannot show (HEIC, for example) may still be accepted.
+    img.onerror = () => resolve({});
+    img.src = url;
   });
 }
+
+async function chooseImage(name, file) {
+  if (!file) return;
+  clearError();
+  if (file.type && !file.type.startsWith("image/")) { showError("That file is not an image."); return; }
+  if (file.size > MAX_UPLOAD_BYTES) { showError(`That image is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`); return; }
+
+  const previous = sources[name];
+  const source = { file, url: URL.createObjectURL(file) };
+  sources[name] = source;
+  showSource = true;
+  releaseUrl(previous?.url);
+
+  const zone = byId(`${TOOLS[name].prefix}-dropzone`);
+  zone.classList.add("has-file");
+  zone.querySelector(".thumb").src = source.url;
+  zone.querySelector(".file-name").textContent = file.name || "Pasted image";
+  zone.querySelector(".file-dims").textContent = formatBytes(file.size);
+  render();
+
+  Object.assign(source, await readSize(source.url));
+  if (sources[name] !== source) return;
+  zone.querySelector(".file-dims").textContent = source.width
+    ? `${source.width} × ${source.height}, ${formatBytes(file.size)}`
+    : `${formatBytes(file.size)}, no preview here`;
+  render();
+}
+
+for (const [name, tool] of Object.entries(TOOLS)) {
+  if (!tool.takesImage) continue;
+  byId(`${tool.prefix}-file`).addEventListener("change", (e) => {
+    void chooseImage(name, e.target.files[0]);
+    e.target.value = ""; // choosing the same file again must still fire
+  });
+}
+
+const hasFiles = (transfer) => [...(transfer?.types || [])].includes("Files");
+function markDrag(on) {
+  byId("stage").classList.toggle("dragover", on);
+  if (TOOLS[activeTool].takesImage) byId(`${TOOLS[activeTool].prefix}-dropzone`).classList.toggle("dragover", on);
+}
+document.addEventListener("dragover", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  e.preventDefault(); // otherwise the browser opens the file
+  if (TOOLS[activeTool].takesImage && !job) markDrag(true);
+});
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) markDrag(false); });
+document.addEventListener("drop", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  e.preventDefault();
+  markDrag(false);
+  if (TOOLS[activeTool].takesImage && !job) void chooseImage(activeTool, e.dataTransfer.files[0]);
+});
+document.addEventListener("paste", (e) => {
+  const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith("image/"));
+  if (!file || !TOOLS[activeTool].takesImage || job) return;
+  e.preventDefault();
+  void chooseImage(activeTool, file);
+});
+
+/* ---------- compute status ---------- */
+
+let colab = null; // this server's own Colab control; null while unknown
+
+const machineBusyHere = () => Boolean(job) && srStatus?.backend === "colab";
+const colabOnline = () => srStatus?.remote_online && srStatus.remote_provider === "colab";
+// The proxy still lists the worker that was just stopped, so jobs would be lost.
+const colabLeaving = () => colab?.phase === "stopping" || (colabOnline() && colab?.phase === "off" && colab.just_stopped);
+const kaggleOnline = () => srStatus?.remote_online && srStatus.remote_provider !== "colab";
+
+// Colab's own balance when signed in, otherwise the figure saved by hand.
+function readBalance() {
+  const saved = srStatus?.colab_cu;
+  const total = Number(saved?.total || 600);
+  if (colab?.usage) return { available: colab.usage.available, total, rate: colab.usage.rate || Number(saved?.rate_per_hr || 0), live: true };
+  if (typeof saved?.available === "number") return { available: saved.available, total, rate: Number(saved.rate_per_hr || 0), live: false };
+  return null;
+}
+
+function renderBalance() {
+  const balance = readBalance();
+  byId("cu-balance").classList.toggle("hidden", !balance);
+  if (!balance) return;
+  const hours = balance.rate ? `, about ${Math.round(balance.available / balance.rate)} hours` : "";
+  byId("cu-balance-val").textContent = `${balance.available.toFixed(2)} compute units left${hours}`;
+  byId("cu-edit-btn").classList.toggle("hidden", balance.live || !byId("cu-form").classList.contains("hidden"));
+  const pct = Math.max(0, Math.min(100, (balance.available / balance.total) * 100));
+  byId("cu-bar-fill").style.width = `${pct}%`;
+  byId("cu-bar-fill").className = pct < 20 ? "low" : "";
+}
+
+function describeColab() {
+  if (!colab) return { dot: "", text: "Status unavailable." };
+  const cost = `Uses about ${readBalance()?.rate || 4} compute units an hour and stops after ${colab.idle_minutes} idle minutes.`;
+  if (colab.phase === "starting") return { dot: "wait", text: `Starting, ${formatClock(colab.elapsed)}. Loading the model can take several minutes.`, action: "Cancel" };
+  if (colab.phase === "stopping") return { dot: "wait", text: "Stopping…", action: "Stopping…", disabled: true };
+  if (colab.phase === "ready") return { dot: "good", text: `Running for ${formatClock(colab.elapsed)}. ${cost}`, action: "Stop Colab", disabled: machineBusyHere() };
+  if (colabLeaving()) return { dot: "wait", text: "Stopped. Switching to another GPU, which takes about a minute." };
+  if (colabOnline()) return { dot: "good", text: "Running. It was started outside this page, so stop it in Colab." };
+  if (colab.missing.length) return { dot: "", text: "Needs a one-time setup before it can start from here.", setup: true };
+  return { dot: "", text: `${colab.notice || "Off."} ${cost}`, action: "Start Colab" };
+}
+
+function renderColab() {
+  const view = describeColab();
+  byId("colab-title").textContent = `Google Colab, ${colab?.gpu || "GPU"}`;
+  byId("colab-dot").className = `dot ${view.dot}`;
+  byId("colab-text").textContent = view.text;
+  byId("colab-btn").classList.toggle("hidden", !view.action);
+  byId("colab-btn").textContent = view.action || "";
+  byId("colab-btn").disabled = Boolean(view.disabled);
+  byId("colab-setup").classList.toggle("hidden", !view.setup);
+  for (const step of document.querySelectorAll("[data-step]")) step.classList.toggle("done", !colab?.missing.includes(step.dataset.step));
+  const error = colab?.error || colab?.usage_error || "";
+  byId("colab-error").textContent = error;
+  byId("colab-error").classList.toggle("hidden", !error);
+  renderBalance();
+}
+
+function describeHome() {
+  const enhance = srStatus?.local_online;
+  if (!srStatus && hostReady === null) return ["", "Checking…"];
+  if (enhance && hostReady) return ["good", "Ready for all three tools."];
+  if (enhance) return ["wait", "Ready for Enhance. The service for Upscale and Generate is not reachable."];
+  if (hostReady) return ["wait", "Ready for Upscale and Generate. Enhance is not reachable."];
+  return ["bad", "Not reachable."];
+}
+
+function describeActive() {
+  if (TOOLS[activeTool].usesHost) return hostReady ? ["good", "Home PC"] : hostReady === null ? ["", "Checking GPUs…"] : ["bad", "Home PC offline"];
+  if (colab?.phase === "starting") return ["wait", `Colab starting, ${formatClock(colab.elapsed)}`];
+  if (colabLeaving()) return ["wait", "Switching GPUs"];
+  if (srStatus?.waking) return ["wait", "Kaggle starting"];
+  if (!srStatus) return ["", "GPU status unavailable"];
+  if (srStatus.backend === "offline") return ["bad", "No GPU online"];
+  const name = srStatus.backend === "rtx3060" ? "Home PC" : srStatus.label;
+  return srStatus.busy ? ["wait", `${name}, busy`] : ["good", name];
+}
+
+function renderMachines() {
+  const [activeDot, activeText] = describeActive();
+  byId("gpu-dot").className = `dot ${activeDot}`;
+  byId("gpu-text").textContent = activeText;
+  const [homeDot, homeText] = describeHome();
+  byId("home-dot").className = `dot ${homeDot}`;
+  byId("home-text").textContent = homeText;
+  renderColab();
+
+  const waking = Boolean(srStatus?.waking);
+  byId("kaggle-dot").className = `dot ${kaggleOnline() ? "good" : waking ? "wait" : ""}`;
+  byId("kaggle-text").textContent = !srStatus ? "Status unavailable." : kaggleOnline() ? "Running." : waking ? "Starting…" : "Off.";
+  byId("wake-kaggle-btn").classList.toggle("hidden", !srStatus?.wake_available || kaggleOnline() || waking);
+  renderRemoteMetrics(srStatus?.remote_resources, srStatus?.remote_history);
+}
+
+function toggleGpuPanel(open) {
+  byId("gpu-panel").classList.toggle("hidden", !open);
+  byId("gpu-toggle").setAttribute("aria-expanded", String(open));
+}
+byId("gpu-toggle").addEventListener("click", () => toggleGpuPanel(byId("gpu-panel").classList.contains("hidden")));
+document.addEventListener("pointerdown", (e) => { if (!byId("gpu").contains(e.target)) toggleGpuPanel(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || byId("gpu-panel").classList.contains("hidden")) return;
+  toggleGpuPanel(false);
+  byId("gpu-toggle").focus();
+});
+
+let colabTimer = 0;
+async function refreshColab(path = "status", options = {}) {
+  clearTimeout(colabTimer);
+  try {
+    const res = await fetch(`colab/${path}`, options);
+    if (res.ok) colab = await res.json();
+    else if (path === "status") colab = null;
+    else throw new Error(cleanErrorText(await res.text(), res.status));
+  } catch (err) {
+    if (path === "status") colab = null;
+    else showError(`Colab did not respond as expected. ${err.message}`);
+  }
+  renderMachines();
+  renderControls();
+  const changing = colab && ["starting", "stopping"].includes(colab.phase);
+  colabTimer = setTimeout(() => void refreshColab(), changing ? 3000 : 10000);
+}
+
+byId("colab-btn").addEventListener("click", async () => {
+  clearError();
+  const starting = colab.phase === "off";
+  byId("colab-btn").disabled = true;
+  byId("colab-btn").textContent = starting ? "Starting…" : "Stopping…";
+  await refreshColab(starting ? "start" : "stop", { method: "POST" });
+  void refreshSrStatus();
+});
+
+function toggleBalanceForm(open) {
+  byId("cu-form").classList.toggle("hidden", !open);
+  renderBalance();
+  if (!open) return;
+  byId("cu-input").value = readBalance().available.toFixed(2);
+  byId("cu-input").select();
+}
+byId("cu-edit-btn").addEventListener("click", () => toggleBalanceForm(true));
+byId("cu-cancel").addEventListener("click", () => toggleBalanceForm(false));
+byId("cu-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+  try {
+    const res = await fetch("kandinsky-sr/colab-cu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ available: Number(byId("cu-input").value) }),
+    });
+    if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
+    srStatus.colab_cu = (await res.json()).colab_cu;
+    toggleBalanceForm(false);
+  } catch (err) {
+    showError(`Could not update the balance. ${err.message}`);
+  }
+});
 
 const cuMetricsGrid = document.getElementById("cu-metrics-grid");
 const mRamVal = document.getElementById("m-ram-val");
@@ -202,10 +472,7 @@ const mVramSvg = document.getElementById("m-vram-svg");
 const mDiskSvg = document.getElementById("m-disk-svg");
 
 function sparkColor(pct) {
-  if (pct == null) return "#64748b";
-  if (pct >= 85) return "#f87171";
-  if (pct >= 65) return "#fbbf24";
-  return "#34d399";
+  return pct >= 90 ? "#f19a91" : "#b4b6b9";
 }
 
 function drawSparkline(svgEl, values, fallbackPct) {
@@ -256,74 +523,63 @@ function renderRemoteMetrics(res, history) {
   drawSparkline(mDiskSvg, hist.map((p) => p.disk_pct), res.disk_pct);
 }
 
-
 async function refreshSrStatus() {
   try {
     const res = await fetch("kandinsky-sr/status");
-    if (!res.ok) return;
-    const data = await res.json();
-    currentSrBackend = data;
-    if (data.colab_cu) renderColabCu(data.colab_cu);
-    renderRemoteMetrics(data.remote_resources, data.remote_history);
-    srGpuPill.className = `gpu-pill ${data.backend}${(data.busy || data.waking) ? " busy" : ""}`;
-    const stateWord = data.busy ? "Busy" : "Ready";
-    if (data.backend === "colab") {
-      const gpuShort = data.remote_gpu ? data.remote_gpu.replace(/^Tesla\s+/i, "").replace(/^NVIDIA\s+/i, "") : "GPU";
-      srGpuText.textContent = `Colab ${gpuShort} · ${stateWord}`;
-      srGpuPill.title = data.local_online ? `Primary: Colab ${data.remote_gpu || "GPU"} | Fallback: Local RTX 3060` : `Primary: Colab ${data.remote_gpu || "GPU"}`;
-      wakeKaggleBtn.classList.add("hidden");
-      if (wakePollId) { clearInterval(wakePollId); wakePollId = null; }
-    } else if (data.backend === "kaggle") {
-      srGpuText.textContent = `Kaggle GPU · ${stateWord}`;
-      srGpuPill.title = data.local_online ? "Primary: Kaggle GPU | Fallback: Local RTX 3060" : "Primary: Kaggle GPU";
-      wakeKaggleBtn.classList.add("hidden");
-      if (wakePollId) { clearInterval(wakePollId); wakePollId = null; }
-    } else if (data.waking) {
-      srGpuText.textContent = data.backend === "rtx3060" ? "RTX 3060 · Waking Kaggle…" : "Waking Kaggle GPU…";
-      srGpuPill.title = "Booting on-demand Kaggle GPU (~45-90s)";
-      wakeKaggleBtn.classList.remove("hidden");
-      wakeKaggleBtn.disabled = true;
-      wakeKaggleBtn.textContent = "Waking Kaggle…";
-    } else if (data.backend === "rtx3060") {
-      srGpuText.textContent = `RTX 3060 · ${stateWord}`;
-      srGpuPill.title = "Kaggle sleeping — using Local RTX 3060";
-      wakeKaggleBtn.classList.toggle("hidden", !data.wake_available);
-      wakeKaggleBtn.disabled = false;
-      wakeKaggleBtn.textContent = "Wake Kaggle GPU";
-    } else {
-      srGpuText.textContent = "GPU Offline";
-      srGpuPill.title = "Both Kaggle and Local RTX 3060 are offline";
-      wakeKaggleBtn.classList.toggle("hidden", !data.wake_available);
-      wakeKaggleBtn.disabled = false;
-      wakeKaggleBtn.textContent = "Wake Kaggle GPU";
-    }
+    srStatus = res.ok ? await res.json() : null;
   } catch {
-    srGpuPill.className = "gpu-pill offline";
-    srGpuText.textContent = "GPU Offline";
+    srStatus = null; // unknown is not the same as offline: jobs may still run
   }
+  renderMachines();
+  renderControls();
 }
 
-wakeKaggleBtn.addEventListener("click", async () => {
+byId("wake-kaggle-btn").addEventListener("click", async (e) => {
   clearError();
-  wakeKaggleBtn.disabled = true;
-  wakeKaggleBtn.textContent = "Waking Kaggle…";
+  e.target.disabled = true;
+  e.target.textContent = "Starting…";
   try {
     const res = await fetch("kandinsky-sr/wake", { method: "POST" });
-    if (!res.ok) {
-      let msg = `HTTP ${res.status}`;
-      try { const j = await res.json(); msg = j?.detail || msg; } catch {}
-      throw new Error(msg);
-    }
-    await refreshSrStatus();
-    if (!wakePollId) {
-      wakePollId = setInterval(refreshSrStatus, 4000);
-    }
+    if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
   } catch (err) {
-    showError(err.message || "Could not wake Kaggle GPU.");
-    wakeKaggleBtn.disabled = false;
-    wakeKaggleBtn.textContent = "Wake Kaggle GPU";
+    showError(`Could not start Kaggle. ${err.message}`);
   }
+  e.target.disabled = false;
+  e.target.textContent = "Start Kaggle";
+  await refreshSrStatus();
 });
+
+async function refreshHost() {
+  try {
+    const res = await fetch("tools");
+    hostReady = res.ok;
+    hostTools = res.ok ? parseTools(await res.json()) : {};
+  } catch {
+    hostReady = false;
+    hostTools = {};
+  }
+  renderControls();
+  renderMachines();
+  if (hostReady) await loadModels();
+}
+
+let modelsLoaded = false;
+async function loadModels() {
+  if (modelsLoaded) return;
+  const res = await fetch("models");
+  if (!res.ok) return; // the default model stays selected
+  const data = await res.json();
+  const names = (Array.isArray(data) ? data : data?.models || []).map((m) => (typeof m === "string" ? m : m?.name || m?.id)).filter(Boolean);
+  if (!names.length) return;
+  byId("u-model").replaceChildren(...names.map((n) => new Option(n, n, false, n === "upscayl-standard-4x")));
+  modelsLoaded = true;
+}
+
+document.querySelectorAll("[data-host-retry]").forEach((btn) => btn.addEventListener("click", async () => {
+  btn.disabled = true;
+  await refreshHost();
+  btn.disabled = false;
+}));
 
 function parseTools(data) {
   const availability = {};
@@ -341,102 +597,13 @@ function parseTools(data) {
   return availability;
 }
 
-async function init() {
-  refreshSrStatus();
-  setInterval(() => {
-    if (!jobActive && !document.hidden) refreshSrStatus();
-  }, 30000);
+/* ---------- jobs ---------- */
 
-  try {
-    const res = await fetch("tools");
-    if (res.ok) {
-      const availability = parseTools(await res.json());
-      availability["kandinsky-sr"] = true;
-      for (const [name, btn] of Object.entries(tabs)) {
-        const available = availability[name] !== false;
-        btn.disabled = !available;
-        if (!available) {
-          const labels = { upscayl: "Upscayl", kandinsky: "Kandinsky", "kandinsky-sr": "Kandinsky SR 2.0" };
-          btn.textContent = `${labels[name] || name} (offline)`;
-        }
-      }
-      selectTool("kandinsky-sr");
-    } else {
-      selectTool("kandinsky-sr");
-    }
-  } catch {
-    selectTool("kandinsky-sr");
-  }
-
-  try {
-    const res = await fetch("models");
-    if (res.ok) {
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : (data?.models || []);
-      if (list.length > 0) {
-        const select = document.getElementById("u-model");
-        select.innerHTML = "";
-        for (const item of list) {
-          const name = typeof item === "string" ? item : (item?.name || item?.id);
-          if (!name) continue;
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name;
-          if (name === "upscayl-standard-4x") opt.selected = true;
-          select.appendChild(opt);
-        }
-      }
-    }
-  } catch {
-    // Keep default model option if host is unreachable on load.
-  }
-}
-
-function setBusy(busy) {
-  jobActive = busy;
-  uSubmit.disabled = busy;
-  kSubmit.disabled = busy;
-  ksrSubmit.disabled = busy;
-}
-
-function showError(msg) {
-  errorBanner.textContent = msg;
-  errorBanner.classList.add("visible");
-}
-
-function clearError() {
-  errorBanner.textContent = "";
-  errorBanner.classList.remove("visible");
-}
-
-function formatClock(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return m > 0 ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
-}
-
-function setProgress(phase, detail, gpuName, pct = null) {
-  progressPhase.textContent = phase;
-  progressDetail.textContent = detail;
-  progressGpu.textContent = `GPU: ${gpuName}`;
-  if (pct === null) {
-    progressFill.classList.add("indeterminate");
-    progressFill.style.width = "";
-  } else {
-    progressFill.classList.remove("indeterminate");
-    progressFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-  }
-}
-
-function stopTimers() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-  if (statusPollId !== null) {
-    clearInterval(statusPollId);
-    statusPollId = null;
-  }
+function setProgress(phase, pct = null) {
+  if (byId("progress-phase").textContent !== phase) byId("progress-phase").textContent = phase;
+  const fill = byId("progress-fill");
+  fill.classList.toggle("indeterminate", pct === null);
+  fill.style.width = pct === null ? "" : `${pct}%`;
 }
 
 function sendWithProgress(url, body, contentType, onUploadProgress, onUploadComplete) {
@@ -485,289 +652,150 @@ function sendWithProgress(url, body, contentType, onUploadProgress, onUploadComp
   });
 }
 
-async function runJob({ url, body, contentType = null, filename, label, gpuHint, pollSr = false, sourceToolKey = null }) {
-  clearError();
-  setBusy(true);
-  if (pollSr) await refreshSrStatus();
-
-  const gpuName = pollSr ? (currentSrBackend.label || "Auto GPU") : gpuHint;
-  emptyState.classList.add("hidden");
-  resultWrap.classList.remove("visible");
-  compareBtn.classList.add("hidden");
-  downloadLink.classList.add("hidden");
-  loadingState.classList.add("visible");
-  progressCard.classList.add("visible");
-  stageMeta.innerHTML = `<span class="badge">${gpuName}</span><span>${label}…</span>`;
-
-  const startedAt = Date.now();
-  setProgress(`1/2 · Uploading…`, "Sending input to server", gpuName, 5);
-  progressTime.textContent = "0s";
-  loadingTimer.textContent = `${label} on ${gpuName} · 0s`;
-
-  timerId = setInterval(() => {
-    const sec = Math.floor((Date.now() - startedAt) / 1000);
-    const clk = formatClock(sec);
-    progressTime.textContent = clk;
-    const liveGpu = pollSr ? (currentSrBackend.label || gpuName) : gpuName;
-    loadingTimer.textContent = `${label} on ${liveGpu} · ${clk}`;
-  }, 500);
-
-  if (pollSr) {
-    statusPollId = setInterval(async () => {
-      await refreshSrStatus();
-      if (currentSrBackend.label) {
-        progressGpu.textContent = `GPU: ${currentSrBackend.label}`;
-      }
-    }, 2500);
-  }
-
-  try {
-    const { blob, headers } = await sendWithProgress(
-      url,
-      body,
-      contentType,
-      (pct) => {
-        setProgress(`1/2 · Uploading (${pct}%)`, "Sending image data", gpuName, Math.min(pct, 95));
-      },
-      () => {
-        const liveGpu = pollSr ? (currentSrBackend.label || gpuName) : gpuName;
-        setProgress(`2/2 · ${label} on ${liveGpu}`, "Diffusion inference in progress", liveGpu, null);
-      }
-    );
-
-    if (resultUrl) URL.revokeObjectURL(resultUrl);
-    resultUrl = URL.createObjectURL(blob);
-    lastSourceUrl = sourceToolKey ? sourceUrls[sourceToolKey] : null;
-    showingOriginal = false;
-
-    resultImg.src = resultUrl;
-    downloadLink.href = resultUrl;
-    downloadLink.download = filename;
-
-    loadingState.classList.remove("visible");
-    progressCard.classList.remove("visible");
-    resultWrap.classList.add("visible");
-    downloadLink.classList.remove("hidden");
-
-    if (lastSourceUrl) {
-      compareBtn.textContent = "Show original";
-      compareBtn.classList.remove("active");
-      compareBtn.classList.remove("hidden");
-    }
-
-    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
-    const outW = headers.get("x-output-width");
-    const outH = headers.get("x-output-height");
-    const backend = headers.get("x-kandinsky-backend");
-    const qwenOffload = headers.get("x-qwen-offload");
-
-    const pills = [];
-    if (backend) {
-      const isRemote = backend === "remote";
-      pills.push(`<span class="badge ${isRemote ? "remote" : "local"}">${isRemote ? "Kaggle GPU" : "Local RTX 3060"}</span>`);
-    } else if (gpuHint) {
-      pills.push(`<span class="badge local">${gpuHint}</span>`);
-    }
-    if (outW && outH) pills.push(`<span class="badge">${outW} × ${outH}</span>`);
-    pills.push(`<span class="badge">${elapsedSec}s</span>`);
-    if (qwenOffload) pills.push(`<span class="badge">Qwen: ${qwenOffload}</span>`);
-    stageMeta.innerHTML = pills.join("");
-
-    if (window.innerWidth <= 860) {
-      stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  } catch (err) {
-    loadingState.classList.remove("visible");
-    progressCard.classList.remove("visible");
-    if (resultUrl) {
-      resultWrap.classList.add("visible");
-      downloadLink.classList.remove("hidden");
-    } else {
-      emptyState.classList.remove("hidden");
-    }
-    stageMeta.innerHTML = "<span>Preview</span>";
-    showError(err.message || "Request failed. Please try again.");
-  } finally {
-    stopTimers();
-    setBusy(false);
-    if (pollSr) refreshSrStatus();
-  }
+function srBackendLabel(backend) {
+  if (backend === "local") return "Home PC";
+  // The job only says "remote"; the live status knows which cloud that is.
+  return ["colab", "kaggle"].includes(srStatus?.backend) ? srStatus.label : "Cloud GPU";
 }
 
-panels.upscayl.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const fileInput = document.getElementById("u-file");
-  const file = selectedFiles.upscayl || (fileInput.files && fileInput.files[0]);
-  if (!file) {
-    showError("Please choose an image first.");
-    return;
+const upload = (url, body, contentType, next) => sendWithProgress(url, body, contentType,
+  (pct) => setProgress(`Uploading ${pct}%`, pct), () => setProgress(next));
+
+// Runs one job from click to result. `work` returns { blob, width, height, gpu, notes }.
+async function runJob({ source = null, filename, gpu, work }) {
+  clearError();
+  job = { source, startedAt: Date.now() };
+  setProgress("Starting…");
+  byId("progress-gpu").textContent = gpu;
+  byId("progress-time").textContent = "0s";
+  render();
+  if (window.innerWidth <= 760) byId("table").scrollIntoView({ block: "start" });
+
+  const clock = setInterval(() => {
+    byId("progress-time").textContent = formatClock(Math.floor((Date.now() - job.startedAt) / 1000));
+  }, 500);
+  try {
+    const done = await work();
+    const seconds = Math.round((Date.now() - job.startedAt) / 1000);
+    const size = done.width && done.height ? `${done.width} × ${done.height}, ` : "";
+    result = {
+      url: URL.createObjectURL(done.blob),
+      source,
+      filename,
+      caption: [`${size}made in ${formatClock(seconds)} on ${done.gpu}`, ...(done.notes || [])].join(". "),
+    };
+    results.unshift(result);
+    for (const old of results.splice(MAX_RESULTS)) [old.url, old.source?.url].forEach(releaseUrl);
+    showSource = false;
+    setComparePosition(50);
+  } catch (err) {
+    showError(cleanErrorText(err.message, 500));
+  } finally {
+    clearInterval(clock);
+    job = null;
+    render();
   }
+  void refreshSrStatus();
+}
+
+const outputName = (source, suffix) => `${(source.file.name || "image").replace(/\.[^.]+$/, "")}-${suffix}.png`;
+
+async function hostResult(url, body, contentType, phase) {
+  const { blob, headers } = await upload(url, body, contentType, phase);
+  const offload = headers.get("x-qwen-offload");
+  return {
+    blob, width: headers.get("x-output-width"), height: headers.get("x-output-height"),
+    gpu: "Home PC", notes: offload ? [`Qwen: ${offload}`] : [],
+  };
+}
+
+panelFor("upscayl").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const source = sources.upscayl;
   const form = new FormData();
-  form.append("file", file, file.name || "image.png");
-  form.append("model", document.getElementById("u-model").value);
-  form.append("scale", document.getElementById("u-scale").value);
-  runJob({
-    url: "upscale",
-    body: form,
-    filename: "upscaled.png",
-    label: "Upscaling",
-    gpuHint: "Local RTX 3060",
-    sourceToolKey: "upscayl",
+  form.append("file", source.file, source.file.name || "image.png");
+  form.append("model", byId("u-model").value);
+  form.append("scale", byId("u-scale").value);
+  void runJob({
+    source, filename: outputName(source, "upscaled"), gpu: "Home PC",
+    work: () => hostResult("upscale", form, null, "Upscaling…"),
   });
 });
 
-panels.kandinsky.addEventListener("submit", (e) => {
+panelFor("kandinsky").addEventListener("submit", (e) => {
   e.preventDefault();
   const payload = {
-    prompt: document.getElementById("k-prompt").value,
-    negative_prompt: document.getElementById("k-negative").value,
-    width: Number(document.getElementById("k-width").value),
-    height: Number(document.getElementById("k-height").value),
-    steps: Number(document.getElementById("k-steps").value),
+    prompt: byId("k-prompt").value,
+    negative_prompt: byId("k-negative").value,
+    width: Number(byId("k-width").value),
+    height: Number(byId("k-height").value),
+    steps: Number(byId("k-steps").value),
   };
-  const seedVal = document.getElementById("k-seed").value.trim();
-  if (seedVal !== "") payload.seed = Number(seedVal);
-  runJob({
-    url: "generate",
-    body: JSON.stringify(payload),
-    contentType: "application/json",
-    filename: "kandinsky.png",
-    label: "Generating",
-    gpuHint: "Local RTX 3060",
+  if (byId("k-seed").value !== "") payload.seed = Number(byId("k-seed").value);
+  void runJob({
+    filename: "kandinsky.png", gpu: "Home PC",
+    work: () => hostResult("generate", JSON.stringify(payload), "application/json", "Generating…"),
   });
 });
 
-function cleanErrorText(raw, status) {
-  if (!raw) return `Request failed (HTTP ${status})`;
-  if (raw.includes("<!DOCTYPE html") || raw.includes("<html")) {
-    const m = raw.match(/<title>([^<]+)<\/title>/i);
-    return m ? m[1].trim() : `Server error (HTTP ${status})`;
-  }
-  return raw;
-}
-
-async function runAsyncKandinskySr(form) {
-  clearError();
-  setBusy(true);
-  await refreshSrStatus();
-
-  const gpuName = currentSrBackend.label || "Kaggle GPU";
-  emptyState.classList.add("hidden");
-  resultWrap.classList.remove("visible");
-  compareBtn.classList.add("hidden");
-  downloadLink.classList.add("hidden");
-  loadingState.classList.add("visible");
-  progressCard.classList.add("visible");
-  stageMeta.innerHTML = `<span class="badge">${gpuName}</span><span>Enhancing…</span>`;
-
-  const startedAt = Date.now();
-  setProgress("1/3 · Uploading image…", "Sending to server", gpuName, 5);
-  progressTime.textContent = "0s";
-  loadingTimer.textContent = `Enhancing on ${gpuName} · 0s`;
-
-  timerId = setInterval(() => {
-    const sec = Math.floor((Date.now() - startedAt) / 1000);
-    const clk = formatClock(sec);
-    progressTime.textContent = clk;
-    const liveGpu = currentSrBackend.label || gpuName;
-    loadingTimer.textContent = `Enhancing on ${liveGpu} · ${clk}`;
-  }, 500);
-
-  try {
-    const { blob: submitBlob } = await sendWithProgress(
-      "kandinsky-sr/jobs",
-      form,
-      null,
-      (pct) => setProgress(`1/3 · Uploading (${pct}%)`, "Sending image data", gpuName, Math.min(pct, 95)),
-      () => setProgress("2/3 · Queued on GPU…", "Waiting for worker", gpuName, null)
-    );
-    const submitJson = JSON.parse(await submitBlob.text());
-    const jobId = submitJson.job_id;
-    if (!jobId) throw new Error("Server did not return a job_id");
-
-    let jobInfo = null;
-    for (;;) {
-      await new Promise((r) => setTimeout(r, 2000));
-      const pollRes = await fetch(`kandinsky-sr/jobs/${jobId}`);
-      if (!pollRes.ok) {
-        const txt = await pollRes.text();
-        throw new Error(cleanErrorText(txt, pollRes.status));
-      }
-      jobInfo = await pollRes.json();
-      const activeGpu = jobInfo.backend === "remote" ? "Kaggle GPU" : (jobInfo.backend === "local" ? "Local RTX 3060" : gpuName);
-      if (jobInfo.status === "done") break;
-      if (jobInfo.status === "error") throw new Error(jobInfo.error || "Enhancement failed");
-      const phaseLabel = jobInfo.status === "queued" ? "2/3 · Queued on GPU" : `2/3 · Enhancing on ${activeGpu}`;
-      setProgress(phaseLabel, "No 100s timeout — polling live status", activeGpu, null);
+async function waitForSrJob(jobId) {
+  let failures = 0;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, POLL_MS));
+    let info;
+    try {
+      const res = await fetch(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}`);
+      if (res.status === 404) throw Object.assign(new Error("The server no longer has this job. Please run it again."), { final: true });
+      if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
+      info = await res.json();
+      failures = 0;
+    } catch (err) {
+      failures += 1;
+      if (err.final || failures >= MAX_POLL_FAILURES) throw err;
+      setProgress("Reconnecting…");
+      continue;
     }
-
-    setProgress("3/3 · Downloading PNG…", "Fetching lossless output", gpuName, 95);
-    const res = await fetch(`kandinsky-sr/jobs/${jobId}/result`);
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(cleanErrorText(txt, res.status));
+    if (info.status === "error") throw new Error(info.error || "Enhancement failed.");
+    if (info.status === "done") return info;
+    if (info.status === "queued") setProgress("Waiting for the GPU…");
+    else {
+      setProgress("Enhancing…");
+      byId("progress-gpu").textContent = srBackendLabel(info.backend);
     }
-    const blob = await res.blob();
-    if (resultUrl) URL.revokeObjectURL(resultUrl);
-    resultUrl = URL.createObjectURL(blob);
-    lastSourceUrl = null;
-    showingOriginal = false;
-
-    resultImg.src = resultUrl;
-    downloadLink.href = resultUrl;
-    downloadLink.download = "kandinsky-sr.png";
-
-    loadingState.classList.remove("visible");
-    progressCard.classList.remove("visible");
-    resultWrap.classList.add("visible");
-    downloadLink.classList.remove("hidden");
-
-    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
-    const outW = res.headers.get("x-output-width") || jobInfo.width;
-    const outH = res.headers.get("x-output-height") || jobInfo.height;
-    const backend = res.headers.get("x-kandinsky-backend") || jobInfo.backend;
-    const isRemote = backend === "remote";
-    const pills = [
-      `<span class="badge ${isRemote ? "remote" : "local"}">${isRemote ? "Kaggle GPU" : "Local RTX 3060"}</span>`,
-    ];
-    if (outW && outH) pills.push(`<span class="badge">${outW} × ${outH}</span>`);
-    pills.push(`<span class="badge">${elapsedSec}s</span>`);
-    stageMeta.innerHTML = pills.join("");
-
-    if (window.innerWidth <= 860) {
-      stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  } catch (err) {
-    loadingState.classList.remove("visible");
-    progressCard.classList.remove("visible");
-    if (resultUrl) {
-      resultWrap.classList.add("visible");
-      downloadLink.classList.remove("hidden");
-    } else {
-      emptyState.classList.remove("hidden");
-    }
-    stageMeta.innerHTML = "<span>Preview</span>";
-    showError(cleanErrorText(err.message || "Request failed. Please try again.", 500));
-  } finally {
-    stopTimers();
-    setBusy(false);
-    refreshSrStatus();
   }
 }
 
-panels["kandinsky-sr"].addEventListener("submit", (e) => {
+panelFor("kandinsky-sr").addEventListener("submit", (e) => {
   e.preventDefault();
-  const fileInput = document.getElementById("ksr-file");
-  const file = selectedFiles["kandinsky-sr"] || (fileInput.files && fileInput.files[0]);
-  if (!file) {
-    showError("Please choose an image first.");
-    return;
-  }
+  const source = sources["kandinsky-sr"];
   const form = new FormData();
-  form.append("file", file, file.name || "image.png");
-  form.append("scale", document.getElementById("ksr-scale").value);
-  form.append("creativity", document.getElementById("ksr-creativity").value);
-  runAsyncKandinskySr(form);
+  form.append("file", source.file, source.file.name || "image.png");
+  form.append("scale", byId("ksr-scale").value);
+  form.append("creativity", byId("ksr-creativity").value);
+  void runJob({
+    source, filename: outputName(source, "enhanced"), gpu: srBackendLabel(srStatus?.backend === "rtx3060" ? "local" : "remote"),
+    work: async () => {
+      const { blob: accepted } = await upload("kandinsky-sr/jobs", form, null, "Waiting for the GPU…");
+      const { job_id: jobId } = JSON.parse(await accepted.text());
+      const info = await waitForSrJob(jobId);
+      setProgress("Downloading the result…");
+      const res = await fetch(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}/result`);
+      if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
+      return {
+        blob: await res.blob(),
+        width: res.headers.get("x-output-width") || info.width,
+        height: res.headers.get("x-output-height") || info.height,
+        gpu: srBackendLabel(res.headers.get("x-kandinsky-backend") || info.backend),
+      };
+    },
+  });
 });
 
-init();
+/* ---------- start ---------- */
+
+selectTool("kandinsky-sr");
+void refreshSrStatus();
+void refreshHost();
+void refreshColab();
+setInterval(() => { if (!document.hidden) void refreshSrStatus(); }, 10000);
+setInterval(() => { if (!document.hidden && !job) void refreshHost(); }, 60000);

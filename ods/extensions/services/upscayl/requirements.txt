@@ -2,3 +2,5 @@ fastapi
 uvicorn[standard]
 python-multipart
 httpx
+google-colab-cli==0.8.1
+keyrings.alt==5.0.2
