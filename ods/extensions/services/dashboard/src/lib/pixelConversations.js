@@ -82,9 +82,10 @@ export function readConversations() {
 
 function conversationSnapshot(chat) {
   if (!chat) return null
-  // Save timestamps alone do not make identical content a conflicting edit.
+  // Save timestamps and the sidebar's status badge (markConversationStatus)
+  // alone do not make identical content a conflicting edit.
   return JSON.stringify(Object.fromEntries(Object.entries(chat)
-    .filter(([key]) => !['updatedAt', 'persistenceVersion', 'persistenceRevision', 'recoverySource'].includes(key))
+    .filter(([key]) => !['updatedAt', 'persistenceVersion', 'persistenceRevision', 'recoverySource', 'status'].includes(key))
     .sort(([left], [right]) => left.localeCompare(right))))
 }
 

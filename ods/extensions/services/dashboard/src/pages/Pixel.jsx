@@ -1385,7 +1385,7 @@ export default function Pixel({ systemStatus = null }) {
     // start returns its own text (and unsent images) to the composer without replacing newer drafts.
     const restoreDraft = () => {
       setInput(current => restoreUnsentDraft(current, trimmed))
-      if (sentReceipts.length && !images.items.length) images.replace(chatIdRef.current, sentReceipts)
+      images.restore(turnChatId, sentReceipts)
     }
 
     const controller = new AbortController()
@@ -1644,6 +1644,7 @@ export default function Pixel({ systemStatus = null }) {
       if (!isCurrentTurn()) return
       if (attempt.kind === 'deleted') {
         setInput(current => restoreUnsentDraft(current, exactDraft))
+        images.restore(turnChatId, sentReceipts)
         contextStartRef.current = originalContextStart
         setMessages(messages)
         setConversationDeleted(true)
@@ -1806,7 +1807,12 @@ export default function Pixel({ systemStatus = null }) {
       // until that bounded acknowledgement settles. A normal DONE already
       // clears requestIdRef, so its successful answer still wins the race.
       if (isCurrentTurn() && stopRequestRef.current?.settled) await stopRequestRef.current.settled
-      markConversationStatus(turnChatId, chatIdRef.current === turnChatId ? 'idle' : 'unread')
+      try {
+        markConversationStatus(turnChatId, chatIdRef.current === turnChatId ? 'idle' : 'unread')
+      } catch (error) {
+        // Full or blocked browser storage must not leave the turn running.
+        console.warn('Could not save the conversation status badge', error)
+      }
       if (isCurrentTurn()) {
         setSending(false)
         setStopping(false)
@@ -2218,7 +2224,7 @@ export default function Pixel({ systemStatus = null }) {
     const next = text.slice(0, from) + character + text.slice(to)
     return agent ? `/agents ${next}` : goal ? `/goal ${next}` : next
   }), [])
-  const prepareComposerSend = useComposerFocus({ inputRef, disabled: composerLocked, visible: composerVisible, onType: typeIntoComposer })
+  const prepareComposerSend = useComposerFocus({ inputRef, disabled: composerLocked || composerRunning, visible: composerVisible, onType: typeIntoComposer })
   const sendFromComposer = () => {
     prepareComposerSend()
     if (sendBlocked) {
@@ -2317,6 +2323,23 @@ export default function Pixel({ systemStatus = null }) {
       </div>
     </div>
   }
+
+  // The composer gives way to the process pill while a turn runs. These
+  // notices must stay readable then, so they are placed below it.
+  const composerNotices = <>
+      {exampleError && <p role="alert" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{exampleError.text}{exampleError.help && <> <HelpLink /></>}</p>}
+      {turnHold && <div className="portal-context-status" role="status" aria-label="Last message">
+        {turnHold.busy && <Loader2 size={13} className="animate-spin" aria-hidden="true"/>}
+        <span>{turnHold.text}{heldNote}</span>
+        {turnHold.action && <button type="button" className="portal-context-action" disabled={turnHold.disabled} onClick={()=>void turnHold.action()}>{turnHold.label || 'Continue in this chat'}</button>}
+        {turnHold.failed && <HelpLink />}
+      </div>}
+      {contextControl.notice && <div className="portal-context-status" role={contextControl.phase==='failed'?'alert':'status'}>
+        {contextControl.busy && contextControl.phase!=='unknown' && <Loader2 size={13} className="animate-spin" aria-hidden="true"/>}
+        <span>{contextControl.notice}</span>
+        {['unknown','unavailable'].includes(contextControl.phase) && <button type="button" onClick={compactConversation}>Retry request</button>}
+      </div>}
+  </>
 
   return (
     <div className="pixel-chat flex flex-col overflow-hidden text-theme-text">
@@ -2626,18 +2649,6 @@ export default function Pixel({ systemStatus = null }) {
             <span>{refusal}</span>
             <button type="button" onClick={sendFromComposer}>Send again</button>
           </div>}
-          {exampleError && <p role="alert" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{exampleError.text}{exampleError.help && <> <HelpLink /></>}</p>}
-          {turnHold && <div className="portal-context-status" role="status" aria-label="Last message">
-            {turnHold.busy && <Loader2 size={13} className="animate-spin" aria-hidden="true"/>}
-            <span>{turnHold.text}{heldNote}</span>
-            {turnHold.action && <button type="button" className="portal-context-action" disabled={turnHold.disabled} onClick={()=>void turnHold.action()}>{turnHold.label || 'Continue in this chat'}</button>}
-            {turnHold.failed && <HelpLink />}
-          </div>}
-          {contextControl.notice && <div className="portal-context-status" role={contextControl.phase==='failed'?'alert':'status'}>
-            {contextControl.busy && contextControl.phase!=='unknown' && <Loader2 size={13} className="animate-spin" aria-hidden="true"/>}
-            <span>{contextControl.notice}</span>
-            {['unknown','unavailable'].includes(contextControl.phase) && <button type="button" onClick={compactConversation}>Retry request</button>}
-          </div>}
           <div className="pixel-composer-secondary">
             <PixelComposerTools input={input} disabled={isDisabled} onInsert={insertComposerText} onCompact={compactConversation} accessUnknown={status !== 'loading' && readinessView.access !== 'Verified'}>
               <PortalImagePicker disabled={isDisabled} onChoose={images.choose}/>
@@ -2653,6 +2664,7 @@ export default function Pixel({ systemStatus = null }) {
             <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active ODS model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
           </div>
         </MorphingComposer>
+        <div className="mx-auto max-w-5xl">{composerNotices}</div>
         {stopError && <p role="alert" className="mx-auto mt-1.5 max-w-5xl px-1 text-xs text-theme-text-secondary">{stopError}</p>}
         {inputOver && (
           <p className="mx-auto mt-1 max-w-5xl px-1 text-xs text-red-400">

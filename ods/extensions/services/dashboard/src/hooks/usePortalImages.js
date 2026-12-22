@@ -73,8 +73,13 @@ export default function usePortalImages(chatId, initial = []) {
     current.current=next;setState(next)
     added.forEach(item=>void run(item))
   },[run,update])
+  // Put back the attachments of a message that did not start. Reads the current
+  // attachments, not the caller's render, so newer ones are never replaced.
+  const restore = useCallback((at, receipts) => {
+    if(receipts.length && scope.current===at && !current.current.items.length)replace(at,receipts)
+  },[replace])
   const items=state.chatId===chatId?state.items:[]
-  return {items,error:state.chatId===chatId?state.error:'',choose,remove,retry:run,replace,
+  return {items,error:state.chatId===chatId?state.error:'',choose,remove,retry:run,replace,restore,
     clear:()=>replace(chatId),receipts:items.filter(item=>item.status==='ready' || item.status==='removing').map(item=>item.receipt),
     busy:items.some(item=>item.status!=='ready')}
 }

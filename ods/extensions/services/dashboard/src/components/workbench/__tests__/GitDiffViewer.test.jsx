@@ -47,7 +47,7 @@ describe('GitDiffViewer', () => {
     expect(within(fileList).getByText('src/app.py')).toBeTruthy()
     expect(within(fileList).getByText('README.md')).toBeTruthy()
     expect(within(fileList).getByText('+2')).toBeTruthy()
-    expect(within(fileList).getByText('âˆ’1')).toBeTruthy()
+    expect(within(fileList).getByText('−1')).toBeTruthy()
     expect(screen.getByText("print('new')")).toBeTruthy()
     expect(screen.getByText("print('old')")).toBeTruthy()
 

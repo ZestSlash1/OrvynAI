@@ -205,10 +205,10 @@ export default function GitDiffViewer({
           {files.length > 0 && (
             <span className="tabular-nums text-[11px] text-[var(--orvyn-text-secondary,#98A0B0)]">
               {files.length} {files.length === 1 ? 'file' : 'files'}
-              {' Â· '}
+              {' · '}
               <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{totals.additions}</span>
               {' '}
-              <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{totals.deletions}</span>
+              <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">−{totals.deletions}</span>
             </span>
           )}
         </div>
@@ -238,7 +238,7 @@ export default function GitDiffViewer({
       {gitState.loading && files.length === 0 ? (
         <div className="flex flex-1 items-center justify-center gap-2 p-6 text-xs text-[var(--orvyn-text-secondary,#98A0B0)]">
           <Loader2 size={14} className="animate-spin" />
-          <span>Loading changesâ€¦</span>
+          <span>Loading changes…</span>
         </div>
       ) : gitState.error && files.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-xs text-[var(--orvyn-text-secondary,#98A0B0)]">
@@ -294,7 +294,7 @@ export default function GitDiffViewer({
                   <span className="shrink-0 font-mono text-[11px] tabular-nums">
                     <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{file.additions}</span>
                     {' '}
-                    <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{file.deletions}</span>
+                    <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">−{file.deletions}</span>
                   </span>
                 </button>
                 </li>
@@ -309,7 +309,7 @@ export default function GitDiffViewer({
                 <span className="shrink-0 font-mono tabular-nums text-[var(--orvyn-text-secondary,#98A0B0)]">
                   <span className="text-[var(--orvyn-diff-add-fg,#4ADE80)]">+{activeFile.additions}</span>
                   {' '}
-                  <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">âˆ’{activeFile.deletions}</span>
+                  <span className="text-[var(--orvyn-diff-remove-fg,#F87171)]">−{activeFile.deletions}</span>
                 </span>
               </div>
               <div className="orvyn-diff-rows min-h-0 flex-1 overflow-auto font-mono text-[12px] leading-[1.55]">
@@ -338,7 +338,7 @@ export default function GitDiffViewer({
                       <div key={idx} className={rowClass}>
                         <span className="tabular-nums">{row.oldLine ?? ''}</span>
                         <span className="tabular-nums">{row.newLine ?? ''}</span>
-                        <span aria-hidden="true">{row.type === 'add' ? '+' : row.type === 'remove' ? 'âˆ’' : ' '}</span>
+                        <span aria-hidden="true">{row.type === 'add' ? '+' : row.type === 'remove' ? '−' : ' '}</span>
                         <code>{row.text || ' '}</code>
                       </div>
                     )

@@ -1,4 +1,4 @@
-import { CHAT_KEY, createConversationWriter, deleteConversation, readConversations, saveConversation } from './pixelConversations'
+import { CHAT_KEY, createConversationWriter, deleteConversation, markConversationStatus, readConversations, saveConversation } from './pixelConversations'
 
 const record = (chatId, draft = '', messages = []) => ({schema:1, chatId, messages, draft})
 const current = () => JSON.parse(localStorage.getItem(CHAT_KEY))
@@ -95,4 +95,23 @@ test('an omitted empty baseline never overwrites unreadable history', () => {
   expect(() => writer(record('new', 'Preserve raw history'))).toThrow()
   expect(localStorage.getItem('ods.pixel.conversations.v1')).toBe('{broken')
   expect(localStorage.getItem(CHAT_KEY)).toBe(before)
+})
+
+test('the sidebar status badge never blocks the next save of a finished reply', () => {
+  const writer = createConversationWriter()
+  const question = {role:'user',content:'Build a page'}
+  writer({...record('turn', '', [question]), status:'running'})
+  markConversationStatus('turn', 'idle')
+  expect(() => writer(record('turn', '', [question, {role:'assistant',content:'Ready'}]))).not.toThrow()
+  expect(current().messages.at(-1).content).toBe('Ready')
+  expect(readConversations()[0]).toMatchObject({status:'idle',messages:[question,{content:'Ready'}]})
+})
+
+test('an edit from another tab still blocks a stale save after a status change', () => {
+  const writer = createConversationWriter()
+  writer(record('turn', 'First draft'))
+  saveConversation(record('turn', 'Newer draft'))
+  markConversationStatus('turn', 'idle')
+  expect(() => writer(record('turn', 'Stale draft'))).toThrow('changed in another tab')
+  expect(current().draft).toBe('Newer draft')
 })
