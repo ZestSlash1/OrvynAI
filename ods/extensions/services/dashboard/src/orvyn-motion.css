@@ -1,3 +1,15 @@
+@property --orvyn-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes orvyn-halo-orbit {
+  to {
+    --orvyn-angle: 360deg;
+  }
+}
+
 /* ==========================================================================
    Orvyn minimal-RGB motion system
    Structural spring easing, press ripple, and restrained 3-stop spectral
@@ -222,50 +234,83 @@
 
 .orvyn-composer-halo {
   position: absolute;
-  inset: -1px;
+  inset: -1.5px;
   z-index: -1;
-  border-radius: inherit;
+  border-radius: 23.5px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 220ms var(--orvyn-ease-out);
+  contain: layout style;
+  transition: opacity 320ms var(--orvyn-ease-out);
 }
 .orvyn-composer-halo::before {
   content: '';
   position: absolute;
-  inset: -16px;
-  border-radius: inherit;
-  background: linear-gradient(120deg, var(--orvyn-spec-cyan), var(--orvyn-spec-cobalt), var(--orvyn-spec-violet));
-  filter: blur(18px);
-  opacity: 0.72;
+  inset: -10px;
+  border-radius: 32px;
+  background: conic-gradient(
+    from var(--orvyn-angle),
+    #22d3ee 0deg,
+    #3b82f6 85deg,
+    #8b5cf6 175deg,
+    #ec4899 255deg,
+    #22d3ee 360deg
+  );
+  filter: blur(22px);
+  opacity: 0.52;
+  transform: translateZ(0);
 }
 .orvyn-composer-halo::after {
   content: '';
   position: absolute;
   inset: 0;
-  padding: 1px;
+  padding: 1.5px;
   border-radius: inherit;
-  background: linear-gradient(120deg, var(--orvyn-spec-cyan), var(--orvyn-spec-cobalt), var(--orvyn-spec-violet));
+  background: conic-gradient(
+    from var(--orvyn-angle),
+    #22d3ee 0deg,
+    #3b82f6 85deg,
+    #8b5cf6 175deg,
+    #ec4899 255deg,
+    #22d3ee 360deg
+  );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .portal-glass-composer:is(:focus-within, [data-typing]) .orvyn-composer-halo,
 .orvyn-composer-card:is(:focus-within, [data-typing]) .orvyn-composer-halo {
-  opacity: 0.18;
+  opacity: 0.62;
+  animation: orvyn-halo-orbit 10s linear infinite;
+}
+.portal-glass-composer:is([data-glow=working], [data-glow=active], [data-glow=streaming]) .orvyn-composer-halo,
+.orvyn-composer-card:is([data-glow=working], [data-glow=active], [data-glow=streaming]) .orvyn-composer-halo {
+  opacity: 0.78;
+  animation: orvyn-halo-orbit 4.5s linear infinite;
 }
 [data-theme="alabaster"] .portal-glass-composer:is(:focus-within, [data-typing]) .orvyn-composer-halo,
 [data-theme="alabaster"] .orvyn-composer-card:is(:focus-within, [data-typing]) .orvyn-composer-halo {
-  opacity: 0.13;
+  opacity: 0.44;
+}
+[data-theme="alabaster"] .portal-glass-composer:is([data-glow=working], [data-glow=active], [data-glow=streaming]) .orvyn-composer-halo,
+[data-theme="alabaster"] .orvyn-composer-card:is([data-glow=working], [data-glow=active], [data-glow=streaming]) .orvyn-composer-halo {
+  opacity: 0.56;
 }
 .portal-glass-composer[data-glow=error] .orvyn-composer-halo,
 .orvyn-composer-card[data-glow=error] .orvyn-composer-halo {
-  opacity: 0.22;
+  opacity: 0.68;
+  animation: orvyn-halo-orbit 6s linear infinite;
 }
 .portal-glass-composer[data-glow=error] .orvyn-composer-halo::before,
 .portal-glass-composer[data-glow=error] .orvyn-composer-halo::after,
 .orvyn-composer-card[data-glow=error] .orvyn-composer-halo::before,
 .orvyn-composer-card[data-glow=error] .orvyn-composer-halo::after {
-  background: var(--orvyn-spec-error);
+  background: conic-gradient(
+    from var(--orvyn-angle),
+    #f43f5e 0deg,
+    #fb7185 120deg,
+    #e11d48 240deg,
+    #f43f5e 360deg
+  );
 }
 .portal-glass-composer[data-glow=error],
 .orvyn-composer-card[data-glow=error] {
@@ -274,6 +319,7 @@
 .portal-glass-composer[data-glow=offline] .orvyn-composer-halo,
 .orvyn-composer-card[data-glow=offline] .orvyn-composer-halo {
   opacity: 0;
+  animation: none;
 }
 
 .orvyn-process-pill {
@@ -282,24 +328,56 @@
 }
 .orvyn-pill-halo {
   position: absolute;
-  inset: -12px;
+  inset: -8px;
   z-index: -1;
   border-radius: 999px;
   pointer-events: none;
-  background: linear-gradient(120deg, var(--orvyn-spec-cyan), var(--orvyn-spec-cobalt), var(--orvyn-spec-violet));
-  filter: blur(16px);
-  opacity: 0.27;
-  transition: opacity 220ms var(--orvyn-ease-out);
+  background: conic-gradient(
+    from var(--orvyn-angle),
+    #22d3ee 0deg,
+    #3b82f6 90deg,
+    #8b5cf6 180deg,
+    #ec4899 270deg,
+    #22d3ee 360deg
+  );
+  filter: blur(18px);
+  opacity: 0.44;
+  transform: translateZ(0);
+  animation: orvyn-halo-orbit 5.5s linear infinite;
+  transition: opacity 260ms var(--orvyn-ease-out);
 }
 [data-theme="alabaster"] .orvyn-pill-halo {
-  opacity: 0.24;
+  opacity: 0.34;
 }
 .orvyn-process-pill[data-state="error"] .orvyn-pill-halo,
 .orvyn-pill-halo[data-state="error"] {
-  background: var(--orvyn-spec-error);
+  background: conic-gradient(
+    from var(--orvyn-angle),
+    #f43f5e 0deg,
+    #fb7185 180deg,
+    #f43f5e 360deg
+  );
 }
 
-.pixel-composer-popover { animation: orvyn-pop-up .26s var(--orvyn-ease-out) backwards; transform-origin: bottom left; }
+.pixel-composer-popover {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border-color: rgba(139, 92, 246, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.14),
+    0 12px 32px -12px rgba(59, 130, 246, 0.28),
+    0 22px 48px -18px rgba(0, 0, 0, 0.65);
+  animation: orvyn-pop-up .26s var(--orvyn-ease-out) backwards;
+  transform-origin: bottom left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-glass-composer .orvyn-composer-halo,
+  .orvyn-composer-card .orvyn-composer-halo,
+  .orvyn-pill-halo {
+    animation: none !important;
+  }
+}
 
 /* ==========================================================================
    CHAT
