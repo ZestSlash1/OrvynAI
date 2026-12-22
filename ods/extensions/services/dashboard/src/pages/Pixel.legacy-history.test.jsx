@@ -60,10 +60,10 @@ test('restores the library-first request receipt before checking interrupted wor
   })))
   expect(screen.getByText('Latest saved request')).toBeInTheDocument()
   await screen.findByText('Working in this chat')
-  expect(screen.getByRole('textbox')).toBeDisabled()
+  // The process pill replaces the composer while the earlier work runs.
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
   resolveHealth({ok: true, json: async () => ({available: true})})
-  // The draft is editable while the earlier work runs; sending waits for it.
-  expect(await screen.findByPlaceholderText(/^Message .+\.\.\.$/)).toBeEnabled()
+  expect(await screen.findByTitle('Stop')).toBeEnabled()
   expect(screen.queryByTitle('Send')).toBeNull()
   // Moving the legacy authority into the current pointer must keep its live
   // flags intact; interrupted is the observer's view, not a persisted edit.

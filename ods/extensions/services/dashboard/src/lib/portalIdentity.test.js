@@ -1,6 +1,6 @@
 import { normalizeDisplayName, readIdentity, readIdentityResponse } from './portalIdentity'
 
-it.each([['', 'Portal'], ['   ', 'Portal'], ['\u00a0', 'Portal'], [' Cafe\u0301 ', 'Café'], ['👩\u200d💻', '👩\u200d💻'], ['😀'.repeat(60), '😀'.repeat(60)]])('normalizes inert display text %j', (raw, expected) => {
+it.each([['', 'Orvyn'], ['   ', 'Orvyn'], ['\u00a0', 'Orvyn'], [' Cafe\u0301 ', 'Café'], ['👩\u200d💻', '👩\u200d💻'], ['😀'.repeat(60), '😀'.repeat(60)]])('normalizes inert display text %j', (raw, expected) => {
   expect(normalizeDisplayName(raw)).toBe(expected)
 })
 it.each([null, true, 1, [], {}, '\nNova', 'Nova\t', '\u202eNova', '\ufeffNova', '\ud800', 'A\u2028B', 'A\u2029B', 'x'.repeat(61), ' '.repeat(241)])('rejects invalid name %j', value => {

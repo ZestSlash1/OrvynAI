@@ -84,8 +84,8 @@ describe('Pixel', () => {
   let restoreOptionsAnswer
   beforeEach(() => {
     previewManifests.clear()
-    // Stream fixtures are independent of background context and turn-undo
-    // reads. The full context lifecycle is exercised in PixelCompaction.test.jsx;
+    // Stream fixtures are independent of background context, turn-undo,
+    // upload-list and profile/conversation sync requests. The full context lifecycle is exercised in PixelCompaction.test.jsx;
     // retain all network observations here without consuming the next SSE fixture.
     restoreOptionsAnswer=()=>response({schemaVersion:1,projects:[]})
     const responses=vi.fn()
@@ -93,6 +93,8 @@ describe('Pixel', () => {
       ? Promise.resolve(response({schemaVersion:1,status:'missing',sessionRevision:null,context:null,model:null,
         compaction:{status:'idle',count:0},history:{revision:null,acknowledgedMessages:0}}))
       : url==='/api/pixel/projects/restore-options' ? Promise.resolve(restoreOptionsAnswer())
+      : url==='/api/pixel/workspace/uploads' ? Promise.resolve(response({uploads:[]}))
+      : ['/api/pixel/user-profile','/api/pixel/user-conversations'].includes(url) ? Promise.resolve(response({}))
       : responses(url,...args))
     for(const method of ['mockResolvedValue','mockResolvedValueOnce','mockRejectedValue','mockRejectedValueOnce','mockImplementation','mockImplementationOnce']) {
       fetchMock[method]=(...args)=>{responses[method](...args);return fetchMock}
@@ -337,12 +339,12 @@ describe('Pixel', () => {
 
     const original = render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'Build and show me a demo website.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
 
-    const frame = await screen.findByTitle('Interactive Portal preview')
+    const frame = await screen.findByTitle('Interactive Orvyn preview')
     expect(frame).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
     expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms allow-downloads')
     expect(screen.queryByLabelText('Snapshot details')).not.toBeInTheDocument()
@@ -360,11 +362,11 @@ describe('Pixel', () => {
     original.unmount()
     globalThis.fetch.mockResolvedValue(response({ available: true }))
     const restored = render(<Pixel />)
-    expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
     expect(globalThis.fetch.mock.calls.filter(([url]) => url === '/api/pixel/chat/stream')).toHaveLength(1)
 
     fireEvent.click(screen.getByTitle('Close preview'))
-    expect(screen.queryByTitle('Interactive Portal preview')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).not.toBeInTheDocument()
     await waitFor(() => expect(
       JSON.parse(globalThis.localStorage.getItem('ods.pixel.chat.v1')).workspaceOpen
     ).toBe(false))
@@ -372,10 +374,10 @@ describe('Pixel', () => {
     restored.unmount()
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    expect(screen.queryByTitle('Interactive Portal preview')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open the verified preview' })).toHaveAttribute('href', `/pixel-preview/${siteId}/`)
     fireEvent.click(screen.getByRole('button',{name:'Workspace',exact:true}))
-    expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
   })
 
   it('opens the workspace without a preview and only drafts a publication request', async () => {
@@ -385,12 +387,12 @@ describe('Pixel', () => {
     fireEvent.click(screen.getByRole('button',{name:'Workspace',exact:true}))
     fireEvent.click(screen.getByRole('tab',{name:'Preview',exact:true}))
     expect(screen.getByText('No files to show yet')).toBeVisible()
-    expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Expand workspace'}))
     expect(document.querySelector('.pixel-chat-preview-layout')).toHaveClass('is-workspace-expanded')
     fireEvent.click(screen.getByRole('button',{name:'Ask Portal to publish'}))
     expect(document.querySelector('.pixel-chat-preview-layout')).not.toHaveClass('is-workspace-expanded')
-    expect(screen.getByPlaceholderText('Message Portal...').value).toBe('Publish the site you created in this conversation to the ODS preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')
+    expect(screen.getByPlaceholderText('Message Orvyn...').value).toBe('Publish the site you created in this conversation to the ODS preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
     fireEvent.click(screen.getByTitle('Close preview'))
     expect(screen.queryByText('No files to show yet')).toBeNull()
@@ -420,11 +422,11 @@ describe('Pixel', () => {
     globalThis.fetch.mockResolvedValueOnce(sseResponse([JSON.stringify({choices:[{delta:{content:'Hello'}}]}),'[DONE]']))
     render(<Pixel/>)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Hi'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Hi'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByRole('img',{name:'Gabriel profile photo'})).toHaveAttribute('src',photo)
     expect(screen.getByRole('img',{name:'Gabriel profile photo'}).parentElement).toHaveClass('pixel-user-character')
-    const post=globalThis.fetch.mock.calls.find(([,options])=>options?.method==='POST')
+    const post=globalThis.fetch.mock.calls.find(([url])=>url==='/api/pixel/chat/stream')
     expect(post[1].body).not.toContain(photo)
     await act(async()=>saveProfile({name:'Gabriel',photo:''}))
     expect(screen.queryByRole('img',{name:'Gabriel profile photo'})).toBeNull()
@@ -437,12 +439,12 @@ describe('Pixel', () => {
     await screen.findByText('Available')
     fireEvent.click(screen.getByRole('button',{name:'Workspace',exact:true}))
     const panel = screen.getByRole('complementary',{name:'Preview panel'})
-    const column = screen.getByPlaceholderText('Message Portal...').closest('.pixel-chat-column')
+    const column = screen.getByPlaceholderText('Message Orvyn...').closest('.pixel-chat-column')
     expect(column.parentElement).toBe(panel.parentElement)
     expect(column).toContainElement(screen.getByRole('button',{name:'Workspace',exact:true}))
     expect(column).toContainElement(screen.getByRole('button',{name:'Model unverified'}))
     expect(column).toContainElement(screen.getByRole('button',{name:'Search Portal'}))
-    expect(panel).not.toContainElement(screen.getByRole('heading',{name:'Portal',exact:true}))
+    expect(panel).not.toContainElement(screen.getByRole('heading',{name:'Orvyn',exact:true}))
     fireEvent.click(screen.getByTitle('Collapse preview'))
     expect(panel).toHaveClass('is-collapsed')
     fireEvent.click(screen.getByTitle('Expand preview'))
@@ -457,7 +459,7 @@ describe('Pixel', () => {
       JSON.stringify({id:task.runId,pixel_task:task,choices:[{delta:{},finish_reason:'stop'}]}),'[DONE]']))
     const first=render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Read the file'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Read the file'}})
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(()=>expect(JSON.parse(localStorage.getItem('ods.pixel.chat.v1')).messages.at(-1).task).toEqual(task))
     first.unmount()
@@ -468,7 +470,7 @@ describe('Pixel', () => {
     fireEvent.click(within(activity).getByRole('button',{name:'Worked for 2s'}))
     expect(within(activity).getByText('Reading files')).toBeVisible()
     globalThis.fetch.mockResolvedValueOnce(sseResponse([JSON.stringify({choices:[{delta:{content:'OK'}}]}),'[DONE]']))
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Continue'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Continue'}})
     fireEvent.click(screen.getByTitle('Send'))
     await screen.findByText('OK')
     const calls=globalThis.fetch.mock.calls.filter(([url])=>url==='/api/pixel/chat/stream')
@@ -483,7 +485,7 @@ describe('Pixel', () => {
       JSON.stringify({pixel_questions:{schemaVersion:1,questions},choices:[{delta:{},finish_reason:'stop'}]}),'[DONE]']))
     const first=render(<Pixel/>)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Pergunte antes de criar'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Pergunte antes de criar'}})
     fireEvent.click(screen.getByTitle('Send'))
     const clean=await screen.findByRole('radio',{name:/Clean/})
     fireEvent.click(clean)
@@ -570,7 +572,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
     expect(screen.getByText('Keep my work visible')).toBeInTheDocument()
-    expect(screen.queryByTitle('Interactive Portal preview')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).not.toBeInTheDocument()
   })
 
   it('clears the stored preview when starting a new conversation', async () => {
@@ -588,14 +590,14 @@ describe('Pixel', () => {
     previewManifests.set(`/pixel-preview/${siteId}/__ods_manifest__.json`,JSON.parse(localStorage.getItem('ods.pixel.chat.v1')).preview)
     globalThis.fetch.mockResolvedValue(response({ available: true }))
     const restored = render(<Pixel />)
-    const frame = await screen.findByTitle('Interactive Portal preview')
+    const frame = await screen.findByTitle('Interactive Orvyn preview')
     expect(frame).toBeInTheDocument()
     fireEvent.click(screen.getByTitle('Collapse preview'))
     expect(frame).not.toBeVisible()
-    expect(await screen.findByTitle('Interactive Portal preview')).toBe(frame)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toBe(frame)
     fireEvent.click(screen.getByTitle('Expand preview'))
     expect(frame).toBeVisible()
-    expect(await screen.findByTitle('Interactive Portal preview')).toBe(frame)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toBe(frame)
     fireEvent.click(screen.getByTitle('Start a new chat'))
     await waitFor(() => {
       const stored = JSON.parse(globalThis.localStorage.getItem('ods.pixel.chat.v1'))
@@ -606,7 +608,7 @@ describe('Pixel', () => {
     restored.unmount()
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    expect(screen.queryByTitle('Interactive Portal preview')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).not.toBeInTheDocument()
   })
 
   it('uses the authenticated relay for LAN and forwarded loopback dashboards', () => {
@@ -644,12 +646,12 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'Show my site.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText(/Live at/)).toBeInTheDocument()
-    expect(screen.queryByTitle('Interactive Portal preview')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).not.toBeInTheDocument()
   })
 
   it('keeps dictation beside send and places the model selector beside measured context', async () => {
@@ -663,10 +665,10 @@ describe('Pixel', () => {
     expect(screen.queryByText(/chars$/)).not.toBeInTheDocument()
     const selector=screen.getByRole('button',{name:'Choose model: local model'})
     expect(selector.closest('.pixel-composer-limits')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'Olá' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'Olá' } })
     expect(selector).toBeInTheDocument()
     expect(screen.getByRole('button',{name:'Token usage unavailable'})).toBeInTheDocument()
-    const field = screen.getByPlaceholderText('Message Portal...')
+    const field = screen.getByPlaceholderText('Message Orvyn...')
     expect(field).toHaveClass('pixel-composer-input')
     expect(field.className).not.toContain('focus:ring')
     fireEvent.keyDown(field,{key:'Enter',shiftKey:true})
@@ -686,7 +688,7 @@ describe('Pixel', () => {
     ]))
     const { container } = render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'Show code' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'Show code' } })
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(container.querySelector('.hljs-keyword')).toHaveTextContent('const'))
     await waitFor(() => expect(container.querySelector('.hljs-string')).toHaveTextContent('"Pixel"'))
@@ -732,7 +734,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'Install the ODS extension crewai.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -1012,7 +1014,7 @@ describe('Pixel', () => {
     expect(screen.queryByText(/ready and adapts/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Model unverified' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Change model' })).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   })
 
   it.each([null, undefined, {}, { tier: 'qualified', detail: 'Qualified' },
@@ -1023,7 +1025,7 @@ describe('Pixel', () => {
       await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
       expect(screen.queryByRole('status', { name: 'Model capability' })).not.toBeInTheDocument()
       expect(screen.getByText('Available')).not.toHaveAttribute('title')
-      expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+      expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
     }
   )
 
@@ -1051,7 +1053,7 @@ describe('Pixel', () => {
       const conversation = screen.getByRole('region', { name: 'Conversation messages' })
       expect(banner.compareDocumentPosition(conversation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+      expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
     }
   )
 
@@ -1064,7 +1066,7 @@ describe('Pixel', () => {
       }))
     render(<Pixel />)
     await screen.findByRole('status', { name: 'Model capability' })
-    const composer = screen.getByPlaceholderText('Message Portal...')
+    const composer = screen.getByPlaceholderText('Message Orvyn...')
     expect(composer).toBeEnabled()
     fireEvent.change(composer, { target: { value: 'run a task anyway' } })
     expect(screen.getByTitle('Send')).toBeEnabled()
@@ -1085,11 +1087,11 @@ describe('Pixel', () => {
       }))
     render(<Pixel />)
     await screen.findByRole('status', { name: 'Model capability' })
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'keep this request' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'keep this request' } })
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(true))
-    await waitFor(() => expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('keep this request'))
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    await waitFor(() => expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('keep this request'))
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
     expect(screen.getByRole('status', { name: 'Model capability' })).toHaveTextContent(MODEL_ADVISORY_TEXT['not-profiled'])
     expect(screen.getByRole('status', { name: 'Model capability' })).not.toHaveTextContent('not agent-qualified')
   })
@@ -1123,7 +1125,7 @@ describe('Pixel', () => {
     expect(screen.queryByRole('status', { name: 'Model capability' })).not.toBeInTheDocument()
     expect(screen.getByText('Available')).not.toHaveAttribute('title')
     expect(screen.queryByRole('link', { name: 'Switch model' })).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   })
 
   it('preserves a draft when model viability changes before stream acceptance', async () => {
@@ -1135,13 +1137,13 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    const composer = screen.getByPlaceholderText('Message Portal...')
+    const composer = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(composer, { target: { value: 'keep this owner request' } })
     fireEvent.click(screen.getByTitle('Send'))
 
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
-    expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue(
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue(
       'keep this owner request'
     )
     await waitFor(() => expect(screen.getByRole('status', { name: 'Model capability' })).toHaveTextContent('not agent-qualified'))
@@ -1175,7 +1177,7 @@ describe('Pixel', () => {
     expect(screen.getByRole('status', { name: 'Model capability' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Model unverified' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Change model' })).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   })
 
   it('restores an unsent draft when model activation wins the chat race', async () => {
@@ -1189,7 +1191,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'keep this exact draft' } })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -1207,7 +1209,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     const send = screen.getByTitle('Send')
     expect(send).toBeDisabled()
     fireEvent.change(textarea, { target: { value: '   ' } })
@@ -1243,7 +1245,7 @@ describe('Pixel', () => {
     ]))
     const {container} = render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'Fix the arena, then look at the preview.' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'Fix the arena, then look at the preview.' } })
     fireEvent.click(screen.getByTitle('Send'))
 
     const line = await screen.findByText(note)
@@ -1259,7 +1261,7 @@ describe('Pixel', () => {
     expect(screen.queryByText(/Published from your workspace/)).toBeNull()
     expect(screen.queryByRole('link', { name: 'Open preview' })).toBeNull()
     expect(within(reply).getByRole('button', { name: /Web preview/ })).toBeVisible()
-    expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
     expect(container.querySelector('.portal-embed-note')).toBeNull()
     // The stored reply and the model's history keep the full delivered text.
     await waitFor(() => expect(JSON.parse(globalThis.localStorage.getItem('ods.pixel.chat.v1')).messages.at(-1))
@@ -1298,9 +1300,9 @@ describe('Pixel', () => {
       ]))
       const {container} = render(<Pixel />)
       await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-      fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'Draw me a picture of a dragon' } })
+      fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'Draw me a picture of a dragon' } })
       fireEvent.click(screen.getByTitle('Send'))
-      expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
+      expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
       const reply = [...container.querySelectorAll('[data-pixel-response]')].at(-1)
       expect(await within(reply).findByRole('button', { name: /Web preview/ })).toBeVisible()
       if (prose) expect(await within(reply).findByText("Here's your dragon, curled around a mountain peak.")).toBeVisible()
@@ -1341,7 +1343,7 @@ describe('Pixel', () => {
     const {container} = render(<Pixel />)
     await screen.findByText('Available')
     expect(screen.getByText("Here's your dragon.")).toBeVisible()
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target: {value: 'Show it to me again'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target: {value: 'Show it to me again'}})
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(JSON.parse(globalThis.localStorage.getItem('ods.pixel.chat.v1')).messages.at(-1))
       .toMatchObject({role: 'assistant', content: embed}))
@@ -1361,7 +1363,7 @@ describe('Pixel', () => {
     globalThis.fetch.mockResolvedValueOnce(sseResponse([JSON.stringify({choices:[{delta:{content}}]}),'[DONE]']))
     const {container}=render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:question}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:question}})
     fireEvent.click(screen.getByTitle('Send'))
     // Read the list once the whole reply is revealed. The reveal animation can
     // outlast the default one-second DOM wait on Windows CI.
@@ -1398,7 +1400,7 @@ describe('Pixel', () => {
     expect(screen.queryByText(/Publication scope:/)).toBeNull()
     expect(screen.getByRole('button',{name:'Copy response'})).toBeVisible()
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target: {value: 'another message'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target: {value: 'another message'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(screen.getByRole('button',{name:/index\.html/})).toBeVisible()
     expect(await screen.findByText('Second answer')).toBeVisible()
@@ -1424,7 +1426,7 @@ describe('Pixel', () => {
       : response({available: true, model: 'pixel/default'}))
     const view = render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target: {value: 'continue'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target: {value: 'continue'}})
     fireEvent.click(screen.getByTitle('Send'))
     // Rendering sixty Markdown messages plus animated text can exceed the
     // default one-second DOM wait on Windows CI. Keep the same visible/persisted contract.
@@ -1460,7 +1462,7 @@ describe('Pixel', () => {
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
     expect(screen.getByText('remembered')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'what did I say?' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -1494,7 +1496,7 @@ describe('Pixel', () => {
     expect(screen.getByRole('button',{name:'Token usage unavailable'})).toBeInTheDocument()
 
     for (const name of ['Check ODS health','Build in my workspace','Research with sources','Plan a multi-step task']) expect(screen.queryByRole('button',{name:new RegExp(name)})).toBeNull()
-    expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('')
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('')
     expect(globalThis.fetch.mock.calls.filter(([url])=>url==='/api/pixel/status')).toHaveLength(1)
   })
 
@@ -1587,7 +1589,7 @@ describe('Pixel', () => {
     expect(screen.getByRole('button',{name:/Token usage unavailable.*8,192 token capacity/})).toBeInTheDocument()
     expect(screen.queryByText('Qwen3.5-9B-Q4_K_M.gguf')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   })
 
   it('shows the verified local runtime instead of stale installer model metadata', async () => {
@@ -1601,7 +1603,7 @@ describe('Pixel', () => {
     expect(screen.getByRole('button',{name:'Choose model: Qwen 3.6 35B'})).toBeInTheDocument()
     expect(screen.getByRole('button',{name:/Token usage unavailable.*65,536 token capacity/})).toBeInTheDocument()
     expect(screen.queryByText('qwen3.5-9b')).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   })
 
   it('shows a verified fixed external-host model without inventing a context window', async () => {
@@ -1662,7 +1664,7 @@ describe('Pixel', () => {
     })
     render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target: {value: '/extensions @demo '}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target: {value: '/extensions @demo '}})
     fireEvent.click(screen.getByTitle('Send'))
     if (status === 200) await screen.findByText('Checking extension.')
     else await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('/extensions @demo'))
@@ -1714,7 +1716,7 @@ describe('Pixel', () => {
     ]
     globalThis.fetch.mockResolvedValueOnce(sseResponse(streamFrames))
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'hi there' } })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -1757,7 +1759,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'first turn' } })
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(screen.getByText('First answer')).toBeInTheDocument())
@@ -1818,7 +1820,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'Inspect the installed extension.' } })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -1845,8 +1847,8 @@ describe('Pixel', () => {
     expect(screen.getByText('old answer')).toBeVisible()
 
     // Text can render before the stream's final cleanup enables the composer.
-    await waitFor(() => expect(textarea).not.toBeDisabled())
-    fireEvent.change(textarea, { target: { value: 'Continue from that verified result.' } })
+    // The composer returns as a new element once the process pill closes.
+    fireEvent.change(await screen.findByPlaceholderText('Message Orvyn...'), { target: { value: 'Continue from that verified result.' } })
     await waitFor(() => expect(screen.getByTitle('Send')).not.toBeDisabled())
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText('Follow-up result')).toBeInTheDocument()
@@ -1884,7 +1886,7 @@ describe('Pixel', () => {
       return response({available:true})
     })
     render(<Pixel/>);await screen.findByText('Available')
-    const textarea=screen.getByPlaceholderText('Message Portal...')
+    const textarea=screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea,{target:{value:'Continue Cedar'}})
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(()=>expect(textarea).toHaveValue('Continue Cedar'))
@@ -1911,7 +1913,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'Inspect ODS through Operations.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -1933,7 +1935,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'Discuss the fallback wording.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -1958,7 +1960,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'first turn' } })
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(screen.getByText('First answer')).toBeInTheDocument())
@@ -1969,7 +1971,7 @@ describe('Pixel', () => {
     expect(screen.queryByText('First answer')).not.toBeInTheDocument()
     expect(screen.getByText('What do you want to work on?')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'second turn' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'second turn' } })
     fireEvent.click(screen.getByTitle('Send'))
     await waitFor(() => expect(screen.getByText('Second answer')).toBeInTheDocument())
 
@@ -1996,7 +1998,7 @@ describe('Pixel', () => {
     ]
     globalThis.fetch.mockResolvedValueOnce(sseResponse(frames))
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'hello' } })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -2046,7 +2048,7 @@ describe('Pixel', () => {
       headers: new Map([['content-type', 'text/event-stream']]),
     })
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'boundaries' } })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -2077,7 +2079,7 @@ describe('Pixel', () => {
     })
     const first = render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'Create a report, then verify it.' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'Create a report, then verify it.' } })
     fireEvent.click(screen.getByTitle('Send'))
     await screen.findByText('Created report.md; checking its contents.')
     const request = JSON.parse(globalThis.fetch.mock.calls.find(([url]) => url === '/api/pixel/chat/stream')[1].body)
@@ -2130,7 +2132,7 @@ describe('Pixel', () => {
     })
     const first = render(<StrictMode><Pixel /></StrictMode>)
     expect(await screen.findByText('Recovered final answer')).toBeVisible()
-    expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src',`/pixel-preview/${siteId}/__ods_view__.html`)
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src',`/pixel-preview/${siteId}/__ods_view__.html`)
     expect(screen.queryByText('Partial answer')).toBeNull()
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
     await waitFor(() => expect(JSON.parse(localStorage.getItem('ods.pixel.chat.v1')).inFlight).toBe(false))
@@ -2164,12 +2166,12 @@ describe('Pixel', () => {
     })
     render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:'Check my files'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:'Check my files'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText(rejection)).toBeVisible()
     expect(screen.queryByText('Activity unknown')).not.toBeInTheDocument()
     expect(screen.queryByTitle('Stop')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:'Try again'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:'Try again'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText('Connected again')).toBeVisible()
     expect(attempts).toHaveLength(2)
@@ -2207,7 +2209,7 @@ describe('Pixel', () => {
       throw new Error(`Unexpected request ${url}`)
     })
     render(<Pixel />); await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Retain this task'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Retain this task'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText('Stored')).toBeVisible()
   })
@@ -2216,10 +2218,10 @@ describe('Pixel', () => {
     globalThis.fetch.mockResolvedValue(response({available:true}))
     render(<Pixel />); await screen.findByText('Available')
     vi.spyOn(window.Storage.prototype,'setItem').mockImplementation(() => { throw new Error('quota') })
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Keep my draft'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Keep my draft'}})
     fireEvent.click(screen.getByTitle('Send'))
     expect(await screen.findByText(/No task was started/)).toBeVisible()
-    expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('Keep my draft')
+    expect(await screen.findByPlaceholderText('Message Orvyn...')).toHaveValue('Keep my draft')
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
   })
 
@@ -2259,7 +2261,7 @@ describe('Pixel', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
     expect(signals).toHaveLength(2)
     expect(signals[1]).not.toBe(signals[0])
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
     expect(screen.getByText(retained ? 'Recovered after timeout' : 'Saved partial result')).toBeVisible()
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
   })
@@ -2276,8 +2278,9 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Working in this chat')
     expect(screen.getByTitle('Stop')).toBeEnabled()
-    // The draft stays editable; only sending and New chat wait, with a reason.
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    // The process pill replaces the composer; New chat waits, with a reason.
+    expect(screen.getByTestId('process-pill')).toBeVisible()
+    await waitFor(() => expect(screen.queryByPlaceholderText('Message Orvyn...')).toBeNull())
     expect(screen.queryByTitle('Send')).toBeNull()
     expect(screen.getByRole('button', {name:'New chat'})).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('button', {name:'New chat'})).toHaveAttribute('title', expect.stringContaining('Portal is finishing the current task'))
@@ -2293,7 +2296,7 @@ describe('Pixel', () => {
     expect(screen.queryByText(/Stopped by you|no longer active|was not recovered/)).not.toBeInTheDocument()
     expect(screen.getByText('Saved partial result')).toBeInTheDocument()
     expect(screen.queryByRole('status', { name: 'Last message' })).not.toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'What did you change?' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'What did you change?' } })
     expect(screen.getByTitle('Send')).toBeEnabled()
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
   })
@@ -2312,7 +2315,7 @@ describe('Pixel', () => {
     act(()=>window.dispatchEvent(new CustomEvent('ods:pixel-select-conversation',{detail:'second_interrupted'})))
     await screen.findByText('Working in this chat')
     expect(fetch).toHaveBeenCalledWith('/api/pixel/chat/activity',expect.objectContaining({body:JSON.stringify({chat_id:'second_interrupted'})}))
-    expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+    await waitFor(() => expect(screen.queryByPlaceholderText('Message Orvyn...')).toBeNull())
     expect(screen.queryByTitle('Send')).toBeNull()
     expect(screen.getByTitle('Stop')).toBeEnabled()
   })
@@ -2334,7 +2337,7 @@ describe('Pixel', () => {
     state = 'active'
     // The next check, on a growing interval, finds the work still running.
     await screen.findByText('Working in this chat', {}, { timeout: 3000 })
-    expect(screen.getByRole('textbox')).toBeDisabled()
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
     fireEvent.click(screen.getByTitle('Stop'))
     await screen.findByRole('alert')
     expect(screen.queryByText('Response stopped')).not.toBeInTheDocument()
@@ -2440,20 +2443,18 @@ describe('Pixel', () => {
       expect(screen.getByText('Available')).toBeInTheDocument()
     })
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'test' } })
     fireEvent.click(screen.getByTitle('Send'))
 
-    // During streaming the Send button is replaced by a Stop button;
-    // the textarea stays editable for the next message.
+    // During streaming the composer is replaced by the process pill with Stop.
     await waitFor(() => {
       expect(screen.queryByTitle('Send')).not.toBeInTheDocument()
-      const ta = screen.getByPlaceholderText('Message Portal...')
-      expect(ta).toBeEnabled()
+      expect(screen.queryByPlaceholderText('Message Orvyn...')).not.toBeInTheDocument()
+      expect(screen.getByTitle('Stop')).toBeEnabled()
       expect(screen.getByText('Working')).toBeInTheDocument()
-      expect(screen.getAllByText(/0:00 elapsed/).length).toBeGreaterThan(0)
-      expect(screen.getByText('Thinking…')).toBeInTheDocument()
-      const reply = screen.getByText('Thinking…').closest('[data-pixel-response]')
+      expect(within(screen.getByTestId('process-pill')).getByText('Thinking…')).toBeInTheDocument()
+      const reply = screen.getAllByText('Thinking…').map(node => node.closest('[data-pixel-response]')).find(Boolean)
       expect(reply.querySelectorAll('.pixel-character')).toHaveLength(1)
       expect(reply.querySelector('.pixel-reply-character')).not.toBeNull()
       expect(screen.queryByText('Available')).not.toBeInTheDocument()
@@ -2479,7 +2480,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'long task' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -2529,7 +2530,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'long task with partial output' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -2566,7 +2567,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Available')
     const send = text => {
-      fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:text}})
+      fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:text}})
       fireEvent.click(screen.getByTitle('Send'))
     }
     send('First task')
@@ -2610,7 +2611,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {
       target: { value: 'long task' },
     })
     fireEvent.click(screen.getByTitle('Send'))
@@ -2636,7 +2637,7 @@ describe('Pixel', () => {
       expect(screen.getByText('Available')).toBeInTheDocument()
     })
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     const longText = 'a'.repeat(16 * 1024 + 1)
     fireEvent.change(textarea, { target: { value: longText } })
 
@@ -2659,7 +2660,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'test' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'test' } })
     fireEvent.click(screen.getByTitle('Send'))
 
     await waitFor(() => {
@@ -2688,7 +2689,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Available')
     if (!restored) {
-      fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:'Continue editing'}})
+      fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:'Continue editing'}})
       fireEvent.click(screen.getByTitle('Send'))
     }
     expect(await screen.findByText(/The model provider reached its rate limit/)).toBeVisible()
@@ -2713,7 +2714,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Available')
     if (!restored) {
-      fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:'Keep this request'}})
+      fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:'Keep this request'}})
       fireEvent.click(screen.getByTitle('Send'))
     }
     await waitFor(()=>expect(screen.getByRole('textbox').value).toBe(draft || 'Keep this request'))
@@ -2763,7 +2764,7 @@ describe('Pixel', () => {
 
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), { target: { value: 'test' } })
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), { target: { value: 'test' } })
     fireEvent.click(screen.getByTitle('Send'))
 
     expect(await screen.findByRole('status', { name: 'Last message' })).toBeVisible()
@@ -2784,7 +2785,7 @@ describe('Pixel', () => {
     ]))
     const view=render(<Pixel />)
     await screen.findByText('Available')
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'test'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'test'}})
     fireEvent.click(screen.getByTitle('Send'))
     await screen.findByText('Orvyn could not complete the response.')
     expect(screen.getByText('Work already explained')).toBeInTheDocument()
@@ -2808,7 +2809,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Available')
     expect(screen.getByText(longReply)).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Continue'}})
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Continue'}})
     fireEvent.click(screen.getByTitle('Send'))
     await screen.findByText('Follow-up answer')
     const body=JSON.parse(fetch.mock.calls.find(([url])=>url==='/api/pixel/chat/stream')[1].body)
@@ -2840,13 +2841,13 @@ describe('Pixel', () => {
     await waitFor(()=>expect(requests()).toBe(before+1))
     if(tab==='Files') expect(screen.getByRole('button',{name:'Browse files'})).toHaveAttribute('aria-pressed','true')
     expect(screen.getByRole('tab',{name:tab==='Files'?'Preview':'Review'})).toHaveAttribute('aria-selected','true')
-    expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
     if(tab==='Files') fireEvent.click(screen.getByRole('button',{name:'Browse files'}))
     else fireEvent.click(screen.getByRole('tab',{name:'Preview'}))
-    expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+    expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
     failed=false
     fireEvent.click(screen.getByTitle('Reload preview'))
-    expect(await screen.findByTitle('Interactive Portal preview')).toBeVisible()
+    expect(await screen.findByTitle('Interactive Orvyn preview')).toBeVisible()
     expect(screen.getByRole('tabpanel',{name:'Preview'})).toBeVisible()
     expect(screen.queryByRole('tabpanel',{name:'Review'})).toBeNull()
     expect(screen.queryByText('Files unavailable.')).toBeNull()
@@ -2869,7 +2870,7 @@ describe('Pixel', () => {
       expect(screen.getByText('Available')).toBeInTheDocument()
     })
 
-    const textarea = screen.getByPlaceholderText('Message Portal...')
+    const textarea = screen.getByPlaceholderText('Message Orvyn...')
     fireEvent.change(textarea, { target: { value: 'test' } })
     fireEvent.click(screen.getByTitle('Send'))
 

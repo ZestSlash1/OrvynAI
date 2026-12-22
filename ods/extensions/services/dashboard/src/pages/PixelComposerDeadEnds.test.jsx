@@ -49,7 +49,7 @@ let receipt,streams,fetchMock
 const calls=url=>fetchMock.mock.calls.filter(([called])=>called===url)
 const uploads=()=>fetchMock.mock.calls.filter(([url,options])=>url.startsWith('/api/pixel/images/') && options?.method==='POST')
 const stored=()=>JSON.parse(localStorage.getItem('ods.pixel.chat.v1'))
-const field=()=>screen.getByPlaceholderText('Message Portal...')
+const field=()=>screen.getByPlaceholderText('Message Orvyn...')
 const picture=()=>new File([bytes],'sketch.png',{type:'image/png'})
 async function ready(ui=<Pixel/>) {render(ui);await screen.findByText('Available')}
 async function attach() {
@@ -168,21 +168,16 @@ describe('Portal during a build', ()=>{
     expect(rail.getByRole('button',{name:'Build a stopwatch page'})).toBeVisible()
   })
 
-  it('keeps the question typed during the build, saves it, and says why Enter waits', async()=>{
+  it('replaces the composer with the process pill during the build, then sends the next question', async()=>{
     const turn=build()
     await ready()
     await startBuild(turn)
-    expect(field()).toBeEnabled()
-    fireEvent.change(field(),{target:{value:'What time is it in Lisbon?'}})
-    fireEvent.keyDown(field(),{key:'Enter'})
-    expect(screen.getByText(SEND_WAITS)).toBeVisible()
-    expect(field()).toHaveValue('What time is it in Lisbon?')
-    expect(calls('/api/pixel/chat/stream')).toHaveLength(1)
-    await waitFor(()=>expect(stored().draft).toBe('What time is it in Lisbon?'))
+    expect(screen.getByTestId('process-pill')).toBeInTheDocument()
+    await waitFor(()=>expect(screen.queryByPlaceholderText('Message Orvyn...')).toBeNull())
     await act(async()=>turn.finish())
     await screen.findByText('Stopwatch page ready')
-    expect(field()).toHaveValue('What time is it in Lisbon?')
-    await waitFor(()=>expect(screen.queryByText(SEND_WAITS)).toBeNull())
+    fireEvent.change(await screen.findByPlaceholderText('Message Orvyn...'),{target:{value:'What time is it in Lisbon?'}})
+    expect(screen.queryByText(SEND_WAITS)).toBeNull()
     fireEvent.keyDown(field(),{key:'Enter'})
     await waitFor(()=>expect(calls('/api/pixel/chat/stream')).toHaveLength(2))
     expect(JSON.parse(calls('/api/pixel/chat/stream')[1][1].body).messages.at(-1).content).toBe('What time is it in Lisbon?')
@@ -196,15 +191,16 @@ describe('Portal during a build', ()=>{
     const search=within(screen.getByRole('dialog',{name:'Search Portal'}))
     expect(search.getByRole('button',{name:/^New task\s*Portal is finishing the current task/})).toBeVisible()
     fireEvent.click(search.getByRole('button',{name:/Plan deep work/}))
-    expect(field().value).toMatch(/^Build a durable plan for this goal/)
+    await waitFor(()=>expect(stored().draft).toMatch(/^Build a durable plan for this goal/))
     await act(async()=>turn.finish())
+    expect((await screen.findByPlaceholderText('Message Orvyn...')).value).toMatch(/^Build a durable plan for this goal/)
   })
 
-  it.each(['composer','conversation'])('never lets a picture dropped on the %s replace the page, and says why it waits', async target=>{
+  it.each(['process pill','conversation'])('never lets a picture dropped on the %s replace the page, and says why it waits', async target=>{
     const turn=build()
     await ready()
     await startBuild(turn)
-    const zone=target==='composer' ? field().closest('.portal-glass-composer') : screen.getByRole('region',{name:'Conversation messages'})
+    const zone=target==='process pill' ? screen.getByTestId('process-pill') : screen.getByRole('region',{name:'Conversation messages'})
     // A cancelled dragover/drop is what keeps the browser from opening the file.
     expect(fireEvent.dragOver(zone,{dataTransfer:{types:['Files']}})).toBe(false)
     expect(fireEvent.drop(zone,{dataTransfer:{types:['Files'],files:[picture()]}})).toBe(false)
@@ -212,20 +208,9 @@ describe('Portal during a build', ()=>{
     expect(uploads()).toHaveLength(0)
     await act(async()=>turn.finish())
     await screen.findByText('Stopwatch page ready')
-    fireEvent.drop(zone,{dataTransfer:{types:['Files'],files:[picture()]}})
+    fireEvent.drop(screen.getByRole('region',{name:'Conversation messages'}),{dataTransfer:{types:['Files'],files:[picture()]}})
     await screen.findByText(/1 × 1 · Ready/)
     expect(uploads()).toHaveLength(1)
-  })
-
-  it('says why a pasted picture waits, without losing pasted text', async()=>{
-    const turn=build()
-    await ready()
-    await startBuild(turn)
-    const pasted=fireEvent.paste(field(),{clipboardData:{items:[{kind:'file',getAsFile:picture}]}})
-    expect(pasted).toBe(true)
-    expect(screen.getAllByRole('alert').some(alert=>alert.textContent===ATTACH_BLOCKED)).toBe(true)
-    expect(uploads()).toHaveLength(0)
-    await act(async()=>turn.finish())
   })
 })
 

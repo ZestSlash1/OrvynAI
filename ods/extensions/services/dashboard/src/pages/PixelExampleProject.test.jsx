@@ -35,7 +35,7 @@ it('opens the example in the Workspace preview without sending anything to the m
   render(<Pixel/>)
   await screen.findByText('Available')
   await openExample()
-  expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
+  expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src', `/pixel-preview/${siteId}/__ods_view__.html`)
   const opened = fetch.mock.calls.find(([url]) => url === '/api/pixel/example-projects/open')
   expect(JSON.parse(opened[1].body)).toEqual({name: 'elf-of-doom'})
   expect(fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
@@ -51,7 +51,7 @@ it('opening the example leaves an unsent draft with the conversation the owner l
   fireEvent.change(screen.getByPlaceholderText(/^Message /), {target: {value: draft}})
   const example = await screen.findByTitle('Playground/elf-of-doom')
   await act(async () => { fireEvent.click(example) })
-  expect(await screen.findByTitle('Interactive Portal preview')).toBeInTheDocument()
+  expect(await screen.findByTitle('Interactive Orvyn preview')).toBeInTheDocument()
   // The example's view starts empty; the draft is saved once, in the
   // conversation the owner left, and none is filed under the example.
   expect(screen.getByPlaceholderText(/^Message /)).toHaveValue('')
@@ -79,7 +79,7 @@ it('refuses a receipt for any other folder, exactly like a model-run receipt', a
   const alert = await screen.findByRole('alert')
   expect(alert).toHaveTextContent('Portal could not open elf-of-doom: its preview was not published. Check that Portal is ready, then click the project again.')
   expect(alert.querySelector('a')).toHaveAttribute('href', ODS_HELP_DISCORD_URL)
-  expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+  expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
 })
 
 it('a deleted folder explains itself and refreshes the list, with no help link: it is not a failure', async () => {

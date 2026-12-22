@@ -13,7 +13,7 @@ const changes=files.map(file=>({path:file.path,change:'published',additions:1,de
 const manifest={schemaVersion:1,siteId:preview.siteId,sha256:preview.sha256,files,bytes:preview.bytes}
 const comparison={schemaVersion:1,scope:'published-snapshots',siteId:preview.siteId,sha256:preview.sha256,beforeSiteId:null,beforeSha256:null,changes}
 const access={url:'/pixel-preview/demo/',frameUrl:'/pixel-preview/demo/',sandbox:'allow-scripts',route:'test'}
-const props={preview,previews:[preview],access,title:'Interactive Portal preview',onRefresh:vi.fn(),onClose:vi.fn(),onCollapse:vi.fn(),onExpand:vi.fn()}
+const props={preview,previews:[preview],access,title:'Interactive Orvyn preview',onRefresh:vi.fn(),onClose:vi.fn(),onCollapse:vi.fn(),onExpand:vi.fn()}
 const agents={teams:[{id:'a'.repeat(32),goal:'Build a page',status:'completed',agents:[{id:'0',name:'Builder',task:'Build a page',status:'completed',turn:0,conversation:[{role:'assistant',content:'Built the page.'}]}]}],selected:null,select:vi.fn(),answer:vi.fn(),stop:vi.fn(),retry:vi.fn()}
 beforeEach(()=>{
  vi.stubGlobal('crypto',webcrypto)
@@ -43,7 +43,7 @@ it('opens Subagents without a publication and keeps it independent of preview fi
  rerender(<PortalWorkspace {...props} agents={agents} request={{kind:'agents'}}/>)
  expect(screen.getByRole('tab',{name:'Subagents'})).toHaveAttribute('aria-selected','true')
  fireEvent.click(screen.getByRole('tab',{name:'Preview'}))
- expect(await screen.findByTitle('Interactive Portal preview')).toBeVisible()
+ expect(await screen.findByTitle('Interactive Orvyn preview')).toBeVisible()
  fireEvent.click(screen.getByRole('tab',{name:'Subagents'}))
  expect(screen.getByRole('tabpanel',{name:'Subagents'})).toBeVisible()
  fireEvent.click(screen.getByRole('button',{name:'Close Subagents'}))
@@ -55,7 +55,7 @@ it('opens Subagents without a publication and keeps it independent of preview fi
 it('retains the web frame and agent detail when moving between workspace tabs',async()=>{
  const controller={...agents,selected:{teamId:agents.teams[0].id,agentId:'0'}}
  const {container,rerender}=render(<PortalWorkspace {...props} agents={controller}/>)
- const frame=await screen.findByTitle('Interactive Portal preview')
+ const frame=await screen.findByTitle('Interactive Orvyn preview')
  rerender(<PortalWorkspace {...props} agents={controller} request={{kind:'agents'}}/>)
  expect(screen.getByRole('tabpanel',{name:'Subagents'})).toHaveTextContent('Built the page.')
  expect(frame).not.toBeVisible()
@@ -92,7 +92,7 @@ it('opens the clicked review file, then its source in one closable tab, without 
  const {container,rerender}=render(<PortalWorkspace {...props} request={{siteId:preview.siteId,kind:'review',path:'src/app.js'}}/>)
  expect(await screen.findByLabelText('Diff for src/app.js')).toBeVisible()
  expect(screen.getByRole('button',{name:'Folder demo'})).toBeVisible()
- const frame=await screen.findByTitle('Interactive Portal preview')
+ const frame=await screen.findByTitle('Interactive Orvyn preview')
  fireEvent.click(screen.getByRole('button',{name:'Open file src/app.js'}))
  expect(await screen.findByLabelText('Code for src/app.js')).toHaveTextContent('const answer = 42;')
  expect(screen.getByRole('navigation',{name:'File path'})).toHaveAttribute('title','demo/src/app.js')
@@ -191,7 +191,7 @@ it('shares the resizable file tree between preview and source and uses a drawer 
   fireEvent.click(screen.getByRole('button',{name:'Browse files'}))
   const readme=await screen.findByRole('button',{name:'Open README.md'})
   fireEvent.keyDown(screen.getByRole('separator',{name:'Resize file list'}),{key:'ArrowLeft',shiftKey:true})
-  const frame=await screen.findByTitle('Interactive Portal preview')
+  const frame=await screen.findByTitle('Interactive Orvyn preview')
   fireEvent.click(readme)
   expect(await screen.findByRole('heading',{name:'Project'})).toBeVisible()
   expect(screen.getByRole('separator',{name:'Resize file list'})).toHaveAttribute('aria-valuenow','264')
@@ -282,15 +282,15 @@ it('keeps connection status and retry visible while the manifest gate blocks the
  const healthyFetch=fetch,onRefresh=vi.fn();let rejectManifest
  vi.stubGlobal('fetch',vi.fn(()=>new Promise((_resolve,reject)=>{rejectManifest=reject})))
  const view=render(<PortalWorkspace {...props} onRefresh={onRefresh}/>)
- expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+ expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
  expect(screen.getByRole('status')).toHaveTextContent('Connecting preview')
  await act(async()=>{rejectManifest(new Error('offline'))})
- expect(screen.queryByTitle('Interactive Portal preview')).toBeNull()
+ expect(screen.queryByTitle('Interactive Orvyn preview')).toBeNull()
  expect(screen.getByText('Preview connection unavailable.')).toBeVisible()
  fireEvent.click(screen.getByRole('button',{name:'Retry',exact:true}))
  expect(onRefresh).toHaveBeenCalledOnce()
  vi.stubGlobal('fetch',healthyFetch)
  view.rerender(<PortalWorkspace {...props} onRefresh={onRefresh} refresh={1}/>)
- expect(await screen.findByTitle('Interactive Portal preview')).toBeVisible()
+ expect(await screen.findByTitle('Interactive Orvyn preview')).toBeVisible()
  expect(screen.queryByText('Preview connection unavailable.')).toBeNull()
 })

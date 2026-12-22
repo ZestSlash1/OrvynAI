@@ -65,7 +65,7 @@ describe('Sidebar', () => {
 
   test('shows version once in the workspace footer', () => {
     render(<Sidebar status={defaultStatus} collapsed={false} onToggle={() => {}} />)
-    expect(screen.getAllByText('ODS 1.0.0')).toHaveLength(1)
+    expect(screen.getAllByText('Orvyn 1.0.0')).toHaveLength(1)
   })
 
   test('keeps an external application link outside SPA navigation and isolates its new tab', () => {

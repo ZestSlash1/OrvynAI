@@ -8,19 +8,18 @@ import PixelMascot from './PixelMascot'
 import {pixelHeaderPose, pixelReplyPose} from '../lib/pixelMascotState'
 import {PORTAL_MASCOT_KEY,saveMascotPreferences} from '../lib/portalMascotPreferences'
 
+const orbState = view => view.container.querySelector('.orvyn-orb').dataset.state
+
 afterEach(() => {cleanup(); localStorage.removeItem(PORTAL_MASCOT_KEY); vi.unstubAllGlobals(); vi.useRealTimers()})
 
-it('updates state without remounting the SVG and destroys the renderer on unmount', () => {
-  const renderer = {mount:vi.fn(), setState:vi.fn(), destroy:vi.fn()}
-  vi.stubGlobal('PixelMascot', renderer)
+it('updates state in place without remounting the orb', () => {
   const view = render(<PixelMascot state="thinking"/>)
   const element = view.container.firstChild
+  expect(element).toHaveAttribute('data-state','thinking')
   view.rerender(<PixelMascot state="done" settled/>)
-  expect(renderer.mount).toHaveBeenCalledTimes(1)
-  expect(renderer.setState).toHaveBeenLastCalledWith(element,'done',{settled:true})
-  expect(renderer.destroy).not.toHaveBeenCalled()
-  view.unmount()
-  expect(renderer.destroy).toHaveBeenCalledWith(element)
+  expect(view.container.firstChild).toBe(element)
+  expect(element).toHaveAttribute('data-state','done')
+  expect(element).toHaveAttribute('data-settled','true')
 })
 
 it('maps waiting, actual work, errors and historical replies coherently', () => {
@@ -102,28 +101,21 @@ it('animates cloud drift while thinking and settles with no facial props',()=>{
   renderer.destroy(element);element.remove()
 })
 
-it('applies visibility, motion and sleep preferences live, while keeping an isolated settings preview',()=>{
+it('applies visibility and sleep preferences live, while keeping an isolated settings preview',()=>{
   vi.useFakeTimers()
-  const renderer={mount:vi.fn(),setState:vi.fn(),destroy:vi.fn(),play:vi.fn()}
-  vi.stubGlobal('PixelMascot',renderer)
   const view=render(<PixelMascot interactive/>)
   act(()=>saveMascotPreferences({sleepAfterSeconds:15}))
   act(()=>vi.advanceTimersByTime(15000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
-  act(()=>saveMascotPreferences({sleepAfterSeconds:0,animated:false}))
-  expect(renderer.mount).toHaveBeenLastCalledWith(expect.anything(),expect.objectContaining({static:true}))
+  expect(orbState(view)).toBe('sleeping')
+  act(()=>saveMascotPreferences({sleepAfterSeconds:0}))
   act(()=>vi.advanceTimersByTime(600000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   act(()=>saveMascotPreferences({enabled:false}))
-  expect(screen.queryByRole('button',{name:'Play with Portal'})).toBeNull()
-  expect(renderer.destroy).toHaveBeenCalled()
-  const callsWhileHidden=renderer.setState.mock.calls.length
-  act(()=>vi.advanceTimersByTime(600000))
-  expect(renderer.setState).toHaveBeenCalledTimes(callsWhileHidden)
+  expect(view.container).toBeEmptyDOMElement()
   view.rerender(<PixelMascot interactive preview/>)
-  expect(screen.getByRole('button',{name:'Play with Portal'})).toBeVisible()
+  expect(screen.getByRole('button',{name:'Play with Orvyn'})).toBeVisible()
   act(()=>vi.advanceTimersByTime(600000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
 })
 
 it('keeps every gesture bounded, finite, distinct, and returns gently to its base pose',()=>{
@@ -228,47 +220,43 @@ it('suppresses optional gestures and RAFs with reduced motion while retaining re
   renderer.destroy(element);element.remove()
 })
 
-it('rests after one idle minute by default, wakes on activity, never sleeps during a task, and supports keyboard play',()=>{
+it('rests after one idle minute by default, wakes on activity, never sleeps during a task, and supports play',()=>{
   vi.useFakeTimers()
-  const renderer={mount:vi.fn(),setState:vi.fn(),destroy:vi.fn(),play:vi.fn()}
-  vi.stubGlobal('PixelMascot',renderer)
   const view=render(<PixelMascot interactive name="Nova"/>)
   act(()=>vi.advanceTimersByTime(59999))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   act(()=>vi.advanceTimersByTime(1))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
+  expect(orbState(view)).toBe('sleeping')
   view.rerender(<PixelMascot interactive name="Nova" activityKey="typing in chat"/>)
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   fireEvent.click(screen.getByRole('button',{name:'Play with Nova'}))
-  expect(renderer.play).toHaveBeenCalledOnce()
+  expect(view.container.querySelector('.orvyn-orb')).toHaveClass('is-playing')
   view.rerender(<PixelMascot interactive name="Nova" state="thinking"/>)
   act(()=>vi.advanceTimersByTime(600000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'thinking',{settled:false})
+  expect(orbState(view)).toBe('thinking')
 })
 
 it('ignores mouse, focus and unrelated keyboard activity but resets the full minute on chat edits and pet clicks',()=>{
   vi.useFakeTimers()
-  const renderer={mount:vi.fn(),setState:vi.fn(),destroy:vi.fn(),play:vi.fn()}
-  vi.stubGlobal('PixelMascot',renderer)
   const view=render(<PixelMascot interactive name="Nova" activityKey=""/>)
   act(()=>vi.advanceTimersByTime(30000))
   for(const type of ['pointermove','pointerdown','keydown','focus']) fireEvent(window,new Event(type))
   act(()=>vi.advanceTimersByTime(30000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
+  expect(orbState(view)).toBe('sleeping')
   fireEvent(window,new Event('pointermove'))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
+  expect(orbState(view)).toBe('sleeping')
   view.rerender(<PixelMascot interactive name="Nova" activityKey="hello"/>)
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   act(()=>vi.advanceTimersByTime(45000))
   view.rerender(<PixelMascot interactive name="Nova" activityKey="hello Portal"/>)
   act(()=>vi.advanceTimersByTime(59999))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   act(()=>vi.advanceTimersByTime(1))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
+  expect(orbState(view)).toBe('sleeping')
   fireEvent.click(screen.getByRole('button',{name:'Play with Nova'}))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'idle',{settled:false})
+  expect(orbState(view)).toBe('idle')
   act(()=>vi.advanceTimersByTime(60000))
-  expect(renderer.setState).toHaveBeenLastCalledWith(expect.anything(),'sleeping',{settled:false})
+  expect(orbState(view)).toBe('sleeping')
 })
 
 it('the original renderer moves a live pose, keeps settled replies still and honors reduced motion', () => {

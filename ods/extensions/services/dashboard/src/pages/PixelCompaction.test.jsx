@@ -92,7 +92,7 @@ it.each(['/compact','/compactar'])('runs %s as a session operation without appen
     return response({available:true,runtime})
   })
   render(<Pixel/>);await screen.findByText('Available')
-  fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:command}})
+  fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:command}})
   fireEvent.click(screen.getByTitle('Send'))
   await screen.findByText('Context compacted. Your full conversation is preserved.')
   const body=JSON.parse(calls('/api/pixel/chat/compact')[0][1].body)
@@ -139,14 +139,14 @@ it('keeps the draft and transcript while compacting and saves recovery identity 
   fireEvent.click(screen.getByRole('button',{name:'Open prompt commands'}))
   fireEvent.click(screen.getByRole('button',{name:/Compact Free context/}))
   // The draft stays editable while compacting; sending and New chat wait.
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   expect(screen.getByTitle('Send')).toBeDisabled()
   expect(screen.getByRole('button',{name:'New chat'})).toHaveAttribute('aria-disabled','true')
   expect(stored()).toMatchObject({chatId:'context-chat',messages:initial,draft:'My next request'})
   await act(async()=>finish())
   await screen.findByText('Context compacted. Your full conversation is preserved.')
-  expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('My next request')
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('My next request')
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   expect(calls('/api/pixel/chat/stream')).toHaveLength(0)
 })
 
@@ -193,7 +193,7 @@ it('does not compact an editor whose conversation changed in another tab',async(
   expect(await screen.findByRole('alert')).toHaveTextContent('changed in another tab')
   expect(calls('/api/pixel/chat/compact')).toHaveLength(0)
   expect(stored()).toEqual(newer)
-  expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('Local draft')
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('Local draft')
 })
 
 it('sends the complete retained transcript beside bounded legacy messages without copying UI metadata',async()=>{
@@ -201,7 +201,7 @@ it('sends the complete retained transcript beside bounded legacy messages withou
   seed({messages})
   fetch.mockImplementation(async url=>url==='/api/pixel/chat/stream'?stream():response(url==='/api/pixel/chat/context'?snapshot():{available:true,runtime}))
   render(<Pixel/>);await screen.findByText('Available')
-  fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Continue with Cedar'}})
+  fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Continue with Cedar'}})
   fireEvent.click(screen.getByTitle('Send'))
   // Rendering this deliberately large retained transcript competes with the
   // response reveal frames on slower Windows CI runners.
@@ -234,8 +234,8 @@ it('clears an unaccepted request when the API rejects compaction as busy',async(
   await screen.findByText('Compaction can start after the current task finishes.')
   expect(screen.queryByRole('button',{name:'Check status'})).toBeNull()
   expect(stored().compactionRequestId).toBeNull()
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
-  expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('/compact')
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('/compact')
   expect(calls('/api/pixel/chat/compact')).toHaveLength(1)
 })
 
@@ -246,7 +246,7 @@ it('does not leave a brand new chat locked when no runtime session exists',async
   render(<Pixel/>);await screen.findByText('Available');fireEvent.click(screen.getByTitle('Send'))
   await screen.findByText(/No runtime context/)
   expect(stored().compactionRequestId).toBeNull()
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   expect(stored().messages).toEqual([])
 })
 
@@ -265,7 +265,7 @@ it.each([true,false])('resolves uncertain history only after an explicit stop an
   const resolveButton=await screen.findByRole('button',{name:'Continue in this chat'})
   expect(calls('/api/pixel/chat/cancel')).toHaveLength(0)
   // The draft stays editable; sending waits until the turn is resolved.
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   expect(screen.getByTitle('Send')).toBeDisabled()
   expect(screen.queryByText(/Context compaction failed/)).toBeNull()
   fireEvent.click(resolveButton)
@@ -297,7 +297,7 @@ it('shows session token usage and capacity even when general model status report
   })
   render(<Pixel/>);await screen.findByText('Available')
   expect(await screen.findByRole('button',{name:'5% full · 3,590 / 65,536 tokens used'})).toBeVisible()
-  fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'/compact'}})
+  fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'/compact'}})
   fireEvent.click(screen.getByTitle('Send'))
   await screen.findByText('Context compacted. Your full conversation is preserved.')
   expect(screen.getByRole('button',{name:'Token usage unavailable · 65,536 token capacity'})).toBeVisible()

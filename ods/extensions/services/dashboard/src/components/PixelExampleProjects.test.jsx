@@ -53,7 +53,9 @@ test('without the folder, or without an answer, there is no example and no empty
 test('a failed check keeps the list, and Portal becoming available checks again', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Portal is restarting') }))
   render(<PixelConversationNavigation collapsed={false}/>)
-  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  // The rail also loads machines and projects; count only the example checks.
+  const checks = () => fetch.mock.calls.filter(([url]) => url === '/api/pixel/example-projects').length
+  await waitFor(() => expect(checks()).toBe(1))
   expect(screen.queryByTitle('Playground/elf-of-doom')).toBeNull()
   // Pixel sends the refresh event when Portal becomes available.
   fetch.mockResolvedValue(listed(['elf-of-doom']))
@@ -62,10 +64,10 @@ test('a failed check keeps the list, and Portal becoming available checks again'
   expect(example).toHaveAttribute('role', 'button')
   for (const failure of [async () => ({ok: false, status: 503, json: async () => ({detail: 'down'})}),
     async () => { throw new TypeError('offline') }]) {
-    fetch.mockImplementationOnce(failure)
-    const calls = fetch.mock.calls.length
+    fetch.mockImplementation(failure)
+    const calls = checks()
     act(() => { window.dispatchEvent(new Event('focus')) })
-    await waitFor(() => expect(fetch.mock.calls.length).toBe(calls + 1))
+    await waitFor(() => expect(checks()).toBe(calls + 1))
     expect(screen.getByTitle('Playground/elf-of-doom')).toBeVisible()
   }
 })

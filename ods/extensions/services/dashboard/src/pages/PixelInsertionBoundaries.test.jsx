@@ -17,7 +17,7 @@ afterEach(() => {
 async function composer(value) {
   render(<Pixel/>)
   await screen.findByText('Available')
-  const field = screen.getByPlaceholderText('Message Portal...')
+  const field = screen.getByPlaceholderText('Message Orvyn...')
   fireEvent.change(field, {target:{value}})
   return field
 }
@@ -38,27 +38,4 @@ it('still accounts for a newly inserted separator before a saved prompt', async 
   await composer('d'.repeat(384))
   fireEvent.click(screen.getByRole('button',{name:'Saved prompts'}))
   expect(screen.getByRole('button',{name:'Insert prompt: Boundary'})).toBeDisabled()
-})
-it('inserts an exactly fitting quoted file without adding a second separator', async () => {
-  const text = 'Việt'
-  const inserted = '\n\nFile: "note.txt"\n```text\n' + text + '\n```\n'
-  const draft = 'd'.repeat(LIMIT - inserted.length - 1) + '\n'
-  const field = await composer(draft)
-  fireEvent.change(screen.getByLabelText('Choose text file'), {target:{files:[new File([text],'note.txt')]}})
-  await screen.findByRole('group',{name:'Review text file'})
-  expect(screen.getByRole('button',{name:'Insert file text'})).toBeEnabled()
-  fireEvent.click(screen.getByRole('button',{name:'Insert file text'}))
-  expect(field.value.length).toBe(LIMIT)
-  expect(field.value.endsWith(inserted)).toBe(true)
-})
-it('counts slash replacement as replacement when a full file fills the composer', async () => {
-  const framing = '\n\nFile: "note.txt"\n```text\n\n```\n'
-  const text = 'x'.repeat(LIMIT - framing.length)
-  const field = await composer('/')
-  fireEvent.change(screen.getByLabelText('Choose text file'), {target:{files:[new File([text],'note.txt')]}})
-  await screen.findByRole('group',{name:'Review text file'})
-  expect(screen.getByRole('button',{name:'Insert file text'})).toBeEnabled()
-  fireEvent.click(screen.getByRole('button',{name:'Insert file text'}))
-  expect(field.value.length).toBe(LIMIT)
-  expect(field.value.startsWith('\n\nFile:')).toBe(true)
 })

@@ -9,16 +9,16 @@ beforeEach(() => {
 })
 afterEach(() => {vi.unstubAllGlobals();vi.restoreAllMocks()})
 
-it('keeps one file input and draft preview across composer updates and chat switches', async () => {
+it('keeps one workspace upload and draft preview across composer updates and chat switches', async () => {
   render(<Pixel/>)
   await screen.findByText('Available')
   for (const value of ['One', 'Two\nlines', 'Three', '']) {
-    fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value}})
-    expect(screen.getAllByRole('button', {name:'Add text file',exact:true})).toHaveLength(1)
+    fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value}})
+    expect(screen.getAllByRole('button', {name:'Project workspace',exact:true})).toHaveLength(1)
     expect(screen.getAllByRole('button', {name:'Preview draft',exact:true})).toHaveLength(1)
   }
   fireEvent(window, new Event('ods:pixel-new-task'))
-  expect(screen.getAllByRole('button', {name:'Add text file',exact:true})).toHaveLength(1)
+  expect(screen.getAllByRole('button', {name:'Project workspace',exact:true})).toHaveLength(1)
 })
 
 function pendingTurn() {
@@ -48,20 +48,18 @@ it.each(['keyboard', 'mouse'])('allows repeated type/send turns via %s without r
   fetch.mockImplementation(async url => url === '/api/pixel/chat/stream' ? turns[turnIndex++].response
     : {ok:true,json:async () => ({available:true,model:'pixel/default'})})
   render(<Pixel/>)
-  const field = await screen.findByPlaceholderText('Message Portal...')
-  await waitFor(() => expect(field).toHaveFocus())
+  await waitFor(() => expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveFocus())
   for (let index = 0; index < turns.length; index++) {
     await user.keyboard(`Question ${index + 1}`)
     if (method === 'keyboard') await user.keyboard('{Enter}')
     else await user.click(screen.getByRole('button', {name:'Send',exact:true}))
-    // The composer stays editable and focused while Portal answers.
+    // The composer gives way to the process pill, then returns focused.
     await screen.findByTitle('Stop')
-    expect(field).toBeEnabled()
-    expect(field).toHaveFocus()
+    await waitFor(() => expect(screen.queryByPlaceholderText('Message Orvyn...')).toBeNull())
     await act(async () => { turns[index].finish() })
     await screen.findByTitle('Send')
-    expect(field).toHaveFocus()
-    expect(field).toHaveValue('')
+    await waitFor(() => expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveFocus())
+    expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('')
   }
   const requests = fetch.mock.calls.filter(([url]) => url === '/api/pixel/chat/stream')
   expect(requests).toHaveLength(2)
@@ -74,7 +72,7 @@ it('keeps a search field focused when a response finishes', async () => {
   fetch.mockImplementation(async url => url === '/api/pixel/chat/stream' ? turn.response
     : {ok:true,json:async () => ({available:true,model:'pixel/default'})})
   render(<><input aria-label="Workspace search"/><Pixel/></>)
-  const field = await screen.findByPlaceholderText('Message Portal...')
+  const field = await screen.findByPlaceholderText('Message Orvyn...')
   await user.keyboard('Question{Enter}')
   await screen.findByTitle('Stop')
   const search = screen.getByRole('textbox', {name:'Workspace search'})
@@ -93,7 +91,7 @@ it('keeps composer focus when a request fails so the next message can be typed',
   fetch.mockImplementation(async url => url === '/api/pixel/chat/stream' ? request
     : {ok:true,json:async () => ({available:true,model:'pixel/default'})})
   render(<Pixel/>)
-  const field = await screen.findByPlaceholderText('Message Portal...')
+  const field = await screen.findByPlaceholderText('Message Orvyn...')
   await user.keyboard('Question{Enter}')
   await screen.findByTitle('Stop')
   expect(field).toBeEnabled()
@@ -108,7 +106,7 @@ it.each(['abcd', '/agents abcd', '/AGENTES   abcd', '/goal abcd'])(
   'preserves the displayed caret when background typing into %s', async draft => {
     const user = userEvent.setup()
     render(<Pixel/>)
-    const field = await screen.findByPlaceholderText('Message Portal...')
+    const field = await screen.findByPlaceholderText('Message Orvyn...')
     await waitFor(() => expect(field).toHaveFocus())
     fireEvent.change(field, {target:{value:draft}})
     expect(field).toHaveValue('abcd')
@@ -126,7 +124,7 @@ it.each(['abcd', '/agents abcd', '/AGENTES   abcd', '/goal abcd'])(
 it('leaves keys and the draft alone while the workspace hides the composer', async () => {
   const user = userEvent.setup()
   render(<Pixel/>)
-  const field = await screen.findByPlaceholderText('Message Portal...')
+  const field = await screen.findByPlaceholderText('Message Orvyn...')
   await waitFor(() => expect(field).toHaveFocus())
   fireEvent.change(field, {target:{value:'Retained draft'}})
   await user.click(screen.getByRole('button', {name:'Workspace', exact:true}))

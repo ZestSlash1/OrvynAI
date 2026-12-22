@@ -25,7 +25,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 it('loads install identity before enabling edits and does not cache it in browser storage', async () => {
   const pending = deferred(); fetch.mockReturnValue(pending.promise)
-  render(editor()); expect(saved()).toBe('Portal'); expect(saveButton()).toBeDisabled()
+  render(editor()); expect(saved()).toBe('Orvyn'); expect(saveButton()).toBeDisabled()
   const storage = () => Array.from({ length: globalThis.localStorage.length }, (_, i) => {
     const key = globalThis.localStorage.key(i); return [key, globalThis.localStorage.getItem(key)]
   })

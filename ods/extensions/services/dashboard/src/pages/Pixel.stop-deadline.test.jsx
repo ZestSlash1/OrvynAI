@@ -39,7 +39,7 @@ function transport(phase) {
 async function start() {
   const mounted = render(<Pixel/>)
   await screen.findByText('Available')
-  fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {target:{value:'Keep working until I stop'}})
+  fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'), {target:{value:'Keep working until I stop'}})
   fireEvent.click(screen.getByTitle('Send'))
   await screen.findByTitle('Stop')
   return mounted

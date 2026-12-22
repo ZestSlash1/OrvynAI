@@ -43,7 +43,7 @@ const answer=text=>{
   })}}
 }
 const stored=()=>JSON.parse(localStorage.getItem('ods.pixel.chat.v1'))
-const field=()=>screen.getByPlaceholderText('Message Portal...')
+const field=()=>screen.getByPlaceholderText('Message Orvyn...')
 const row=()=>screen.queryByRole('status',{name:'Last message'})
 
 let server,fetchMock

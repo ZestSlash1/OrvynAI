@@ -14,7 +14,7 @@ it('saves preferences, restores them on remount, previews every state and resets
     fireEvent.click(screen.getByRole('button',{name:label,exact:true}))
     expect(screen.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true')
   }
-  expect(screen.getByRole('button',{name:'Play with Portal'})).toBeVisible()
+  expect(screen.getByRole('button',{name:'Play with Orvyn'})).toBeVisible()
   view.unmount();render(<PortalMascotSettings/>)
   expect(screen.getByRole('checkbox',{name:/Show mascot/})).not.toBeChecked()
   expect(screen.getByLabelText('Sleep after inactivity')).toHaveValue('15')

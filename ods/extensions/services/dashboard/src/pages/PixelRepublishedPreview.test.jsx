@@ -27,7 +27,7 @@ it('treats a republished older snapshot as the latest retained publication', asy
   await screen.findByText('Available')
   expect(screen.queryByLabelText('Published version')).toBeNull()
   expect(screen.queryByRole('button',{name:'Show latest publication'})).toBeNull()
-  expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src',`/pixel-preview/${a.siteId}/__ods_view__.html`)
+  expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src',`/pixel-preview/${a.siteId}/__ods_view__.html`)
   expect(fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
 })
 

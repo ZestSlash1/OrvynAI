@@ -26,7 +26,7 @@ it('holds a retained draft for interrupted chat recovery and resumes only after 
  transport(()=>status)
  vi.useFakeTimers()
  render(<Pixel/>);await act(async()=>{})
- fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Keep this draft through recovery'}})
+ fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Keep this draft through recovery'}})
  status={available:false,state:'chat_recovery_required',detail:'Portal stopped during an earlier turn and new messages are held.'}
  await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
  expect(screen.getByText('Recovery required')).toBeVisible()
@@ -37,8 +37,8 @@ it('holds a retained draft for interrupted chat recovery and resumes only after 
  expect(fetch.mock.calls.some(call=>call[0]==='/api/pixel/chat/stream')).toBe(false)
  status={available:true}
  await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
- expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
- expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('Keep this draft through recovery')
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('Keep this draft through recovery')
  expect(fetch.mock.calls.some(call=>call[0]==='/api/pixel/chat/stream')).toBe(false)
 })
 
@@ -58,7 +58,7 @@ it('refreshes already-open verified Permissions when Portal discovers recovery w
  vi.stubGlobal('fetch',transport);vi.useFakeTimers()
  render(<><Pixel/><PixelAccessCard/></>);await act(async()=>{})
  const permissions=within(screen.getByRole('region',{name:'Portal permissions'}))
- fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Keep the unsent recovery draft'}})
+ fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Keep the unsent recovery draft'}})
  await act(async()=>{await vi.advanceTimersByTimeAsync(12000)})
  expect(transport.mock.calls.filter(([url])=>url==='/api/pixel/access-mode')).toHaveLength(1)
  expect(permissions.getByRole('button',{name:'Enable Full Access'})).toBeEnabled()
@@ -77,8 +77,8 @@ it('refreshes already-open verified Permissions when Portal discovers recovery w
  expect(transport.mock.calls.filter(([url,options])=>url==='/api/pixel/access-mode'&&options?.method==='POST')).toHaveLength(1)
  await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
  expect(permissions.queryByRole('alert')).toBeNull()
- expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
- expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('Keep the unsent recovery draft')
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('Keep the unsent recovery draft')
  expect(transport.mock.calls.some(([url])=>url==='/api/pixel/chat/stream')).toBe(false)
 })
 
@@ -105,14 +105,14 @@ it('recovers a held chat from Portal itself with the same Verify Sandbox request
  expect(screen.queryByRole('link',{name:'Portal permissions'})).toBeNull()
  // Recovery waits for the owner; polling alone never sends it.
  await act(async()=>{await vi.advanceTimersByTimeAsync(9000)})
- expect(transport.mock.calls.some(([url,options])=>options?.method==='POST'&&url!=='/api/pixel/chat/context')).toBe(false)
+ expect(transport.mock.calls.some(([url,options])=>options?.method==='POST'&&!['/api/pixel/chat/context','/api/pixel/user-conversations'].includes(url))).toBe(false)
  fireEvent.click(recovery.getByRole('button',{name:'Verify now'}));await act(async()=>{})
  const posts=transport.mock.calls.filter(([url,options])=>url==='/api/pixel/access-mode'&&options?.method==='POST')
  expect(posts.map(([,options])=>JSON.parse(options.body))).toEqual([{mode:'sandboxed',revision:'a'.repeat(64),confirmed:false}])
  await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
  expect(screen.queryByRole('region',{name:'Portal recovery'})).toBeNull()
- expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('Keep this draft')
- expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toHaveValue('Keep this draft')
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
  expect(transport.mock.calls.some(([url])=>url==='/api/pixel/chat/stream')).toBe(false)
 })
 
@@ -131,7 +131,7 @@ it('offers Verify now for a stale Sandbox proof instead of a settings link',asyn
  expect(recovery.getByRole('button',{name:'Verify now'})).toBeEnabled()
  expect(screen.queryByLabelText('Runtime readiness')).toBeNull()
  // Chat stays usable meanwhile; the notice is not a hold.
- expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+ expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
  // The host monitor re-proves it on its own; the notice then goes away.
  status={available:true,readiness:{...unverified,accessState:'verified',effectiveMode:'sandboxed',reasonCode:'release-binding-unavailable'}}
  await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
@@ -216,7 +216,7 @@ it('retains only a diagnostic cloud label during an available access transition 
   await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
   expect(screen.getByRole('button',{name:'Last confirmed model: cloud model; model unverified'})).toBeVisible()
   expect(screen.getByRole('alert',{name:'Runtime readiness'})).toHaveTextContent('An access transition is unfinished')
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   status={available:true,runtime:{...runtime,model:'recovered-cloud-model'}}
   await act(async()=>{await vi.advanceTimersByTimeAsync(3000)})
   expect(screen.getByRole('button',{name:'Choose model: recovered cloud model'})).toBeVisible()
@@ -230,7 +230,7 @@ it('makes failed access conspicuous while retaining existing safe chat controls'
   expect(notice).toHaveTextContent('host access inspection failed')
   expect(screen.getByText('Needs attention')).toBeVisible()
   expect(within(notice).getByRole('link', {name:'Access settings'})).toHaveAttribute('href','/settings?section=access')
-  const composer = screen.getByPlaceholderText('Message Portal...')
+  const composer = screen.getByPlaceholderText('Message Orvyn...')
   expect(composer).toBeEnabled()
   fireEvent.change(composer, {target:{value:'Explain this concept'}})
   expect(screen.getByTitle('Send')).toBeEnabled()
@@ -243,7 +243,7 @@ it('legacy available status stays usable without a persistent readiness warning'
   render(<Pixel/>)
   await screen.findByText('Available')
   expect(screen.queryByLabelText('Runtime readiness')).toBeNull()
-  expect(screen.getByPlaceholderText('Message Portal...')).toBeEnabled()
+  expect(screen.getByPlaceholderText('Message Orvyn...')).toBeEnabled()
   expect(screen.queryByText('Ready')).toBeNull()
   expect(screen.getByText('Available')).not.toHaveClass('text-emerald-400')
 })

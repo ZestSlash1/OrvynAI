@@ -23,7 +23,7 @@ function seed(extra=[]) {
 it('shows the latest verified project publication without a historical selector or submitting work',async()=>{
   seed();render(<Pixel/>);await screen.findByText('Available')
   expect(screen.queryByLabelText('Published version')).toBeNull()
-  expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src',`/pixel-preview/${latest.siteId}/__ods_view__.html`)
+  expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src',`/pixel-preview/${latest.siteId}/__ods_view__.html`)
   expect(fetch.mock.calls.some(([url])=>url==='/api/pixel/chat/stream')).toBe(false)
   await waitFor(()=>expect(JSON.parse(localStorage.getItem('ods.pixel.chat.v1')).messages).toHaveLength(4))
 })
@@ -31,7 +31,7 @@ it('deduplicates retained snapshots and excludes malformed publication metadata'
   seed([{role:'assistant',content:'Repeated',publication:latest},{role:'assistant',content:'Invalid',publication:{...publication('c'),url:'https://invalid.example/'}}])
   render(<Pixel/>);await screen.findByText('Available')
   expect(screen.queryByLabelText('Published version')).toBeNull()
-  expect(await screen.findByTitle('Interactive Portal preview')).toHaveAttribute('src',`/pixel-preview/${latest.siteId}/__ods_view__.html`)
+  expect(await screen.findByTitle('Interactive Orvyn preview')).toHaveAttribute('src',`/pixel-preview/${latest.siteId}/__ods_view__.html`)
 })
 
 // These suites exercise conversation/publication selection, not manifest transport.

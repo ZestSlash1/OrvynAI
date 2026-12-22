@@ -25,8 +25,8 @@ async function setup(top) {
   return region
 }
 async function send() {
-  fireEvent.change(screen.getByPlaceholderText('Message Portal...'),{target:{value:'Continue'}})
-  fireEvent.keyDown(screen.getByPlaceholderText('Message Portal...'),{key:'Enter'})
+  fireEvent.change(screen.getByPlaceholderText('Message Orvyn...'),{target:{value:'Continue'}})
+  fireEvent.keyDown(screen.getByPlaceholderText('Message Orvyn...'),{key:'Enter'})
   await screen.findByText('New reply')
 }
 it('keeps an older reading position through stream updates and resumes on explicit jump', async () => {

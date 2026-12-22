@@ -67,7 +67,7 @@ it('copies the one-time key only on explicit action and never persists it in bro
   const bundle = JSON.parse(navigator.clipboard.writeText.mock.calls[0][0])
   expect(bundle).toEqual(connectionBundle(issued(), 'http://127.0.0.1:4005/v1'))
   // The shared test wrapper persists its theme, not this component's keys.
-  expect(storage.mock.calls.every(([name]) => name === 'ods-theme')).toBe(true)
+  expect(storage.mock.calls.every(([name]) => ['ods-theme', 'orvyn-color-mode'].includes(name))).toBe(true)
   expect(JSON.stringify(storage.mock.calls)).not.toContain(key)
   expect(fetchMock.mock.calls.filter(([, options]) => options.method === 'POST')).toHaveLength(1)
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss key' }))
