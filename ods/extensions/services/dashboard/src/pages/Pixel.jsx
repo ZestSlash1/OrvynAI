@@ -1418,15 +1418,9 @@ export default function Pixel({ systemStatus = null }) {
         const requestId = streamAttemptCount++ === 0 && typeof continuationId === 'string' && SAFE_CHAT_ID.test(continuationId)
           ? continuationId : makeChatId()
         const activeProj = machineIdRef.current ? '' : getActiveProject()
-        const scopedMessages = activeProj && Array.isArray(attemptConversation) && attemptConversation.length > 0
-          ? attemptConversation.map((m, idx) => {
-              if (idx === attemptConversation.length - 1 && m?.role === 'user' && typeof m.content === 'string' && !m.content.includes(`uploads/${activeProj}`)) {
-                return {...m, content: `[Active Project Workspace: uploads/${activeProj}] Work directly inside uploads/${activeProj}. Inspect files, edit code, run builds/tests, and verify changes before replying.\n\n${m.content}`}
-              }
-              return m
-            })
-          : attemptConversation
-        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:scopedMessages,history_snapshot:snapshot,...(machineIdRef.current?{machine_id:machineIdRef.current}:{}),...(projectIdRef.current?{project_id:projectIdRef.current}:{}),...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
+        const effectiveMachineId = machineIdRef.current || (activeProj ? 'uploads' : '')
+        const effectiveProjectId = machineIdRef.current ? projectIdRef.current : (activeProj || projectIdRef.current)
+        const body=JSON.stringify({chat_id:chatId,request_id:requestId,messages:attemptConversation,history_snapshot:snapshot,...(effectiveMachineId?{machine_id:effectiveMachineId}:{}),...(effectiveProjectId?{project_id:effectiveProjectId}:{}),...(selectedImageRoute?{image_route:selectedImageRoute}:{})})
         if(new TextEncoder().encode(body).byteLength>8*1024*1024)throw new Error('history-request-too-large')
         requestIdRef.current = requestId
         // Commit the attempt identity before the POST can start tool work.

@@ -1837,6 +1837,10 @@ def _build_workspace_context(machine_id: str | None, project_id: str | None) -> 
     ]
     if machine_id == "uploads":
         lines.append(f"Uploads Path: uploads/{project_id} (legacy /api/pixel/workspace/* endpoints also supported)")
+        lines.append(
+            f"Work directly inside uploads/{project_id}. "
+            "Inspect files, edit code, run builds/tests, and verify changes before replying."
+        )
     return {"role": "system", "content": "\n".join(lines)}
 
 
