@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
+from collections.abc import MutableMapping
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 
+from services import workspace_providers
 from services.workspace_providers import (
     LocalFsProvider,
     MachineOfflineError,
@@ -100,6 +107,48 @@ class TestLocalFsProvider(unittest.IsolatedAsyncioTestCase):
         self.assertIn("README.md", paths)
         self.assertIn("src/app.py", paths)
         self.assertFalse(any("node_modules" in p for p in paths))
+
+    async def _stream(self, command: str) -> list[dict]:
+        return [event async for event in self.provider.stream_command("alpha", command)]
+
+    async def test_stream_command_reports_output_and_exit_code(self) -> None:
+        events = await self._stream("printf 'h\\303\\251llo'; echo oops >&2; exit 3")
+        self.assertEqual(events[0], {"type": "start", "stoppable": True})
+        self.assertEqual(events[-1], {"type": "exit", "exit_code": 3})
+        text = {name: "".join(e["text"] for e in events if e.get("stream") == name) for name in ("stdout", "stderr")}
+        self.assertEqual(text, {"stdout": "h\u00e9llo", "stderr": "oops\n"})
+
+    async def test_stream_command_delivers_output_before_the_command_ends(self) -> None:
+        events = self.provider.stream_command("alpha", "echo first; sleep 30")
+        await anext(events)
+        self.assertEqual((await asyncio.wait_for(anext(events), 5))["text"], "first\n")
+        await events.aclose()
+
+    async def test_closing_the_stream_stops_the_command_and_its_children(self) -> None:
+        # The child ignores the polite request, so this also covers the forced stop.
+        events = self.provider.stream_command("alpha", "(trap '' TERM; echo $BASHPID$(sh -c 'echo $PPID'); while :; do sleep 0.1; done) & wait")
+        await anext(events)
+        await asyncio.wait_for(anext(events), 5)
+        with patch("services.workspace_providers._STOP_GRACE_SECONDS", 0.3), \
+                patch("services.workspace_providers._signal_group", wraps=workspace_providers._signal_group) as signals:
+            await asyncio.wait_for(events.aclose(), 5)
+        proc = signals.call_args.args[0]
+        self.assertIsNotNone(proc.returncode)
+        for _ in range(40):
+            if not workspace_providers._signal_group(proc, 0):
+                return
+            await asyncio.sleep(0.05)
+        self.fail("the command's children are still running")
+
+    async def test_a_background_program_outlives_its_command(self) -> None:
+        events = await self._stream("sleep 30 >/dev/null 2>&1 & echo $!")
+        pid = int(next(e["text"] for e in events if e["type"] == "output"))
+        os.kill(pid, 0)
+        os.kill(pid, signal.SIGKILL)
+
+    async def test_stream_command_refuses_an_empty_command(self) -> None:
+        with self.assertRaises(WorkspaceError):
+            await self._stream("  ")
 
     async def test_exec_command(self) -> None:
         res = await self.provider.exec_command("alpha", "pwd && ls README.md")
@@ -238,6 +287,103 @@ class TestWorkspacesRouterGitDiff(unittest.TestCase):
             )
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(ok.json(), {"is_git": True, "files": []})
+
+
+class TestWorkspacesRouterCommandStream(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        from routers import workspaces
+        self.router = workspaces
+        self._tmp = tempfile.TemporaryDirectory()
+        os.makedirs(os.path.join(self._tmp.name, "alpha"))
+        self.provider = LocalFsProvider("local", "local", [self._tmp.name])
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _post(self, provider, body: dict):
+        os.environ.setdefault("DASHBOARD_API_KEY", "test-api-key")
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        import security
+
+        app = FastAPI()
+        app.include_router(self.router.router)
+        with patch("routers.workspaces._get_provider", return_value=provider):
+            client = TestClient(app)
+            url = "/api/pixel/machines/local/exec/stream"
+            self.assertEqual(client.post(url, json=body).status_code, 401)
+            return client.post(url, json=body, headers={"Authorization": f"Bearer {security.DASHBOARD_API_KEY}"})
+
+    @staticmethod
+    def _events(response) -> list[dict]:
+        return [json.loads(line) for line in response.text.splitlines() if line]
+
+    def test_route_streams_one_event_per_line(self) -> None:
+        response = self._post(self.provider, {"project": "alpha", "command": "echo hi"})
+        self.assertEqual(self._events(response), [
+            {"type": "start", "stoppable": True},
+            {"type": "output", "stream": "stdout", "text": "hi\n"},
+            {"type": "exit", "exit_code": 0},
+        ])
+
+    def test_route_refuses_before_streaming(self) -> None:
+        self.assertEqual(self._post(self.provider, {"project": "alpha", "command": " "}).status_code, 400)
+
+    def test_a_bridge_that_goes_away_is_reported_in_the_stream(self) -> None:
+        remote = RemoteBridgeProvider("pc", "pc", "http://pc.invalid", "")
+        with patch.object(remote, "exec_command", AsyncMock(side_effect=MachineOfflineError("pc", "gone"))):
+            response = self._post(remote, {"project": "alpha", "command": "ls"})
+        self.assertEqual(self._events(response), [
+            {"type": "start", "stoppable": False}, {"type": "error", "detail": "gone"}])
+
+    async def _leave_during(self, command: str) -> tuple[int, float]:
+        """Runs a command through the whole app and closes the connection at its first output."""
+        os.environ.setdefault("DASHBOARD_API_KEY", "test-api-key")
+        import security
+        from main import app
+
+        left = asyncio.Event()
+        body = [json.dumps({"project": "alpha", "command": command}).encode()]
+        output: list[str] = []
+
+        async def receive() -> dict[str, Any]:
+            if body:
+                return {"type": "http.request", "body": body.pop(), "more_body": False}
+            await left.wait()
+            return {"type": "http.disconnect"}
+
+        async def send(message: MutableMapping[str, Any]) -> None:
+            # Like uvicorn: what is sent after the page left is dropped without an error.
+            for line in message.get("body", b"").splitlines():
+                event = json.loads(line) if line else {}
+                if event.get("type") == "output" and not left.is_set():
+                    output.append(event["text"])
+                    left.set()
+
+        path = "/api/pixel/machines/local/exec/stream"
+        scope = {
+            "type": "http", "asgi": {"version": "3.0", "spec_version": "2.4"}, "http_version": "1.1",
+            "method": "POST", "scheme": "http", "path": path, "raw_path": path.encode(), "root_path": "",
+            "query_string": b"", "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80),
+            "headers": [(b"content-type", b"application/json"),
+                        (b"authorization", f"Bearer {security.DASHBOARD_API_KEY}".encode())],
+        }
+        started = time.monotonic()
+        with patch("routers.workspaces._get_provider", return_value=self.provider):
+            await asyncio.wait_for(app(scope, receive, send), 10)
+        return int(output[0].split()[0]), time.monotonic() - started
+
+    async def test_leaving_the_page_stops_a_quiet_command(self) -> None:
+        pid, seconds = await self._leave_during("echo $$; sleep 60")
+        self.assertLess(seconds, 5)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+
+    async def test_leaving_the_page_stops_a_command_that_keeps_printing(self) -> None:
+        pid, seconds = await self._leave_during("echo $$; while :; do echo more; sleep 0.01; done")
+        self.assertLess(seconds, 5)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
 
 
 if __name__ == "__main__":

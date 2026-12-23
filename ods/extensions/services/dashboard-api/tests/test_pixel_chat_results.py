@@ -5,6 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 import sys
+from typing import cast
 
 import pytest
 from fastapi import FastAPI, HTTPException, Request
@@ -765,4 +766,27 @@ def test_cancel_handles_evicted_or_missing_attempt_without_typeerror(store, monk
             pixel.ChatCancelRequest(chat_id='chat-test', request_id='attempt-evicted'), OWNER
         )
         assert result == {'aborted': False}
+    asyncio.run(run())
+
+
+def test_attach_follows_a_running_reply_from_its_start_and_never_starts_one(store):
+    async def run():
+        lookup = pixel.ChatResultRequest(chat_id="chat-test", request_id="attempt-one")
+        request = cast(Request, ConnectedRequest())
+        with pytest.raises(HTTPException) as missing:
+            await pixel.pixel_chat_attach(request, lookup, OWNER)
+        assert missing.value.status_code == 404 and store.get(IDENTITY) is None
+
+        store.reserve(IDENTITY, "fingerprint")
+        store.append(IDENTITY, b"data: first\n\n")
+        producer = asyncio.create_task(asyncio.sleep(30))
+        pixel._result_tasks[IDENTITY] = producer
+        chunks = aiter((await pixel.pixel_chat_attach(request, lookup, OWNER)).body_iterator)
+        assert await anext(chunks) == b"data: first\n\n"
+        store.append(IDENTITY, b"data: [DONE]\n\n", terminal=True)
+        store.finish(IDENTITY, "complete")
+        assert [chunk async for chunk in chunks] == [b"data: [DONE]\n\n"]
+        with pytest.raises(HTTPException):
+            await pixel.pixel_chat_attach(request, lookup, "other-owner")
+        producer.cancel()
     asyncio.run(run())

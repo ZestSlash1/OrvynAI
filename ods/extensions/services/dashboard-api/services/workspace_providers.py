@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import codecs
 import hashlib
 import os
+import signal
 import time
+from collections.abc import AsyncGenerator
 from typing import Any, Sequence
 
 import httpx
@@ -168,6 +171,31 @@ def _cap_git_patches(files: list[dict[str, Any]], max_bytes: int = _MAX_GIT_DIFF
         else:
             item["patch"] = ""
     return files
+
+
+_STOP_GRACE_SECONDS = 3.0
+
+
+def _signal_group(proc: asyncio.subprocess.Process, sig: int) -> bool:
+    """Signal a command's process group. False when nothing is left in it."""
+    try:
+        os.killpg(proc.pid, sig)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+async def _stop_process_group(proc: asyncio.subprocess.Process) -> None:
+    """End a command and its children: ask first, then insist."""
+    if not _signal_group(proc, signal.SIGTERM):
+        return
+    deadline = asyncio.get_running_loop().time() + _STOP_GRACE_SECONDS
+    while asyncio.get_running_loop().time() < deadline:
+        await asyncio.sleep(0.05)
+        if not _signal_group(proc, 0):
+            return
+    _signal_group(proc, signal.SIGKILL)
+    await proc.wait()
 
 
 class LocalFsProvider:
@@ -483,7 +511,51 @@ class LocalFsProvider:
             "stderr": stderr.decode("utf-8", errors="replace"),
         }
 
+    async def stream_command(self, project: str, command: str) -> AsyncGenerator[dict[str, Any], None]:
+        """Run a command and yield its output as it appears, then its exit code.
 
+        Closing this iterator early stops the command and everything it started.
+        """
+        if not command or not command.strip():
+            raise WorkspaceError(400, "Command is required.")
+        proc = await asyncio.create_subprocess_shell(
+            command,
+            cwd=self._resolve_project(project),
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            # Its own process group, so Stop also reaches what it started.
+            start_new_session=True,
+        )
+        # Bounded: a command that prints faster than the page reads has to wait.
+        output: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue(maxsize=64)
+
+        async def pump(name: str, pipe: asyncio.StreamReader) -> None:
+            decode = codecs.getincrementaldecoder("utf-8")(errors="replace").decode
+            while chunk := await pipe.read(16384):
+                if text := decode(chunk):
+                    await output.put({"type": "output", "stream": name, "text": text})
+            if text := decode(b"", True):
+                await output.put({"type": "output", "stream": name, "text": text})
+
+        async def finish() -> None:
+            await asyncio.gather(pump("stdout", proc.stdout), pump("stderr", proc.stderr))
+            await output.put(None)
+
+        pumps = asyncio.create_task(finish())
+        finished = False
+        try:
+            yield {"type": "start", "stoppable": True}
+            while (event := await output.get()) is not None:
+                yield event
+            exit_code = await proc.wait()
+            finished = True
+            yield {"type": "exit", "exit_code": exit_code}
+        finally:
+            pumps.cancel()
+            # A server the owner left running in the background outlives its command.
+            if not finished:
+                await _stop_process_group(proc)
 
     async def get_git_diff(self, project: str) -> dict[str, Any]:
         project_dir = self._resolve_project(project)
@@ -694,7 +766,14 @@ class RemoteBridgeProvider:
             timeout=125.0,
         )
 
-
+    async def stream_command(self, project: str, command: str) -> AsyncGenerator[dict[str, Any], None]:
+        """The bridge answers only when a command is done, so its output comes at once."""
+        yield {"type": "start", "stoppable": False}
+        result = await self.exec_command(project, command, timeout_sec=120)
+        for name in ("stdout", "stderr"):
+            if result.get(name):
+                yield {"type": "output", "stream": name, "text": result[name]}
+        yield {"type": "exit", "exit_code": result.get("exit_code", 0)}
 
     async def get_git_diff(self, project: str) -> dict[str, Any]:
         return await self._request("GET", "/git-diff", params={"project": project})

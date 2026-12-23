@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+from collections.abc import AsyncGenerator, AsyncIterator
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from security import verify_api_key
@@ -39,6 +42,14 @@ class ExecCommandRequest(BaseModel):
     project: str
     command: str
     timeout_sec: int = 60
+
+
+class StreamCommandRequest(BaseModel):
+    project: str
+    command: str
+
+
+_KEEPALIVE_SECONDS = 15.0
 
 
 def _get_provider(machine_id: str):
@@ -158,6 +169,72 @@ async def exec_command(machine_id: str, body: ExecCommandRequest):
         )
     except (MachineOfflineError, WorkspaceError) as exc:
         return _handle_error(exc)
+
+
+def _event_line(event: dict[str, Any]) -> bytes:
+    return json.dumps(event).encode() + b"\n"
+
+
+async def _client_left(request: Request) -> None:
+    """Returns once the page has closed the connection.
+
+    request.is_disconnected() never turns true here: it only peeks, and the
+    same-origin check in main.py wraps every request in a layer that must be waited on.
+    """
+    while (await request.receive())["type"] != "http.disconnect":
+        pass
+
+
+async def _command_events(
+    events: AsyncGenerator[dict[str, Any], None], request: Request,
+) -> AsyncIterator[bytes]:
+    """One JSON object per line. Leaving the page or pressing Stop ends the command."""
+    pending = asyncio.ensure_future(anext(events))
+    left = asyncio.ensure_future(_client_left(request))
+    try:
+        while True:
+            done, _ = await asyncio.wait(
+                {pending, left}, timeout=_KEEPALIVE_SECONDS, return_when=asyncio.FIRST_COMPLETED)
+            if left in done:
+                left.result()
+                return
+            if pending in done:
+                event = pending.result()
+                # Always waiting for the next event, so cancelling it stops the command.
+                pending = asyncio.ensure_future(anext(events))
+                yield _event_line(event)
+            else:
+                # A quiet command must not look like a dead connection.
+                yield b"\n"
+    except StopAsyncIteration:
+        return
+    except (MachineOfflineError, WorkspaceError) as exc:
+        yield _event_line({"type": "error", "detail": exc.detail})
+    finally:
+        pending.cancel()
+        left.cancel()
+        await asyncio.wait({pending, left})
+        await events.aclose()
+
+
+@router.post("/{machine_id}/exec/stream")
+async def stream_command(machine_id: str, body: StreamCommandRequest, request: Request):
+    provider = _get_provider(machine_id)
+    events = provider.stream_command(body.project, body.command)
+    try:
+        # A bad project or an empty command is refused before anything streams.
+        first = await anext(events)
+    except (MachineOfflineError, WorkspaceError) as exc:
+        return _handle_error(exc)
+
+    async def lines() -> AsyncIterator[bytes]:
+        yield _event_line(first)
+        async for line in _command_events(events, request):
+            yield line
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={
+        "Cache-Control": "no-cache, no-store", "X-Accel-Buffering": "no",
+    })
 
 
 @router.get("/{machine_id}/git-diff")

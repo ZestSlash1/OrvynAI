@@ -379,6 +379,16 @@ async def pixel_chat_result(body: ChatResultRequest, owner: str = Depends(verify
     return {"state": row["state"], "events": events.decode("utf-8", errors="replace")}
 
 
+@router.post("/chat/attach")
+async def pixel_chat_attach(request: Request, body: ChatResultRequest, owner: str = Depends(verify_api_key)) -> StreamingResponse:
+    """Follow a reply that is already running, from its start. Never starts one."""
+    store = _chat_results()
+    identity = (owner_namespace(owner), body.chat_id, body.request_id)
+    if store.get(identity) is None:
+        raise HTTPException(status_code=404, detail="Portal has no record of this reply")
+    return _retained_response(store, identity, request)
+
+
 class PixelAccessChange(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     mode: Literal["sandboxed", "full-access"]
@@ -1462,6 +1472,39 @@ class _ClientDisconnected(Exception):
     """The dashboard consumer left while Pixel was still producing a turn."""
 
 
+async def _retained_events(store, identity, request):
+    """Yield one attempt's saved bytes from the start, then follow it live."""
+    after = -1
+    last_sent = time.monotonic()
+    while True:
+        # Snapshot terminal state before yielding any bytes. Sending a chunk
+        # can suspend this subscriber while the producer commits its tail.
+        # If it was active, take another snapshot before deciding to close.
+        row = _result_state(store, identity)
+        for chunk in store.chunks(identity, after):
+            after = chunk["sequence"]
+            yield chunk["data"]
+            last_sent = time.monotonic()
+        if row is None or row["state"] != "active":
+            return
+        if await request.is_disconnected():
+            return
+        if time.monotonic() - last_sent >= _STREAM_KEEPALIVE_SECONDS:
+            # A CPU-backed local model can spend minutes in prompt prefill.
+            # Keep the subscriber alive without inventing an answer or
+            # persisting transport-only comments in the result receipt.
+            yield _STREAM_KEEPALIVE
+            last_sent = time.monotonic()
+        # Subscriber disposal never cancels the independent bounded producer.
+        await asyncio.sleep(_CLIENT_DISCONNECT_POLL_SECONDS)
+
+
+def _retained_response(store, identity, request):
+    return StreamingResponse(_retained_events(store, identity, request), media_type="text/event-stream", headers={
+        "Cache-Control": "no-cache, no-store", "X-Accel-Buffering": "no",
+    })
+
+
 async def _retained_chat_stream(request, body, owner):
     await conversation_storage("assert_available", owner, body.chat_id)
     store = _chat_results()
@@ -1516,34 +1559,7 @@ async def _retained_chat_stream(request, body, owner):
         finally:
             _result_preflights.discard(identity)
 
-    async def subscribe():
-        after = -1
-        last_sent = time.monotonic()
-        while True:
-            # Snapshot terminal state before yielding any bytes. Sending a chunk
-            # can suspend this subscriber while the producer commits its tail.
-            # If it was active, take another snapshot before deciding to close.
-            row = _result_state(store, identity)
-            for chunk in store.chunks(identity, after):
-                after = chunk["sequence"]
-                yield chunk["data"]
-                last_sent = time.monotonic()
-            if row is None or row["state"] != "active":
-                return
-            if await request.is_disconnected():
-                return
-            if time.monotonic() - last_sent >= _STREAM_KEEPALIVE_SECONDS:
-                # A CPU-backed local model can spend minutes in prompt prefill.
-                # Keep the subscriber alive without inventing an answer or
-                # persisting transport-only comments in the result receipt.
-                yield _STREAM_KEEPALIVE
-                last_sent = time.monotonic()
-            # Subscriber disposal never cancels the independent bounded producer.
-            await asyncio.sleep(_CLIENT_DISCONNECT_POLL_SECONDS)
-
-    return StreamingResponse(subscribe(), media_type="text/event-stream", headers={
-        "Cache-Control": "no-cache, no-store", "X-Accel-Buffering": "no",
-    })
+    return _retained_response(store, identity, request)
 
 
 async def _produce_retained_result(store, identity, body, config, messages, *, owner=None):
