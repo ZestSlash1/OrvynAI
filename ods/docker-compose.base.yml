@@ -298,6 +298,8 @@ services:
       - ORVYN_HOMELAB_BRIDGE_URL=${ORVYN_HOMELAB_BRIDGE_URL:-https://strata.mettel.in/bridge}
       - ORVYN_BRIDGE_TOKEN=${ORVYN_BRIDGE_TOKEN:-}
       - ORVYN_VPS_WORKSPACE_ROOTS=${ORVYN_VPS_WORKSPACE_ROOTS:-/ods}
+      # Studio's address on the private network, when chats may use a model it runs on Colab.
+      - ORVYN_STUDIO_URL=${ORVYN_STUDIO_URL:-}
       # Service status reads this live from .env. An install owner other than
       # UID 1000 leaves the 0600 .env unreadable here, and the status must then
       # fall back to this copy instead of counting Open WebUI as a core service down.

@@ -37,6 +37,7 @@ from pixel_runtime_identity import project_runtime_identity, unknown_runtime_ide
 from pixel_readiness import project_readiness
 from routers.pixel_images import router as image_router, resolve_message_images, conversation_storage
 from pixel_edge_read_client import borrow_edge_read_client, get_edge_read_client
+from services import chat_models
 
 
 logger = logging.getLogger(__name__)
@@ -617,6 +618,11 @@ async def _verified_external_host_runtime(host_status: object) -> dict[str, obje
         or read_live_env_value("EXTERNAL_LLM_PROVIDER").strip().casefold() != "openai-compatible"
     ):
         return None
+    if chat_models.is_set_up():
+        glimmer = await chat_models.glimmer_status()
+        if chat_models.is_answering(glimmer):
+            return _active_runtime_projection({"activeRuntime": {
+                "source": "external-host", "model": glimmer["model"], "contextLength": glimmer["context"]}})
     expected = read_live_env_value("EXTERNAL_LLM_MODEL").strip()
     if (
         re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/+:-]{0,255}", expected) is None

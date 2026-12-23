@@ -95,6 +95,8 @@ from routers import (
     pixel_model_failure,
     opencode_app,
     workspaces,
+    chat_models as chat_models_router,
+    project_tasks as project_tasks_router,
 )
 from settings import (
     _ENV_ASSIGNMENT_RE, _ENV_COMMENTED_ASSIGNMENT_RE, _SETTINGS_APPLY_ALLOWED_SERVICES, _parse_env_text,
@@ -1312,6 +1314,8 @@ app.include_router(pixel_sharing.router)
 app.include_router(pixel_model_failure.router)
 app.include_router(opencode_app.router)
 app.include_router(workspaces.router)
+app.include_router(chat_models_router.router)
+app.include_router(project_tasks_router.router)
 
 
 # ================================================================
