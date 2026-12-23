@@ -241,6 +241,36 @@
     @media (prefers-reduced-motion: reduce) {
       .progress .indeterminate { animation: none; width: 100%; opacity: 0.5; }
     }
+
+    /* ---- Lumen ---- */
+    @property --rim-open { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+    :root {
+      --table: #000; --panel: #000; --raised: #141417; --line: #484848; --text: #fff; --muted: #a9adb5;
+      --rim-pill: conic-gradient(from 0deg, #F2D5FF 0deg, #FFFFFF 26deg, #CFE2FF 52deg, #4C9BEA 84deg, #2F86E0 140deg, #17407E 176deg, #0000 204deg, #0000 230deg, #6A1D5A 250deg, #C94BD0 282deg, #F08CC0 318deg, #F2D5FF 360deg);
+    }
+    body { background: #000; }
+    .tabs button.active { background: linear-gradient(90deg, #0000, #2f6bff 22%, #fff 50%, #d873ff 78%, #0000) bottom / 100% 1px no-repeat, radial-gradient(50% 100% at 50% 100%, rgb(24 60 230 / .42), #0000) bottom / 100% 22px no-repeat; border-radius: 0; }
+    .button { background: transparent; border: 1px solid var(--line); border-radius: 999px; }
+    .button.primary, .button.primary:hover:not(:disabled) { border: 1.5px solid transparent; color: #fff; font-weight: 500; background: linear-gradient(#000, #000) padding-box, var(--rim-pill) border-box; box-shadow: -7px 4px 24px -8px rgb(201 75 208 / .9), 8px -3px 26px -8px rgb(47 134 224 / 1); }
+    .button.primary:disabled { background: transparent; border: 1px solid var(--line); box-shadow: none; }
+    .controls { border: 1px solid #242427; border-radius: 26px; padding: 18px 22px; }
+    .segments { border: 1px solid var(--line); border-radius: 999px; } .segments button { border-radius: 999px; }
+    .source { border-radius: 999px; padding: 5px 16px; } .source.has-file { border-radius: 18px; padding: 5px; }
+    input:not([type="range"], [type="file"]), select, textarea { border-color: var(--line); border-radius: 14px; }
+    .meter { height: 2px; overflow: visible; background: #232327; } .meter div { background: linear-gradient(90deg, #14148c, #2f6bff 55%, #bfe0ff 88%, #fff); box-shadow: 0 3px 14px rgb(47 107 255 / .85); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, #2f6bff, #fff var(--fill, 50%), #333338 var(--fill, 50%)); }
+    input[type="range"]::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -6px; box-shadow: 0 0 12px rgb(110 170 255 / .9); }
+    .gpu-panel { box-shadow: 0 0 0 1px #242427, 0 24px 60px #000; }
+    .empty h2 { font-weight: 400; }
+    .table::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .8s ease;
+      background: radial-gradient(34% 44% at 36% 44%, rgb(4 62 125 / .62), rgb(4 62 125 / .18) 52%, #0000), radial-gradient(34% 44% at 66% 62%, rgb(6 20 150 / .56), rgb(6 20 150 / .16) 52%, #0000); }
+    /* A picture on the table turns every coloured light off, so its own colours read true. */
+    body:has(#viewer:not(.hidden)) .table::before { opacity: 0; }
+    body:has(#viewer:not(.hidden)) .button.primary:not(:disabled) { background: transparent; border: 1px solid #fff; box-shadow: none; }
+    body:has(#viewer:not(.hidden)) .tabs button.active { background: linear-gradient(#fff, #fff) bottom / 100% 1px no-repeat; }
+    body:has(#viewer:not(.hidden)) .meter div { background: #fff; box-shadow: none; }
+    body:has(#viewer:not(.hidden)) input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, #fff var(--fill, 50%), #333338 var(--fill, 50%)); }
+    body:has(#viewer:not(.hidden)) input[type="range"]::-webkit-slider-thumb { box-shadow: none; }
   </style>
 </head>
 <body>
