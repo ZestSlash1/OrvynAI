@@ -35,7 +35,8 @@ it('downloads the live unsaved draft and complete message text when storage writ
   expect(restored.inFlight).toBe(false)
   expect(restored.preview).toBeNull()
   expect(localStorage.getItem('ods.pixel.conversations.v1')).toBe(before)
-  expect(fetch.mock.calls.every(([url,options]) => !options?.method || options.method === 'GET' || url === '/api/pixel/chat/context')).toBe(true)
+  // On a slow computer the chat list is saved before this line; that is not part of the download.
+  expect(fetch.mock.calls.every(([url,options]) => !options?.method || options.method === 'GET' || ['/api/pixel/chat/context','/api/pixel/user-conversations'].includes(url))).toBe(true)
   expect(window.HTMLAnchorElement.prototype.click.mock.instances[0].isConnected).toBe(false)
   await act(async () => {await vi.advanceTimersByTimeAsync(1000)})
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recovery')

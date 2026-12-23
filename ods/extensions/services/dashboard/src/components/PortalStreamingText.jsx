@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import PortalInlineCitation from './PortalInlineCitation'
-import {useMemo,useLayoutEffect} from 'react'
+import {memo,useMemo,useLayoutEffect} from 'react'
 import {useResponseReveal} from '../lib/useResponseReveal'
 import {EMBED_NOTES} from '../lib/embedDisplay'
 import {DELIVERY_NOTES} from '../lib/portalDeliveryNotes'
@@ -110,7 +110,9 @@ function markDocumentDownloads() {
   }
 }
 const PLUGINS=[rehypeHighlight,mutePortalNotes,markDocumentDownloads,revealNewText]
-export default function PortalStreamingText({children, active=false, animate=active, instant=false, onReveal, components=EMPTY_COMPONENTS, artifacts=null}) {
+// A finished reply is formatted once, not again for every letter you type or
+// every word of a newer reply. That keeps long chats quick.
+export default memo(function PortalStreamingText({children, active=false, animate=active, instant=false, onReveal, components=EMPTY_COMPONENTS, artifacts=null}) {
   const fullSource=String(children ?? '')
   // Once a completed answer has verified files, show its complete Markdown.
   // Revealing half of an image-wrapped link can otherwise turn the unfinished
@@ -129,4 +131,4 @@ export default function PortalStreamingText({children, active=false, animate=act
     <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={plugins} components={renderers}>{source}</ReactMarkdown>
     {(active || revealing) && <span className="portal-stream-cursor" aria-hidden="true"/>}
   </div>
-}
+})

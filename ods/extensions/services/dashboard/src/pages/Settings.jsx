@@ -1,3 +1,4 @@
+import { ComfortControls } from '../components/chat/ComfortControls'
 import MetalMetricIcon from '../components/MetalMetricIcon'
 import {
   Activity,
@@ -556,6 +557,10 @@ function AppearanceCard({ theme, themes, labels, onThemeChange, className = '', 
   return (
     <PremiumCard className={`p-5 lg:p-6 ${className}`}>
       {showHeading && <CardIntro icon={Palette} title="Appearance" description="Portal’s minimal interface is shared across ODS." />}
+      <section className="comfort-setting" aria-label="Reading comfort">
+        <div className="wallpaper-intro"><h3>Reading comfort</h3><p>For chats and code. Also under “Aa” in every chat.</p></div>
+        <ComfortControls />
+      </section>
       <div className="wallpaper-intro"><h3>Make it yours</h3><p>Portal by default. A different atmosphere when you want it.</p></div>
       <div className="wallpaper-gallery" aria-label="Workspace themes">
         {themes.map(themeId => (

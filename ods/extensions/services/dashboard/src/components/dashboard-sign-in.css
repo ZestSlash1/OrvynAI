@@ -42,7 +42,7 @@
   flex-direction:column;
   padding:18px 18px 18px 30px;
   border-radius:18px;
-  background:#131415;
+  background:var(--orvyn-bg-surface);
 }
 :root[data-theme="lemonade"] .ods-signin-ghost-shell,
 :root[data-theme="light"] .ods-signin-ghost-shell,
@@ -145,7 +145,7 @@
 }
 .ods-signin-submit:disabled { opacity:.28; cursor:default; }
 .ods-signin-submit:not(:disabled):hover { transform:translateX(1px); }
-.ods-signin-submit:focus-visible { outline:2px solid #999fa9; outline-offset:3px; }
+.ods-signin-submit:focus-visible { outline:2px solid var(--orvyn-text-secondary); outline-offset:3px; }
 
 .ods-signin-message { margin:12px 2px 0; color:rgb(var(--theme-text-secondary)); line-height:1.5; }
 .ods-signin-help { margin-top:18px; color:rgb(var(--theme-text-secondary)); font-size:12px; }

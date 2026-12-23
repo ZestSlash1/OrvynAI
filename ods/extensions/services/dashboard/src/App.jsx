@@ -2,6 +2,7 @@ import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-
 import { useState, useEffect, useRef, Suspense, useMemo, useCallback, lazy } from 'react'
 import Sidebar from './components/Sidebar'
 import ODSLogo from './components/ODSLogo'
+import IgniteText from './components/IgniteText'
 import { SELECT_EVENT } from './lib/pixelConversations'
 import WallpaperVideo from './components/WallpaperVideo'
 import PanelResizeHandle from './components/PanelResizeHandle'
@@ -243,7 +244,7 @@ function App() {
         </div>} />
         {panelOpen && <aside ref={panelRef} style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
-          <header><strong key={panelLocation.pathname}>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={closePanel}><MetalMetricIcon icon={X}/></button></header>
+          <header><strong key={panelLocation.pathname}><IgniteText>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</IgniteText></strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={closePanel}><MetalMetricIcon icon={X}/></button></header>
           <div key={panelLocation.pathname} className="portal-panel-content" hidden={panelCollapsed}>
         <Suspense fallback={
           <div className="p-8 animate-pulse">

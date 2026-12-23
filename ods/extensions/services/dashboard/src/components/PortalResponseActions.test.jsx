@@ -44,12 +44,23 @@ it('lets clipboard failures be retried without showing a success receipt', async
   expect(writeText).toHaveBeenCalledTimes(2)
 })
 
-it('handles unsupported clipboard access without removing the response action', () => {
+it('handles unsupported clipboard access without removing the response action', async () => {
   vi.stubGlobal('navigator', {})
   render(<PortalResponseActions content="Answer"/>)
   fireEvent.click(button())
-  expect(screen.getByRole('alert')).toHaveTextContent('copy it manually')
+  expect(await screen.findByRole('alert')).toHaveTextContent('copy it manually')
   expect(button()).toBeEnabled()
+})
+
+it('copies on a plain http address, where the browser offers no clipboard', async () => {
+  vi.stubGlobal('navigator', {})
+  let copied
+  document.execCommand = vi.fn(() => {copied = document.activeElement.value; return true})
+  render(<PortalResponseActions content="Answer"/>)
+  fireEvent.click(button())
+  expect(await screen.findByText('Response copied')).toBeInTheDocument()
+  expect(copied).toBe('Answer')
+  delete document.execCommand
 })
 
 it('bounds pending requests, ignores a late success, and permits retry', async () => {

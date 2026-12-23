@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronUp, Circle, Loader2, X } from 'lucide-react';
 import PixelMascot from '../PixelMascot';
+import RimLight from '../RimLight';
 import { KIND_DEFAULT_LABEL } from './processStage';
 import './morphing-composer.css';
 
@@ -17,6 +18,7 @@ export default function MorphingComposer({
   hasText = false,
   mascotName = 'Orvyn',
   className = '',
+  next = null,
   children,
 }) {
   const prefersReduced = useReducedMotion();
@@ -65,9 +67,10 @@ export default function MorphingComposer({
 
   return (
     <div className="orvyn-composer-shell">
-      <AnimatePresence initial={false}>
+      {/* The shape that leaves keeps morphing but takes no space, so the chat above never jumps. */}
+      <AnimatePresence initial={false} mode="popLayout">
         {isRunning ? (
-          <div className="orvyn-process-pill-wrap">
+          <div key="pill" className="orvyn-process-pill-wrap">
             {traceOpen && (
               <motion.div
                 role="region"
@@ -128,7 +131,7 @@ export default function MorphingComposer({
               data-state={orbState}
               className="orvyn-process-pill"
             >
-              <span className="orvyn-pill-halo" data-state={orbState} aria-hidden="true" />
+              <RimLight shape="pill" lit />
               {glintActive && (
                 <motion.span
                   className="orvyn-composer-glint"
@@ -190,8 +193,8 @@ export default function MorphingComposer({
             </motion.div>
           </div>
         ) : (
+          <div key="card">
           <motion.div
-            key="composer-card"
             ref={composerRef}
             layoutId={prefersReduced ? undefined : 'orvyn-composer-shell'}
             layout
@@ -202,11 +205,13 @@ export default function MorphingComposer({
             data-has-text={hasText ? '' : undefined}
             className={`orvyn-composer-card portal-glass-composer ${className}`.trim()}
           >
-            <span className="orvyn-composer-halo" aria-hidden="true" />
+            <RimLight />
             {children}
           </motion.div>
+          </div>
         )}
       </AnimatePresence>
+      {isRunning && next}
     </div>
   );
 }

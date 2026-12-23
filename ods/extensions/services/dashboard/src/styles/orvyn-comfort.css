@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Comfort: how the chat reads and how it feels to type in it.
+   Sizes and light follow the owner's choices (lib/comfort.js), set as
+   data-comfort-* on <html>.
+   ========================================================================== */
+:root {
+  --chat-size: 16px; --chat-leading: 1.66; --orvyn-code-size: 13px;
+  --chat-column: calc(var(--chat-size) * 43 + 48px); --chat-measure: calc(var(--chat-size) * 38.5);
+}
+:root[data-comfort-text="small"] { --chat-size: 14.5px; --orvyn-code-size: 12px; }
+:root[data-comfort-text="large"] { --chat-size: 17.5px; --orvyn-code-size: 14px; }
+:root[data-comfort-text="larger"] { --chat-size: 20px; --chat-leading: 1.6; --orvyn-code-size: 16px; }
+:root[data-comfort-width="narrow"] { --chat-column: calc(var(--chat-size) * 36 + 48px); --chat-measure: calc(var(--chat-size) * 33); }
+:root[data-comfort-width="wide"] { --chat-column: calc(var(--chat-size) * 58 + 48px); --chat-measure: calc(var(--chat-size) * 53); }
+
+/* ---------- One centred column for messages and the message box ---------- */
+.orvyn-chat-calm { max-width: none; }
+.pixel-chat-column { position: relative; }
+.pixel-chat-flow { display: flex; flex-direction: column; gap: 18px; padding-bottom: 30px; }
+.pixel-chat-flow > [data-pixel-message-index], .pixel-chat-region > [role="status"], .pixel-composer > * { width: 100%; max-width: calc(var(--chat-column) - 48px); margin-inline: auto; }
+.pixel-chat-flow > [data-pixel-message-index]:focus { outline: none; }
+.pixel-chat-flow > :not(:first-child):not([data-pixel-response]) { margin-top: 20px; }
+.orvyn-shell .chat-message { font-size: var(--chat-size); line-height: var(--chat-leading); letter-spacing: -.003em; }
+.orvyn-shell .chat-message.is-reply { flex: 1; padding: 2px 0 0 14px; }
+.orvyn-shell .chat-message.is-question { max-width: min(80%, 38rem); padding: 9px 17px; white-space: pre-wrap; line-height: 1.55; }
+.orvyn-edit-question { align-self: center; order: -1; display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 999px; color: var(--orvyn-text-muted); opacity: 0; transition: opacity .15s, color .15s; }
+:is([data-pixel-message-index]:hover, [data-pixel-message-index]:focus-within) > .orvyn-edit-question { opacity: 1; } .orvyn-edit-question:hover { color: var(--orvyn-text-primary); }
+@media (hover: none) { .orvyn-edit-question { opacity: .8; width: 40px; height: 40px; } }
+.orvyn-shell .chat-message.is-question:has(.orvyn-question-editor) { width: min(100%, 38rem); max-width: 100%; }
+.orvyn-shell .chat-message.is-question:has(.orvyn-question-editor textarea:focus) { border-color: var(--orvyn-text-secondary); }
+.orvyn-shell .chat-message .orvyn-question-editor textarea:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+.orvyn-question-editor textarea { display: block; width: 100%; max-height: 40dvh; resize: none; background: transparent; border: 0; outline: none; box-shadow: none; padding: 2px 0; font: inherit; color: inherit; line-height: inherit; }
+.orvyn-question-editor p { margin: 8px 0; font-size: 12px; line-height: 1.45; color: var(--orvyn-text-muted); }
+.orvyn-question-editor > div { display: flex; justify-content: flex-end; gap: 8px; padding-bottom: 3px; }
+.orvyn-question-editor button { min-height: 32px; padding: 0 13px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; color: var(--orvyn-text-secondary); }
+.orvyn-question-editor button[type="submit"] { border-color: var(--orvyn-border-strong); color: var(--orvyn-text-primary); } .orvyn-question-editor button:disabled { opacity: .45; }
+.pixel-chat .pixel-reply-character.pixel-reply-character { width: 30px; height: 30px; flex-basis: 30px; margin-top: 1px; }
+.pixel-chat .pixel-user-character { margin-top: 10px; }
+
+/* ---------- Reply text ---------- */
+.chat-message .portal-streaming-text > :is(p, ul, ol, blockquote, h1, h2, h3, h4) { max-width: var(--chat-measure); }
+.chat-message .portal-streaming-text > * { margin-block: 0; } .chat-message .portal-streaming-text > * + * { margin-top: .95em; }
+.chat-message .portal-streaming-text strong { color: var(--orvyn-text-primary); }
+.chat-message .portal-streaming-text :is(h1, h2, h3, h4) { color: var(--orvyn-text-primary); font-weight: 600; line-height: 1.35; letter-spacing: -.012em; text-wrap: balance; }
+.chat-message .portal-streaming-text > * + :is(h1, h2, h3, h4) { margin-top: 1.7em; } .chat-message .portal-streaming-text > :is(h1, h2, h3, h4) + * { margin-top: .5em; }
+.chat-message .portal-streaming-text h1 { font-size: 1.34em; } .chat-message .portal-streaming-text h2 { font-size: 1.19em; } .chat-message .portal-streaming-text h3 { font-size: 1.06em; } .chat-message .portal-streaming-text h4 { font-size: 1em; }
+.chat-message .portal-streaming-text :is(ul, ol) { padding-left: 1.45em; } .chat-message .portal-streaming-text li { margin: 0; padding-left: .2em; } .chat-message .portal-streaming-text li + li { margin-top: .42em; } .chat-message .portal-streaming-text li :is(ul, ol) { margin: .42em 0 0; }
+.chat-message .portal-streaming-text li::marker { color: var(--orvyn-text-muted); }
+.chat-message .portal-streaming-text blockquote { padding-left: 1em; border-left: 2px solid var(--orvyn-border-strong); color: var(--orvyn-text-secondary); } .chat-message .portal-streaming-text blockquote > * + * { margin-top: .7em; }
+.chat-message .portal-streaming-text hr { border: 0; border-top: 1px solid var(--orvyn-border); margin-block: 1.9em; }
+.chat-message .portal-streaming-text table { font-size: .92em; }
+.chat-message .portal-response-actions { opacity: .75; } .chat-message:is(:hover, :focus-within) .portal-response-actions { opacity: 1; }
+
+.chat-inline-code { padding: .13em .4em; border-radius: 6px; background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); font: 500 .875em 'JetBrains Mono', monospace; }
+.pixel-app .chat-file-link { font-family: inherit; color: var(--orvyn-link); text-align: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.pixel-app .chat-inline-code.chat-file-link { font-family: 'JetBrains Mono', monospace; }
+.pixel-app .chat-file-link:hover { text-decoration-color: currentColor; background: color-mix(in srgb, var(--orvyn-link) 16%, transparent); }
+:root, [data-theme="obsidian"] { --orvyn-link: #A5CDFF; } [data-theme="alabaster"] { --orvyn-link: #1D4ED8; }
+
+/* ---------- Code in replies ---------- */
+.chat-code { border: 1px solid var(--orvyn-border); border-radius: 14px; background: var(--orvyn-bg-elevated); overflow: hidden; }
+.chat-code > figcaption { display: flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 6px 0 16px; font-size: 12px; color: var(--orvyn-text-secondary); }
+.chat-code > figcaption > :first-child { margin-right: auto; } .chat-code-status { padding-right: 6px; }
+.chat-code > figcaption > button { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 28px; justify-content: center; padding: 0 7px; border-radius: 8px; color: var(--orvyn-text-secondary); font-size: 12px; }
+.chat-code > figcaption > button:hover, .chat-code > figcaption > button[aria-pressed="true"] { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
+.pixel-app .chat-code > pre.chat-code-body { margin: 0; border: 0; border-radius: 0; background: none; padding: 2px 16px 15px; overflow-x: auto; overscroll-behavior-x: contain; font-size: calc(var(--orvyn-code-size) + .25px); line-height: 1.62; tab-size: 2; scrollbar-width: thin; }
+.chat-code > pre:focus-visible { outline: 2px solid var(--orvyn-text-secondary); outline-offset: -3px; border-radius: 12px; }
+.chat-code code { font: inherit; background: none; padding: 0; } .chat-code[data-wrap] code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The same colours as in the editor and in the changes. */
+.pixel-chat .chat-code .hljs { color: var(--orvyn-syn-property); background: none; }
+.pixel-chat .chat-code :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal.hljs-keyword) { color: var(--orvyn-syn-keyword); } .pixel-chat .chat-code :is(.hljs-string, .hljs-regexp, .hljs-meta .hljs-string) { color: var(--orvyn-syn-string); }
+.pixel-chat .chat-code :is(.hljs-number, .hljs-literal, .hljs-symbol) { color: var(--orvyn-syn-number); } .pixel-chat .chat-code :is(.hljs-title, .hljs-section) { color: var(--orvyn-syn-function); } .pixel-chat .chat-code :is(.hljs-built_in, .hljs-type, .hljs-attr, .hljs-attribute) { color: var(--orvyn-syn-type); }
+.pixel-chat .chat-code :is(.hljs-comment, .hljs-quote) { color: var(--orvyn-syn-comment); font-style: normal; } .pixel-chat .chat-code :is(.hljs-tag, .hljs-name) { color: var(--orvyn-syn-tag); } .pixel-chat .chat-code :is(.hljs-variable, .hljs-params, .hljs-property) { color: var(--orvyn-syn-property); }
+
+/* ---------- Header: one row, whatever the width ---------- */
+.orvyn-shell .pixel-chat-header { flex-wrap: nowrap; min-height: 50px; padding: 6px 14px; gap: 8px; }
+.orvyn-shell .pixel-chat-identity { gap: 10px; } .orvyn-shell .pixel-chat-identity .pixel-pet-button > .pixel-character { width: 34px; height: 34px; flex-basis: 34px; } .orvyn-shell .pixel-chat-header h1 { font-size: 14.5px; line-height: 1.25; max-width: 14em; }
+.pixel-chat-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
+.orvyn-shell .pixel-chat-header-actions { flex-wrap: nowrap; flex-basis: auto; justify-content: flex-end; gap: 2px; }
+.chat-head-button, .orvyn-shell .pixel-chat-options > summary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 9px; font-size: 12.5px; color: var(--orvyn-text-secondary); white-space: nowrap; cursor: pointer; }
+.chat-head-button:hover, .chat-head-button[aria-expanded="true"], .orvyn-shell .pixel-chat-options > summary:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
+.orvyn-shell .pixel-chat-options > summary { letter-spacing: 1px; font-size: 10px; }
+.orvyn-workbench[data-project] .pixel-chat-header { min-height: 42px; padding-block: 3px; }
+.orvyn-workbench[data-project] .pixel-chat-identity .orvyn-orb, .orvyn-workbench[data-project] .pixel-pet-button > .pixel-character { width: 28px; height: 28px; flex-basis: 28px; }
+.orvyn-workbench[data-project] .pixel-chat-identity > div:nth-child(2) { display: flex; align-items: baseline; gap: 10px; } .orvyn-workbench[data-project] .pixel-chat-header h1 { font-size: 13.5px; }
+@container pixel-chat-column (max-width: 620px) { .chat-head-button > span:not(.comfort-glyph) { display: none; } }
+
+/* ---------- Message box: text on top, one row of tools below ---------- */
+.orvyn-shell .pixel-composer { position: relative; padding-top: 6px; padding-bottom: 18px; }
+.orvyn-shell .portal-glass-composer { --rim-radius: 24px; border-radius: 24px; padding: 11px 10px 9px 18px; }
+:root .orvyn-shell .pixel-chat .portal-glass-composer textarea.pixel-composer-input, :root .pixel-chat .next-message textarea.pixel-composer-input {
+  min-height: 0; max-height: min(42vh, 380px); padding: 5px 8px 5px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--chat-size); line-height: 1.5; color: var(--orvyn-text-primary); resize: none; scrollbar-width: thin;
+}
+.orvyn-shell .portal-glass-composer .pixel-composer-secondary { flex-wrap: nowrap; align-items: center; gap: 4px; padding: 5px 0 0; margin-left: -8px; }
+.orvyn-shell .pixel-composer-tools { flex-wrap: nowrap; gap: 1px; min-width: 0; }
+.orvyn-shell .pixel-composer-tools > :is(button, a), .orvyn-shell .pixel-composer-tools > :is(button, a):has(> span, > small):not([aria-label="Attach image"]) { min-width: 32px; height: 32px; min-height: 32px; justify-content: center; padding: 0 8px; border: 0; border-radius: 9px; }
+.orvyn-shell .pixel-composer-tools > :is(button, a):hover { background: var(--orvyn-bg-hover); }
+.orvyn-shell .pixel-composer-tools > a > span:not(.pixel-character) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.orvyn-shell .pixel-composer-limits { gap: 2px; min-width: 0; } .orvyn-shell .pixel-composer-actions { height: 36px; gap: 2px; align-items: center; } .orvyn-shell .pixel-composer-actions > * { margin: 0; }
+.pixel-composer-hint { margin-top: 7px; padding-left: 1px; font-size: 11.5px; color: var(--orvyn-text-muted); }
+.orvyn-shell .pixel-composer-actions button[title="Send"] { width: 36px; height: 36px; }
+@container pixel-chat-column (max-width: 560px) {
+  .orvyn-shell .pixel-composer-tools :is(.pixel-tool-divider, .pixel-draft-preview), .orvyn-shell .pixel-composer-tools > a.pixel-composer-agent, .orvyn-shell .pixel-composer-limits .portal-context { display: none; }
+}
+@container pixel-chat-column (max-width: 500px) { .orvyn-shell .pixel-composer-tools [aria-label="Project workspace"] > span { display: none; } .orvyn-shell .pixel-composer-limits .portal-model-trigger { max-width: 120px; } }
+/* Typing "/" opens the same commands. */
+@container pixel-chat-column (max-width: 430px) { .orvyn-shell .pixel-composer-tools :is([aria-label="Open prompt commands"], [aria-label="Mention source"], [aria-label="Saved prompts"]) { display: none; } }
+
+/* ---------- Your next message, under the working pill ---------- */
+.next-message { position: relative; display: flex; align-items: flex-end; gap: 8px; width: 100%; margin-top: 12px; padding: 6px 7px 6px 18px; border: 1px solid var(--orvyn-border); border-radius: 21px; background: var(--orvyn-bg-surface); transition: border-color .2s ease; animation: next-message-in .42s .12s var(--orvyn-ease-out) both; }
+@keyframes next-message-in { from { opacity: 0; transform: translateY(8px); } }
+.next-message:focus-within { border-color: var(--orvyn-border-strong); }
+.next-message > .relative { flex: 1; min-width: 0; } .next-message textarea { width: 100%; outline: none; caret-color: #7DF9FF; } .next-message textarea::placeholder { color: var(--orvyn-text-muted); opacity: 1; }
+.next-message button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px; font-size: 12px; color: var(--orvyn-text-secondary); } .next-message button:hover:not(:disabled) { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
+.next-message-queue.next-message-queue { border: 1px solid var(--orvyn-border-strong); color: var(--orvyn-text-primary); height: 32px; padding: 0 12px; margin-bottom: 1px; }
+.next-message.is-queued { align-items: center; gap: 4px; min-height: 46px; } .next-message.is-queued > svg { flex-shrink: 0; margin-right: 6px; color: #7DB9FF; }
+.next-message.is-queued > p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--orvyn-text-primary); } .next-message.is-queued > p > span { color: var(--orvyn-text-secondary); }
+
+.orvyn-shell .portal-jump-latest { position: absolute; z-index: 6; left: 50%; bottom: 100%; width: auto; max-width: none; translate: -50% 0; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); font-size: 12.5px; box-shadow: 0 10px 30px -10px rgb(0 0 0 / .8); animation: jump-in .25s var(--orvyn-ease-out) both; }
+@keyframes jump-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Your questions, as marks at the edge ---------- */
+.question-rail { position: absolute; z-index: 7; padding-left: 14px; right: max(12px, calc(50% - var(--chat-column) / 2 - 34px)); top: 50%; translate: 0 -50%; }
+.question-rail-marks { display: grid; justify-items: end; gap: 7px; width: 26px; padding: 10px 2px; border-radius: 8px; cursor: pointer; }
+.question-rail-marks > i { display: block; width: 12px; height: 2px; border-radius: 2px; background: var(--orvyn-border-strong); transition: width .2s var(--orvyn-ease-out), background-color .2s ease; }
+.question-rail-marks > i[data-current] { width: 20px; background: linear-gradient(90deg, #7DB9FF, #fff 55%, #D873FF); }
+.question-rail > ol { position: absolute; right: 26px; top: 50%; translate: 0 -50%; width: min(320px, calc(100cqw - 64px)); max-height: min(60vh, 440px); overflow-y: auto; padding: 6px; border: 1px solid var(--orvyn-border-strong); border-radius: 16px; background: var(--orvyn-bg-elevated); box-shadow: 0 24px 60px -20px #000; animation: rail-in .2s var(--orvyn-ease-out) both; scrollbar-width: thin; }
+@keyframes rail-in { from { opacity: 0; transform: translateX(8px); } }
+.question-rail li > button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .question-rail li > button { width: 100%; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; text-align: left; color: var(--orvyn-text-secondary); } .question-rail li > button:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); } .question-rail li > button[aria-current] { color: var(--orvyn-text-primary); }
+@media (pointer: coarse) { .question-rail { display: none; } }
+
+/* ---------- Comfort choices ---------- */
+.comfort-menu { position: relative; } .comfort-glyph { font-size: 16px; font-weight: 500; line-height: 1; } .comfort-glyph > small { font-size: 12px; }
+.comfort-panel { position: absolute; z-index: 45; right: 0; top: calc(100% + 6px); padding: 14px 16px; border: 1px solid var(--orvyn-border-strong); border-radius: 18px; background: var(--orvyn-bg-elevated); box-shadow: 0 30px 70px -24px #000; animation: jump-in .2s var(--orvyn-ease-out) both; }
+.comfort-controls { display: grid; gap: 14px; } .comfort-row { display: grid; gap: 7px; font-size: 12.5px; color: var(--orvyn-text-secondary); }
+.comfort-choices { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; min-width: 288px; padding: 3px; border: 1px solid var(--orvyn-border); border-radius: 11px; background: var(--orvyn-bg-surface); }
+.comfort-choices label { position: relative; cursor: pointer; } .comfort-choices input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.comfort-choices label > span { display: grid; place-items: center; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; white-space: nowrap; color: var(--orvyn-text-secondary); } .comfort-choices label:hover > span { color: var(--orvyn-text-primary); }
+.comfort-choices input:checked + span { border-color: var(--orvyn-border-strong); background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); } .comfort-choices input:focus-visible + span { outline: 2px solid var(--orvyn-text-secondary); outline-offset: 2px; }
+
+/* Why "New chat" waits: said when you point at it, without moving the sidebar on every reply. */
+.pixel-sidebar .pixel-conversation-navigation { position: relative; }
+.pixel-sidebar .pixel-conversation-navigation > .rail-new-task-reason { position: absolute; z-index: 5; top: 44px; left: 4px; right: 4px; margin: 0; padding: 10px 14px; border: 1px solid var(--orvyn-border-strong); border-radius: 14px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-secondary); font-size: 12px; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s .15s; pointer-events: none; }
+.pixel-sidebar .rail-new-task:is(:hover, :focus-visible) ~ .rail-new-task-reason { opacity: 1; visibility: visible; transition-delay: .2s, .2s; }
+
+/* ---------- Less light ---------- */
+[data-comfort-light="soft"] .rim > .rim-glow { filter: opacity(.42); } [data-comfort-light="soft"] .orvyn-pane-chat::before, [data-comfort-light="soft"] .orvyn-pane-chat::after { filter: opacity(.4); } [data-comfort-light="soft"] { --ignite-glow: 0 0 1px transparent; }
+[data-comfort-light="off"] .rim > :is(.rim-glow, .rim-edge), [data-comfort-light="off"] .orvyn-pane-chat::before, [data-comfort-light="off"] .orvyn-pane-chat::after { display: none; }
+[data-comfort-light="off"] { --ignite: var(--stream-ink); --ignite-mid: var(--stream-ink); --ignite-glow: 0 0 1px transparent; }
+[data-comfort-light="off"] .orvyn-shell .portal-glass-composer:focus-within, [data-comfort-light="off"] .orvyn-process-pill { border-color: #8a8a8a; }
+
+@media (max-width: 767px) {
+  .orvyn-shell .pixel-chat-header { padding-inline: 10px; } .orvyn-shell .pixel-composer { padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); } .pixel-chat-region { padding-inline: 14px; }
+  .orvyn-shell .chat-message.is-reply { padding-left: 10px; } .orvyn-shell .chat-message.is-question { max-width: 88%; } .pixel-chat .pixel-user-character { display: none; } .comfort-panel { position: fixed; right: 10px; left: 10px; top: 108px; } .comfort-choices { min-width: 0; }
+  :root .orvyn-shell .pixel-chat textarea.pixel-composer-input.pixel-composer-input { font-size: max(16px, var(--chat-size)); }
+}
+@media (pointer: coarse) { .chat-code > figcaption > button, .chat-head-button, .next-message button { min-width: 38px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .next-message, .orvyn-shell .portal-jump-latest, .comfort-panel { animation: none; } .question-rail > ol { animation: none; } .question-rail-marks > i { transition: none; } }
+@media (forced-colors: active) { .question-rail-marks > i[data-current] { background: Highlight; } .comfort-choices input:checked + span { border-color: Highlight; } }
+
+/* ---------- Search and open a file by name ---------- */
+/* Hung from the top, so the box you type in stays put while the list changes. */
+.pixel-command-dialog { margin-block: 14dvh auto; }
+.orvyn-quick-open .pixel-command-results strong { font-size: 13.5px; font-weight: 500; } .orvyn-quick-open .pixel-command-results button { padding: 8px 11px; } .orvyn-quick-open .pixel-command-results button > span:first-of-type { flex: 1; }
+.orvyn-quick-open .pixel-command-results b { font-weight: 600; color: var(--orvyn-link); } .orvyn-quick-open .pixel-command-input input { font-size: 15px; }
+.comfort-setting { margin-bottom: 44px; } .comfort-setting .wallpaper-intro { margin-bottom: 18px; } .comfort-controls { max-width: 460px; }
+[data-theme="alabaster"] .orvyn-file-icon { filter: brightness(.66) saturate(1.5); }

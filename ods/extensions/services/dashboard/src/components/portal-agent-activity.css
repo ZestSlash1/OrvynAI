@@ -5,7 +5,7 @@
 .portal-agent-disclosure:hover { color:rgb(var(--theme-text-secondary)); }
 .portal-agent-disclosure > svg { transition:transform .2s ease; flex-shrink:0; }
 .portal-agent-disclosure[aria-expanded=true] > svg { transform:rotate(180deg); }
-.portal-agent-time { color:rgb(var(--theme-text-muted) / .65); font-size:12px; font-variant-numeric:tabular-nums; }
+.portal-agent-time { color:rgb(var(--theme-text-muted)); font-size:12px; font-variant-numeric:tabular-nums; }
 .portal-agent-viewport { max-height:208px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgb(var(--theme-text) / .18) transparent; overscroll-behavior:contain; padding:2px 6px 2px 0; }
 .portal-agent-viewport[data-fade-top=true] { mask-image:linear-gradient(transparent,#000 14px); -webkit-mask-image:linear-gradient(transparent,#000 14px); }
 .portal-agent-viewport[data-fade-bottom=true] { mask-image:linear-gradient(#000 calc(100% - 14px),transparent); -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
@@ -69,7 +69,7 @@
 .portal-agent-change .hljs-title,.portal-agent-change .hljs-built_in { color:#e8cf91; }
 .portal-agent-change .hljs-tag,.portal-agent-change .hljs-name,.portal-agent-change .hljs-attr,.portal-agent-change .hljs-attribute { color:#ffad66; }
 .portal-agent-change .hljs-operator { color:#77d9ef; }
-.portal-agent-change .hljs-punctuation { color:#c4c8d0; }
+.portal-agent-change .hljs-punctuation { color:var(--orvyn-text-primary); }
 
 .portal-agent-progress { padding:9px 0 4px; color:rgb(var(--theme-text-secondary)); font-size:12px; line-height:1.65; }
 .portal-agent-progress p { margin:0; }

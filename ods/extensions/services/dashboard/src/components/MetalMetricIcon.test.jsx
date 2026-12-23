@@ -1,23 +1,18 @@
 import {render,cleanup} from '@testing-library/react'
-import {afterEach,it,expect,vi} from 'vitest'
+import {afterEach,it,expect} from 'vitest'
 import {Cpu} from 'lucide-react'
 import MetalMetricIcon from './MetalMetricIcon'
-afterEach(() => {cleanup();vi.unstubAllGlobals()})
-it('keeps icon paths and gives each metal gradient a unique reference', () => {
-  vi.stubGlobal('matchMedia',() => ({matches:false,addEventListener(){},removeEventListener(){}}))
-  const {container} = render(<><MetalMetricIcon icon={Cpu}/><MetalMetricIcon icon={Cpu}/></>)
-  const icons = [...container.querySelectorAll('svg')]
-  expect(icons).toHaveLength(2)
-  expect(icons[0].querySelector('path')).not.toBeNull()
-  expect(icons[0].getAttribute('stroke')).not.toBe(icons[1].getAttribute('stroke'))
-  for (const icon of icons) {
-    expect(icon.getAttribute('stroke')).toBe(`url(#${icon.querySelector('linearGradient').id})`)
-    expect(icon.querySelector('animateTransform')).not.toBeNull()
-  }
+afterEach(cleanup)
+it('keeps the icon paths and takes the colour of the text around it', () => {
+  const {container} = render(<MetalMetricIcon icon={Cpu} size={20} className="extra"/>)
+  const icon = container.querySelector('svg')
+  expect(icon.querySelector('path')).not.toBeNull()
+  expect(icon).toHaveAttribute('stroke','currentColor')
+  expect(icon).toHaveAttribute('width','20')
+  expect(icon).toHaveAttribute('aria-hidden','true')
+  expect(icon).toHaveClass('dashboard-metal-icon','extra')
 })
-it('keeps the silver treatment static with reduced motion', () => {
-  vi.stubGlobal('matchMedia',() => ({matches:true,addEventListener(){},removeEventListener(){}}))
+it('never animates, so an idle page has nothing to repaint', () => {
   const {container} = render(<MetalMetricIcon icon={Cpu}/>)
-  expect(container.querySelector('linearGradient')).not.toBeNull()
-  expect(container.querySelector('animateTransform')).toBeNull()
+  expect(container.querySelector('animateTransform, linearGradient')).toBeNull()
 })

@@ -1,18 +1,14 @@
 import {useSyncExternalStore} from 'react'
 
-// Portal streams one live task into this page, so a new task waits for it.
-// The default local model serves one request at a time (LLAMA_PARALLEL=1),
-// the Pixel edge takes one image turn at a time, and a task left mid-stream
-// cannot be reattached live: its chat shows only the final result later.
-// Team and goal runs are tracked by the server and never block a new task.
-const NEW_TASK_RUNNING = 'Portal is finishing the current task; you can start a new one when it’s done, or stop it.'
+// A reply that is being written keeps going on the server when you open another
+// chat, so it never blocks a new one. Only short steps that belong to this page
+// do: a Stop being confirmed, a team starting, a compaction.
 const NEW_TASK_STOPPING = 'Portal is stopping the current task; you can start a new one when it has stopped.'
 const NEW_TASK_WAIT = 'Portal is finishing a step in this chat; you can start a new task in a moment.'
 
-export function newTaskBlockedReason({running, stopping, checking, launching, compacting}) {
+export function newTaskBlockedReason({stopping, launching, compacting}) {
   if (stopping) return NEW_TASK_STOPPING
-  if (running) return NEW_TASK_RUNNING
-  return checking || launching || compacting ? NEW_TASK_WAIT : ''
+  return launching || compacting ? NEW_TASK_WAIT : ''
 }
 
 // The composer stays editable while Portal works. Sending waits, and says why

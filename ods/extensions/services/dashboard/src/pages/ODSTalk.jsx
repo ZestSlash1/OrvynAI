@@ -5,6 +5,7 @@ import {
   Send, Volume2, VolumeX,
 } from 'lucide-react'
 import HelpLink from '../components/HelpLink'
+import RimLight from '../components/RimLight'
 
 // Hermes likes to format with markdown (bold, lists, code). Rendering it as
 // HTML keeps the chat bubbles readable instead of showing raw `**` and `-`.
@@ -982,7 +983,8 @@ export default function ODSTalk() {
               onClear={() => clearPendingAttachment()}
             />
           )}
-          <div className="flex items-end gap-2 rounded-[1.75rem] border border-zinc-200 bg-white p-2 shadow-sm">
+          <div className="talk-composer flex items-end gap-2 rounded-[1.75rem] border border-zinc-200 bg-white p-2 shadow-sm">
+            <RimLight />
             <input
               ref={fileInputRef}
               type="file"

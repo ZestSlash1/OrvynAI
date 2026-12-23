@@ -91,12 +91,14 @@ it('keeps composer focus when a request fails so the next message can be typed',
   fetch.mockImplementation(async url => url === '/api/pixel/chat/stream' ? request
     : {ok:true,json:async () => ({available:true,model:'pixel/default'})})
   render(<Pixel/>)
-  const field = await screen.findByPlaceholderText('Message Orvyn...')
+  await screen.findByPlaceholderText('Message Orvyn...')
   await user.keyboard('Question{Enter}')
   await screen.findByTitle('Stop')
-  expect(field).toBeEnabled()
+  // While Orvyn works, the line for the next message takes the box's place.
+  expect(screen.getByPlaceholderText('Write your next message…')).toBeEnabled()
   await act(async () => { reject(new Error('Network unavailable')) })
   await screen.findByTitle('Send')
+  const field = screen.getByPlaceholderText('Message Orvyn...')
   expect(field).toHaveFocus()
   await user.keyboard('Try again')
   expect(field).toHaveValue('Try again')

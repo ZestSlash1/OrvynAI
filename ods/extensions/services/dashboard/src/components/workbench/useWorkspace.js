@@ -66,12 +66,14 @@ export function useWorkspace(machineId = null) {
     const name = projectRef.current
     if (!name) { setTree(null); setVersions(new Map()); return }
     if (!quiet) setLoading(true)
+    const currentMachine = machineIdRef.current
+    // An answer that arrives after you moved on must not replace the newer one.
+    const outdated = () => projectRef.current !== name || machineIdRef.current !== currentMachine
     try {
-      const currentMachine = machineIdRef.current
       const data = currentMachine
         ? await getMachineTree(currentMachine, name)
         : await workspaceApi(`/api/pixel/workspace/tree?project=${encodeURIComponent(name)}`)
-      if (projectRef.current !== name) return
+      if (outdated()) return
       const next = versionMap(data.children)
       const previous = baseline.current.project === name ? baseline.current.versions : null
       if (previous) {
@@ -91,9 +93,9 @@ export function useWorkspace(machineId = null) {
       setTreeError('')
       publishProjectFiles(name, flattenTree(data.children).map(node => node.path))
     } catch (error) {
-      if (projectRef.current === name) setTreeError(error.message)
+      if (!outdated()) setTreeError(error.message)
     } finally {
-      if (!quiet) setLoading(false)
+      if (!quiet && !outdated()) setLoading(false)
     }
   }, [])
 
@@ -125,15 +127,23 @@ export function useWorkspace(machineId = null) {
   }, [machineId, project, refreshTree])
 
   // Follow Orvyn while it works; settle once more when its turn ends.
+  // A machine's whole file list takes about a second to build, so it is read
+  // again only when a turn ends or the owner comes back to the page. Open files
+  // and changes follow `pulse`, which ticks every time.
+  const [pulse, setPulse] = useState(0)
   const wasActive = useRef(agentActive)
   useEffect(() => {
     if (!project) return undefined
-    if (wasActive.current && !agentActive) void refreshTree({ quiet: true })
+    const follow = everything => {
+      setPulse(value => value + 1)
+      if (everything || !machineIdRef.current) void refreshTree({ quiet: true })
+    }
+    if (wasActive.current && !agentActive) follow(true)
     wasActive.current = agentActive
-    const timer = setInterval(() => {
-      if (!document.hidden) void refreshTree({ quiet: true })
-    }, agentActive ? ACTIVE_POLL_MS : IDLE_POLL_MS)
-    return () => clearInterval(timer)
+    const timer = setInterval(() => { if (!document.hidden) follow(false) }, agentActive ? ACTIVE_POLL_MS : IDLE_POLL_MS)
+    const onVisible = () => { if (!document.hidden) follow(true) }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible) }
   }, [agentActive, project, refreshTree])
 
   const selectProject = useCallback(name => setActiveProject(name), [])
@@ -142,6 +152,7 @@ export function useWorkspace(machineId = null) {
     ownSaves.current.set(path, version)
     setModified(current => new Map(current).set(path, { by: 'you', at: Date.now(), isNew: false }))
     setVersions(current => new Map(current).set(path, version))
+    setPulse(value => value + 1)
   }, [])
 
   const clearModified = useCallback(path => {
@@ -154,7 +165,7 @@ export function useWorkspace(machineId = null) {
   }, [])
 
   return {
-    machineId, projects, project, tree, treeError, loading, versions, modified, agentActive,
+    machineId, projects, project, tree, treeError, loading, versions, modified, agentActive, pulse,
     refreshProjects, refreshTree, selectProject, markSaved, clearModified,
   }
 }

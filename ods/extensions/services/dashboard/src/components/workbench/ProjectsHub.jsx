@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ChevronDown, ChevronRight, Folder, FolderPlus, Loader2, Plus, RefreshCw, Search, Send, Server, X,
+  ChevronDown, ChevronRight, Folder, FolderPlus, Loader2, MessageSquare, Plus, RefreshCw, Search, Send, Server, X,
 } from 'lucide-react'
 import {
   createMachineProject, isMachineOfflineError, listMachineProjects, listMachines,
@@ -33,7 +33,7 @@ function storeMachine(machineId) {
 }
 
 export default function ProjectsHub() {
-  const { setMode, setMobilePane, bindContext } = useWorkbench()
+  const { setMode, setMobilePane, bindContext, mobile } = useWorkbench()
   const [machines, setMachines] = useState(FALLBACK_MACHINES)
   const [selectedMachineId, setSelectedMachineId] = useState(readStoredMachine)
   const [projects, setProjects] = useState([])
@@ -296,6 +296,15 @@ export default function ProjectsHub() {
             <Plus size={13} />
             <span>New Project</span>
           </button>
+          {!mobile && <button
+            type="button"
+            title="Back to the chat (Alt+2)"
+            onClick={() => setMode('chat')}
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--orvyn-text-secondary,#b4b8c2)] transition hover:bg-[var(--orvyn-bg-hover,rgba(255,255,255,0.06))] hover:text-[var(--orvyn-text-primary,#f4f4f5)]"
+          >
+            <MessageSquare size={13} />
+            <span>Back to chat</span>
+          </button>}
         </div>
       </header>
 

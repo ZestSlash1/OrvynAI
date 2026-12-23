@@ -108,7 +108,7 @@ describe('deriveProcessStage & MorphingComposer', () => {
     expect(screen.queryByTestId('process-pill')).toBeNull();
     expect(screen.getByLabelText('Prompt')).toBeTruthy();
     expect(document.querySelector('.orvyn-composer-card')).toBeTruthy();
-    expect(document.querySelector('.orvyn-composer-halo')).toBeTruthy();
+    expect(document.querySelector('.orvyn-composer-card > .rim')).toBeTruthy();
 
     await act(async () => {
       rerender(
@@ -134,7 +134,7 @@ describe('deriveProcessStage & MorphingComposer', () => {
     const pill = screen.getByTestId('process-pill');
     expect(pill).toBeTruthy();
     expect(pill.querySelector('.orvyn-orb[data-size="pill"]')).toBeTruthy();
-    expect(pill.querySelector('.orvyn-pill-halo')).toBeTruthy();
+    expect(pill.querySelector('.rim[data-shape="pill"][data-lit]')).toBeTruthy();
     expect(within(pill).getByText('Searching workspace')).toBeTruthy();
     expect(screen.getByTestId('process-step-dots').children).toHaveLength(3);
 

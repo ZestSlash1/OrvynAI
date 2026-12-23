@@ -140,8 +140,9 @@ export function createConversationWriter(initial = null) {
     && current.recoverySource?.sourceHash === snapshotHash(expected)
     && current.recoverySource?.resultHash === snapshotHash(conversationSnapshot(current)))
   // opened: the save that follows opening this conversation (Pixel's hydration).
-  const write = (chat, opened = false) => saveConversation(chat, {
+  const write = (chat, opened = false, background = false) => saveConversation(chat, {
     opened,
+    background,
     matches: current => {
       if (conversationSnapshot(current) === (chat.chatId === chatId ? expected : null)
         || (chat.chatId === chatId && current === null && omitted)) return true
@@ -163,13 +164,15 @@ export function createConversationWriter(initial = null) {
     skip: current => recoveryOfExpected(current) && (chat.inFlight || chat.interrupted || chat.requestId),
     committed,
   })
-  write.recover = chat => {
+  // background: this chat is not the one on screen, so it must not become it.
+  write.recover = (chat, { background = false } = {}) => {
     if (!requestId || chat.chatId !== chatId || chat.requestId || chat.inFlight || chat.interrupted
       || record.messages.at(-1)?.role !== 'assistant' || chat.messages.at(-1)?.role !== 'assistant'
       || recoveryContext(record) !== recoveryContext(chat)) throw new Error('Invalid conversation recovery')
     return saveConversation(chat, {
       matches: current => conversationSnapshot(current) === expected,
       recoverySource: revision ? {revision, requestId, sourceHash:snapshotHash(expected)} : null,
+      background,
       committed,
     })
   }
@@ -221,7 +224,8 @@ export function saveConversation(chat, checkpoint) {
   }
   // Validate/read the library before either write. Commit the reload authority
   // first so a failed second write cannot restore stale text over newer text.
-  localStorage.setItem(CHAT_KEY, JSON.stringify(value))
+  const keepsPointer = checkpoint?.background && valid(current) && current.chatId !== value.chatId
+  if (!keepsPointer) localStorage.setItem(CHAT_KEY, JSON.stringify(value))
   // Advance as soon as the reload authority commits, even if the library
   // write fails afterward. A retry must recognize this editor's partial save.
   checkpoint?.committed(value)

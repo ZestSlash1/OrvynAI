@@ -1,4 +1,4 @@
-.usage-refined { padding:22px 20px 28px; container:usage / inline-size; font:12px/1.6 Inter,ui-sans-serif,system-ui,sans-serif; color:var(--pixel-text,#c9cbd1); min-width:0; }
+.usage-refined { padding:22px 20px 28px; container:usage / inline-size; font:12px/1.6 Inter,ui-sans-serif,system-ui,sans-serif; color:var(--pixel-text,var(--orvyn-text-primary)); min-width:0; }
 .usage-refined * { box-sizing:border-box; }
 .usage-refined h1 { font-size:20px; font-weight:550; margin:0 0 8px; }
 .usage-refined h2 { font-size:13px; font-weight:550; color:var(--pixel-text); }
@@ -10,7 +10,7 @@
 .usage-refined button:disabled { cursor:default; opacity:.35; }
 .usage-period button,.usage-pagination button { width:30px; height:30px; display:grid; place-items:center; border:0; background:transparent; color:var(--pixel-muted); border-radius:6px; }
 .usage-refined button:hover:not(:disabled) { color:var(--pixel-text); background:#ffffff08; }
-.usage-refined :is(button,select,input,summary):focus-visible { outline:1px solid #aab2bc; outline-offset:3px; }
+.usage-refined :is(button,select,input,summary):focus-visible { outline:1px solid var(--orvyn-text-secondary); outline-offset:3px; }
 .usage-period .usage-refresh { margin-left:10px; }
 .usage-source-state { display:flex; align-items:center; gap:7px; color:var(--pixel-muted); font-size:10px; margin-top:12px; }
 .usage-status-dot { width:5px; height:5px; border-radius:50%; background:#777d87; }
@@ -21,7 +21,7 @@
 .usage-metrics small { color:var(--pixel-muted); font-size:10px; }
 .usage-tabs { display:flex; gap:18px; border-bottom:1px solid var(--pixel-border); padding:0; overflow-x:auto; }
 .usage-tabs button { display:flex; align-items:center; justify-content:center; flex:1; gap:6px; padding:10px 0 12px; border:0; border-bottom:1px solid transparent; white-space:nowrap; color:var(--pixel-muted); background:transparent; font-size:11px; }
-.usage-tabs button[aria-pressed=true] { border-bottom-color:#c4cbd3; color:var(--pixel-text); }
+.usage-tabs button[aria-pressed=true] { border-bottom-color:var(--orvyn-text-secondary); color:var(--pixel-text); }
 .usage-view { padding-top:24px; }
 .usage-section-title { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
 .usage-section-title p { margin-top:3px; font-size:10px; color:var(--pixel-muted); }

@@ -15,7 +15,7 @@ import {restoreUnsentDraft} from '../lib/pixelComposerText'
 import {busyRefusalText,isAdmissionRejected,isBusyRefusal,portalResponseFailure} from '../lib/portalResponseFailure'
 import {ATTACH_BLOCKED,newTaskBlockedReason,publishNewTaskBlocked,sendBlockedReason} from '../lib/portalTaskState'
 
-const NEW_TASK_WAITS=newTaskBlockedReason({running:true})
+const NEW_TASK_WAITS=newTaskBlockedReason({stopping:true})
 const SEND_WAITS=sendBlockedReason({running:true,ready:true})
 const BUSY={error:{type:'pixel_dashboard_error',code:'image_turn_busy'}}
 const bytes=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aR9kAAAAASUVORK5CYII='),character=>character.charCodeAt(0))
@@ -95,9 +95,8 @@ describe('pure rules', ()=>{
     expect(restoreUnsentDraft('Keep me', '')).toBe('Keep me')
   })
   it('names why New task and Send wait, and nothing when they do not', ()=>{
-    expect(NEW_TASK_WAITS).toBe('Portal is finishing the current task; you can start a new one when it’s done, or stop it.')
-    expect(newTaskBlockedReason({running:true,stopping:true})).toMatch(/stopping the current task/)
-    for(const state of ['checking','launching','compacting'])expect(newTaskBlockedReason({[state]:true})).toMatch(/in a moment/)
+    expect(NEW_TASK_WAITS).toMatch(/stopping the current task/)
+    for(const state of ['launching','compacting'])expect(newTaskBlockedReason({[state]:true})).toMatch(/in a moment/)
     expect(newTaskBlockedReason({})).toBe('')
     expect(SEND_WAITS).toMatch(/Your message is kept here/)
     expect(sendBlockedReason({stopping:true,running:true,ready:true})).toMatch(/stopping/)
@@ -141,31 +140,21 @@ describe('sidebar New task', ()=>{
 })
 
 describe('Portal during a build', ()=>{
-  it('never leaves New task inert: it waits with a reason, then starts a new chat', async()=>{
+  it('starts a new chat while the build goes on in its own', async()=>{
     const turn=build()
     await ready(<><nav aria-label="Rail"><PixelConversationNavigation collapsed={false}/></nav><Pixel/></>)
     await startBuild(turn)
     const rail=within(screen.getByRole('navigation',{name:'Rail'}))
     const newTask=rail.getByRole('button',{name:'New task'})
-    expect(newTask).toHaveAttribute('aria-disabled','true')
-    expect(newTask).toHaveAccessibleDescription(NEW_TASK_WAITS)
-    expect(screen.getByRole('button',{name:'New chat'})).toHaveAttribute('aria-disabled','true')
-    expect(screen.getByRole('button',{name:'New chat'})).toHaveAttribute('title',NEW_TASK_WAITS)
-    // Clicking it anyway explains beside the composer and keeps the build open.
-    fireEvent.click(newTask)
-    expect(screen.getAllByRole('alert').some(alert=>alert.textContent===NEW_TASK_WAITS)).toBe(true)
-    expect(screen.getAllByText('Build a stopwatch page').length).toBeGreaterThan(0)
-    expect(screen.getByTitle('Stop')).toBeEnabled()
-    await act(async()=>turn.finish())
-    await screen.findByText('Stopwatch page ready')
-    await waitFor(()=>expect(newTask).not.toHaveAttribute('aria-disabled'))
-    expect(rail.queryByText(NEW_TASK_WAITS)).toBeNull()
+    expect(newTask).not.toHaveAttribute('aria-disabled')
+    expect(screen.getByRole('button',{name:'New chat'})).not.toHaveAttribute('aria-disabled')
     fireEvent.click(newTask)
     await screen.findByText('What do you want to work on?')
     const conversation=within(screen.getByRole('region',{name:'Conversation messages'}))
     expect(conversation.queryByText('Build a stopwatch page')).toBeNull()
-    // The build's chat stays in the rail, finished and ready to reopen.
-    expect(rail.getByRole('button',{name:'Build a stopwatch page'})).toBeVisible()
+    expect(calls('/api/pixel/chat/cancel')).toHaveLength(0)
+    // The build's chat stays in the rail, ready to reopen.
+    expect(rail.getByRole('button',{name:/^Build a stopwatch page/})).toBeVisible()
   })
 
   it('replaces the composer with the process pill during the build, then sends the next question', async()=>{
@@ -183,13 +172,13 @@ describe('Portal during a build', ()=>{
     expect(JSON.parse(calls('/api/pixel/chat/stream')[1][1].body).messages.at(-1).content).toBe('What time is it in Lisbon?')
   })
 
-  it('inserts command search prompts into the draft and shows why New task waits there too', async()=>{
+  it('inserts command search prompts into the draft while Portal works, and offers New task', async()=>{
     const turn=build()
     await ready()
     await startBuild(turn)
     act(()=>window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH)))
     const search=within(screen.getByRole('dialog',{name:'Search Portal'}))
-    expect(search.getByRole('button',{name:/^New task\s*Portal is finishing the current task/})).toBeVisible()
+    expect(search.getByRole('button',{name:/^New task/})).toBeVisible()
     fireEvent.click(search.getByRole('button',{name:/Plan deep work/}))
     await waitFor(()=>expect(stored().draft).toMatch(/^Build a durable plan for this goal/))
     await act(async()=>turn.finish())
@@ -246,7 +235,7 @@ describe('busy refusals', ()=>{
     fireEvent.change(field(),{target:{value:'Build a stopwatch page'}})
     fireEvent.click(screen.getByTitle('Send'))
     await screen.findByTitle('Stop')
-    fireEvent.change(field(),{target:{value:'Add a lap button too'}})
+    fireEvent.change(screen.getByPlaceholderText('Write your next message…'),{target:{value:'Add a lap button too'}})
     await act(async()=>release())
     const notice=await screen.findByRole('status',{name:'Message not started'})
     expect(notice).toHaveTextContent(busyRefusalText(false))

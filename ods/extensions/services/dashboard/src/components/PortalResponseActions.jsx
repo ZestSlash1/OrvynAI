@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {Check, Copy} from 'lucide-react'
 import './portal-response-actions.css'
+import {copyText} from '../lib/copyText'
 
 // The caller supplies the substantive Markdown of the response. Publication
 // receipts, tool events and other message metadata are not inputs, and neither
@@ -46,14 +47,8 @@ export default function PortalResponseActions({content}) {
       }
     }
 
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
-      timeout.current = setTimeout(() => finish('failed'), 5000)
-      Promise.resolve(navigator.clipboard.writeText(text)).then(
-        () => finish('copied'),
-        () => finish('failed'),
-      )
-    } catch { finish('failed') }
+    timeout.current = setTimeout(() => finish('failed'), 5000)
+    copyText(text).then(() => finish('copied'), () => finish('failed'))
   }
 
   if (!text.trim()) return null

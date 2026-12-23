@@ -24,14 +24,14 @@ function relativeTime(at) {
   return `${Math.round(seconds / 3600)}h ago`
 }
 
-function folderHasChange(node, modified) {
-  if (!modified.size) return false
+function folderHasChange(node, ...maps) {
   const prefix = `${node.path}/`
-  for (const path of modified.keys()) if (path.startsWith(prefix)) return true
-  return false
+  return maps.some(map => { for (const path of map.keys()) if (path.startsWith(prefix)) return true; return false })
 }
 
-function TreeRows({ nodes, depth, expanded, toggle, activePath, modified, onOpen }) {
+const GIT_MARKS = { M: 'Changed', A: 'New', U: 'New', D: 'Deleted' }
+
+function TreeRows({ nodes, depth, expanded, toggle, activePath, modified, git, onOpen }) {
   return nodes.map((node, index) => {
     const delay = Math.min(index, STAGGER_CAP) * STAGGER_SECONDS
     if (node.type === 'dir') {
@@ -42,14 +42,14 @@ function TreeRows({ nodes, depth, expanded, toggle, activePath, modified, onOpen
           <motion.span className="orvyn-tree-caret" animate={{ rotate: open ? 90 : 0 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}><ChevronRight size={13} /></motion.span>
           {open ? <FolderOpen size={15} className="orvyn-folder-icon" aria-hidden="true" /> : <Folder size={15} className="orvyn-folder-icon" aria-hidden="true" />}
           <span className="orvyn-tree-name">{node.name}</span>
-          {!open && folderHasChange(node, modified) && <span className="orvyn-change-dot is-muted" aria-label="Contains changed files" />}
+          {!open && folderHasChange(node, modified, git) && <span className="orvyn-change-dot is-muted" aria-label="Contains changed files" />}
         </button>
         <AnimatePresence initial={false}>
           {open && <motion.div role="group" key="children" className="orvyn-tree-children"
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ height: { type: 'spring', stiffness: 380, damping: 36 }, opacity: { duration: 0.16 } }}>
             {node.children?.length
-              ? <TreeRows nodes={node.children} depth={depth + 1} expanded={expanded} toggle={toggle} activePath={activePath} modified={modified} onOpen={onOpen} />
+              ? <TreeRows nodes={node.children} depth={depth + 1} expanded={expanded} toggle={toggle} activePath={activePath} modified={modified} git={git} onOpen={onOpen} />
               : <p className="orvyn-tree-empty" style={{ '--depth': depth + 1 }}>Empty folder</p>}
           </motion.div>}
         </AnimatePresence>
@@ -57,15 +57,17 @@ function TreeRows({ nodes, depth, expanded, toggle, activePath, modified, onOpen
     }
     const isActive = node.path === activePath
     const change = modified.get(node.path)
+    const mark = git.get(node.path)
     return <motion.div key={node.path} role="none" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.18 }}>
       <button type="button" role="treeitem" aria-selected={isActive} aria-level={depth + 1} data-tree-row={node.path} data-kind="file"
-        className={`orvyn-tree-row ${isActive ? 'is-active' : ''}`} style={{ '--depth': depth }}
+        className={`orvyn-tree-row ${isActive ? 'is-active' : ''} ${mark ? `is-git-${mark}` : ''}`} style={{ '--depth': depth }}
         title={`${node.path} · ${formatBytes(node.size)}`} onClick={() => onOpen(node.path)}>
         {isActive && <motion.span layoutId="active-file-pill" className="orvyn-active-pill" transition={PILL_SPRING} aria-hidden="true" />}
         <span className="orvyn-tree-caret" aria-hidden="true" />
         <FileIcon path={node.path} />
         <span className="orvyn-tree-name">{node.name}</span>
         {change && !isActive && <span className={`orvyn-change-dot ${change.by === 'you' ? 'is-yours' : ''}`} aria-label={change.by === 'you' ? 'Saved by you' : 'Changed by Orvyn'} />}
+        {mark && <span className="orvyn-git-mark" title={GIT_MARKS[mark]} aria-label={GIT_MARKS[mark]}>{mark}</span>}
       </button>
     </motion.div>
   })
@@ -115,10 +117,10 @@ function ProjectSwitcher({ workspace, includeDeps, onIncludeDeps, onUploadFolder
 
   const current = projects.find(item => item.name === project)
   return <div ref={ref} className="orvyn-project-switcher">
-    <button type="button" className="orvyn-project-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} title={project ? `${project} · ${current ? `${current.files} files · ${formatBytes(current.bytes)}` : 'Loading…'}` : 'Choose a project'}>
+    <button type="button" className="orvyn-project-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} title={project ? [project, current?.files > 0 && `${current.files} files`, current?.bytes > 0 && formatBytes(current.bytes)].filter(Boolean).join(' · ') : 'Choose a project'}>
       {project ? <FolderOpen size={16} aria-hidden="true" /> : <Folder size={16} aria-hidden="true" />}
       <span className="orvyn-project-name">{project || 'Choose a project'}</span>
-      {current && <small className="tabular-nums">{current.files} files</small>}
+      {current?.files > 0 && <small className="tabular-nums">{current.files} files</small>}
       <ChevronDown size={13} aria-hidden="true" />
     </button>
     <AnimatePresence>
@@ -130,9 +132,9 @@ function ProjectSwitcher({ workspace, includeDeps, onIncludeDeps, onUploadFolder
             <button type="button" role="menuitemradio" aria-checked={item.name === project} onClick={() => { selectProject(item.name); setOpen(false) }}>
               {item.name === project ? <Check size={13} className="text-[color:var(--orvyn-text-primary)]" /> : <Folder size={13} />}
               <span className="truncate">{item.name}</span>
-              <small className="tabular-nums">{item.files}f · {formatBytes(item.bytes)}</small>
+              {item.files > 0 && <small className="tabular-nums">{item.files} files · {formatBytes(item.bytes)}</small>}
             </button>
-            <a href={`/api/pixel/workspace/download?project=${encodeURIComponent(item.name)}`} title={`Download ${item.name}.zip`} aria-label={`Download ${item.name}.zip`}><Download size={13} /></a>
+            {!workspace.machineId && <a href={`/api/pixel/workspace/download?project=${encodeURIComponent(item.name)}`} title={`Download ${item.name}.zip`} aria-label={`Download ${item.name}.zip`}><Download size={13} /></a>}
           </div>)}
         </div>
         <form className="orvyn-new-project" onSubmit={create}>
@@ -220,7 +222,8 @@ function ChangesPanel({ project, modified, onOpen }) {
 }
 
 export default function WorkbenchExplorer() {
-  const { workspace, editor: workbenchEditor, explorerOpen, setExplorerOpen } = useWorkbench()
+  const { workspace, editor: workbenchEditor, explorerOpen, setExplorerOpen, changedFiles } = useWorkbench()
+  const git = useMemo(() => new Map(changedFiles.map(file => [file.path, file.status])), [changedFiles])
   // On a phone the sidebar is a drawer: opening a file should reveal it.
   const editor = useMemo(() => ({ ...workbenchEditor, open: (path, position) => { workbenchEditor.open(path, position); runWorkbenchCommand('close-sidebar') } }), [workbenchEditor])
   const { project, tree, treeError, loading, modified, refreshTree, selectProject } = workspace
@@ -331,7 +334,7 @@ export default function WorkbenchExplorer() {
         {more.map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled} onClick={pick(item.run)}>
           <item.icon size={14} /><span>{item.label}</span>{item.badge > 0 && <small className="tabular-nums">{item.badge}</small>}
         </button>)}
-        {project && <a role="menuitem" href={`/api/pixel/workspace/download?project=${encodeURIComponent(project)}`} onClick={() => setMoreOpen(false)}><Download size={14} /><span>Download {project}.zip</span></a>}
+        {project && !workspace.machineId && <a role="menuitem" href={`/api/pixel/workspace/download?project=${encodeURIComponent(project)}`} onClick={() => setMoreOpen(false)}><Download size={14} /><span>Download {project}.zip</span></a>}
         <a role="menuitem" href={OPENCODE_IDE_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMoreOpen(false)}><Code2 size={14} /><span>Open in OpenCode IDE</span></a>
       </motion.div>}
     </AnimatePresence>
@@ -358,7 +361,7 @@ export default function WorkbenchExplorer() {
           {project && !tree && !treeError && <div className="orvyn-tree-skeleton" aria-label="Loading files">{Array.from({ length: 7 }, (_, i) => <span key={i} style={{ '--w': `${48 + ((i * 37) % 40)}%` }} />)}</div>}
           {tree && <div role="tree" aria-label={`${project} files`} className="orvyn-tree" onKeyDown={onTreeKey}>
             {tree.children.length === 0 && <p className="orvyn-panel-note">This project is empty. Ask Orvyn to scaffold something, or upload files.</p>}
-            <TreeRows nodes={tree.children} depth={0} expanded={expanded} toggle={toggle} activePath={editor.active} modified={modified} onOpen={editor.open} />
+            <TreeRows nodes={tree.children} depth={0} expanded={expanded} toggle={toggle} activePath={editor.active} modified={modified} git={git} onOpen={editor.open} />
             {tree.truncated && <p className="orvyn-panel-note">Showing the first 20,000 entries.</p>}
           </div>}
         </>}

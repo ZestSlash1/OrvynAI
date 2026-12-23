@@ -67,8 +67,8 @@
 :root[data-wallpaper] .pixel-original-sections summary:hover { background:#ffffff09; }
 :root[data-wallpaper] .ods-settings-modal.ods-settings-panel { background:transparent; }
 .wallpaper-intro { margin:0 0 22px; }
-.wallpaper-intro h3 { color:#eceef1; margin-bottom:6px; }
-.wallpaper-intro p,.wallpaper-note { color:#a5adb7; font-size:12px; line-height:1.65; }
+.wallpaper-intro h3 { color:var(--orvyn-text-primary); margin-bottom:6px; }
+.wallpaper-intro p,.wallpaper-note { color:var(--orvyn-text-secondary); font-size:12px; line-height:1.65; }
 .wallpaper-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:22px 14px; }
 .wallpaper-choice { display:block; padding:0; min-width:0; text-align:left; background:transparent; border:0; border-radius:9px; }
 .wallpaper-thumbnail { display:block; position:relative; overflow:hidden; aspect-ratio:1.6; border-radius:9px; background:#111212; border:1px solid #ffffff20; transition:box-shadow .15s,border-color .15s; }
@@ -82,9 +82,9 @@
 .wallpaper-mini-chat i { display:block; height:3px; background:#ffffff70; width:70%; margin-bottom:9px; border-radius:2px; }
 .wallpaper-mini-chat i:last-child { width:90%; background:#ffffff30; }
 .wallpaper-check { position:absolute; z-index:1; bottom:8px; right:8px; display:grid; place-items:center; width:21px; height:21px; border-radius:50%; color:#14191f; background:#ecf0f3; font-size:12px; }
-.wallpaper-caption { display:flex; justify-content:space-between; align-items:baseline; gap:5px; margin-top:9px; color:#dce1e7; font-size:12px; }
-.wallpaper-caption small { font-size:10px; color:#99a2ad; }
-.wallpaper-note { margin-top:24px; padding-top:18px; border-top:1px solid #ffffff17; }
+.wallpaper-caption { display:flex; justify-content:space-between; align-items:baseline; gap:5px; margin-top:9px; color:var(--orvyn-text-primary); font-size:12px; }
+.wallpaper-caption small { font-size:10px; color:var(--orvyn-text-muted); }
+.wallpaper-note { margin-top:24px; padding-top:18px; border-top:1px solid var(--orvyn-border); }
 .conversation-row { position:relative; min-width:0; }
 .pixel-original-sections .conversation-row .conversation-link { padding-left:35px; }
 .conversation-delete { position:absolute; left:4px; top:50%; transform:translateY(-50%); width:26px; height:26px; display:grid; place-items:center; opacity:0; color:#aeb5be; border:0; border-radius:5px; background:transparent; pointer-events:none; }

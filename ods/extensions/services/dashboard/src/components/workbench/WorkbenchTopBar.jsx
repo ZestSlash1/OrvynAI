@@ -31,6 +31,7 @@ function useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggl
       { label: 'New Project…', run: () => runWorkbenchCommand('new-project') },
       { label: 'Add Folder…', run: () => runWorkbenchCommand('upload-folder') },
       { label: 'Upload Files / Zip…', run: () => runWorkbenchCommand('upload-files') },
+      { label: 'Open File by Name…', hint: 'Ctrl+P', disabled: !workspace.project, run: () => runWorkbenchCommand('quick-open') },
       { separator: true },
       { label: 'Save', hint: 'Ctrl+S', disabled: !dirty, run: () => runWorkbenchCommand('save') },
       { label: 'Close Tab', disabled: !tab, run: () => runWorkbenchCommand('close-tab') },
@@ -46,6 +47,7 @@ function useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggl
       ...MODES.map(item => ({ label: item.label, hint: item.key, checked: mode === item.id, run: () => setMode(item.id) })),
       { separator: true },
       { label: 'Projects Hub', run: openHub },
+      { label: 'Changes', hint: 'Alt+4', run: () => runWorkbenchCommand('changes') },
       { label: 'Toggle Explorer', run: () => runWorkbenchCommand('toggle-explorer') },
       { label: 'Toggle Navigation Sidebar', run: onToggleSidebar },
     ] },
@@ -62,6 +64,7 @@ function useMenus({ navigate, workspace, editor, mode, setMode, openHub, onToggl
       { label: 'System Dashboard', run: go('/dashboard') },
     ] },
     { id: 'terminal', label: 'Terminal', items: [
+      { label: 'Show Terminal', hint: 'Ctrl+`', run: () => runWorkbenchCommand('terminal') },
       { label: 'Open OpenCode Terminal', href: OPENCODE_IDE_URL, external: true },
       { label: 'Ask Orvyn to Run a Command…', run: () => { runWorkbenchCommand('mode', mode === 'code' ? 'split' : mode); window.dispatchEvent(new CustomEvent('orvyn:composer-insert', { detail: { text: `In \`uploads/${workspace.project || '<project>'}\`, run \`\` and show me the output.` } })) } },
     ] },

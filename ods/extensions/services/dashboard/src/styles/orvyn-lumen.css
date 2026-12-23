@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Orvyn Lumen: black surfaces, and light only on the edge of what is active.
+   One light per screen. The light turns by transform, so once it is lit nothing repaints.
+   ========================================================================== */
+@property --rim-open { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --ignite-tail { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --rim-veil { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root, html:root, [data-theme="obsidian"], html:root[data-theme="obsidian"] {
+  --orvyn-bg-void: #000000;
+  --orvyn-bg-sidebar: #000000;
+  --orvyn-bg-surface: #000000;
+  --orvyn-bg-elevated: #0B0B0D;
+  --orvyn-bg-hover: #141417;
+  --orvyn-border: rgba(255, 255, 255, 0.10);
+  --orvyn-border-strong: #484848;
+  --orvyn-text-primary: #FFFFFF;
+  --orvyn-text-secondary: #A9ADB5;
+  --orvyn-text-muted: #81868F;
+  --orvyn-action-primary-bg: #000000;
+  --orvyn-action-primary-fg: #FFFFFF;
+  --orvyn-action-primary-hover: #0B0B0D;
+
+  --theme-bg: 0 0 0;
+  --theme-card: 11 11 13;
+  --theme-border: 34 34 37;
+  --theme-text: 255 255 255;
+  --theme-text-secondary: 169 173 181;
+  --theme-text-muted: 129 134 143;
+  --theme-surface-hover: 20 20 23;
+  --theme-sidebar: 0 0 0;
+  --theme-accent: 255 255 255;
+  --pixel-row: #000000;
+
+  /* Sampled from the reference, clockwise from 12 o'clock: two arcs, two dark gaps. */
+  --rim-card: conic-gradient(from 0deg,
+    #C65CF7 0deg, #D873FF 42deg, #CF70FF 60deg, #8C74F0 73deg, #CDB9F7 88deg, #DCC0F2 106deg, #E08AA6 120deg, #5A2C4A 132deg, #0A0C4A 146deg, #0000 166deg,
+    #0000 208deg, #0A1C6A 222deg, #2450D8 236deg, #DDF2FF 249deg, #F4FFFF 264deg, #F5FFCB 279deg, #C4DC78 290deg, #0000 304deg,
+    #0000 312deg, #4A2A86 324deg, #9440B4 338deg, #C65CF7 360deg);
+  --rim-card-glow: conic-gradient(from 0deg,
+    #8B2FE0 0deg, #A63BEE 42deg, #8A35E6 60deg, #4A36D8 76deg, #4B43CE 92deg, #6A4AB4 108deg, #96405F 121deg, #3A1C38 134deg, #06083A 148deg, #0000 168deg,
+    #0000 206deg, #071A6E 222deg, #0F3FB4 238deg, #2F7FC0 254deg, #3A86A8 268deg, #6E8450 281deg, #55602E 291deg, #0000 306deg,
+    #0000 312deg, #35206A 324deg, #6C2AA0 340deg, #8B2FE0 360deg);
+  --rim-pill-glow: conic-gradient(from 0deg,
+    #7A5FC0 0deg, #8C93E8 26deg, #5C8FE6 52deg, #2B7BE0 84deg, #1C62C4 140deg, #0E2C62 176deg, #0000 206deg,
+    #0000 228deg, #55154A 250deg, #A42FB0 282deg, #B4508E 318deg, #7A5FC0 360deg);
+  /* The reference pill also has pure red. Red already means "error" here, so its place is taken by magenta. */
+  --rim-pill: conic-gradient(from 0deg,
+    #F2D5FF 0deg, #FFFFFF 26deg, #CFE2FF 52deg, #4C9BEA 84deg, #2F86E0 140deg, #17407E 176deg, #0000 204deg,
+    #0000 230deg, #6A1D5A 250deg, #C94BD0 282deg, #F08CC0 318deg, #F2D5FF 360deg);
+  --rim-error-glow: var(--rim-error);
+  --rim-error: conic-gradient(from 0deg, #F43F5E 0deg, #FDA4AF 60deg, #E11D48 120deg, #0000 170deg, #0000 200deg, #E11D48 240deg, #FB7185 300deg, #F43F5E 360deg);
+  --meter: linear-gradient(90deg, #14148C, #2F6BFF 55%, #BFE0FF 88%, #fff);
+  --ignite: #D9FFFF;
+  --ignite-mid: #6FE3F5;
+  --stream-ink: #DCDFE4;
+  --ignite-glow: 0 0 2px #7DF9FF, 0 0 12px #22D3EE, 0 0 28px #0891B2;
+  --pool-azure: rgb(4 62 125 / .7);
+  --pool-indigo: rgb(6 20 150 / .56);
+  --pool-pill: rgb(10 52 170 / .62);
+}
+[data-theme="alabaster"], html:root[data-theme="alabaster"] {
+  --orvyn-text-muted: #556274;
+  --theme-text-muted: 85 98 116;
+  --rim-card: conic-gradient(from 0deg,
+    #B63CF0 0deg, #C74DFF 50deg, #7C5CF0 73deg, #A98BF5 96deg, #F0789C 120deg, #F0789C00 158deg,
+    #2450D800 208deg, #2450D8 236deg, #38BDF8 262deg, #F5C542 284deg, #F5C54200 306deg,
+    #B63CF000 312deg, #B63CF0 345deg, #B63CF0 360deg);
+  --rim-pill: conic-gradient(from 0deg, #A98BF5 0deg, #60A5FA 60deg, #2563EB 130deg, #2563EB00 200deg, #D946EF00 230deg, #D946EF 285deg, #F472B6 325deg, #A98BF5 360deg);
+  --rim-card-glow: var(--rim-card);
+  --rim-pill-glow: var(--rim-pill);
+  --meter: linear-gradient(90deg, #1E3A8A, #2563EB 55%, #B63CF0);
+  --ignite: #0891B2;
+  --ignite-mid: #0E7490;
+  --stream-ink: #0F172A;
+  --ignite-glow: 0 0 14px rgb(34 211 238 / .55);
+  --pool-azure: rgb(125 200 255 / .28);
+  --pool-indigo: rgb(150 140 255 / .24);
+  --pool-pill: rgb(96 150 255 / .3);
+}
+
+/* ---------- The rim ---------- */
+.rim {
+  --rim-light: var(--rim-card); --rim-glow: var(--rim-card-glow); --rim-spill: 88px; --rim-turn: 13s;
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  transition: --rim-open .6s cubic-bezier(.4, 0, .2, 1), --rim-veil .1s;
+}
+.rim[data-shape="pill"] { --rim-light: var(--rim-pill); --rim-glow: var(--rim-pill-glow); --rim-spill: 40px; --rim-turn: 3.6s; }
+.rim > i { position: absolute; display: block; opacity: 0; transition: opacity .5s ease; }
+.rim > .rim-face { inset: 0; border-radius: inherit; background: var(--orvyn-bg-surface); opacity: 1; }
+.rim > .rim-glow {
+  --c: calc(var(--rim-spill) + var(--rim-radius, 22px)); --r: var(--rim-radius, 22px);
+  --fall: #000 0, #000 calc(var(--r) - 8px), rgb(0 0 0 / .82) var(--r), rgb(0 0 0 / .52) calc(var(--r) + var(--rim-spill) * .09), rgb(0 0 0 / .33) calc(var(--r) + var(--rim-spill) * .19), rgb(0 0 0 / .2) calc(var(--r) + var(--rim-spill) * .31), rgb(0 0 0 / .11) calc(var(--r) + var(--rim-spill) * .46), rgb(0 0 0 / .045) calc(var(--r) + var(--rim-spill) * .66), rgb(0 0 0 / .012) calc(var(--r) + var(--rim-spill) * .84), #0000 var(--c);
+  inset: calc(var(--rim-spill) * -1); overflow: hidden;
+  -webkit-mask:
+    conic-gradient(from 270deg, #000 min(var(--rim-open) - 50deg, 180deg), rgb(0 0 0 / var(--rim-veil)) min(var(--rim-open), 180deg), rgb(0 0 0 / var(--rim-veil)) max(360deg - var(--rim-open), 180deg), #000 max(410deg - var(--rim-open), 180deg)),
+    radial-gradient(circle at 100% 100%, var(--fall)) 0 0 / var(--c) var(--c) no-repeat,
+    radial-gradient(circle at 0 100%, var(--fall)) 100% 0 / var(--c) var(--c) no-repeat,
+    radial-gradient(circle at 100% 0, var(--fall)) 0 100% / var(--c) var(--c) no-repeat,
+    radial-gradient(circle at 0 0, var(--fall)) 100% 100% / var(--c) var(--c) no-repeat,
+    linear-gradient(to top, var(--fall)) var(--c) 0 / calc(100% - 2 * var(--c)) var(--c) no-repeat,
+    linear-gradient(to bottom, var(--fall)) var(--c) 100% / calc(100% - 2 * var(--c)) var(--c) no-repeat,
+    linear-gradient(to left, var(--fall)) 0 var(--c) / var(--c) calc(100% - 2 * var(--c)) no-repeat,
+    linear-gradient(to right, var(--fall)) 100% var(--c) / var(--c) calc(100% - 2 * var(--c)) no-repeat,
+    linear-gradient(#000 0 0) var(--c) var(--c) / calc(100% - 2 * var(--c)) calc(100% - 2 * var(--c)) no-repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over, source-over, source-over, source-over, source-over; mask-composite: intersect, add, add, add, add, add, add, add, add, add;
+}
+.rim > .rim-edge {
+  inset: -1px; padding: 1.5px; overflow: hidden; border-radius: calc(var(--rim-radius, 22px) + 1px);
+  -webkit-mask:
+    conic-gradient(from 270deg, #000 min(var(--rim-open) - 50deg, 180deg), rgb(0 0 0 / var(--rim-veil)) min(var(--rim-open), 180deg), rgb(0 0 0 / var(--rim-veil)) max(360deg - var(--rim-open), 180deg), #000 max(410deg - var(--rim-open), 180deg)),
+    linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor; mask-composite: intersect, exclude;
+}
+.rim > :is(.rim-glow, .rim-edge)::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%;
+  border-radius: 50%; background: var(--rim-light); animation: rim-turn var(--rim-turn) linear infinite paused;
+}
+.rim > .rim-glow::before { background: var(--rim-glow); }
+@keyframes rim-rest { to { opacity: .72; } }
+.orvyn-composer-card:focus-within:not([data-glow=working]) > .rim > .rim-glow { animation: rim-rest 2.4s 3.5s ease-in-out forwards; }
+@keyframes rim-turn { to { transform: rotate(360deg); } }
+@keyframes rim-sweep { from { --rim-open: 0deg; --rim-veil: 0; } 38% { --rim-veil: 0; } 66% { --rim-veil: 1; } }
+
+/* Lit: the light draws itself round from the left, closes, then keeps turning. */
+.rim[data-lit], .orvyn-composer-card:is(:focus-within, [data-typing], [data-glow=working], [data-glow=active], [data-glow=streaming], [data-glow=error]) > .rim {
+  --rim-open: 230deg; --rim-veil: 1; transition: --rim-open 1.25s cubic-bezier(.35, 0, .15, 1), --rim-veil .35s .5s;
+}
+.rim[data-lit] { animation: rim-sweep 1.25s cubic-bezier(.35, 0, .15, 1) both; }
+.rim[data-shape="pill"][data-lit] { animation-duration: .8s; }
+.rim[data-lit] > i, .orvyn-composer-card:is(:focus-within, [data-typing], [data-glow=working], [data-glow=active], [data-glow=streaming], [data-glow=error]) > .rim > i { opacity: 1; }
+.rim[data-lit] > i::before, .orvyn-composer-card:is(:focus-within, [data-typing], [data-glow=working], [data-glow=active], [data-glow=streaming], [data-glow=error]) > .rim > i::before { animation-play-state: running; }
+.orvyn-composer-card[data-glow=error] > .rim, .orvyn-process-pill[data-state=error] > .rim { --rim-light: var(--rim-error); --rim-glow: var(--rim-error-glow); }
+.orvyn-composer-card[data-glow=offline] > .rim { --rim-open: 0deg; }
+
+/* ---------- Text that arrives as light ---------- */
+@keyframes ignite { from { opacity: 0; color: var(--ignite); text-shadow: var(--ignite-glow); } 30% { opacity: 1; color: var(--ignite); text-shadow: var(--ignite-glow); } }
+@keyframes ignite-letter {
+  from { opacity: 0; color: var(--ignite); text-shadow: var(--ignite-glow); translate: .14em -.42em; rotate: 16deg; }
+  38% { opacity: 1; color: var(--ignite); text-shadow: var(--ignite-glow); }
+}
+.ignite-word { display: inline-block; white-space: nowrap; }
+.ignite-letter { display: inline-block; animation: ignite-letter .66s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 38ms + var(--ignite-delay, 0ms)); }
+/* Replies: the newest letters are lit and cool as more follow. One gradient pinned to the end of the text, so the text stays in one piece. */
+.portal-streaming-text .portal-stream-reveal { animation: none; }
+.portal-streaming-text.is-streaming > :nth-last-child(2) .portal-stream-reveal:last-child:not(.portal-streaming-text > * :not(:last-child) *) {
+  --ignite-tail: 190px; color: transparent;
+  background: linear-gradient(90deg, var(--stream-ink) calc(100% - var(--ignite-tail)), var(--ignite-mid) calc(100% - var(--ignite-tail) * .34), var(--ignite)) text;
+  -webkit-background-clip: text; animation: ignite-tail .5s ease-out both;
+}
+@keyframes ignite-tail { from { --ignite-tail: 0px; } }
+.portal-streaming-text.is-streaming > :nth-last-child(2) .portal-stream-reveal:last-child:not(.portal-streaming-text > * :not(:last-child) *)::after,
+.orvyn-shell .portal-stream-cursor {
+  content: ''; display: inline-block; width: 2px; height: 1.05em; margin: 0 0 0 3px; vertical-align: -.16em; border-radius: 1px; background: var(--ignite); box-shadow: var(--ignite-glow);
+}
+/* The stand-alone cursor is only needed when the reply ends in something without letters to light, such as code. */
+.portal-streaming-text.is-streaming > :nth-last-child(2):has(.portal-stream-reveal:last-child) + .portal-stream-cursor { display: none; }
+
+/* ---------- Ambient light behind the page, only while something is lit ---------- */
+.orvyn-pane-chat { isolation: isolate; }
+.orvyn-pane-chat::before {
+  content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 620px; pointer-events: none; opacity: 0;
+  background: radial-gradient(40% 54% at 30% 72%, var(--pool-azure), color-mix(in srgb, var(--pool-azure) 62%, transparent) 26%, color-mix(in srgb, var(--pool-azure) 28%, transparent) 52%, color-mix(in srgb, var(--pool-azure) 8%, transparent) 78%, transparent),
+    radial-gradient(42% 50% at 74% 94%, var(--pool-indigo), color-mix(in srgb, var(--pool-indigo) 62%, transparent) 26%, color-mix(in srgb, var(--pool-indigo) 28%, transparent) 52%, color-mix(in srgb, var(--pool-indigo) 8%, transparent) 78%, transparent);
+  transition: opacity 1.4s ease;
+}
+.orvyn-pane-chat:has(.orvyn-composer-card:focus-within)::before { opacity: 1; transition-delay: .5s; }
+/* While working, the light comes from the pill, so the reply above stays on plain black. */
+.orvyn-pane-chat::after {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: -90px; width: 760px; height: 300px; margin-left: -380px; pointer-events: none; opacity: 0; transition: opacity .9s ease;
+  background: radial-gradient(50% 50%, var(--pool-pill), color-mix(in srgb, var(--pool-pill) 52%, transparent) 24%, color-mix(in srgb, var(--pool-pill) 20%, transparent) 50%, color-mix(in srgb, var(--pool-pill) 5%, transparent) 76%, transparent);
+}
+.orvyn-pane-chat:has(.orvyn-process-pill)::after { opacity: 1; }
+
+/* ---------- Chat ---------- */
+.orvyn-shell :is(.portal-chat, .pixel-chat) { overflow: clip; overflow-clip-margin: 100px; }
+.orvyn-shell .pixel-composer { background: none; padding-bottom: 26px; }
+.orvyn-shell .pixel-chat-header { background: transparent; border-bottom-color: transparent; }
+.orvyn-shell .portal-glass-composer { --rim-radius: 26px; border-radius: 26px; border-color: var(--orvyn-border); background: transparent; box-shadow: none; padding: 16px 18px 14px; }
+.orvyn-shell .portal-glass-composer:focus-within { border-color: rgba(255, 255, 255, .07); box-shadow: none; }
+.orvyn-shell .portal-glass-composer .pixel-composer-input::placeholder { color: var(--orvyn-text-secondary); opacity: 1; }
+.orvyn-shell .portal-glass-composer .pixel-composer-input { caret-color: #7DF9FF; }
+.orvyn-shell .portal-glass-composer .pixel-composer-input:is(:hover, :focus):not(.border-red-400) { border-color: transparent; }
+.orvyn-shell .pixel-composer-tools { color: var(--orvyn-text-secondary); gap: 6px; }
+.orvyn-shell .pixel-composer-tools > :is(button, a):has(> span, > small):not([aria-label="Attach image"]) { border: 1px solid var(--orvyn-border-strong); border-radius: 999px; padding: 4px 12px; }
+.orvyn-shell .pixel-composer-tools > :is(button, a):hover { background: transparent; color: #fff; border-color: #8a8a8a; }
+.orvyn-shell [data-pixel-message-index] > .bg-theme-card { background: var(--orvyn-bg-surface); border-color: var(--orvyn-border-strong); border-radius: 20px; }
+.orvyn-process-pill { background: transparent; border-color: rgba(255, 255, 255, .07); box-shadow: none; --rim-radius: 21px; }
+.orvyn-pill-dot.is-done { background: #7DB9FF; }
+.orvyn-composer-glint { background: linear-gradient(90deg, #2450D8, #fff 55%, #D873FF); }
+
+/* Brand marks keep their own colours */
+.orvyn-shell .orvyn-topbar .orvyn-mark rect, .orvyn-shell .orvyn-mark rect[fill^="var"] { fill: var(--orvyn-text-primary); }
+.orvyn-shell .orvyn-mark path { fill: var(--orvyn-bg-void); }
+.orvyn-shell .portal-streaming-text { color: var(--stream-ink); }
+
+/* ---------- Primary actions: a black pill with a lit edge ---------- */
+#root > .min-h-screen:not(.pixel-app) button.bg-theme-accent, .pixel-app .bg-theme-accent, .pixel-app .bg-theme-accent.text-white, .ods-signin .ods-signin-submit,
+.orvyn-shell .pixel-composer-actions button[title="Send"], .lumen-action.lumen-action,
+.orvyn-btn-lime, .orvyn-ask-btn {
+  border: 1.5px solid transparent !important; color: var(--orvyn-text-primary) !important;
+  background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box !important;
+  box-shadow: -5px 3px 16px -7px rgb(201 75 208 / .85), 6px -2px 18px -7px rgb(47 134 224 / .95) !important;
+  transition: box-shadow .25s ease, filter .25s ease, opacity .25s ease;
+}
+.pixel-app .bg-theme-accent:hover:not(:disabled), .ods-signin .ods-signin-submit:not(:disabled):hover,
+.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled), .lumen-action.lumen-action:hover {
+  box-shadow: -7px 4px 24px -5px rgb(201 75 208 / 1), 8px -3px 26px -5px rgb(47 134 224 / 1) !important; filter: brightness(1.12);
+}
+.orvyn-shell .pixel-composer-actions button[title="Send"]:disabled, .ods-signin .ods-signin-submit:disabled, .pixel-app .bg-theme-accent:disabled {
+  background: var(--orvyn-bg-surface) !important; border: 1px solid var(--orvyn-border-strong) !important; box-shadow: none !important; opacity: 1; color: var(--orvyn-text-muted) !important;
+}
+
+/* ---------- Navigation: the current page carries a short line of light ---------- */
+.orvyn-shell .pixel-sidebar { background: var(--orvyn-bg-sidebar); }
+.orvyn-shell .pixel-sidebar .pixel-nav-item.is-active, .orvyn-shell .pixel-sidebar .pixel-nav-item.is-active:hover {
+  background: radial-gradient(90px 40px at 0 50%, rgb(30 80 255 / .34), transparent); color: var(--orvyn-text-primary); box-shadow: none;
+}
+.orvyn-shell .pixel-sidebar .pixel-nav-item.is-active::before {
+  content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px;
+  background: linear-gradient(#D873FF, #F4FFFF 45%, #318BE5); box-shadow: 2px 0 10px rgb(49 139 229 / .9); animation: lumen-ember .5s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes lumen-ember { from { transform: scaleY(0); } }
+.orvyn-shell .pixel-sidebar .pixel-nav-item.rail-new-task { border: 1px solid var(--orvyn-border-strong); border-radius: 999px; background: var(--orvyn-bg-surface); }
+.orvyn-shell .pixel-original-sections .conversation-link.active { background: var(--orvyn-bg-hover); box-shadow: none; }
+
+/* ---------- Panel: opening a page draws a line of light, then it settles ---------- */
+.orvyn-shell .portal-side-panel { background: var(--orvyn-bg-surface); }
+.orvyn-shell .portal-side-panel > header { position: relative; border-bottom-color: var(--orvyn-border); }
+.orvyn-shell .portal-side-panel > header > strong { font-weight: 500; font-size: 15px; }
+.orvyn-shell .portal-side-panel > header > strong::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; transform-origin: left;
+  background: linear-gradient(90deg, #101a8c, #2f4bff 14%, #7dbdff 26%, #fff 36%, #f0c8ff 46%, #c94bd0 58%, #1a1a90 80%, #0000);
+  animation: lumen-draw 1s cubic-bezier(.3, 0, .1, 1) both, lumen-settle 1.6s 1.1s ease both;
+}
+.orvyn-shell .portal-side-panel > header > strong::after {
+  content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 100%; height: 110px; pointer-events: none; transform-origin: 0 0;
+  background: radial-gradient(46% 100% at 36% 0, rgb(12 34 200 / .62), transparent), radial-gradient(30% 60% at 54% 0, rgb(150 40 170 / .35), transparent);
+  animation: lumen-pool 1s .25s ease both, lumen-settle 1.6s 1.1s ease both;
+}
+@keyframes lumen-draw { from { transform: scaleX(0); } }
+@keyframes lumen-pool { from { opacity: 0; transform: scaleX(.2); } }
+@keyframes lumen-settle { to { opacity: .5; } }
+
+/* Selected tabs: the same line, short */
+.orvyn-shell :is(.portal-model-tabs button[aria-selected=true], .extensions-library-tabs button[aria-pressed=true], .usage-tabs button[aria-pressed=true]) {
+  border-bottom-color: transparent; color: var(--orvyn-text-primary);
+  background: linear-gradient(90deg, #0000, #2f6bff 22%, #fff 50%, #d873ff 78%, #0000) bottom / 100% 1px no-repeat, radial-gradient(50% 100% at 50% 100%, rgb(24 60 230 / .4), transparent) bottom / 100% 20px no-repeat;
+}
+.orvyn-shell .dashboard-view-tabs button[aria-pressed=true] { background: transparent; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; }
+
+/* Meters: a thin line, brightest at the reading */
+.orvyn-shell .dashboard-metal-track { height: 2px; background: rgb(var(--theme-border)); box-shadow: none; overflow: visible; }
+.orvyn-shell .dashboard-metal-track > span { background: var(--meter); box-shadow: 0 3px 12px rgb(47 107 255 / .75); animation: none; }
+
+/* Fields */
+.orvyn-shell :is(.models-search, .extensions-search, .ods-settings-search) { border-radius: 999px !important; border-color: var(--orvyn-border-strong) !important; background: transparent !important; }
+.orvyn-shell :is(.models-search, .extensions-search, .ods-settings-search):focus-within { border-color: #7DB9FF !important; box-shadow: 0 8px 26px -10px rgb(47 107 255 / .9) !important; }
+.models-refined .model-entry .model-entry-actions button.bg-theme-accent { color: var(--orvyn-text-primary) !important; border: 1px solid var(--orvyn-border-strong) !important; border-radius: 999px; background: transparent !important; box-shadow: none !important; }
+.models-refined .model-entry .model-entry-actions button.bg-theme-accent:hover:not(:disabled) { background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box !important; border-color: transparent !important; }
+.models-refined .models-browse-link { color: var(--orvyn-text-primary); border-color: var(--orvyn-border-strong); border-radius: 999px; padding: 5px 12px; }
+
+/* ---------- Search palette ---------- */
+.pixel-command-dialog { --rim-radius: 20px; border-radius: 20px; background: transparent; border-color: rgba(255, 255, 255, .07); box-shadow: none; overflow: visible; isolation: isolate; }
+.pixel-command-dialog .pixel-command-results button.is-active, .pixel-command-dialog .pixel-command-results button:hover { background: var(--orvyn-bg-hover); box-shadow: none; }
+.pixel-command-dialog::backdrop { background: rgba(0, 0, 0, .78); backdrop-filter: none; }
+
+/* ---------- Sign-in ---------- */
+.ods-signin { background: var(--orvyn-bg-void); }
+.ods-signin .ods-signin-ghost { opacity: 0; } /* not display:none: the logo reuses its gradient */
+.ods-signin .ods-signin-veil { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ods-signin .ods-signin-veil::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: min(1500px, 220vw); height: 1000px; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(34% 40% at 36% 38%, var(--pool-azure), color-mix(in srgb, var(--pool-azure) 62%, transparent) 26%, color-mix(in srgb, var(--pool-azure) 28%, transparent) 52%, color-mix(in srgb, var(--pool-azure) 8%, transparent) 78%, transparent),
+    radial-gradient(36% 42% at 64% 64%, var(--pool-indigo), color-mix(in srgb, var(--pool-indigo) 62%, transparent) 26%, color-mix(in srgb, var(--pool-indigo) 28%, transparent) 52%, color-mix(in srgb, var(--pool-indigo) 8%, transparent) 78%, transparent); animation: orvyn-fade-in 1.8s .5s ease both;
+}
+.ods-signin .ods-signin-card { --rim-radius: 28px; position: relative; isolation: isolate; width: min(420px, 100%); padding: 34px 32px 26px; border-radius: 28px; background: transparent; border-color: rgba(255, 255, 255, .07); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: lumen-land 1.3s cubic-bezier(.16, 1, .3, 1) both; }
+.ods-signin .ods-signin-card h1 { font-size: 22px; font-weight: 400; letter-spacing: -.01em; margin-top: 14px; }
+.ods-signin .ods-signin-field { background: transparent; border-color: var(--orvyn-border-strong); }
+@keyframes lumen-land { from { transform: scale(1.05); } }
+
+/* ---------- Comfort ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rim, .rim > i, .rim > i::before, .ignite-letter, .portal-streaming-text .portal-stream-reveal.portal-stream-reveal, .ods-signin .ods-signin-card, .ods-signin .ods-signin-veil::before,
+  .orvyn-shell .portal-side-panel > header > strong::before, .orvyn-shell .portal-side-panel > header > strong::after, .orvyn-shell .pixel-nav-item.is-active::before { animation: none !important; transition: none !important; }
+  .rim[data-lit], .orvyn-composer-card:focus-within > .rim { --rim-open: 230deg; }
+}
+@media (forced-colors: active) { .rim { display: none; } }
+.orvyn-shell .portal-model-trigger { border: 1px solid var(--orvyn-border-strong); border-radius: 999px; padding: 4px 12px; color: var(--orvyn-text-secondary); }
+.orvyn-shell .portal-model-trigger:is(:hover, [aria-expanded=true]) { background: transparent; border-color: #8a8a8a; }
+.orvyn-shell .pixel-welcome h2 { font-weight: 400; letter-spacing: -.02em; color: var(--orvyn-text-primary); }
+/* Faded text classes drop below a readable contrast on black; hold them at the muted colour. */
+.pixel-app [class*="text-theme-text-muted/"] { color: var(--orvyn-text-muted); }
+.pixel-app .dashboard-metal-icon { color: var(--orvyn-text-secondary); }
+/* The sidebar's own toggle sits underneath New Chat (the top bar has the visible one); keep it out of sight until focused. */
+@media (min-width: 768px) { .orvyn-shell .pixel-sidebar:not(.is-collapsed) .sidebar-desktop-toggle:not(:focus-visible) { opacity: 0; } }
+/* ---------- ODS Talk ---------- */
+.talk-composer { --rim-radius: 28px; position: relative; isolation: isolate; border-color: var(--orvyn-border) !important; background: transparent !important; }
+.talk-composer:focus-within > .rim { --rim-open: 230deg; --rim-veil: 1; transition: --rim-open 1.25s cubic-bezier(.35, 0, .15, 1), --rim-veil .35s .5s; }
+.talk-composer:focus-within > .rim > i { opacity: 1; } .talk-composer:focus-within > .rim > i::before { animation-play-state: running; }
+/* ---------- Light mode: status colours picked for black are too pale on white ---------- */
+[data-theme="alabaster"] :is(.text-green-400, .text-emerald-400) { color: #15803D; }
+[data-theme="alabaster"] .text-blue-400 { color: #1D4ED8; }
+[data-theme="alabaster"] :is(.text-amber-300, .text-amber-400, .text-yellow-400) { color: #92400E; }
+.ods-signin code { color: var(--orvyn-text-primary); }
+[data-theme="alabaster"] .pixel-composer-tools > a.pixel-access-unknown, [data-theme="alabaster"] .pixel-task-activity .pixel-activity-warning { color: #92400E; }
+[data-theme="alabaster"] .ods-talk .text-red-900 { color: #9F1239; }
+.ods-talk .talk-composer button[type=submit]:not(:disabled) {
+  border: 1.5px solid transparent; color: var(--orvyn-text-primary); background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box; box-shadow: -5px 3px 16px -7px rgb(201 75 208 / .85), 6px -2px 18px -7px rgb(47 134 224 / .95);
+}
+.ods-talk .talk-composer button[type=submit]:disabled { background: transparent; border: 1px solid var(--orvyn-border-strong); color: var(--orvyn-text-muted); }
+/* Cards follow the theme instead of a fixed dark grey, which made their text unreadable in light mode. */
+.pixel-app.pixel-app { --tech-tile-fill: var(--orvyn-bg-elevated); --tech-tile-border: var(--orvyn-border); --liquid-card-fill: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated)); --liquid-soft-fill: var(--liquid-card-fill); }

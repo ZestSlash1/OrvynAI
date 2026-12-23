@@ -6,10 +6,24 @@ import PixelConversationRecovery from '../components/PixelConversationRecovery'
 import {validSourceReview} from '../lib/pixelSourceReview'
 import { readConversations, saveConversation, createConversationWriter, markConversationStatus, SELECT_EVENT, DELETE_EVENT, deleteConversation, purgeConversationImages, isConversationDeleted } from '../lib/pixelConversations'
 import {usePixelAutoScroll} from '../lib/usePixelAutoScroll'
+import { useComfort } from '../lib/comfort'
+import { useMessageRecall } from '../lib/useMessageRecall'
+import { useWorkTitle } from '../lib/useWorkTitle'
+import { followReply } from '../lib/liveReply'
+import { useBackgroundReplies } from '../hooks/useBackgroundReplies'
+import CodeBlock from '../components/chat/CodeBlock'
+import ComfortMenu from '../components/chat/ComfortControls'
+import InlineCode from '../components/chat/InlineCode'
+import NextMessage from '../components/chat/NextMessage'
+import { ProjectFilesContext } from '../components/chat/projectFiles'
+import QuestionEditor from '../components/chat/QuestionEditor'
+import QuestionRail from '../components/chat/QuestionRail'
+import { useProjectFiles } from '../components/workbench/useProjectFiles'
 import {EXAMPLE_OPEN_EVENT, EXAMPLE_REFRESH_EVENT, openExampleProject} from '../lib/exampleProjects'
 import { Link } from 'react-router-dom'
 import HelpLink from '../components/HelpLink'
 import PixelAdvice from '../components/PixelAdvice.jsx'
+import IgniteText from '../components/IgniteText'
 import PixelMascot from '../components/PixelMascot.jsx'
 import MorphingComposer from '../components/composer/MorphingComposer'
 import { deriveProcessStage } from '../components/composer/processStage'
@@ -23,7 +37,7 @@ import {ACTIVE_TEAMS,agentCommand,teamMetadata,teamProjectTasks,teamRequest,team
 import PixelTextFileInput from '../components/PixelTextFileInput'
 import PortalImageAttachments, {PortalImagePicker, PortalConversationImages} from '../components/PortalImageAttachments'
 import PortalWorkspaceUpload, {getActiveProject} from '../components/PortalWorkspaceUpload'
-import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishConversationContext, publishWorkbenchRuntime} from '../lib/orvynWorkbench'
+import {WORKBENCH_COMPOSER_INSERT, publishAgentActivity, publishConversationContext, publishWorkbenchRuntime, runWorkbenchCommand} from '../lib/orvynWorkbench'
 import { useOptionalWorkbench } from '../components/workbench/WorkbenchContext'
 import usePortalImages from '../hooks/usePortalImages'
 import {draftImageReceipts, messageImageRefs, imageRoute} from '../lib/pixelImages'
@@ -31,6 +45,7 @@ import PixelDraftPreview from '../components/PixelDraftPreview'
 import PixelDictation from '../components/PixelDictation'
 import PixelCommandSearch, { OPEN_PIXEL_SEARCH } from '../components/PixelCommandSearch'
 import PixelConversationImport from '../components/PixelConversationImport'
+import { saveConversationLabels } from '../lib/pixelConversationLabels'
 import { appendComposerText, restoreUnsentDraft } from '../lib/pixelComposerText'
 import { ATTACH_BLOCKED, newTaskBlockedReason, publishNewTaskBlocked, sendBlockedReason } from '../lib/portalTaskState'
 import PixelSelectionActions from '../components/PixelSelectionActions'
@@ -77,12 +92,14 @@ import {usePixelSendKey, shouldSendMessage} from '../lib/usePixelSendKey'
 import { composerGlowState, useComposerGlow } from '../hooks/useComposerGlow'
 import {
   AlertCircle,
+  ArrowDown,
   CheckCircle2,
   Code2,
   Copy,
   Loader2,
   Plus,
   PanelRightOpen,
+  Pencil,
   Send,
   Search,
   ShieldCheck,
@@ -115,8 +132,8 @@ const MARKDOWN_COMPONENTS = {
   li: ({ children }) => <li className="break-words">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   em: ({ children }) => <em className="italic">{children}</em>,
-  code: ({ children, className = '' }) => <code className={`rounded bg-theme-bg/70 px-1 py-0.5 font-mono text-[13px] text-theme-text ${className}`}>{children}</code>,
-  pre: ({ children }) => <pre className="my-2 overflow-x-auto rounded border border-theme-border bg-theme-bg/70 [&>code]:block [&>code]:p-2">{children}</pre>,
+  code: InlineCode,
+  pre: CodeBlock,
   table: ({ children }) => (
     <div role="region" aria-label="Scrollable table" tabIndex={0} className="my-3 max-w-full overflow-x-auto rounded border border-theme-border">
       <table className="pixel-response-table w-full border-collapse text-left text-sm">{children}</table>
@@ -182,6 +199,15 @@ const ACTIVE_RECHECK_MAX_MS = 15000
 // A refused message is sent on its own only soon after the owner sent it.
 const HELD_SEND_MAX_MS = 2 * 60 * 1000
 const HELD_SEND_NOTE = ' Your new message will go out right after.'
+// The next message, written while a turn ran, waits in the box instead of
+// going out when that turn did not simply finish.
+const NEXT_LEFT = 'Your next message is still in the chat you left. Open it to send it.'
+const NEXT_KEPT = {
+  stopped: 'You stopped the last reply, so this message has not been sent.',
+  questions: 'Orvyn has a question first, so this message has not been sent.',
+  unfinished: 'The last reply did not finish, so this message has not been sent.',
+}
+const SENDING_NEXT = { label: 'Sending your next message…', orbState: 'thinking', stepIndex: 0, stepTotal: 0, events: [] }
 const STATUS_POLL_MS = 3000
 const OPS_STATUS_POLL_MS = 3000
 const OPS_TERMINAL_STATUSES = new Set(['succeeded', 'failed', 'cancelled', 'rejected'])
@@ -574,6 +600,58 @@ function retainedResult(events) {
   return { content, preview: done && !failed ? preview : null, artifacts: done && !failed ? artifacts : null, task, questions: done && !failed ? questions : null, done, failed, admissionRejected }
 }
 
+// Saves a finished attempt's outcome into its chat, using the latest saved
+// record so stream progress and other metadata are retained. `background` is
+// for a chat that is not on screen.
+function settleReceipt(chatId, requestId, result, { background = false } = {}) {
+  const chat = loadStoredChat(readConversations().find(item => item.chatId === chatId))
+  if (!chat || chat.chatId !== chatId) throw Object.assign(new Error('Saved conversation is unavailable'), {code:'conversation-missing'})
+  if (chat.requestId !== requestId || !chat.interrupted) return chat
+  const recovered = retainedResult(result.events)
+  // The ingress sends a turn's whole answer in one frame, after it
+  // recorded the turn complete. A receipt that lost its producer
+  // after saving that text lost only its closing frames: the turn
+  // finished, and its answer is shown as such.
+  const answered = result.state === 'interrupted' && !recovered.failed && Boolean(recovered.content.trim())
+  const successful = (result.state === 'complete' && recovered.done && !recovered.failed) || answered
+  // Its closing frame carried the final activity log; the running
+  // snapshot saved before it is kept only if it recorded something,
+  // and it replaces the page's own snapshot, never adds to it.
+  const recoveredTask = answered ? {task:recordedTask(recovered.task)} : recovered.task ? {task:recovered.task} : {}
+  // A receipt without its answer lost its producer with the
+  // dashboard API process, and the server then proved nothing
+  // still runs: Portal restarted while it was answering. Whether
+  // its work ran on cannot be told, so it is never re-sent here.
+  const cutOff = result.state === 'interrupted' && !recovered.done && !recovered.failed && !answered
+  const source = chat.persistenceSnapshot
+  const publication = successful ? recovered.preview : null
+  const before = [...source.messages].reverse().find(message => message.publication?.relativeDirectory === publication?.relativeDirectory)?.publication || null
+  const writer = createConversationWriter(source)
+  let saved = writer.recover({...source, requestId:null, inFlight:false, interrupted:false,
+    messages:replaceLastAssistant(source.messages, cutOff ? {
+      content: cutOffContent(recovered.content, RESTART_NOTICE),
+      status: 'stopped',
+      task: recordedTask(recovered.task || source.messages.at(-1)?.task),
+    } : {
+      content: result.state === 'cancelled' ? stoppedContent(recovered.content)
+        : recovered.content || (successful ? 'Completed without a text response.' : 'Orvyn could not complete the response. Check saved work before continuing.'),
+      status: result.state === 'cancelled' ? 'stopped' : successful ? 'done' : 'error',
+      ...recoveredTask,
+      ...(successful && recovered.questions ? {questions:recovered.questions} : {}),
+      ...(successful && recovered.artifacts ? {artifacts:recovered.artifacts} : {}),
+      ...(publication ? {publication,beforePublication:before} : {}),
+    }),
+    ...(publication ? {preview:publication, workspaceOpen:true} : {}),
+  }, { background })
+  if (result.state === 'rejected' && recovered.admissionRejected && recovered.done) {
+    // Draft edits follow the exact receipt recovery as a new
+    // checked revision; do not weaken the recovery handoff.
+    const draft = restoreRejectedDraft(source)
+    if (draft.draft !== undefined && draft.draft !== saved.draft) saved = writer({...saved, ...draft}, false, background)
+  }
+  return loadStoredChat(saved)
+}
+
 function restoreRejectedDraft(source) {
   const user = source.messages.at(-2)
   if (source.messages.at(-1)?.role !== 'assistant' || user?.role !== 'user'
@@ -730,6 +808,11 @@ export default function Pixel({ systemStatus = null }) {
   // Whether the work still running there is this turn's own reply, which the
   // server keeps receiving and the page then shows, or only work in the chat.
   const [restoredReplyLive, setRestoredReplyLive] = useState(false)
+  // That reply as it is being written. It is only shown, never saved: its
+  // receipt settles the chat.
+  const [liveReply, setLiveReply] = useState(null)
+  const shownMessages = useMemo(() => liveReply ? replaceLastAssistant(messages, {...liveReply, status:'streaming'}) : messages, [messages, liveReply])
+  const [editingQuestion, setEditingQuestion] = useState(null)
   const [activityRefresh, setActivityRefresh] = useState(0)
   const [workingElapsedSeconds, setWorkingElapsedSeconds] = useState(0)
   const [agentRuntime, setAgentRuntime] = useState(null)
@@ -780,9 +863,23 @@ export default function Pixel({ systemStatus = null }) {
   const contextStartRef = useRef(initialChat?.contextStart || 0)
   const compactionRequestRef = useRef(initialChat?.compactionRequestId || null)
   const requestIdRef = useRef(initialChat?.requestId || null)
+  const watchInBackground = useBackgroundReplies(chatIdRef.current, settleReceipt)
   const inputRef = useRef(null)
+  // The field moves between the box and the pill, and the one that leaves goes
+  // a moment after its successor arrives: it must not clear the reference.
+  const attachInput = useCallback(field => { if (field) inputRef.current = field }, [])
   const scrollRef = useRef(null)
-  const chatScroll = usePixelAutoScroll(messages, chatIdRef.current, scrollRef)
+  const comfort = useComfort()
+  const chatScroll = usePixelAutoScroll(shownMessages, chatIdRef.current, scrollRef, {follow:comfort.replies === 'follow'})
+  const chatRegion = useCallback(() => scrollRef.current?.parentElement, [])
+  const showQuestion = useCallback(index => {
+    chatScroll.showMessage(index)
+    chatRegion()?.querySelector(`[data-pixel-message-index="${index}"]`)?.focus?.({preventScroll:true})
+  }, [chatScroll.showMessage, chatRegion])
+  // '' | 'after' (send the draft when this reply is done) | 'now' (as soon as it has stopped).
+  const [nextQueued, setNextQueued] = useState('')
+  const [nextKept, setNextKept] = useState('')
+  const editingNext = useRef(false)
   const command=agentCommand(input)
   const goalDraft=goalCommand(input)
   const teams=usePortalTeams(chatIdRef.current,Boolean(command || goalDraft || messages.some(m=>m.teamId || m.teamRequestId)))
@@ -886,6 +983,7 @@ export default function Pixel({ systemStatus = null }) {
     const chatId = chatIdRef.current
     const requestId = requestIdRef.current
     let controller = null
+    const following = new AbortController()
     let disposed = false
     let timer = null
     let attempt = 0
@@ -955,7 +1053,14 @@ export default function Pixel({ systemStatus = null }) {
             if (result.state === 'active') {
               setRestoredReplyLive(true)
               updateRestoredActivity('active')
-              later('active')
+              const ended = await followReply({chatId, requestId, signal:following.signal, onUpdate:reply => { if (!disposed) setLiveReply(reply) }}).catch(error => {
+                // The connection dropped; the reply itself runs on. Check again.
+                if (!disposed) console.warn('Could not follow the running reply', error)
+                return false
+              })
+              if (disposed) return
+              if (ended) timer = globalThis.setTimeout(checkActivity, 400)
+              else later('active')
               return
             }
             if (['complete', 'interrupted', 'cancelled', 'rejected'].includes(result.state)) {
@@ -967,59 +1072,15 @@ export default function Pixel({ systemStatus = null }) {
                 timer = globalThis.setTimeout(checkActivity, 2000)
                 return
               }
-              let chat = loadStoredChat(readConversations().find(item => item.chatId === chatId))
-              if (!chat || chat.chatId !== chatId) throw new Error('Saved conversation is unavailable')
-              const recovered = retainedResult(result.events)
-              // The ingress sends a turn's whole answer in one frame, after it
-              // recorded the turn complete. A receipt that lost its producer
-              // after saving that text lost only its closing frames: the turn
-              // finished, and its answer is shown as such.
-              const answered = result.state === 'interrupted' && !recovered.failed && Boolean(recovered.content.trim())
-              const successful = (result.state === 'complete' && recovered.done && !recovered.failed) || answered
-              // Its closing frame carried the final activity log; the running
-              // snapshot saved before it is kept only if it recorded something,
-              // and it replaces the page's own snapshot, never adds to it.
-              const recoveredTask = answered ? {task:recordedTask(recovered.task)} : recovered.task ? {task:recovered.task} : {}
-              // A receipt without its answer lost its producer with the
-              // dashboard API process, and the server then proved nothing
-              // still runs: Portal restarted while it was answering. Whether
-              // its work ran on cannot be told, so it is never re-sent here.
-              const cutOff = result.state === 'interrupted' && !recovered.done && !recovered.failed && !answered
-              if (chat.requestId === requestId && chat.interrupted) {
-                const source = chat.persistenceSnapshot
-                const publication = successful ? recovered.preview : null
-                const before = [...source.messages].reverse().find(message => message.publication?.relativeDirectory === publication?.relativeDirectory)?.publication || null
-                const writer = createConversationWriter(source)
-                try {
-                  let saved = writer.recover({...source, requestId:null, inFlight:false, interrupted:false,
-                    messages:replaceLastAssistant(source.messages, cutOff ? {
-                      content: cutOffContent(recovered.content, RESTART_NOTICE),
-                      status: 'stopped',
-                      task: recordedTask(recovered.task || source.messages.at(-1)?.task),
-                    } : {
-                      content: result.state === 'cancelled' ? stoppedContent(recovered.content)
-                        : recovered.content || (successful ? 'Completed without a text response.' : 'Orvyn could not complete the response. Check saved work before continuing.'),
-                      status: result.state === 'cancelled' ? 'stopped' : successful ? 'done' : 'error',
-                      ...recoveredTask,
-                      ...(successful && recovered.questions ? {questions:recovered.questions} : {}),
-                      ...(successful && recovered.artifacts ? {artifacts:recovered.artifacts} : {}),
-                      ...(publication ? {publication,beforePublication:before} : {}),
-                    }),
-                    ...(publication ? {preview:publication, workspaceOpen:true} : {}),
-                  })
-                  if (result.state === 'rejected' && recovered.admissionRejected && recovered.done) {
-                    // Draft edits follow the exact receipt recovery as a new
-                    // checked revision; do not weaken the recovery handoff.
-                    const draft = restoreRejectedDraft(source)
-                    if (draft.draft !== undefined && draft.draft !== saved.draft) saved = writer({...saved, ...draft})
-                  }
-                  chat = loadStoredChat(saved)
-                } catch (error) {
-                  setPersistenceError(error?.code === 'conversation-changed' ? error.message
-                    : 'Your browser could not save this conversation. Keep this page open to avoid losing it.')
-                  throw error
-                }
+              let chat
+              try {
+                chat = settleReceipt(chatId, requestId, result)
+              } catch (error) {
+                if (error.code !== 'conversation-missing') setPersistenceError(error.code === 'conversation-changed' ? error.message
+                  : 'Your browser could not save this conversation. Keep this page open to avoid losing it.')
+                throw error
               }
+              markConversationStatus(chatId, 'idle')
               // The sender may already have saved, or another request may now
               // own this chat. Adopt its authoritative record without writing.
               // The receipt settled this turn, so a Continue still answering
@@ -1033,6 +1094,7 @@ export default function Pixel({ systemStatus = null }) {
               compactionRequestRef.current = chat.compactionRequestId
               images.replace(chatId, chat.draftImages)
               setInput(chat.draft)
+              setLiveReply(null)
               setMessages(chat.messages)
               setPreview(chat.preview); setPreviewRefresh(0)
               setWorkspaceOpen(chat.workspaceOpen); setPreviewCollapsed(false)
@@ -1080,6 +1142,8 @@ export default function Pixel({ systemStatus = null }) {
     checkActivity()
     return () => {
       disposed = true
+      following.abort()
+      setLiveReply(null)
       controller?.abort()
       if (timer !== null) globalThis.clearTimeout(timer)
     }
@@ -1247,12 +1311,6 @@ export default function Pixel({ systemStatus = null }) {
     return () => globalThis.clearInterval(timer)
   }, [sending])
 
-  useEffect(() => {
-    const field = inputRef.current
-    if (!field) return
-    field.style.height = 'auto'
-    field.style.height = `${Math.min(field.scrollHeight, 160)}px`
-  }, [input])
 
   useEffect(() => {
     try {
@@ -1368,6 +1426,7 @@ export default function Pixel({ systemStatus = null }) {
     setMessages([...visibleConversation, { role: 'assistant', content: '', status: 'streaming', revealResponse:makeChatId() }])
     if (typeof answerOverride !== 'string') {
       setInput('')
+      setNextKept('')
       if (sentReceipts.length) images.clear()
     }
     setSending(true)
@@ -1807,7 +1866,8 @@ export default function Pixel({ systemStatus = null }) {
       // until that bounded acknowledgement settles. A normal DONE already
       // clears requestIdRef, so its successful answer still wins the race.
       if (isCurrentTurn() && stopRequestRef.current?.settled) await stopRequestRef.current.settled
-      try {
+      // A chat you left keeps running; it is marked when its reply arrives.
+      if (!controller.left) try {
         markConversationStatus(turnChatId, chatIdRef.current === turnChatId ? 'idle' : 'unread')
       } catch (error) {
         // Full or blocked browser storage must not leave the turn running.
@@ -1944,10 +2004,25 @@ export default function Pixel({ systemStatus = null }) {
     void sendMessage()
   }, [heldSend, interrupted, sending, stopping, status, contextControl.historyUnknown, contextControl.busy, input, sendMessage, holdSend])
 
-  // One live task streams into this page; see portalTaskState for why a new
-  // task waits for it. Every New task control shows this reason, never nothing.
-  const newTaskBlocked = newTaskBlockedReason({running:sending || restoredActive, stopping, checking:restoredChecking,
-    launching:teams.launching, compacting:contextControl.busy})
+  // Every New task control shows this reason, never nothing.
+  const newTaskBlocked = newTaskBlockedReason({stopping, launching:teams.launching, compacting:contextControl.busy})
+  // Opens another chat without stopping this one: the page lets go of the
+  // stream, and the reply is saved into this chat when it is done.
+  const leaveTurn = useCallback(() => {
+    const controller = abortRef.current
+    const waiting = Boolean(nextQueued)
+    if (controller) {
+      controller.left = true
+      controller.abort()
+      abortRef.current = null
+      setSending(false)
+    }
+    if ((controller || interrupted) && requestIdRef.current) watchInBackground(chatIdRef.current, requestIdRef.current)
+    setNextQueued('')
+    setNextKept('')
+    setEditingQuestion(null)
+    return waiting ? NEXT_LEFT : ''
+  }, [nextQueued, interrupted, watchInBackground])
   useEffect(() => { publishNewTaskBlocked(newTaskBlocked) }, [newTaskBlocked])
   useEffect(() => () => publishNewTaskBlocked(''), [])
 
@@ -1961,6 +2036,8 @@ export default function Pixel({ systemStatus = null }) {
     const nextProjectId = detail && typeof detail.projectId === 'string' && detail.projectId.trim() ? detail.projectId.trim() : null
     const initialPrompt = detail && typeof detail.initialPrompt === 'string' && detail.initialPrompt.trim() ? detail.initialPrompt.trim() : ''
     const initialImageFile = detail && detail.initialImageFile ? detail.initialImageFile : null
+    const earlier = Array.isArray(detail?.messages) ? detail.messages : []
+    setStopError(leaveTurn())
     setMachineId(nextMachineId)
     setProjectId(nextProjectId)
     machineIdRef.current = nextMachineId
@@ -1977,7 +2054,7 @@ export default function Pixel({ systemStatus = null }) {
     requestIdRef.current = null
     contextStartRef.current = 0
     compactionRequestRef.current = null
-    setMessages([])
+    setMessages(earlier)
     setPreview(null)
     setWorkspaceOpen(false)
     setPreviewRefresh(0)
@@ -1988,13 +2065,14 @@ export default function Pixel({ systemStatus = null }) {
     setExampleError(null)
     updateRestoredActivity('idle')
     inputRef.current?.focus?.()
-  }, [newTaskBlocked, updateRestoredActivity, images.replace, images.choose, input, holdSend])
+  }, [newTaskBlocked, updateRestoredActivity, images.replace, images.choose, input, holdSend, leaveTurn])
 
   useEffect(() => {
     const remove = async event => {
       const {chatId, complete} = event.detail
       if(chatId===chatIdRef.current && teams.busy){complete('Stop the agent team before deleting this conversation.');return}
-      if (sending || restoredActive || restoredChecking || stopping || contextControl.busy) {
+      const working = chatId === chatIdRef.current && (sending || restoredActive || restoredChecking)
+      if (working || stopping || contextControl.busy) {
         complete('Stop the current task before deleting a conversation.')
         return
       }
@@ -2014,6 +2092,15 @@ export default function Pixel({ systemStatus = null }) {
     window.addEventListener(DELETE_EVENT, remove)
     return () => window.removeEventListener(DELETE_EVENT, remove)
   }, [sending, restoredActive, restoredChecking, stopping, startNewChat, teams.busy,contextControl.busy])
+
+  // A question can be asked again once this chat is quiet. Its earlier messages
+  // go along; pictures cannot, because they belong to this chat.
+  const canEditQuestion = index => !composerRunning && !restoredChecking && !stopping && !newTaskBlocked && !conversationDeleted && status === 'available'
+    && !messages.slice(0, index + 1).some(message => message.images?.length)
+  const resendEdited = (index, text) => {
+    startNewChat({detail:{machineId, projectId, initialPrompt:text, messages:messages.slice(0, index)}})
+    if (index) saveConversationLabels(chatIdRef.current, {title:text.replace(/\s+/g, ' ').slice(0, 80), pinned:false, archived:false})
+  }
 
   // Inserting only edits the draft, which stays editable while Portal works.
   const insertComposerText = useCallback((text, { replace = false } = {}) => {
@@ -2059,13 +2146,12 @@ export default function Pixel({ systemStatus = null }) {
   // the Workspace panel. No model runs and no message is sent.
   const exampleOpen = useRef(null)
   const exampleState = useRef(null)
-  exampleState.current = {busy: sending || restoredActive || restoredChecking || stopping || teams.launching || contextControl.busy, startNewChat}
+  exampleState.current = {busy: newTaskBlocked, startNewChat}
   useEffect(() => {
-    const busyText = 'Stop the current task before opening another project.'
     const open = async event => {
       const name = event.detail?.name
       if (typeof name !== 'string') return
-      if (exampleState.current.busy) { setStopError(busyText); return }
+      if (exampleState.current.busy) { setStopError(exampleState.current.busy); return }
       exampleOpen.current?.abort()
       const controller = exampleOpen.current = new AbortController()
       const chatId = chatIdRef.current
@@ -2076,7 +2162,7 @@ export default function Pixel({ systemStatus = null }) {
         if (!published || published.relativeDirectory !== `Playground/${name}`) throw Object.assign(new Error('Invalid example receipt'), {code:'unavailable'})
         // The owner moved on (another click, chat or task) while it published.
         if (controller.signal.aborted || chatIdRef.current !== chatId) return
-        if (exampleState.current.busy) { setStopError(busyText); return }
+        if (exampleState.current.busy) { setStopError(exampleState.current.busy); return }
         // Like switching conversations: an unsent draft stays with the
         // conversation the owner left.
         exampleState.current.startNewChat()
@@ -2104,12 +2190,10 @@ export default function Pixel({ systemStatus = null }) {
 
   useEffect(() => {
     const select = event => {
-      if (sending || restoredActive || restoredChecking || stopping || teams.launching || contextControl.busy) {
-        setStopError('Stop the current task before switching conversations.')
-        return
-      }
+      if (newTaskBlocked) { setStopError(newTaskBlocked); return }
       const chat = loadStoredChat(readConversations().find(item => item.chatId === event.detail))
       if (!chat || chat.chatId === chatIdRef.current) return
+      const left = leaveTurn()
       conversationWriter.current = createConversationWriter(chat.persistenceSnapshot)
       hydrating.current = true; savedView.current = null; persistenceFailed.current = false
       hydrationAction.current = chat.interrupted || chat.persistenceSnapshot.recoverySource ? 'activate' : 'normalize'
@@ -2124,7 +2208,7 @@ export default function Pixel({ systemStatus = null }) {
       setWorkspaceOpen(chat.workspaceOpen)
       setPreviewRefresh(0)
       setInput(chat.draft)
-      setStopError('')
+      setStopError(left)
       setRefusal('')
       holdSend(null)
       setContinuing('')
@@ -2145,7 +2229,7 @@ export default function Pixel({ systemStatus = null }) {
     }
     window.addEventListener(SELECT_EVENT, select)
     return () => window.removeEventListener(SELECT_EVENT, select)
-  }, [sending, restoredActive, restoredChecking, stopping, updateRestoredActivity, teams.launching,contextControl.busy,images.replace,holdSend])
+  }, [newTaskBlocked, leaveTurn, updateRestoredActivity, images.replace, holdSend])
 
   const inputOver = input.length > MAX_INPUT_LEN
   const inputEmpty = !(command?.task ?? goalDraft?.task ?? input).trim() && !images.items.length
@@ -2154,10 +2238,17 @@ export default function Pixel({ systemStatus = null }) {
   // editable and is saved with the chat. Only sending waits, and says why.
   const composerLocked = conversationDeleted || modelSwitching || status !== 'available'
   const glowState = composerGlowState({ over: inputOver, working: sending || restoredActive || teams.busy, available: !composerLocked })
-  const lastMessage = messages[messages.length - 1]
+  const lastMessage = shownMessages[shownMessages.length - 1]
   const activeTask = lastMessage?.role === 'assistant' ? (lastMessage.task || null) : null
   const composerRunning = Boolean(sending || restoredActive)
   const processStage = deriveProcessStage(activeTask, { sending: composerRunning, stopping })
+  // The pill stays until a waiting message has gone out, and never interrupts
+  // a word being composed with an input method.
+  const [composing, setComposing] = useState(false)
+  const pillShown = useRef(false)
+  const showPill = composerRunning || Boolean(nextQueued) || (composing && pillShown.current)
+  useEffect(() => { pillShown.current = showPill }, [showPill])
+  useWorkTitle(composerRunning, lastMessage?.questions ? 'question' : lastMessage?.status)
   const workbench = useOptionalWorkbench()
   const setWorkbenchStreamedChanges = workbench?.setStreamedChanges
   const activeMachineId = machineId || workbench?.activeMachineId || null
@@ -2224,9 +2315,42 @@ export default function Pixel({ systemStatus = null }) {
     const next = text.slice(0, from) + character + text.slice(to)
     return agent ? `/agents ${next}` : goal ? `/goal ${next}` : next
   }), [])
-  const prepareComposerSend = useComposerFocus({ inputRef, disabled: composerLocked || composerRunning, visible: composerVisible, onType: typeIntoComposer })
+  const prepareComposerSend = useComposerFocus({ inputRef, disabled: composerLocked, visible: composerVisible, onType: typeIntoComposer,
+    place: nextQueued ? 'waiting' : showPill ? 'next' : 'box', quietOnTouch: !editingNext.current })
+  const recallMessage = useMessageRecall(messages, input, setInput)
+  // Grows with the text; the styles set how far.
+  useLayoutEffect(() => {
+    const field = inputRef.current
+    if (!field) return
+    field.style.height = 'auto'
+    field.style.height = `${field.scrollHeight}px`
+  }, [input, showPill, nextQueued])
+  const queueNext = () => {
+    if (inputEmpty || inputOver) return
+    editingNext.current = false
+    setNextQueued(stopping ? 'now' : 'after')
+  }
+  const editNext = () => { editingNext.current = true; prepareComposerSend(); setNextQueued('') }
+  // The waiting message goes out through the ordinary send, once, when the
+  // reply is done. Until then it is simply this chat's draft.
+  useEffect(() => {
+    if (!nextQueued || composerRunning || stopping) return
+    const ended = messages.at(-1)
+    const kept = ended?.questions ? NEXT_KEPT.questions : ended?.status === 'done' ? ''
+      : ended?.status !== 'stopped' || interrupted ? NEXT_KEPT.unfinished : nextQueued === 'now' ? '' : NEXT_KEPT.stopped
+    if (restoredChecking) return
+    if (kept || conversationDeleted || restoredUnconfirmed || inputEmpty) { setNextQueued(''); setNextKept(inputEmpty ? '' : kept); return }
+    if (sendBlocked) return
+    setNextQueued('')
+    void sendMessage()
+  }, [nextQueued, composerRunning, stopping, messages, interrupted, restoredChecking, restoredUnconfirmed, conversationDeleted, inputEmpty, sendBlocked, sendMessage])
+  const projectFiles = useProjectFiles()
+  const projectFileLinks = useMemo(() => isProjectBound && projectFiles.length ? {name:activeProjectId, files:projectFiles,
+    open:(path, position) => runWorkbenchCommand('open-file', {path, position})} : null, [isProjectBound, activeProjectId, projectFiles])
   const sendFromComposer = () => {
     prepareComposerSend()
+    // While Orvyn works, Enter puts the message next in line.
+    if (composerRunning) { queueNext(); return }
     if (sendBlocked) {
       // Enter while Portal works is never a silent no-op: the draft stays.
       if (!inputEmpty) setSendHint(true)
@@ -2286,7 +2410,7 @@ export default function Pixel({ systemStatus = null }) {
   // action, Continue in this chat, stops whatever is left over, so it appears
   // only after a check found that Portal cannot tell: never while a check runs
   // or while work is still running.
-  const turnHold = sending ? null : interrupted ? (
+  const turnHold = sending || liveReply ? null : interrupted ? (
     continuing === 'pending' ? {text:CONTINUING_TURN, busy:true}
       : restoredActive ? {text:restoredReplyLive ? TURN_STILL_RUNNING : TURN_RUNNING_UNSEEN}
       : restoredUnconfirmed ? {text:continuing === 'failed' ? CONTINUE_FAILED : TURN_UNCONFIRMED,
@@ -2341,7 +2465,81 @@ export default function Pixel({ systemStatus = null }) {
       </div>}
   </>
 
+  // One message field. It sits in the box, or under the pill while Orvyn works.
+  const composerField = (
+    <div className="relative">
+    {isProjectBound && (
+      <WorkspaceMentionPopover
+        machineId={activeMachineId}
+        projectId={activeProjectId}
+        query={workspaceMention?.query ?? ''}
+        open={Boolean(workspaceMention)}
+        onSelect={insertWorkspaceMention}
+        onClose={() => {
+          if (workspaceMention?.key) setDismissedMention(workspaceMention.key)
+          inputRef.current?.focus?.()
+        }}
+        keyHandlerRef={mentionKeyHandlerRef}
+      />
+    )}
+    <div className="pixel-composer-row">
+    <textarea
+      ref={attachInput}
+      value={command ? command.task : goalDraft ? goalDraft.task : input}
+      onChange={(event) => {
+        setDismissedMention(null)
+        setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)
+        setInput(command ? `/agents ${event.target.value}` : goalDraft ? `/goal ${event.target.value}` : event.target.value)
+      }}
+      onSelect={(event) => { if (pendingCursorRef.current !== null) return; setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart) }}
+      onClick={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
+      onKeyUp={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
+      onPaste={event=>{
+        const files=Array.from(event.clipboardData?.items || []).filter(item=>item.kind==='file').map(item=>item.getAsFile()).filter(Boolean)
+        if(!files.length)return
+        // Pasted text still lands; only the picture waits, and says so.
+        if(isDisabled){setStopError(ATTACH_BLOCKED);return}
+        event.preventDefault();images.choose(files)
+      }}
+      onKeyDown={(event) => {
+        if (mentionKeyHandlerRef.current?.(event)) return
+        if (recallMessage(event)) return
+        if (event.key === 'Escape' && showPill && input.trim()) {
+          // Leaves the box and keeps its text; Escape again stops the task.
+          event.preventDefault()
+          event.currentTarget.blur()
+          return
+        }
+        if (shouldSendMessage(event, sendKey.mode)) {
+          event.preventDefault()
+          sendFromComposer()
+        }
+      }}
+      onCompositionStart={() => setComposing(true)}
+      onCompositionEnd={() => setComposing(false)}
+      placeholder={showPill ? 'Write your next message…' : modelSwitching ? 'Switching model…' : status === 'available'
+        ? `Message ${displayName}...`
+        : status === 'switching'
+          ? 'Waiting for model switch...'
+          : status === 'unloaded'
+            ? 'Messages are held until the model is resumed'
+          : status === 'held'
+            ? 'Messages are held during a model transition'
+          : status === 'recovery'
+            ? 'Messages are held until Portal recovery'
+          : `${displayName} is unavailable`}
+      disabled={composerLocked}
+      rows={1}
+      className={`pixel-composer-input min-h-11 flex-1 resize-none rounded-xl border bg-theme-card px-4 py-2.5 text-sm text-theme-text outline-none transition placeholder:text-theme-text-muted/70 disabled:opacity-50 ${
+        inputOver ? 'border-red-400' : 'border-theme-border'
+      }`}
+    />
+    </div>
+    </div>
+  )
+
   return (
+    <ProjectFilesContext.Provider value={projectFileLinks}>
     <div className="pixel-chat flex flex-col overflow-hidden text-theme-text">
       <div className={`pixel-chat-preview-layout flex min-h-0 flex-1 flex-col lg:flex-row ${!composerVisible ? 'is-workspace-expanded' : ''}`}>
         <div className="pixel-chat-column flex min-h-0 min-w-0 flex-1 flex-col" onDragOver={event=>{if(hasFiles(event.dataTransfer))event.preventDefault()}} onDrop={dropFiles}>
@@ -2353,13 +2551,26 @@ export default function Pixel({ systemStatus = null }) {
         </div>
         <div className="min-w-0">
           <h1 className="text-base font-semibold leading-tight truncate max-w-[40vw]" title={displayName}>{displayName}</h1>
-          <p className="hidden text-[11px] text-theme-text-muted md:block">Your Orvyn agent</p>
+          <span
+            aria-live="polite"
+            title={modelSupport?.detail || undefined}
+            className={`pixel-chat-status ${sending ? 'text-theme-accent-light' : 'text-theme-text-secondary'}`}
+          >
+            {sending || status === 'loading' || status === 'switching' ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            )}
+            {statusLabel}
+            {sending && <span className="tabular-nums opacity-80">{workingElapsed}</span>}
+          </span>
         </div>
         <PortalAgentDock controller={teams} onOpen={openAgents}/>
         </div>
 
         <div className="pixel-chat-header-actions">
-          <button type="button" aria-label="Search Portal" title="Search conversations · Ctrl+K" className="pixel-metal-control p-2" onClick={() => window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH))}><Search size={16}/></button>
+          <button type="button" aria-label="Search Portal" title="Search conversations (Ctrl+K)" className="chat-head-button" onClick={() => window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH))}><Search size={16}/></button>
+          <ComfortMenu />
           <details className="pixel-chat-options"><summary aria-label="Chat options">•••</summary><div className="pixel-chat-options-menu">
             <PixelConversationImport key={chatIdRef.current} disabled={sending || restoredActive || restoredChecking || stopping || contextControl.busy} onImport={record => {
               if (sending || restoredActive || restoredChecking || stopping || contextControl.busy) throw new Error('Active task')
@@ -2372,11 +2583,7 @@ export default function Pixel({ systemStatus = null }) {
             <label className="block p-2 text-xs">Send shortcut<select className="mt-1 block w-full rounded border border-theme-border bg-theme-bg p-2" aria-label="Send shortcut" value={sendKey.mode} onChange={event => sendKey.change(event.target.value)}><option value="enter">Enter to send</option><option value="mod-enter">Ctrl/⌘+Enter to send</option></select></label>
             {sendKey.error && <p role="alert" className="p-2 text-xs">{sendKey.error}</p>}
 
-            <PixelTurnNavigation messages={messages} onNavigate={index => {
-              const row = scrollRef.current?.parentElement?.querySelector(`[data-pixel-message-index="${index}"]`)
-              row?.scrollIntoView?.({block:'start', behavior:'auto'})
-              row?.focus?.({preventScroll:true})
-            }}/>
+            <PixelTurnNavigation messages={messages} onNavigate={showQuestion}/>
             <PixelHandoffApproval label="Approvals" />
             <details className="pixel-chat-options-advanced"><summary>Advanced tools</summary><div>
               <PortalRuntimeIdentity identity={runtimeIdentity} runtime={agentRuntime} />
@@ -2384,38 +2591,22 @@ export default function Pixel({ systemStatus = null }) {
               <PixelProviderScopes chatId={chatIdRef.current} sending={sending} />
             </div></details>
           </div></details>
-          <button type="button" aria-label="Workspace" aria-expanded={workspaceOpen} onClick={() => { setWorkspaceOpen(value => !value); setPreviewCollapsed(false) }} className="inline-flex items-center gap-1.5 bg-transparent px-2.5 py-1.5 text-xs text-theme-text-secondary hover:text-theme-text">
-            <PanelRightOpen size={14}/><span>Workspace</span>
+          <button type="button" aria-label="Workspace" aria-expanded={workspaceOpen} onClick={() => { setWorkspaceOpen(value => !value); setPreviewCollapsed(false) }} title="Workspace" className="chat-head-button">
+            <PanelRightOpen size={15}/><span>Workspace</span>
           </button>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={startNewChat}
               aria-disabled={newTaskBlocked ? 'true' : undefined}
-              className="inline-flex items-center gap-1.5 rounded-none border-0 bg-transparent px-2.5 py-1.5 text-xs font-medium text-theme-text-secondary transition hover:text-theme-text aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              className="chat-head-button aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              aria-label="New chat"
               title={newTaskBlocked || 'Start a new chat'}
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">New chat</span>
+              <Plus size={15} />
+              <span>New chat</span>
             </button>
           )}
-          <span
-            aria-live="polite"
-            title={modelSupport?.detail || undefined}
-            className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-            sending
-              ? 'text-theme-accent-light'
-              : 'text-theme-text-secondary'
-          }`}
-          >
-            {sending || status === 'loading' || status === 'switching' ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : (
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            )}
-            {statusLabel}
-            {sending && <span className="font-mono text-[10px] opacity-80">{workingElapsed}</span>}
-          </span>
         </div>
       </header>
       {/* The Verify hint comes and goes with each reply and is a separate
@@ -2436,8 +2627,8 @@ export default function Pixel({ systemStatus = null }) {
           </>}
         </p>
       )}
-      <div role="region" aria-label="Conversation messages" tabIndex={-1} onScroll={chatScroll.onScroll} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
-        {conversationDeleted && <div role="status" className="mx-auto w-full max-w-5xl rounded-xl border border-theme-border px-4 py-3 text-sm">
+      <div role="region" aria-label="Conversation messages" tabIndex={-1} onScroll={chatScroll.onScroll} className="pixel-chat-region min-h-0 flex-1 overflow-y-auto px-4 pt-5 sm:px-6">
+        {conversationDeleted && <div role="status" className="mx-auto mb-4 w-full max-w-5xl rounded-xl border border-theme-border px-4 py-3 text-sm">
           This conversation is being deleted or was deleted. No task was started. Your draft and saved history are preserved.
           <button type="button" className="ml-2 underline" disabled={sending || restoredActive || restoredChecking || stopping || teams.busy || contextControl.busy}
             onClick={() => startNewChat(true)}>New chat with draft</button>
@@ -2452,7 +2643,7 @@ export default function Pixel({ systemStatus = null }) {
         {status === 'unavailable' && messages.length === 0 && (
           <div className="pixel-welcome mx-auto text-theme-text-muted">
             <PixelMascot size="welcome" className="pixel-welcome-character" />
-            <h2>What do you want to work on?</h2>
+            <h2><IgniteText>What do you want to work on?</IgniteText></h2>
             <p className="pixel-welcome-description">Start a private task, explore an idea, or create something new.</p>
             <div className="pixel-offline-notice" role="status">
             <p className="font-medium text-theme-text">{displayName} is currently unavailable</p>
@@ -2465,14 +2656,15 @@ export default function Pixel({ systemStatus = null }) {
           <div className="pixel-welcome mx-auto text-theme-text-muted">
             <div>
               <PixelMascot size="welcome" interactive activityKey={input} name={displayName} className="pixel-welcome-character" />
-              <h2>What do you want to work on?</h2>
+              <h2><IgniteText>What do you want to work on?</IgniteText></h2>
               <p className="pixel-welcome-description">Start a private task, explore an idea, or create something new.</p>
             </div>
 
 
           </div>
         )}
-        {messages.map((message, index) => {
+        {messages.length > 0 && <div className="pixel-chat-flow">
+        {shownMessages.map((message, index) => {
           if (isQuestionAnswer(messages,index)) return null
           const publicationContent=message.role==='assistant' ? publicationDisplayText(message.content,message.publication) : message.content
           const displayedContent=message.role==='assistant' && message.status==='done'
@@ -2486,8 +2678,8 @@ export default function Pixel({ systemStatus = null }) {
               shownSite:siteId=>siteId===preview?.siteId || messages.some(item=>item.publication?.siteId===siteId)}) : displayedContent
           return (
           <div key={index} data-pixel-message-index={index} tabIndex={-1} data-pixel-response={message.role === 'assistant' ? '' : undefined} className={`mx-auto flex min-w-0 w-full max-w-5xl ${message.role === 'user' ? 'justify-end gap-2' : 'justify-start'}`}>
-            {message.role === 'assistant' && <PixelMascot state={pixelReplyPose(message, sending && index === messages.length - 1)} settled={message.status !== 'streaming'} className="pixel-reply-character" />}
-            <div className={`min-w-0 max-w-[min(85%,48rem)] text-sm leading-6 [overflow-wrap:anywhere] ${message.publication ? 'portal-publication-response' : ''} ${message.role === 'user' ? 'rounded-[14px] px-3.5 py-2' : 'rounded-2xl px-4 py-3'} ${
+            {message.role === 'assistant' && <PixelMascot state={pixelReplyPose(message, (sending || liveReply) && index === messages.length - 1)} settled={message.status !== 'streaming'} className="pixel-reply-character" />}
+            <div className={`chat-message min-w-0 [overflow-wrap:anywhere] ${message.publication ? 'portal-publication-response' : ''} ${message.role === 'user' ? 'is-question' : 'is-reply'} ${
               message.role === 'user'
                 ? 'bg-theme-card text-theme-text'
                 : message.status === 'error'
@@ -2539,6 +2731,8 @@ export default function Pixel({ systemStatus = null }) {
                   <OperationsApprovalCard content={message.content} />
                   {!message.questions && message.status!=='streaming' && <PortalResponseActions content={displayedContent}/>}
                 </>
+              ) : message.role === 'user' && editingQuestion === index ? (
+                <QuestionEditor text={message.content} maxLength={MAX_INPUT_LEN} onCancel={() => setEditingQuestion(null)} onSend={text => resendEdited(index, text)}/>
               ) : (
                 <span className="break-words whitespace-pre-wrap">{message.content}</span>
               )}
@@ -2548,19 +2742,25 @@ export default function Pixel({ systemStatus = null }) {
               {message.teamId && !(message.goalMode && ACTIVE_TEAMS.has(message.goalState)) && <button type="button" onClick={()=>openAgents({teamId:message.teamId,agentId:'0'})} className={message.goalMode?"mt-3 border-0 bg-transparent px-0 py-2 text-xs hover:underline":"mt-3 rounded-lg border border-theme-border px-3 py-2 text-xs hover:bg-theme-border/30"}>{message.goalMode?'View goal history':'View agents and conversations'}</button>}
 
             </div>
+            {message.role === 'user' && editingQuestion !== index && canEditQuestion(index) && <button type="button" className="orvyn-edit-question" aria-label="Edit question" title="Edit and send again" onClick={() => setEditingQuestion(index)}><Pencil size={14} aria-hidden="true"/></button>}
             {message.role === 'user' && <UserAvatar profile={profile} className="pixel-user-character"/>}
           </div>
         )})}
-        <div ref={scrollRef} />
+        </div>}
+        <div ref={scrollRef} aria-hidden="true" />
       </div>
+      <QuestionRail messages={messages} scroller={chatRegion} onShow={showQuestion}/>
 
       <div className="pixel-composer px-4 py-3 sm:px-6">
-        {chatScroll.showLatest && <div className="mb-2 text-center"><button type="button" onClick={chatScroll.jumpToLatest} className="portal-jump-latest">Jump to latest</button></div>}
+        {chatScroll.showLatest && <button type="button" onClick={chatScroll.jumpToLatest} className="portal-jump-latest"><ArrowDown size={13} aria-hidden="true"/>Jump to latest</button>}
         <MorphingComposer
-          isRunning={composerRunning}
+          isRunning={showPill}
           stopping={stopping}
-          stage={processStage}
-          onStop={stopStreaming}
+          stage={nextQueued && !composerRunning ? SENDING_NEXT : processStage}
+          onStop={composerRunning ? stopStreaming : () => setNextQueued('')}
+          next={composerLocked && !nextQueued ? null : <NextMessage text={input} queued={nextQueued} sendKey={sendKey.mode} blocked={inputOver} canInterrupt={composerRunning && !stopping && nextQueued !== 'now'}
+            onQueue={queueNext} onEdit={editNext} onRemove={() => { setNextQueued(''); setInput('') }}
+            onSendNow={() => { setNextQueued('now'); void stopStreaming() }}>{composerField}</NextMessage>}
           composerRef={composerGlowRef}
           glowState={glowState}
           hasText={!inputEmpty}
@@ -2571,79 +2771,8 @@ export default function Pixel({ systemStatus = null }) {
           {command && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-theme-card/70 px-3 py-2 text-xs text-theme-text-secondary" role="group" aria-label="Agent team mode"><span className="font-medium text-theme-text">Agent team</span><span>Describe your task. Portal will choose the team.</span><button type="button" disabled={isDisabled} onClick={()=>setInput(command.task)} className="ml-auto whitespace-nowrap rounded px-2 py-1 hover:bg-theme-border/30">Exit team mode</button></div>}
           {goalDraft && <div className="portal-goal-mode" role="group" aria-label="Goal mode"><span>Goal</span><small>Describe the outcome. Portal will plan, work and check its progress.</small><button type="button" disabled={isDisabled} onClick={()=>setInput(goalDraft.task)}>Exit goal mode</button></div>}
           {teams.error && <p role="alert" className="text-xs text-theme-text-secondary">{teams.error}</p>}
-          <div className="relative">
-          {isProjectBound && (
-            <WorkspaceMentionPopover
-              machineId={activeMachineId}
-              projectId={activeProjectId}
-              query={workspaceMention?.query ?? ''}
-              open={Boolean(workspaceMention)}
-              onSelect={insertWorkspaceMention}
-              onClose={() => {
-                if (workspaceMention?.key) setDismissedMention(workspaceMention.key)
-                inputRef.current?.focus?.()
-              }}
-              keyHandlerRef={mentionKeyHandlerRef}
-            />
-          )}
-          <div className="pixel-composer-row">
-          <textarea
-            ref={inputRef}
-            value={command ? command.task : goalDraft ? goalDraft.task : input}
-            onChange={(event) => {
-              setDismissedMention(null)
-              setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)
-              setInput(command ? `/agents ${event.target.value}` : goalDraft ? `/goal ${event.target.value}` : event.target.value)
-            }}
-            onSelect={(event) => { if (pendingCursorRef.current !== null) return; setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart) }}
-            onClick={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
-            onKeyUp={(event) => setComposerCursor(document.activeElement !== event.target && event.target.selectionStart === 0 && event.target.value.length > 0 ? event.target.value.length : event.target.selectionStart)}
-            onPaste={event=>{
-              const files=Array.from(event.clipboardData?.items || []).filter(item=>item.kind==='file').map(item=>item.getAsFile()).filter(Boolean)
-              if(!files.length)return
-              // Pasted text still lands; only the picture waits, and says so.
-              if(isDisabled){setStopError(ATTACH_BLOCKED);return}
-              event.preventDefault();images.choose(files)
-            }}
-            onKeyDown={(event) => {
-              if (mentionKeyHandlerRef.current?.(event)) return
-              if (shouldSendMessage(event, sendKey.mode)) {
-                event.preventDefault()
-                sendFromComposer()
-              }
-            }}
-            placeholder={modelSwitching ? 'Switching model…' : status === 'available'
-              ? `Message ${displayName}...`
-              : status === 'switching'
-                ? 'Waiting for model switch...'
-                : status === 'unloaded'
-                  ? 'Messages are held until the model is resumed'
-                : status === 'held'
-                  ? 'Messages are held during a model transition'
-                : status === 'recovery'
-                  ? 'Messages are held until Portal recovery'
-                : `${displayName} is unavailable`}
-            disabled={composerLocked}
-            rows={1}
-            className={`pixel-composer-input min-h-11 flex-1 resize-none rounded-xl border bg-theme-card px-4 py-2.5 text-sm text-theme-text outline-none transition placeholder:text-theme-text-muted/70 disabled:opacity-50 ${
-              inputOver ? 'border-red-400' : 'border-theme-border'
-            }`}
-          />
-          <div className="pixel-composer-actions">
-          <PixelDictation disabled={isDisabled} conversationId={chatIdRef.current} input={input} limit={MAX_INPUT_LEN} onInsert={insertComposerText}/>
-          {teams.busy && teams.teams[0] ? <button type="button" onClick={()=>teams.teams[0].mode==='goal'?teams.stop(teams.teams[0].id):openAgents({teamId:teams.teams[0].id,agentId:'0'})} title={teams.teams[0].mode==='goal'?'Stop goal':'View active agent team'} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-0 text-theme-text"><Square size={16}/></button> : (
-            <button
-              onClick={sendFromComposer}
-              disabled={isDisabled || restoredUnconfirmed || inputOver || inputEmpty || images.busy}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-theme-accent text-white transition hover:bg-theme-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
-              title="Send"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          )}
-          </div>
-          </div>
-          </div>
+          {composerField}
+          {nextKept && !inputEmpty && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{nextKept}</p>}
           {sendHint && sendBlocked && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{sendBlocked}</p>}
           {refusal && !inputEmpty && <div className="portal-context-status" role="status" aria-label="Message not started">
             <span>{refusal}</span>
@@ -2659,10 +2788,21 @@ export default function Pixel({ systemStatus = null }) {
               <PortalModelSelector activeModel={activeModel} runtimeSource={agentRuntime?.source} availability={status} displayScope={chatIdRef.current} runtimeFingerprint={agentRuntime?.routeFingerprint} runtimeObservation={agentRuntime} busy={sending || restoredActive || restoredChecking || stopping || teams.busy || contextControl.busy || status!=='available'} onSwitchingChange={setModelSwitching} onSettled={()=>setModelStatusRefresh(value=>value+1)}/>
               <PortalContextRing capacityLabel={activeContext} context={contextControl.context} capacity={contextControl.observedCapacity || agentRuntime?.contextLength} pending={sending || restoredActive || contextControl.busy} onRefresh={()=>void contextControl.refresh()}/>
             </div>
+              <div className="pixel-composer-actions">
+              <PixelDictation disabled={isDisabled} conversationId={chatIdRef.current} input={input} limit={MAX_INPUT_LEN} onInsert={insertComposerText}/>
+              {teams.busy && teams.teams[0] ? <button type="button" onClick={()=>teams.teams[0].mode==='goal'?teams.stop(teams.teams[0].id):openAgents({teamId:teams.teams[0].id,agentId:'0'})} title={teams.teams[0].mode==='goal'?'Stop goal':'View active agent team'} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-0 text-theme-text"><Square size={16}/></button> : (
+                <button
+                  onClick={sendFromComposer}
+                  disabled={isDisabled || restoredUnconfirmed || inputOver || inputEmpty || images.busy}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-theme-accent text-white transition hover:bg-theme-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+                  title="Send"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              )}
+              </div>
           </div>
-          <div className="mt-1.5 hidden sm:flex items-center justify-between gap-3 px-1 text-[10px] text-theme-text-muted/70">
-            <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active ODS model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
-          </div>
+          {messages.length === 0 && <p className="pixel-composer-hint">{sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter sends, Enter starts a new line' : 'Enter sends, Shift+Enter starts a new line'}</p>}
         </MorphingComposer>
         <div className="mx-auto max-w-5xl">{composerNotices}</div>
         {stopError && <p role="alert" className="mx-auto mt-1.5 max-w-5xl px-1 text-xs text-theme-text-secondary">{stopError}</p>}
@@ -2694,5 +2834,6 @@ export default function Pixel({ systemStatus = null }) {
         )}
       </div>
     </div>
+    </ProjectFilesContext.Provider>
   )
 }

@@ -1,6 +1,7 @@
 import {useId, useState} from 'react'
 import PortalSiteIcon from './PortalSiteIcon'
 import PixelArtifactDownload from './PixelArtifactDownload'
+import {FileLink} from './chat/InlineCode'
 import {deliveredArtifactForDownloadHref,deliveredArtifactForDownloadName,deliveredArtifactForHref} from '../lib/pixelDeliveredArtifacts'
 
 /** Decorate only links actually present in the answer; icons are not verification. */
@@ -13,7 +14,8 @@ export default function PortalInlineCitation({href, children, artifacts, node}) 
   const artifact=filename ? null : deliveredArtifactForHref(href,artifacts)
   if(artifact)return <PixelArtifactDownload key={`${artifact.siteId}/${artifact.file.path}/${artifact.file.sha256}/${artifact.file.bytes}`} preview={artifact} file={artifact.file} inline>{children}</PixelArtifactDownload>
   let url
-  try { url=new URL(href); if(!['https:','http:'].includes(url.protocol))return <span>{children}</span> } catch {return <span>{children}</span>}
+  const text=<FileLink href={href} fallback={<span>{children}</span>}>{children}</FileLink>
+  try { url=new URL(href); if(!['https:','http:'].includes(url.protocol))return text } catch {return text}
   const snapshot = href.match(/^http:\/\/(site-[a-f0-9]{24})\.localhost:([1-9][0-9]{0,4})\/\1\/$/)
   const target=snapshot && Number(snapshot[2])<=65535 ? `/pixel-preview/${snapshot[1]}/` : href
   return <span className="portal-citation" onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)}>

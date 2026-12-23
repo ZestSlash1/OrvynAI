@@ -57,11 +57,11 @@
 .portal-response-error > svg { flex-shrink:0; margin-top:3px; }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .portal-question-card { background:rgb(var(--theme-card)); }
-  :root[data-wallpaper] .portal-question-card { background:#13181f; }
+  :root[data-wallpaper] .portal-question-card { background:var(--orvyn-bg-surface); }
 }
 @media(prefers-reduced-transparency:reduce) {
   .portal-question-card { background:rgb(var(--theme-card)); backdrop-filter:none; -webkit-backdrop-filter:none; }
-  :root[data-wallpaper] .portal-question-card { background:#13181f; }
+  :root[data-wallpaper] .portal-question-card { background:var(--orvyn-bg-surface); }
 }
 .portal-question-card fieldset > legend { letter-spacing:-.015em; }
 .portal-question-card label:has(input:checked) { border-color:rgb(var(--theme-text-muted)); box-shadow:inset 0 1px rgb(var(--theme-text) / .06); }

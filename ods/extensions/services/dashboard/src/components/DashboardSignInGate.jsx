@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import ODSLogo from './ODSLogo'
+import RimLight from './RimLight'
+import IgniteText from './IgniteText'
 import WallpaperVideo from './WallpaperVideo'
 import './dashboard-sign-in.css'
 
@@ -238,8 +240,9 @@ function SignInScreen({ message, onSubmit, setup = false, onCancel = null }) {
       <WorkspaceSilhouette />
       <div className="ods-signin-veil">
         <form className="ods-signin-card" onSubmit={submit} aria-labelledby="ods-signin-title">
+          <RimLight lit />
           <ODSLogo />
-          <h1 id="ods-signin-title">{setup ? 'Choose your password' : 'Sign in to Orvyn'}</h1>
+          <h1 id="ods-signin-title"><IgniteText>{setup ? 'Choose your password' : 'Sign in to Orvyn'}</IgniteText></h1>
           <p className="ods-signin-lede">{setup ? 'Choose a password to sign in on your devices.' : 'Welcome back. Enter your password to continue.'}</p>
           <div className="ods-signin-field">
             <input

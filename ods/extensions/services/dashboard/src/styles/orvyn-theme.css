@@ -41,7 +41,7 @@ html:root[data-theme="obsidian"] {
   --orvyn-syn-function: #93C5FD;
   --orvyn-syn-property: #E5E7EB;
   --orvyn-syn-string: #F3A683;
-  --orvyn-syn-comment: #5B6270;
+  --orvyn-syn-comment: #7A8291;
   --orvyn-syn-number: #C4B5FD;
 
   /* Type */
@@ -123,11 +123,11 @@ html:root[data-theme="alabaster"] {
   --orvyn-action-primary-hover: #1E293B;
 
   --orvyn-syn-keyword: #BE185D;
-  --orvyn-syn-type: #B45309;
+  --orvyn-syn-type: #9A4708;
   --orvyn-syn-function: #1D4ED8;
   --orvyn-syn-property: #0F172A;
-  --orvyn-syn-string: #047857;
-  --orvyn-syn-comment: #94A3B8;
+  --orvyn-syn-string: #036B4E;
+  --orvyn-syn-comment: #566173;
   --orvyn-syn-number: #6D28D9;
 
   color-scheme: light;

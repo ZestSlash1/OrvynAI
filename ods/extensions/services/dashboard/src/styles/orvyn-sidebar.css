@@ -68,6 +68,8 @@
   color: var(--orvyn-text-muted);
   flex-shrink: 0;
 }
+/* Only the button pushes right, so it lines up from row to row. */
+.pixel-original-sections .rail-project > summary > .orvyn-project-add-btn + .rail-chevron { margin-left: 0; }
 .orvyn-project-add-btn:hover {
   background: var(--orvyn-bg-hover);
   color: var(--orvyn-text-primary);

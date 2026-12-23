@@ -5,7 +5,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { render } from '../test/test-utils'
 import { act } from '@testing-library/react'
 import {saveProfile} from '../lib/localProfile'
-import {saveConversation,readConversations,DELETE_EVENT} from '../lib/pixelConversations'
+import {_resetConversationSyncForTest,saveConversation,readConversations,DELETE_EVENT} from '../lib/pixelConversations'
 import { StrictMode } from 'react'
 import {previewManifestResponse} from '../test/previewFixtures'
 
@@ -83,6 +83,8 @@ describe('Pixel', () => {
   // files"; a test that needs a button sets its own.
   let restoreOptionsAnswer
   beforeEach(() => {
+    // The chat list is saved 0.6 s after a change: the last test's save must not land in this one.
+    _resetConversationSyncForTest()
     previewManifests.clear()
     // Stream fixtures are independent of background context, turn-undo,
     // upload-list and profile/conversation sync requests. The full context lifecycle is exercised in PixelCompaction.test.jsx;
@@ -154,7 +156,7 @@ describe('Pixel', () => {
     }]}} />)
     await waitFor(() => expect(screen.getByText('Degraded')).toBeInTheDocument())
     expect(screen.queryByRole('link', {name:'Open local chat'})).toBeNull()
-    expect(screen.getByText('Your Orvyn agent')).toBeVisible()
+    expect(screen.getByRole('heading', {name:'Orvyn'})).toBeVisible()
   })
 
   it('keeps prompts clean without copy/reuse controls or inline tool-call summaries',async()=>{
@@ -674,7 +676,8 @@ describe('Pixel', () => {
     fireEvent.keyDown(field,{key:'Enter',shiftKey:true})
     fireEvent.change(field,{target:{value:'Olá\nsegunda linha\nterceira linha'}})
     expect(field).toHaveValue('Olá\nsegunda linha\nterceira linha')
-    expect(send.parentElement.parentElement).toHaveClass('pixel-composer-row')
+    // One row below the text: tools, model and context on the left, dictate and send on the right.
+    expect(send.closest('.pixel-composer-secondary')).toContainElement(screen.getByRole('button',{name:/^Choose model/}))
     expect(send.parentElement).toContainElement(screen.getByRole('button',{name:'Dictate message'}))
     expect(globalThis.fetch.mock.calls.filter(([url])=>url!=='/api/pixel/chat/context').every(([,options]) => options?.method !== 'POST')).toBe(true)
     expect(selector.closest('.pixel-composer-limits').lastElementChild).toContainElement(screen.getByRole('button',{name:'Token usage unavailable'}))
@@ -2278,12 +2281,11 @@ describe('Pixel', () => {
     render(<Pixel />)
     await screen.findByText('Working in this chat')
     expect(screen.getByTitle('Stop')).toBeEnabled()
-    // The process pill replaces the composer; New chat waits, with a reason.
+    // The process pill replaces the composer; another chat can start meanwhile.
     expect(screen.getByTestId('process-pill')).toBeVisible()
     await waitFor(() => expect(screen.queryByPlaceholderText('Message Orvyn...')).toBeNull())
     expect(screen.queryByTitle('Send')).toBeNull()
-    expect(screen.getByRole('button', {name:'New chat'})).toHaveAttribute('aria-disabled', 'true')
-    expect(screen.getByRole('button', {name:'New chat'})).toHaveAttribute('title', expect.stringContaining('Portal is finishing the current task'))
+    expect(screen.getByRole('button', {name:'New chat'})).not.toHaveAttribute('aria-disabled')
     expect(screen.getByText('Saved partial result')).toBeInTheDocument()
     // No receipt brings this turn's answer back here, so the line never promises it.
     expect(screen.getByText('Portal is still working on your last request. When it’s done, ask Portal what it did. You can stop it.')).toBeVisible()

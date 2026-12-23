@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {ACTIVE_PROJECT_EVENT, PROJECTS_CHANGED_EVENT, announceProjectsChanged, getActiveProject, setActiveProject} from '../lib/orvynWorkbench'
+import {ACTIVE_PROJECT_EVENT, PROJECTS_CHANGED_EVENT, announceProjectsChanged, currentConversationContext, getActiveProject, setActiveProject} from '../lib/orvynWorkbench'
 import {UploadSkippedError, formatBytes, uploadWorkspaceFiles} from '../lib/workspaceUploader'
 import {Check, ChevronDown, Code2, Download, FileUp, Folder, FolderPlus, FolderUp, Loader2, X} from 'lucide-react'
 
@@ -28,7 +28,8 @@ export default function PortalWorkspaceUpload({disabled, onInsert}) {
       const data = await res.json()
       const list = Array.isArray(data?.uploads) ? data.uploads : []
       setProjects(list)
-      if (activeProject && !list.some(p => p.name === activeProject)) {
+      // A chat about a project on a machine keeps it: only uploads are listed here.
+      if (activeProject && !currentConversationContext().machineId && !list.some(p => p.name === activeProject)) {
         selectProject('')
       }
     } catch { /* ignore */ }
