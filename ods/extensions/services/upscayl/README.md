@@ -34,6 +34,38 @@ A running machine uses compute units. It is stopped by the Stop button, after `C
 without a job, when the worker fails or disappears, and when this service restarts. `COLAB_GPU` (default `L4`) picks
 the machine. The sign-in and notebook live in the `upscayl-data` volume. Worker output is in `/data/run/worker.log`.
 
+Google gives this account one GPU machine at a time, so Enhance, Video and Muse Glimmer take turns.
+
+## Muse Glimmer chat model (optional)
+Runs [Muse Glimmer 1.5 30B Uncensored](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF) on a Colab
+machine, for chats and project tasks. Needs an outside model server at home (`EXTERNAL_LLM_*`), which answers whenever
+Glimmer does not. One-time setup:
+1. Sign in to Google as in step 1 above.
+2. Set `ORVYN_STUDIO_URL=http://upscayl:8000` in `.env`, and recreate `litellm`, `dashboard-api` and `upscayl`.
+
+Then choose it in the model menu of the chat. What happens:
+- Studio asks Google for the GPU you picked, and keeps asking for up to 30 minutes while Google has none. You can pick
+  another GPU meanwhile. The model at home keeps answering until Glimmer is ready.
+- The machine downloads llama.cpp (a fixed build from its maintainers, each part checked by SHA-256) and the model, about
+  19 GB. On a T4 this took 5 to 6 minutes in our tests. We have not been able to time an L4 yet.
+- The model listens on the Colab machine only. `colab ssh` brings its port to this container, so it has no public address.
+- LiteLLM asks Studio before each request for `ods/current` or `default` whether Glimmer answers now. Nothing restarts when
+  the answer changes, and a request that names a model is never moved.
+- The machine stops when you choose the home model or press Turn off, after `GLIMMER_IDLE_MINUTES` (default `15`) without
+  a request, when contact is lost, and when this service restarts. Chats then go back to the model at home.
+
+| GPU | Model file | Images | Notes |
+|-----|------------|--------|-------|
+| L4 | IQ4_XS, 15.2 GB | yes | The usual choice |
+| A100, G4 | IQ4_XS, 15.2 GB | yes | Faster, and uses more units an hour |
+| T4 | IQ3_S, 12.5 GB | no | Used 1.3 units an hour, read about 290 tokens a second and wrote about 7.5 |
+
+The drafter file that the model's page offers is left out: people report crashes and damaged tool calls with it.
+
+### Loading the home model on demand
+`POST /home-model/load` asks the host service (`host/`) to start Strata's model when it is not running. The host service
+needs `host/qwen.py` and `host/server.py` from this version. Set `QWEN_PROFILES` there when Strata has more than one profile.
+
 ## MiniMax H3 video (optional)
 Making a video starts its own Colab L4, sends it the video program, downloads about 33 GB of weights there, and makes
 the clip. In our tests setup took about 2 minutes, a 2 second 640x384 clip about 2 minutes, and a 5 second 960x544 clip
@@ -45,7 +77,6 @@ about 7 minutes. One-time setup:
 
 - The [H3 licence](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) excludes the EU, UK, South Korea and US.
   Each new machine's country is checked before any weights are downloaded. Up to 4 machines are tried.
-- Enhance and Video cannot use Colab at the same time, because Google may refuse a second L4.
 - The machine stops with its Stop button, after `COLAB_IDLE_MINUTES` without a job, and when this service restarts.
 - The newest 20 clips are kept in `/data/h3/clips`. The last run's log is `/content/h3/last-clip.log` on the machine.
 - To change the program version, update `SD_COMMIT` in the notebook and `PROGRAM` in `app/h3.py` together.

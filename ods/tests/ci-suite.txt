@@ -362,3 +362,8 @@ tests/performance/test_telemetry.py
 tests/performance/test_engine_timings.py
 
 tests/performance/test_open_loop.py
+
+extensions/services/upscayl/tests/test_colab.py
+extensions/services/upscayl/tests/test_glimmer.py
+extensions/services/upscayl/tests/test_h3.py
+extensions/services/upscayl/tests/test_host_qwen.py

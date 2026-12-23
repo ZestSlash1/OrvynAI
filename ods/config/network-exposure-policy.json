@@ -181,6 +181,12 @@
       "lan_exposure": "loopback-only",
       "auth_required": false,
       "notes": "Host port remains loopback-only, independently of BIND_ADDRESS. NVIDIA-only image generation UI; default loopback binding. No application authentication is provisioned; keep local or place behind an authenticated proxy before changing exposure."
+    },
+    "upscayl": {
+      "risk": "image-and-model-studio-ui",
+      "lan_exposure": "loopback-only",
+      "auth_required": false,
+      "notes": "Host port remains loopback-only; the dashboard serves it at /image-tools/ behind its sign-in. It can start Google Colab machines, which use the owner's paid compute units."
     }
   }
 }

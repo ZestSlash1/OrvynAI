@@ -74,6 +74,24 @@ def free_gpu() -> str:
     return "none"
 
 
+def load() -> str:
+    """Start the chat model and wait until it answers. Says whether that was needed."""
+    names = _profiles()
+    if len(names) != 1:
+        raise RuntimeError(f"Set QWEN_PROFILES to the one model to load. Found: {', '.join(names) or 'none'}")
+    name = names[0]
+    if _running(name):
+        return "running"
+    proc = _strata(
+        "runtime", "start", "--profile", name, "--wait", "240", "--json", timeout=255
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"{name} did not start: {(proc.stderr or proc.stdout).strip()[-300:]}")
+    if name in _stopped:
+        _stopped.remove(name)
+    return "started"
+
+
 def note_job_end() -> None:
     global _last_job_end
     _last_job_end = time.monotonic()

@@ -12,6 +12,7 @@ services:
       - ORVYN_REGISTER_TOKEN=${ORVYN_REGISTER_TOKEN:-}
       - COLAB_GPU=${COLAB_GPU:-L4}
       - COLAB_IDLE_MINUTES=${COLAB_IDLE_MINUTES:-5}
+      - GLIMMER_IDLE_MINUTES=${GLIMMER_IDLE_MINUTES:-15}
     volumes:
       - upscayl-data:/data
     # Time to stop a running Colab machine before the container goes away.

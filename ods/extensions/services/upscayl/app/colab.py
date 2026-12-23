@@ -6,6 +6,8 @@ away, an idle timeout, the Stop button and a restart of this service.
 """
 
 import asyncio
+import base64
+import json
 import os
 import re
 import shutil
@@ -19,10 +21,27 @@ SESSION = "orvyn-studio"
 # The GPU proxy keeps listing a stopped worker for up to about a minute.
 SETTLE_SECONDS = 90
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+# How the tool words the two ways in which Google turns a request down for now.
+NONE_FREE = re.compile(r"HTTP 50[234] while allocating")
+ONE_AT_A_TIME = re.compile(r"Allocation refused")
+SEND_TRIES = 3
+CONNECTION_LOST = "Connection was lost."
 
 
 class ColabError(Exception):
     """A Colab problem, worded for the person using the page."""
+
+
+class NoCapacity(ColabError):
+    """Google turned the request down for now. The same request can work a little later."""
+
+    def __init__(self, why: str) -> None:
+        super().__init__(f"{why}. Try again in a few minutes.")
+        self.why = why
+
+
+class ConnectionLost(ColabError):
+    """Contact ended while work was running. The machine may still be doing it."""
 
 
 @dataclass(frozen=True)
@@ -36,7 +55,7 @@ class ColabConfig:
     start_seconds: float = 25 * 60
     lost_seconds: float = 5 * 60
     poll_seconds: float = 15
-    usage_seconds: float = 5 * 60
+    usage_seconds: float = 60
     command: tuple[str, ...] = ("colab",)
 
     @property
@@ -85,9 +104,16 @@ class Machine:
 
     config: ColabConfig
     session: ClassVar[str]
+    # For `_remote`: the file it runs on the machine, how that file marks the
+    # lines that report progress, and the variable that carries its task.
+    worker: ClassVar[Path]
+    mark: ClassVar[str]
+    task_variable: ClassVar[str]
+    create_env: ClassVar[dict[str, str]] = {}  # settings for the tool when it asks for a machine
     phase: str = field(default="off", init=False)  # off, starting, ready, stopping
     error: str = field(default="", init=False)
     notice: str = field(default="", init=False)
+    start_wait: float = field(default=90, init=False)  # seconds for the worker to say it started
     _started: float = field(default=0, init=False)
     _last_used: float = field(default=0, init=False)
     _stopped: float | None = field(default=None, init=False)
@@ -102,6 +128,9 @@ class Machine:
 
     async def _cleanup(self) -> None:
         """Runs after `_serve` ends for any reason, before the machine is stopped."""
+
+    def _show(self, phase: str, step: int | None = None) -> None:
+        """Called with each step that work on the machine reports."""
 
     def status(self) -> dict[str, Any]:
         return {
@@ -168,13 +197,19 @@ class Machine:
             self._stopped = time.monotonic()
 
     async def _create_machine(self) -> None:
-        creating = asyncio.create_task(self._cli("new", "-s", self.session, "--gpu", self.config.gpu, timeout=600))
+        creating = asyncio.create_task(
+            self._cli("new", "-s", self.session, "--gpu", self.config.gpu, timeout=600, env=self.create_env)
+        )
         try:
             code, text = await asyncio.shield(creating)
         except asyncio.CancelledError:
             # Killing this request halfway could leave a machine nobody can stop.
             await creating
             raise
+        if code and NONE_FREE.search(text):
+            raise NoCapacity(f"Google has no {self.config.gpu} free right now")
+        if code and ONE_AT_A_TIME.search(text):
+            raise NoCapacity("Google gives you one GPU machine at a time, and another one of yours may still be running")
         if code:
             raise ColabError(f"Google could not start a {self.config.gpu} machine: {last_line(text)}")
 
@@ -193,9 +228,9 @@ class Machine:
         except ColabError as exc:
             self.error = f"Could not stop the Colab machine, so it may still be using credits. Stop it in Colab. ({exc})"
 
-    async def _cli(self, *args: str, timeout: float) -> tuple[int, str]:
+    async def _cli(self, *args: str, timeout: float, env: dict[str, str] | None = None) -> tuple[int, str]:
         process = await asyncio.create_subprocess_exec(
-            *self.config.command, *args,
+            *self.config.command, *args, env=os.environ | (env or {}),
             stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
         )
         try:
@@ -207,6 +242,63 @@ class Machine:
                 process.kill()
                 await process.wait()
         return process.returncode or 0, output.decode(errors="replace")
+
+    async def _remote(self, task: dict[str, Any], silence: float) -> dict[str, Any]:
+        """Run one worker action on the machine. Returns everything it reported."""
+        # The `colab` tool sometimes loses its connection before it sends anything.
+        # Nothing has run then, so sending the same work again is safe.
+        for _ in range(SEND_TRIES):
+            reported = await self._send(task, silence)
+            if reported:
+                break
+        else:
+            raise ColabError("Could not reach the Colab machine. Try again, or stop the machine and start over.")
+        if "error" in reported:
+            raise ColabError(reported["error"])
+        if not reported.get("done"):
+            raise ConnectionLost("The connection to Colab was lost before the work was finished.")
+        return reported
+
+    async def _send(self, task: dict[str, Any], silence: float) -> dict[str, Any]:
+        """Send one action and follow it. Returns {} when it never started."""
+        process = await self._launch(task, silence)
+        reported: dict[str, Any] = {}
+        try:
+            while True:
+                limit = silence if reported else self.start_wait
+                line = (await asyncio.wait_for(process.stdout.readline(), limit)).decode(errors="replace")
+                # After losing its connection the tool prints this but may never exit.
+                if not line or CONNECTION_LOST in line:
+                    break
+                if line.startswith(self.mark):
+                    event = json.loads(line.removeprefix(self.mark))
+                    reported |= event
+                    if "phase" in event:
+                        self._show(event["phase"], event.get("step"))
+        except TimeoutError:
+            pass  # silent for too long; the caller sees that it never started or finished
+        finally:
+            if process.returncode is None:
+                process.kill()
+            await process.wait()
+        return reported
+
+    async def _launch(self, task: dict[str, Any], silence: float) -> asyncio.subprocess.Process:
+        payload = base64.b64encode(json.dumps(task).encode()).decode()
+        launching = asyncio.create_task(asyncio.create_subprocess_exec(
+            *self.config.command, "exec", "-s", self.session, "-f", str(self.worker),
+            "--timeout", f"{silence:.0f}", "--env", f"{self.task_variable}={payload}",
+            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            limit=2**20, env=os.environ | {"PYTHONUNBUFFERED": "1"},  # so progress arrives as it happens
+        ))
+        try:
+            return await asyncio.shield(launching)
+        except asyncio.CancelledError:
+            # As in Colab._serve: let the launch finish, then stop it.
+            process = await launching
+            process.kill()
+            await process.wait()
+            raise
 
 
 @dataclass

@@ -5,9 +5,6 @@ and stops when idle. Work is sent with `colab exec`, so no tunnel is needed.
 """
 
 import asyncio
-import base64
-import json
-import os
 import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,8 +24,6 @@ EXCLUDED_COUNTRIES = frozenset(
     "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GB KR US".split()
 )
 MACHINE_TRIES = 4
-SEND_TRIES = 3
-CONNECTION_LOST = "Connection was lost."
 KEPT_CLIPS = 20
 
 SIZES = {"wide": (960, 544), "tall": (544, 960), "square": (704, 704), "small": (640, 384)}
@@ -68,8 +63,10 @@ def make_task(prompt: str, size: str, seconds: int, quality: str, seed: int) -> 
 @dataclass
 class H3(Machine):
     session = "orvyn-video"
+    worker = WORKER
+    mark = MARK
+    task_variable = "H3_TASK"
     job: Job | None = None
-    start_wait: float = 90  # seconds for the worker to say it started
     _wake: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
     @property
@@ -158,63 +155,6 @@ class H3(Machine):
         job.status = "done"
         for old in sorted(clip.parent.glob("*.mp4"), key=lambda path: path.stat().st_mtime)[:-KEPT_CLIPS]:
             old.unlink()
-
-    async def _remote(self, task: dict[str, Any], silence: float) -> dict[str, Any]:
-        """Run one worker action on the machine. Returns everything it reported."""
-        # The `colab` tool sometimes loses its connection before it sends anything.
-        # Nothing has run then, so sending the same work again is safe.
-        for _ in range(SEND_TRIES):
-            reported = await self._send(task, silence)
-            if reported:
-                break
-        else:
-            raise ColabError("Could not reach the Colab machine. Try again, or stop the machine and start over.")
-        if "error" in reported:
-            raise ColabError(reported["error"])
-        if not reported.get("done"):
-            raise ColabError("The connection to Colab was lost before the work was finished.")
-        return reported
-
-    async def _send(self, task: dict[str, Any], silence: float) -> dict[str, Any]:
-        """Send one action and follow it. Returns {} when it never started."""
-        process = await self._launch(task, silence)
-        reported: dict[str, Any] = {}
-        try:
-            while True:
-                limit = silence if reported else self.start_wait
-                line = (await asyncio.wait_for(process.stdout.readline(), limit)).decode(errors="replace")
-                # After losing its connection the tool prints this but may never exit.
-                if not line or CONNECTION_LOST in line:
-                    break
-                if line.startswith(MARK):
-                    event = json.loads(line.removeprefix(MARK))
-                    reported |= event
-                    if "phase" in event:
-                        self._show(event["phase"], event.get("step"))
-        except TimeoutError:
-            pass  # silent for too long; the caller sees that it never started or finished
-        finally:
-            if process.returncode is None:
-                process.kill()
-            await process.wait()
-        return reported
-
-    async def _launch(self, task: dict[str, Any], silence: float) -> asyncio.subprocess.Process:
-        payload = base64.b64encode(json.dumps(task).encode()).decode()
-        launching = asyncio.create_task(asyncio.create_subprocess_exec(
-            *self.config.command, "exec", "-s", self.session, "-f", str(WORKER),
-            "--timeout", f"{silence:.0f}", "--env", f"H3_TASK={payload}",
-            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-            limit=2**20, env=os.environ | {"PYTHONUNBUFFERED": "1"},  # so progress arrives as it happens
-        ))
-        try:
-            return await asyncio.shield(launching)
-        except asyncio.CancelledError:
-            # As in Colab._serve: let the launch finish, then stop it.
-            process = await launching
-            process.kill()
-            await process.wait()
-            raise
 
     def _show(self, phase: str, step: int | None = None) -> None:
         if self.job and self.job.active:

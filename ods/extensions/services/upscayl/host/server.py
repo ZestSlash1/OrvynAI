@@ -106,6 +106,18 @@ def models() -> dict[str, list[str]]:
     return {"models": list_models()}
 
 
+@app.post("/qwen/load", dependencies=[Depends(require_auth)])
+async def load_qwen() -> dict[str, str]:
+    """Load the chat model. An image job that is using the GPU finishes first."""
+    async with _gpu_lock:
+        try:
+            return {"status": await asyncio.to_thread(qwen.load)}
+        except subprocess.TimeoutExpired as exc:
+            raise HTTPException(status_code=504, detail="Qwen took too long to start") from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
 @app.post("/upscale", dependencies=[Depends(require_auth)])
 async def upscale(
     file: UploadFile = File(...),

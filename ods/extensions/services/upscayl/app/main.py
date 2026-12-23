@@ -13,7 +13,8 @@ from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app.colab import Colab, ColabError, config_from_env
+from app.colab import Colab, ColabError, Machine, config_from_env
+from app.glimmer import Glimmer, ModelAnswer
 from app.h3 import H3, make_task
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
@@ -42,11 +43,23 @@ async def _read_kandinsky_health() -> dict[str, Any] | None:
 
 colab = Colab(config_from_env(), _read_kandinsky_health)
 h3 = H3(replace(config_from_env(), gpu="L4"))  # the saved video program only fits an L4
+glimmer = Glimmer(replace(
+    config_from_env(), gpu="L4", poll_seconds=5, lost_seconds=90,
+    idle_seconds=float(os.environ.get("GLIMMER_IDLE_MINUTES", "15")) * 60,
+))
+COLAB_USERS: dict[str, Machine] = {"Enhance": colab, "Video": h3, "Muse Glimmer": glimmer}
 
 
 async def _stop_leftovers() -> None:
-    await colab.stop_leftover()
-    await h3.stop_leftover()
+    for machine in COLAB_USERS.values():
+        await machine.stop_leftover()
+
+
+def _refuse_if_colab_is_taken(wanted_by: Machine) -> None:
+    """Google gives this account one GPU machine at a time."""
+    for name, machine in COLAB_USERS.items():
+        if machine is not wanted_by and machine.phase != "off":
+            raise HTTPException(status_code=409, detail=f"{name} is using Colab. Stop it first.")
 
 
 @asynccontextmanager
@@ -60,7 +73,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         leftover = asyncio.create_task(_stop_leftovers())
         yield
         await leftover
-        await asyncio.gather(colab.close(), h3.stop())
+        await asyncio.gather(colab.close(), h3.stop(), glimmer.stop())
 
 
 app = FastAPI(lifespan=lifespan)
@@ -182,8 +195,7 @@ async def colab_status() -> dict[str, Any]:
 
 @app.post("/colab/start", status_code=202)
 async def colab_start() -> dict[str, Any]:
-    if h3.phase != "off":  # Google allows one of these GPUs at a time
-        raise HTTPException(status_code=409, detail="Video is using Colab. Stop the video machine first.")
+    _refuse_if_colab_is_taken(wanted_by=colab)
     try:
         colab.start()
     except ColabError as exc:
@@ -212,8 +224,7 @@ async def h3_status() -> dict[str, Any]:
 
 @app.post("/h3/jobs", status_code=202)
 async def h3_create_job(video: VideoRequest) -> dict[str, Any]:
-    if colab.phase != "off":
-        raise HTTPException(status_code=409, detail="Enhance is using Colab. Stop it in the GPU menu first.")
+    _refuse_if_colab_is_taken(wanted_by=h3)
     seed = secrets.randbelow(2**31) if video.seed is None else video.seed
     try:
         return h3.submit(make_task(video.prompt, video.size, video.seconds, video.quality, seed)).view()
@@ -240,6 +251,70 @@ async def h3_get_job_result(job_id: JobId) -> FileResponse:
 async def h3_stop() -> dict[str, Any]:
     await h3.stop()
     return h3.status()
+
+
+class GlimmerStart(BaseModel):
+    gpu: Literal["L4", "A100", "G4", "T4"] = "L4"
+
+
+class GlimmerChats(BaseModel):
+    on: bool
+
+
+@app.get("/glimmer/status")
+async def glimmer_status() -> dict[str, Any]:
+    return glimmer.status() | {"usage": colab.status()["usage"]}
+
+
+@app.post("/glimmer/start", status_code=202)
+async def glimmer_start(body: GlimmerStart) -> dict[str, Any]:
+    _refuse_if_colab_is_taken(wanted_by=glimmer)
+    try:
+        glimmer.start_on(body.gpu)
+    except ColabError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return glimmer.status()
+
+
+@app.post("/glimmer/chats")
+async def glimmer_chats(body: GlimmerChats) -> dict[str, Any]:
+    """Choose whether chats go to Glimmer. They do so once it is ready."""
+    if body.on and glimmer.phase not in ("starting", "ready"):
+        raise HTTPException(status_code=409, detail="Muse Glimmer is not running.")
+    glimmer.answers_chats = body.on
+    return glimmer.status()
+
+
+@app.post("/glimmer/keep")
+async def glimmer_keep() -> dict[str, Any]:
+    """A project task still needs Glimmer, also while it only runs the project's tests."""
+    glimmer.touch()
+    return glimmer.status()
+
+
+@app.post("/glimmer/stop")
+async def glimmer_stop() -> dict[str, Any]:
+    await glimmer.stop()
+    return glimmer.status()
+
+
+@app.post("/home-model/load")
+async def home_model_load() -> Response:
+    """Ask the GPU machine at home to load its own chat model, and wait until it has."""
+    return await _forward("POST", "/qwen/load")
+
+
+@app.get("/glimmer/answering")
+async def glimmer_answering() -> dict[str, bool]:
+    """The model gateway asks this before each chat request."""
+    return {"answering": glimmer.answering}
+
+
+@app.api_route("/glimmer/v1/{path:path}", methods=["GET", "POST"])
+async def glimmer_model(path: str, request: Request) -> Response:
+    if glimmer.phase != "ready":
+        raise HTTPException(status_code=503, detail="Muse Glimmer is not running.")
+    return ModelAnswer(glimmer, request.method, f"/v1/{path}", await request.body())
 
 
 @app.get("/tools")
