@@ -32,6 +32,9 @@ services:
       # native llama-server (os.environ/LLAMA_SERVER_API_KEY). Only those
       # installs set it; it is empty, and unused, everywhere else.
       - LLAMA_SERVER_API_KEY=${LLAMA_SERVER_API_KEY:-}
+      # Lets chats use Muse Glimmer on Colab while Studio runs it there.
+      # Empty, and unused, unless that is set up. See extensions/services/upscayl/README.md.
+      - ORVYN_STUDIO_URL=${ORVYN_STUDIO_URL:-}
     volumes:
       - ./config/litellm/${ODS_MODE:-local}.yaml:/app/config.yaml:ro,z
       - ./config/litellm/switchboard.yaml:/app/switchboard.yaml:ro,z
@@ -39,6 +42,7 @@ services:
       # LiteLLM resolves custom callback modules relative to the generated
       # /tmp/config.yaml, so the callback must be mounted alongside it.
       - ./extensions/services/litellm/ods_token_spy_callback.py:/tmp/ods_token_spy_callback.py:ro,z
+      - ./extensions/services/litellm/ods_chat_model_hook.py:/tmp/ods_chat_model_hook.py:ro,z
     ports:
       - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
     entrypoint: ["/bin/sh", "-c"]
@@ -64,6 +68,17 @@ services:
             callbacks = []
         if os.environ.get('TOKEN_SPY_URL') and os.environ.get('TOKEN_SPY_API_KEY'):
             callbacks.append('ods_token_spy_callback.ods_token_spy_callback')
+        if os.environ.get('ORVYN_STUDIO_URL'):
+            callbacks.append('ods_chat_model_hook.chat_model_hook')
+            glimmer = 'muse-glimmer-1.5-30b-uncensored'
+            cfg.setdefault('model_list', []).append({
+                'model_name': glimmer,
+                'litellm_params': {
+                    'model': 'openai/' + glimmer,
+                    'api_base': os.environ['ORVYN_STUDIO_URL'].rstrip('/') + '/glimmer/v1',
+                    'api_key': 'not-needed',
+                },
+            })
         settings['callbacks'] = list(dict.fromkeys(callbacks))
         if os.environ.get('LANGFUSE_ENABLED') == 'true':
             success_callbacks = settings.get('success_callback', [])

@@ -34,7 +34,7 @@ def _run(tmp_path, config, master_key):
     target = tmp_path / "rendered.yaml"
     program = _startup_config_step().replace("/tmp/config.yaml", target.as_posix())
     env = {key: value for key, value in os.environ.items()
-           if key not in {"LITELLM_MASTER_KEY", "TOKEN_SPY_URL", "TOKEN_SPY_API_KEY", "LANGFUSE_ENABLED"}}
+           if key not in {"LITELLM_MASTER_KEY", "TOKEN_SPY_URL", "TOKEN_SPY_API_KEY", "LANGFUSE_ENABLED", "ORVYN_STUDIO_URL"}}
     env["CONFIG_PATH"] = str(source)
     if master_key is not None:
         env["LITELLM_MASTER_KEY"] = master_key
