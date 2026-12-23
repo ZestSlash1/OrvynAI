@@ -866,6 +866,12 @@ async def _fetch_llama_metrics(model_hint: Optional[str] = None, counter_id: Opt
         }
 
 
+def _llm_probe_url(path: str) -> str:
+    """An address on the model server. An external one can be served over HTTPS."""
+    service = SERVICES["llama-server"]
+    return f"{service.get('scheme') or 'http'}://{service['host']}:{service['port']}{path}"
+
+
 async def get_loaded_model() -> Optional[str]:
     """Query llama-server for actually loaded model name."""
     if _host_native_llm():
@@ -878,8 +884,6 @@ async def get_loaded_model() -> Optional[str]:
     if "llama-server" not in SERVICES:
         return None
     try:
-        host = SERVICES["llama-server"]["host"]
-        port = SERVICES["llama-server"]["port"]
         client = await _get_httpx_client()
         # A generic OpenAI-compatible server lists every available model with
         # no loaded status; its first entry is not the active model.
@@ -889,7 +893,7 @@ async def get_loaded_model() -> Optional[str]:
         )
 
         # llama.cpp: /v1/models returns the loaded model with status info.
-        resp = await client.get(f"http://{host}:{port}{_LLM_API_PREFIX}/models")
+        resp = await client.get(_llm_probe_url(f"{_LLM_API_PREFIX}/models"))
         models = resp.json().get("data", [])
         for m in models:
             status = m.get("status", {})
@@ -917,37 +921,36 @@ async def get_llama_context_size(model_hint: Optional[str] = None) -> Optional[i
     if "llama-server" not in SERVICES:
         return None
     if LLM_BACKEND == "vllm":
-        return await _vllm_context_size(model_hint)
+        return await _listed_context_size(model_hint)
     try:
-        host = SERVICES["llama-server"]["host"]
-        port = SERVICES["llama-server"]["port"]
         loaded = model_hint if model_hint is not None else await get_loaded_model()
-        url = f"http://{host}:{port}/props"
+        url = _llm_probe_url("/props")
         if loaded:
             url += f"?model={loaded}"
         client = await _get_httpx_client()
         resp = await client.get(url)
         n_ctx = resp.json().get("default_generation_settings", {}).get("n_ctx")
+        if not n_ctx and LLM_BACKEND == "external":
+            # An external server can keep /props behind its key, and only LiteLLM has that.
+            return await _listed_context_size(loaded)
         return int(n_ctx) if n_ctx else None
     except (httpx.HTTPError, httpx.TimeoutException, ValueError, KeyError) as e:
         logger.debug("get_llama_context_size failed: %s", e)
         return None
 
 
-async def _vllm_context_size(model_hint: Optional[str]) -> Optional[int]:
-    """The context vLLM serves: ``max_model_len`` of its /v1/models row.
+async def _listed_context_size(model_hint: Optional[str]) -> Optional[int]:
+    """The context a server lists for its model: ``max_model_len`` of its /v1/models row.
 
     vLLM has no /props; its --max-model-len fixes the context, and the row of
     the served model reports it.
     """
     try:
-        host = SERVICES["llama-server"]["host"]
-        port = SERVICES["llama-server"]["port"]
         client = await _get_httpx_client()
-        resp = await client.get(f"http://{host}:{port}{_LLM_API_PREFIX}/models")
+        resp = await client.get(_llm_probe_url(f"{_LLM_API_PREFIX}/models"))
         payload = resp.json()
     except (httpx.HTTPError, httpx.TimeoutException, ValueError) as e:
-        logger.debug("vLLM context size unavailable: %s", e)
+        logger.debug("listed context size unavailable: %s", e)
         return None
     rows = payload.get("data") if isinstance(payload, dict) else None
     for row in rows if isinstance(rows, list) else ():

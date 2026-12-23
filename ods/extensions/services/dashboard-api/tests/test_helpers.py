@@ -1184,6 +1184,38 @@ class TestGetLoadedModel:
 # --- get_llama_context_size ---
 
 
+class TestExternalServerOverHttps:
+    """An external model server behind HTTPS that keeps /props behind its key."""
+
+    @pytest.fixture
+    def asked(self, monkeypatch):
+        urls = []
+
+        class Client:
+            async def get(self, url):
+                urls.append(url)
+                body = {"error": {"message": "missing or wrong API key"}} if "/props" in url else {
+                    "data": [{"id": "qwen", "status": {"value": "loaded"}, "max_model_len": 131072}]}
+                return MagicMock(json=MagicMock(return_value=body))
+
+        monkeypatch.setattr("helpers.SERVICES", {"llama-server": {"host": "models.example", "port": 443, "scheme": "https"}})
+        monkeypatch.setattr("helpers.LLM_BACKEND", "external")
+        monkeypatch.setattr("helpers._LLM_API_PREFIX", "/v1")
+        monkeypatch.setattr("helpers._get_httpx_client", AsyncMock(return_value=Client()))
+        monkeypatch.setenv("EXTERNAL_LLM_PROVIDER", "openai-compatible")
+        return urls
+
+    @pytest.mark.asyncio
+    async def test_the_loaded_model_is_found(self, asked):
+        assert await get_loaded_model() == "qwen"
+        assert asked == ["https://models.example:443/v1/models"]
+
+    @pytest.mark.asyncio
+    async def test_the_context_comes_from_the_public_list(self, asked):
+        assert await get_llama_context_size("qwen") == 131072
+        assert asked == ["https://models.example:443/props?model=qwen", "https://models.example:443/v1/models"]
+
+
 class TestGetLlamaContextSize:
 
     @pytest.mark.asyncio
