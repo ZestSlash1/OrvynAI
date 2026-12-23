@@ -1,4 +1,4 @@
-"""Starts, watches and stops one Google Colab GPU machine.
+"""Starts, watches and stops Google Colab GPU machines.
 
 Uses Google's own `colab` command line tool. A running machine costs compute
 units, so every way out of `_run` stops it: a failed start, a worker that goes
@@ -13,7 +13,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 SESSION = "orvyn-studio"
 # The GPU proxy keeps listing a stopped worker for up to about a minute.
@@ -80,31 +80,30 @@ def worker_state(health: dict[str, Any] | None) -> tuple[bool, bool]:
 
 
 @dataclass
-class Colab:
+class Machine:
+    """One Colab machine, from start to stop. Subclasses say what it does in between."""
+
     config: ColabConfig
-    read_health: Callable[[], Awaitable[dict[str, Any] | None]]
-    phase: str = "off"  # off, starting, ready, stopping
-    error: str = ""
-    notice: str = ""
-    usage: dict[str, float] | None = None
-    usage_error: str = ""
-    _started: float = 0
-    _last_used: float = 0
-    _stopped: float | None = None
-    _usage_read: float | None = None
-    _task: asyncio.Task[None] | None = field(default=None, repr=False)
-    _usage_task: asyncio.Task[None] | None = field(default=None, repr=False)
+    session: ClassVar[str]
+    phase: str = field(default="off", init=False)  # off, starting, ready, stopping
+    error: str = field(default="", init=False)
+    notice: str = field(default="", init=False)
+    _started: float = field(default=0, init=False)
+    _last_used: float = field(default=0, init=False)
+    _stopped: float | None = field(default=None, init=False)
+    _task: asyncio.Task[None] | None = field(default=None, init=False, repr=False)
 
     def missing(self) -> list[str]:
-        checks = {
-            "signin": self.config.credentials.is_file(),
-            "notebook": self.config.notebook.is_file(),
-            "token": bool(self.config.register_token),
-        }
-        return [name for name, done in checks.items() if not done]
+        raise NotImplementedError
+
+    async def _serve(self) -> str:
+        """Use the machine until it should stop. Returns why it stopped."""
+        raise NotImplementedError
+
+    async def _cleanup(self) -> None:
+        """Runs after `_serve` ends for any reason, before the machine is stopped."""
 
     def status(self) -> dict[str, Any]:
-        self._refresh_usage()
         return {
             "phase": self.phase,
             "error": self.error,
@@ -112,10 +111,7 @@ class Colab:
             "missing": self.missing(),
             "gpu": self.config.gpu,
             "elapsed": round(time.monotonic() - self._started) if self.phase in ("starting", "ready") else 0,
-            "just_stopped": self._stopped is not None and time.monotonic() - self._stopped < SETTLE_SECONDS,
             "idle_minutes": round(self.config.idle_seconds / 60),
-            "usage": self.usage,
-            "usage_error": self.usage_error,
         }
 
     def start(self) -> None:
@@ -135,12 +131,6 @@ class Colab:
             await asyncio.wait([self._task])
             self.phase = "off"  # also when it was cancelled before it began
 
-    async def close(self) -> None:
-        """Stop the machine and let a balance lookup finish before shutdown."""
-        await self.stop()
-        if self._usage_task:
-            await self._usage_task
-
     async def stop_leftover(self) -> None:
         """Stop a machine that an earlier run of this service left behind."""
         if not self.config.credentials.is_file():
@@ -148,7 +138,7 @@ class Colab:
         self.phase = "stopping"
         try:
             _, text = await self._cli("sessions", timeout=60)
-            if f"[{SESSION}]" in text:
+            if f"[{self.session}]" in text:
                 await self._release()
         except ColabError as exc:
             self.error = str(exc)
@@ -163,34 +153,22 @@ class Colab:
         self._started = self._last_used = time.monotonic()
 
     async def _run(self) -> None:
-        worker = None
         try:
             await self._create_machine()
-            # Python can hang when a command is cancelled while it is being launched,
-            # so let the launch finish before acting on a cancellation.
-            launching = asyncio.create_task(self._launch_worker())
-            try:
-                worker = await asyncio.shield(launching)
-            except asyncio.CancelledError:
-                worker = await launching
-                raise
-            self.notice = await self._watch(worker)
+            self.notice = await self._serve()
         except ColabError as exc:
             self.error = str(exc)
         except asyncio.CancelledError:
             self.notice = "Colab is stopped."  # Stop button or service shutdown
         finally:
             self.phase = "stopping"
-            if worker and worker.returncode is None:
-                worker.kill()
-                await worker.wait()
+            await self._cleanup()
             await self._release_or_report()
             self.phase = "off"
             self._stopped = time.monotonic()
-            self._usage_read = None
 
     async def _create_machine(self) -> None:
-        creating = asyncio.create_task(self._cli("new", "-s", SESSION, "--gpu", self.config.gpu, timeout=600))
+        creating = asyncio.create_task(self._cli("new", "-s", self.session, "--gpu", self.config.gpu, timeout=600))
         try:
             code, text = await asyncio.shield(creating)
         except asyncio.CancelledError:
@@ -200,6 +178,89 @@ class Colab:
         if code:
             raise ColabError(f"Google could not start a {self.config.gpu} machine: {last_line(text)}")
 
+    async def _release(self) -> None:
+        code, text = await self._cli("stop", "-s", self.session, timeout=60)
+        if not code or "not found" in text:
+            return
+        # An idle worker releases its own machine, and stopping it again fails.
+        listed_code, listed = await self._cli("sessions", timeout=60)
+        if listed_code or f"[{self.session}]" in listed or "[?]" in listed:
+            raise ColabError(last_line(text))
+
+    async def _release_or_report(self) -> None:
+        try:
+            await self._release()
+        except ColabError as exc:
+            self.error = f"Could not stop the Colab machine, so it may still be using credits. Stop it in Colab. ({exc})"
+
+    async def _cli(self, *args: str, timeout: float) -> tuple[int, str]:
+        process = await asyncio.create_subprocess_exec(
+            *self.config.command, *args,
+            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+        )
+        try:
+            output, _ = await asyncio.wait_for(process.communicate(), timeout)
+        except TimeoutError as exc:
+            raise ColabError(f"Colab did not answer within {timeout:.0f} seconds.") from exc
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+        return process.returncode or 0, output.decode(errors="replace")
+
+
+@dataclass
+class Colab(Machine):
+    """The Kandinsky SR worker, which registers itself with the GPU proxy."""
+
+    session = SESSION
+    read_health: Callable[[], Awaitable[dict[str, Any] | None]]
+    usage: dict[str, float] | None = None
+    usage_error: str = ""
+    _usage_read: float | None = None
+    _worker: asyncio.subprocess.Process | None = field(default=None, repr=False)
+    _usage_task: asyncio.Task[None] | None = field(default=None, repr=False)
+
+    def missing(self) -> list[str]:
+        checks = {
+            "signin": self.config.credentials.is_file(),
+            "notebook": self.config.notebook.is_file(),
+            "token": bool(self.config.register_token),
+        }
+        return [name for name, done in checks.items() if not done]
+
+    def status(self) -> dict[str, Any]:
+        self._refresh_usage()
+        return super().status() | {
+            "just_stopped": self._stopped is not None and time.monotonic() - self._stopped < SETTLE_SECONDS,
+            "usage": self.usage,
+            "usage_error": self.usage_error,
+        }
+
+    async def close(self) -> None:
+        """Stop the machine and let a balance lookup finish before shutdown."""
+        await self.stop()
+        if self._usage_task:
+            await self._usage_task
+
+    async def _serve(self) -> str:
+        # Python can hang when a command is cancelled while it is being launched,
+        # so let the launch finish before acting on a cancellation.
+        launching = asyncio.create_task(self._launch_worker())
+        try:
+            self._worker = await asyncio.shield(launching)
+        except asyncio.CancelledError:
+            self._worker = await launching
+            raise
+        return await self._watch(self._worker)
+
+    async def _cleanup(self) -> None:
+        if self._worker and self._worker.returncode is None:
+            self._worker.kill()
+            await self._worker.wait()
+        self._worker = None
+        self._usage_read = None
+
     async def _launch_worker(self) -> asyncio.subprocess.Process:
         # The tool writes its output notebook beside the input, so run a copy.
         run_dir = self.config.home / "run"
@@ -208,7 +269,7 @@ class Colab:
         shutil.copyfile(self.config.notebook, notebook)
         with (run_dir / "worker.log").open("wb") as log:
             return await asyncio.create_subprocess_exec(
-                *self.config.command, "exec", "-s", SESSION, "-f", str(notebook), "--timeout", "0",
+                *self.config.command, "exec", "-s", self.session, "-f", str(notebook), "--timeout", "0",
                 "--env", f"ORVYN_REGISTER_TOKEN={self.config.register_token}",
                 "--env", f"KANDINSKY_IDLE_TIMEOUT_SEC={self.config.idle_seconds:.0f}",
                 stdin=asyncio.subprocess.DEVNULL, stdout=log, stderr=asyncio.subprocess.STDOUT,
@@ -242,21 +303,6 @@ class Colab:
         text = (self.config.home / "run/worker.log").read_text(errors="replace")
         return last_line(text.replace(self.config.register_token, "[token]"))
 
-    async def _release(self) -> None:
-        code, text = await self._cli("stop", "-s", SESSION, timeout=60)
-        if not code or "not found" in text:
-            return
-        # An idle worker releases its own machine, and stopping it again fails.
-        listed_code, listed = await self._cli("sessions", timeout=60)
-        if listed_code or f"[{SESSION}]" in listed or "[?]" in listed:
-            raise ColabError(last_line(text))
-
-    async def _release_or_report(self) -> None:
-        try:
-            await self._release()
-        except ColabError as exc:
-            self.error = f"Could not stop the Colab machine, so it may still be using credits. Stop it in Colab. ({exc})"
-
     def _refresh_usage(self) -> None:
         now = time.monotonic()
         fresh = self._usage_read is not None and now - self._usage_read < self.config.usage_seconds
@@ -273,18 +319,3 @@ class Colab:
             self.usage, self.usage_error = parse_usage(text), ""
         except ColabError as exc:
             self.usage, self.usage_error = None, str(exc)
-
-    async def _cli(self, *args: str, timeout: float) -> tuple[int, str]:
-        process = await asyncio.create_subprocess_exec(
-            *self.config.command, *args,
-            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-        )
-        try:
-            output, _ = await asyncio.wait_for(process.communicate(), timeout)
-        except TimeoutError as exc:
-            raise ColabError(f"Colab did not answer within {timeout:.0f} seconds.") from exc
-        finally:
-            if process.returncode is None:
-                process.kill()
-                await process.wait()
-        return process.returncode or 0, output.decode(errors="replace")

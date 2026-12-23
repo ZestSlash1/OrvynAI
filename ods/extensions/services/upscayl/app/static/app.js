@@ -12,6 +12,7 @@ const TOOLS = {
   "kandinsky-sr": { prefix: "ksr", takesImage: true, usesHost: false, title: "Drop a picture here to enhance it", empty: "It comes back larger, with fine detail redrawn. You can compare it with the original." },
   upscayl: { prefix: "u", takesImage: true, usesHost: true, title: "Drop a picture here to upscale it", empty: "Fast, and best for sharp lines and illustrations." },
   kandinsky: { prefix: "k", takesImage: false, usesHost: true, title: "Describe a picture to generate it", empty: "" },
+  h3: { prefix: "v", takesImage: false, usesHost: false, title: "Describe a video to make it", empty: "A short clip with matching sound, made on a Google Colab GPU." },
 };
 const tabFor = (name) => byId(`tab-${name}`);
 const panelFor = (name) => byId(`panel-${name}`);
@@ -82,7 +83,14 @@ function renderStage() {
   viewer.classList.toggle("hidden", !image);
   viewer.classList.toggle("pending", Boolean(job));
   viewer.classList.toggle("comparing", comparing);
-  if (image) {
+  const video = byId("main-video");
+  const showVideo = Boolean(showResult && result.video);
+  video.classList.toggle("hidden", !showVideo);
+  byId("main-img").classList.toggle("hidden", showVideo);
+  if (!showVideo) video.pause();
+  if (showVideo) {
+    if (video.src !== image) video.src = image;
+  } else if (image) {
     if (byId("main-img").src !== image) byId("main-img").src = image;
     byId("main-img").alt = showResult ? "Result" : "Source image";
   }
@@ -90,7 +98,7 @@ function renderStage() {
   if (!showResult) setActualSize(false);
 
   byId("download-link").classList.toggle("hidden", !showResult);
-  byId("zoom-btn").classList.toggle("hidden", !showResult);
+  byId("zoom-btn").classList.toggle("hidden", !showResult || showVideo);
   if (showResult) {
     byId("download-link").href = result.url;
     byId("download-link").download = result.filename;
@@ -109,9 +117,10 @@ function renderHistory(showResult) {
   byId("table").classList.toggle("has-history", results.length > 0);
   byId("history").replaceChildren(...results.map((entry) => {
     const button = document.createElement("button");
-    const thumb = new Image();
+    const thumb = document.createElement(entry.video ? "video" : "img");
     thumb.src = entry.url;
-    thumb.alt = "";
+    if (entry.video) thumb.muted = true;
+    else thumb.alt = "";
     button.type = "button";
     button.setAttribute("aria-label", `${entry.filename}, ${entry.caption}`);
     button.setAttribute("aria-current", String(showResult && entry === result));
@@ -152,6 +161,7 @@ function blockedReason(name) {
   if (name === "kandinsky-sr" && colabLeaving()) return "Switching GPUs after stopping Colab. This takes about a minute.";
   if (name === "kandinsky-sr" && srStatus?.backend === "offline") return "No GPU is online. Start one from the GPU menu.";
   if (TOOLS[name].takesImage && !sources[name]) return "Choose an image first.";
+  if (name === "h3") return videoBlockedReason();
   return "";
 }
 
@@ -161,7 +171,7 @@ function renderControls() {
     byId(`${tool.prefix}-submit`).disabled = Boolean(reason);
     // Only say what the page does not already show: a running job, an empty
     // image slot and an offline host are all visible.
-    byId(`${tool.prefix}-note`).textContent = job || (tool.takesImage && !sources[name] && reason.startsWith("Choose")) || (tool.usesHost && hostReady === false) ? "" : reason;
+    byId(`${tool.prefix}-note`).textContent = job || (tool.takesImage && !sources[name] && reason.startsWith("Choose")) || (tool.usesHost && hostReady === false) ? "" : reason || (name === "h3" ? videoCost() : "");
 
     if (tool.usesHost) panelFor(name).querySelector("[data-host-notice]").classList.toggle("hidden", hostReady !== false);
     if (tool.takesImage) {
@@ -306,6 +316,7 @@ document.addEventListener("paste", (e) => {
 /* ---------- compute status ---------- */
 
 let colab = null; // this server's own Colab control; null while unknown
+let h3 = null; // the Colab machine for Video; null while unknown
 
 const machineBusyHere = () => Boolean(job) && srStatus?.backend === "colab";
 const colabOnline = () => srStatus?.remote_online && srStatus.remote_provider === "colab";
@@ -337,6 +348,7 @@ function renderBalance() {
 function describeColab() {
   if (!colab) return { dot: "", text: "Status unavailable." };
   const cost = `Uses about ${readBalance()?.rate || 4} compute units an hour and stops after ${colab.idle_minutes} idle minutes.`;
+  if (colab.phase === "off" && h3 && h3.phase !== "off") return { dot: "", text: "Not available while Video is using Colab." };
   if (colab.phase === "starting") return { dot: "wait", text: `Starting, ${formatClock(colab.elapsed)}. Loading the model can take several minutes.`, action: "Cancel" };
   if (colab.phase === "stopping") return { dot: "wait", text: "Stopping…", action: "Stopping…", disabled: true };
   if (colab.phase === "ready") return { dot: "good", text: `Running for ${formatClock(colab.elapsed)}. ${cost}`, action: "Stop Colab", disabled: machineBusyHere() };
@@ -371,7 +383,48 @@ function describeHome() {
   return ["bad", "Not reachable."];
 }
 
+function describeVideo() {
+  if (!h3) return { dot: "", text: "Status unavailable." };
+  if (h3.phase === "starting") return { dot: "wait", text: `Starting, ${formatClock(h3.elapsed)}. ${h3.job?.phase || ""}`, stop: "Cancel" };
+  if (h3.phase === "stopping") return { dot: "wait", text: "Stopping…" };
+  if (h3.phase === "ready") return { dot: "good", text: `Running for ${formatClock(h3.elapsed)}. Stops after ${h3.idle_minutes} idle minutes.`, stop: "Stop" };
+  if (h3.missing.length) return { dot: "", text: "Needs a one-time setup before it can make videos.", setup: true };
+  return { dot: "", text: `${h3.notice || "Off."} Starts when you make a video.` };
+}
+
+function renderVideoMachine() {
+  const view = describeVideo();
+  byId("h3-dot").className = `dot ${view.dot}`;
+  byId("h3-text").textContent = view.text;
+  byId("h3-stop").classList.toggle("hidden", !view.stop);
+  byId("h3-stop").textContent = view.stop || "Stop";
+  byId("h3-setup").classList.toggle("hidden", !view.setup);
+  for (const step of document.querySelectorAll("[data-h3-step]")) step.classList.toggle("done", !h3?.missing.includes(step.dataset.h3Step));
+  byId("h3-error").textContent = h3?.error || "";
+  byId("h3-error").classList.toggle("hidden", !h3?.error);
+}
+
+function videoBlockedReason() {
+  if (!h3) return "The video service is not answering.";
+  if (h3.missing.length) return "Video needs a one-time setup. Open the GPU menu for the steps.";
+  if (colab && colab.phase !== "off") return "Enhance is using Colab. Stop it in the GPU menu first.";
+  if (h3.phase === "stopping") return "The video machine is stopping. This takes a few seconds.";
+  return "";
+}
+
+function videoCost() {
+  const quick = byId("v-seconds").value === "2" || byId("v-size").value === "small";
+  const start = h3?.phase === "ready" ? "" : " Starting Colab first adds a few more.";
+  return `Takes about ${quick ? "2 to 4" : "7"} minutes and uses compute units.${start}`;
+}
+
 function describeActive() {
+  if (activeTool === "h3") {
+    if (!h3) return ["", "Video status unavailable"];
+    if (h3.phase === "starting") return ["wait", `Colab starting, ${formatClock(h3.elapsed)}`];
+    if (h3.phase === "stopping") return ["wait", "Colab stopping"];
+    return h3.phase === "ready" ? ["good", "Colab L4"] : ["", "Colab off"];
+  }
   if (TOOLS[activeTool].usesHost) return hostReady ? ["good", "Home PC"] : hostReady === null ? ["", "Checking GPUs…"] : ["bad", "Home PC offline"];
   if (colab?.phase === "starting") return ["wait", `Colab starting, ${formatClock(colab.elapsed)}`];
   if (colabLeaving()) return ["wait", "Switching GPUs"];
@@ -390,6 +443,7 @@ function renderMachines() {
   byId("home-dot").className = `dot ${homeDot}`;
   byId("home-text").textContent = homeText;
   renderColab();
+  renderVideoMachine();
 
   const waking = Boolean(srStatus?.waking);
   byId("kaggle-dot").className = `dot ${kaggleOnline() ? "good" : waking ? "wait" : ""}`;
@@ -435,6 +489,27 @@ byId("colab-btn").addEventListener("click", async () => {
   byId("colab-btn").textContent = starting ? "Starting…" : "Stopping…";
   await refreshColab(starting ? "start" : "stop", { method: "POST" });
   void refreshSrStatus();
+});
+
+let h3Timer = 0;
+async function refreshVideo(path = "status", options = {}) {
+  clearTimeout(h3Timer);
+  try {
+    const res = await fetch(`h3/${path}`, options);
+    h3 = res.ok ? await res.json() : null;
+  } catch {
+    h3 = null;
+  }
+  renderMachines();
+  renderControls();
+  const changing = h3 && ["starting", "stopping"].includes(h3.phase);
+  h3Timer = setTimeout(() => void refreshVideo(), changing ? 3000 : 10000);
+}
+
+byId("h3-stop").addEventListener("click", async () => {
+  byId("h3-stop").disabled = true;
+  await refreshVideo("stop", { method: "POST" });
+  byId("h3-stop").disabled = false;
 });
 
 function toggleBalanceForm(open) {
@@ -682,6 +757,7 @@ async function runJob({ source = null, filename, gpu, work }) {
       url: URL.createObjectURL(done.blob),
       source,
       filename,
+      video: Boolean(done.video),
       caption: [`${size}made in ${formatClock(seconds)} on ${done.gpu}`, ...(done.notes || [])].join(". "),
     };
     results.unshift(result);
@@ -738,13 +814,14 @@ panelFor("kandinsky").addEventListener("submit", (e) => {
   });
 });
 
-async function waitForSrJob(jobId) {
+// Asks for a job's state until it ends. `show` gets every state in between.
+async function waitForJob(url, show) {
   let failures = 0;
   for (;;) {
     await new Promise((r) => setTimeout(r, POLL_MS));
     let info;
     try {
-      const res = await fetch(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}`);
+      const res = await fetch(url);
       if (res.status === 404) throw Object.assign(new Error("The server no longer has this job. Please run it again."), { final: true });
       if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
       info = await res.json();
@@ -755,15 +832,51 @@ async function waitForSrJob(jobId) {
       setProgress("Reconnecting…");
       continue;
     }
-    if (info.status === "error") throw new Error(info.error || "Enhancement failed.");
+    if (info.status === "error") throw new Error(info.error || "The job failed.");
     if (info.status === "done") return info;
-    if (info.status === "queued") setProgress("Waiting for the GPU…");
-    else {
-      setProgress("Enhancing…");
-      byId("progress-gpu").textContent = srBackendLabel(info.backend);
-    }
+    show(info);
   }
 }
+
+const waitForSrJob = (jobId) => waitForJob(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}`, (info) => {
+  if (info.status === "queued") { setProgress("Waiting for the GPU…"); return; }
+  setProgress("Enhancing…");
+  byId("progress-gpu").textContent = srBackendLabel(info.backend);
+});
+
+function followVideo(jobId) {
+  void runJob({
+    filename: "video.mp4", gpu: "Colab L4",
+    work: async () => {
+      const info = await waitForJob(`h3/jobs/${jobId}`, ({ phase, step, steps }) => {
+        if (step === null) setProgress(`${phase}…`);
+        else setProgress(`${phase}, step ${step} of ${steps}`, (step / steps) * 100);
+      });
+      setProgress("Downloading the video…");
+      const res = await fetch(`h3/jobs/${jobId}/result`);
+      if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
+      return { blob: await res.blob(), video: true, width: info.width, height: info.height, gpu: "Colab L4", notes: [`Seed ${info.seed}`] };
+    },
+  }).finally(() => void refreshVideo());
+}
+
+panelFor("h3").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+  byId("v-submit").disabled = true; // a second click must not send a second job
+  const payload = { prompt: byId("v-prompt").value, size: byId("v-size").value, seconds: Number(byId("v-seconds").value), quality: byId("v-quality").value };
+  if (byId("v-seed").value !== "") payload.seed = Number(byId("v-seed").value);
+  try {
+    const res = await fetch("h3/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const body = await res.json();
+    if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Check the settings and try again.");
+    followVideo(body.id);
+  } catch (err) {
+    showError(`Could not start the video. ${err.message}`);
+  }
+  void refreshVideo();
+});
+byId("v-size").addEventListener("change", renderControls);
 
 panelFor("kandinsky-sr").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -797,5 +910,11 @@ selectTool("kandinsky-sr");
 void refreshSrStatus();
 void refreshHost();
 void refreshColab();
+void refreshVideo().then(() => {
+  // A video takes minutes, so pick it up again after the page was reloaded.
+  if (job || !["queued", "running"].includes(h3?.job?.status)) return;
+  selectTool("h3");
+  followVideo(h3.job.id);
+});
 setInterval(() => { if (!document.hidden) void refreshSrStatus(); }, 10000);
 setInterval(() => { if (!document.hidden && !job) void refreshHost(); }, 60000);

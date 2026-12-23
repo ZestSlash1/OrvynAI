@@ -146,10 +146,10 @@
     .empty h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
 
     .viewer { --pos: 50%; position: relative; display: grid; max-width: 100%; box-shadow: 0 12px 50px rgba(0, 0, 0, 0.45); }
-    .viewer img { grid-area: 1 / 1; display: block; max-width: 100%; max-height: calc(100cqh - 32px); user-select: none; }
+    .viewer :is(img, video) { grid-area: 1 / 1; display: block; max-width: 100%; max-height: calc(100cqh - 32px); user-select: none; }
     .viewer.actual { max-width: none; margin: auto; }
     .viewer.actual #main-img { max-width: none; max-height: none; }
-    .viewer.pending img { opacity: 0.35; }
+    .viewer.pending :is(img, video) { opacity: 0.35; }
     /* The original lies over the result and is clipped at the divider. */
     #before-img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
     .divider { position: absolute; inset: 0 auto 0 var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none; }
@@ -171,7 +171,7 @@
     .history button { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--panel); opacity: 0.6; }
     .history button:hover, .history button[aria-current="true"] { opacity: 1; }
     .history button[aria-current="true"] { box-shadow: 0 0 0 2px var(--text); }
-    .history img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .history :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; }
     .table.has-history .stage { right: 84px; }
 
     /* ---- dock ---- */
@@ -250,6 +250,7 @@
       <button type="button" id="tab-kandinsky-sr" role="tab" aria-controls="panel-kandinsky-sr">Enhance<small>Kandinsky SR 2.0</small></button>
       <button type="button" id="tab-upscayl" role="tab" aria-controls="panel-upscayl">Upscale<small>Upscayl</small></button>
       <button type="button" id="tab-kandinsky" role="tab" aria-controls="panel-kandinsky">Generate<small>Kandinsky</small></button>
+      <button type="button" id="tab-h3" role="tab" aria-controls="panel-h3">Video<small>MiniMax H3</small></button>
     </nav>
 
     <div class="gpu" id="gpu">
@@ -258,7 +259,7 @@
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>
       </button>
       <section id="gpu-panel" class="gpu-panel hidden" aria-label="GPUs">
-        <p class="muted small">Enhance uses a cloud GPU while one is running, and your home PC otherwise. Upscale and Generate always use your home PC.</p>
+        <p class="muted small">Enhance uses a cloud GPU while one is running, and your home PC otherwise. Upscale and Generate always use your home PC. Video always uses Colab, which can run either Enhance or Video, not both.</p>
 
         <div class="machine">
           <span class="dot" id="home-dot"></span>
@@ -291,6 +292,18 @@
         </div>
 
         <div class="machine">
+          <span class="dot" id="h3-dot"></span>
+          <h3>Colab for Video, L4</h3>
+          <button type="button" id="h3-stop" class="button compact hidden">Stop</button>
+          <p class="muted small" id="h3-text" role="status"></p>
+          <p class="small error-text hidden" id="h3-error" role="alert"></p>
+          <ol class="setup small hidden" id="h3-setup">
+            <li data-h3-step="signin"><p>Sign in to Google. Run this on the server, open the link it prints, and paste the code back.</p><code>docker exec -it ods-upscayl colab usage</code></li>
+            <li data-h3-step="program"><p>Add the video program that the MiniMax H3 notebook builds.</p><code>docker exec ods-upscayl mkdir -p /data/h3 &amp;&amp; docker cp sd-cli-addada6-cuda89.gz ods-upscayl:/data/h3/</code></li>
+          </ol>
+        </div>
+
+        <div class="machine">
           <span class="dot" id="kaggle-dot"></span>
           <h3>Kaggle</h3>
           <button type="button" id="wake-kaggle-btn" class="button compact">Start Kaggle</button>
@@ -317,6 +330,7 @@
       <div id="viewer" class="viewer hidden">
         <img id="main-img" alt="">
         <img id="before-img" alt="">
+        <video id="main-video" class="hidden" controls loop playsinline></video>
         <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Compare the original with the result">
         <div class="divider"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><path d="m15 14-6 6 6 6M25 14l6 6-6 6" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <span class="side before">Original</span>
@@ -402,8 +416,38 @@
       <p class="note" id="k-note"></p>
       <div class="notice hidden" data-host-notice><span>Your home PC’s image service is not reachable.</span><button type="button" class="button compact" data-host-retry>Check again</button></div>
     </form>
+
+    <form id="panel-h3" class="controls hidden" role="tabpanel" aria-labelledby="tab-h3">
+      <div class="field" style="flex:1 1 100%">
+        <label for="v-prompt">Describe the video and its sound</label>
+        <textarea id="v-prompt" required maxlength="4000" placeholder="A street drummer plays a loud solo in a busy square at dusk. Punchy drums, crashing cymbals, a cheering crowd"></textarea>
+      </div>
+      <div class="field">
+        <span class="label" id="v-seconds-label">Length</span>
+        <input type="hidden" id="v-seconds" value="5">
+        <div class="segments" role="group" aria-labelledby="v-seconds-label" data-target="v-seconds">
+          <button type="button" data-value="2">2 s</button><button type="button" data-value="5" class="active">5 s</button>
+        </div>
+      </div>
+      <div class="field grow">
+        <label for="v-size">Size</label>
+        <select id="v-size">
+          <option value="wide">Wide, 960 × 544</option>
+          <option value="tall">Tall, 544 × 960</option>
+          <option value="square">Square, 704 × 704</option>
+          <option value="small">Small and quick, 640 × 384</option>
+        </select>
+      </div>
+      <div class="field pair">
+        <label for="v-quality">Quality</label>
+        <select id="v-quality"><option value="standard">Standard</option><option value="high">High</option></select>
+      </div>
+      <div class="field pair"><label for="v-seed">Seed</label><input type="number" id="v-seed" class="slim" min="0" max="2147483647" placeholder="Random"></div>
+      <button type="submit" class="button primary" id="v-submit">Make video</button>
+      <p class="note" id="v-note"></p>
+    </form>
   </section>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

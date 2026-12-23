@@ -1,16 +1,20 @@
 import asyncio
 import os
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 from app.colab import Colab, ColabError, config_from_env
+from app.h3 import H3, make_task
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
 UPSCAYL_TOKEN = os.environ["UPSCAYL_TOKEN"]
@@ -37,6 +41,12 @@ async def _read_kandinsky_health() -> dict[str, Any] | None:
 
 
 colab = Colab(config_from_env(), _read_kandinsky_health)
+h3 = H3(replace(config_from_env(), gpu="L4"))  # the saved video program only fits an L4
+
+
+async def _stop_leftovers() -> None:
+    await colab.stop_leftover()
+    await h3.stop_leftover()
 
 
 @asynccontextmanager
@@ -47,10 +57,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         timeout=330,
     ) as client:
         application.state.client = client
-        leftover = asyncio.create_task(colab.stop_leftover())
+        leftover = asyncio.create_task(_stop_leftovers())
         yield
         await leftover
-        await colab.close()
+        await asyncio.gather(colab.close(), h3.stop())
 
 
 app = FastAPI(lifespan=lifespan)
@@ -172,6 +182,8 @@ async def colab_status() -> dict[str, Any]:
 
 @app.post("/colab/start", status_code=202)
 async def colab_start() -> dict[str, Any]:
+    if h3.phase != "off":  # Google allows one of these GPUs at a time
+        raise HTTPException(status_code=409, detail="Video is using Colab. Stop the video machine first.")
     try:
         colab.start()
     except ColabError as exc:
@@ -183,6 +195,51 @@ async def colab_start() -> dict[str, Any]:
 async def colab_stop() -> dict[str, Any]:
     await colab.stop()
     return colab.status()
+
+
+class VideoRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+    size: Literal["wide", "tall", "square", "small"] = "wide"
+    seconds: Literal[2, 5] = 5
+    quality: Literal["standard", "high"] = "standard"
+    seed: int | None = Field(default=None, ge=0, lt=2**31)
+
+
+@app.get("/h3/status")
+async def h3_status() -> dict[str, Any]:
+    return h3.status()
+
+
+@app.post("/h3/jobs", status_code=202)
+async def h3_create_job(video: VideoRequest) -> dict[str, Any]:
+    if colab.phase != "off":
+        raise HTTPException(status_code=409, detail="Enhance is using Colab. Stop it in the GPU menu first.")
+    seed = secrets.randbelow(2**31) if video.seed is None else video.seed
+    try:
+        return h3.submit(make_task(video.prompt, video.size, video.seconds, video.quality, seed)).view()
+    except ColabError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/h3/jobs/{job_id}")
+async def h3_get_job(job_id: JobId) -> dict[str, Any]:
+    if not h3.job or h3.job.id != job_id:
+        raise HTTPException(status_code=404, detail="Studio no longer has this video job.")
+    return h3.job.view()
+
+
+@app.get("/h3/jobs/{job_id}/result")
+async def h3_get_job_result(job_id: JobId) -> FileResponse:
+    clip = h3.clip(job_id)
+    if not clip.is_file():
+        raise HTTPException(status_code=404, detail="This video is not available.")
+    return FileResponse(clip, media_type="video/mp4")
+
+
+@app.post("/h3/stop")
+async def h3_stop() -> dict[str, Any]:
+    await h3.stop()
+    return h3.status()
 
 
 @app.get("/tools")
