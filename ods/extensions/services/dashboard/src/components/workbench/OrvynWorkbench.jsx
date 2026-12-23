@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, Code2, FolderOpen, GitCompareArrows, MessageSquare, Terminal, X } from 'lucide-react'
-import ProjectsHub from './ProjectsHub'
+import ProjectsHome from '../tasks/ProjectsHome'
 import WorkbenchEditor from './WorkbenchEditor'
 import WorkbenchExplorer from './WorkbenchExplorer'
 import GitDiffViewer from './GitDiffViewer'
@@ -143,7 +143,7 @@ export default function OrvynWorkbench({ chat }) {
     </div>}
     <section className="orvyn-pane orvyn-pane-editor" data-open={showEditor || undefined} aria-label={showHub ? 'Projects Hub' : 'Code editor'} aria-hidden={showEditor ? undefined : 'true'} inert={hidden(showEditor)}>
       <div className="orvyn-pane-inner">
-        {showHub ? <ProjectsHub /> : editorPane}
+        {showHub ? <ProjectsHome /> : editorPane}
         {terminalBeside && terminal}
       </div>
     </section>

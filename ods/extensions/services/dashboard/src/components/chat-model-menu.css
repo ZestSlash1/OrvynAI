@@ -1,0 +1,20 @@
+.portal-model-menu > header > strong { white-space:nowrap; }
+.chat-model-row { display:flex; align-items:center; gap:4px; }
+.chat-model-row > .portal-model-option { flex:1; min-width:0; }
+.chat-model-stop { flex-shrink:0; padding:6px 9px; border:0; border-radius:8px; background:transparent; color:rgb(var(--theme-text-secondary)); font:inherit; font-size:11px; cursor:pointer; }
+.chat-model-stop:hover:not(:disabled) { color:rgb(var(--theme-text)); background:rgb(var(--theme-text) / .055); }
+.chat-model-stop:disabled { opacity:.5; cursor:not-allowed; }
+.chat-model-gpus { padding:2px 9px 4px; font-size:11px; color:rgb(var(--theme-text-muted)); }
+.chat-model-gpus > div { display:flex; align-items:center; gap:3px; }
+.chat-model-gpus > div > span { margin-right:6px; }
+.chat-model-gpus button { padding:4px 9px; border:0; border-radius:7px; background:transparent; color:inherit; font:inherit; font-size:11px; cursor:pointer; }
+.chat-model-gpus button:hover:not(:disabled) { color:rgb(var(--theme-text)); }
+.chat-model-gpus button[aria-checked=true] { background:rgb(var(--theme-text) / .1); color:rgb(var(--theme-text)); }
+.chat-model-gpus button:disabled { cursor:not-allowed; }
+.chat-model-gpus small { display:block; margin-top:4px; font-size:10px; line-height:1.5; }
+.chat-model-progress { display:block; height:3px; margin-top:7px; border-radius:3px; background:rgb(var(--theme-text) / .1); overflow:hidden; }
+.chat-model-progress > span { display:block; height:100%; border-radius:inherit; background:rgb(var(--theme-text) / .7); transition:width .6s ease; }
+.chat-model-progress[data-waiting] > span { animation:chat-model-wait 1.8s ease-in-out infinite alternate; }
+@keyframes chat-model-wait { from { transform:translateX(-60%) } to { transform:translateX(290%) } }
+@media (prefers-reduced-motion:reduce) { .chat-model-progress > span { transition:none; } .chat-model-progress[data-waiting] > span { animation:none; } }
+@media (forced-colors:active) { .chat-model-gpus button[aria-checked=true] { outline:1px solid Highlight; } .chat-model-progress > span { background:Highlight; } }

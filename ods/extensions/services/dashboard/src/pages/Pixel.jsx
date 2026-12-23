@@ -10,6 +10,7 @@ import { useComfort } from '../lib/comfort'
 import { useMessageRecall } from '../lib/useMessageRecall'
 import { useWorkTitle } from '../lib/useWorkTitle'
 import { followReply } from '../lib/liveReply'
+import { useChatModels } from '../hooks/useChatModels'
 import { useBackgroundReplies } from '../hooks/useBackgroundReplies'
 import CodeBlock from '../components/chat/CodeBlock'
 import ComfortMenu from '../components/chat/ComfortControls'
@@ -55,6 +56,7 @@ import {goalCommand,continueGoal} from '../lib/portalGoal'
 import PortalContextRing from '../components/PortalContextRing'
 import {compactCommand,CONTEXT_REQUEST_ID,CONTINUE_FAILED,historySnapshot,STOP_UNCONFIRMED,usePortalContext} from '../lib/portalContext'
 import PortalModelSelector from '../components/PortalModelSelector'
+import ChatModelMenu from '../components/ChatModelMenu'
 import PortalRuntimeIdentity from '../components/PortalRuntimeIdentity'
 import PortalReadiness from '../components/PortalReadiness'
 import PortalRecovery, { PORTAL_RECOVERY_ACTIONS, portalRecoveryAction } from '../components/PortalRecovery'
@@ -823,6 +825,8 @@ export default function Pixel({ systemStatus = null }) {
   const [modelActivation, setModelActivation] = useState(null)
   const [modelSwitching,setModelSwitching]=useState(false)
   const [modelStatusRefresh,setModelStatusRefresh]=useState(0)
+  // Set up only where a model on Google Colab can answer chats besides the one at home.
+  const chatModels=useChatModels(useCallback(()=>setModelStatusRefresh(value=>value+1),[]))
   const [preview, setPreview] = useState(() => initialChat?.preview || null)
   const [previewRefresh, setPreviewRefresh] = useState(0)
   const [previewCollapsed, setPreviewCollapsed] = useState(false)
@@ -2785,7 +2789,7 @@ export default function Pixel({ systemStatus = null }) {
               <PixelDraftPreview key={`draft-preview-${chatIdRef.current}`} input={command?.task ?? goalDraft?.task ?? input}/>
             </PixelComposerTools>
             <div className="pixel-composer-limits">
-              <PortalModelSelector activeModel={activeModel} runtimeSource={agentRuntime?.source} availability={status} displayScope={chatIdRef.current} runtimeFingerprint={agentRuntime?.routeFingerprint} runtimeObservation={agentRuntime} busy={sending || restoredActive || restoredChecking || stopping || teams.busy || contextControl.busy || status!=='available'} onSwitchingChange={setModelSwitching} onSettled={()=>setModelStatusRefresh(value=>value+1)}/>
+              {chatModels.offered ? <ChatModelMenu {...chatModels} activeModel={activeModel}/> : <PortalModelSelector activeModel={activeModel} runtimeSource={agentRuntime?.source} availability={status} displayScope={chatIdRef.current} runtimeFingerprint={agentRuntime?.routeFingerprint} runtimeObservation={agentRuntime} busy={sending || restoredActive || restoredChecking || stopping || teams.busy || contextControl.busy || status!=='available'} onSwitchingChange={setModelSwitching} onSettled={()=>setModelStatusRefresh(value=>value+1)}/>}
               <PortalContextRing capacityLabel={activeContext} context={contextControl.context} capacity={contextControl.observedCapacity || agentRuntime?.contextLength} pending={sending || restoredActive || contextControl.busy} onRefresh={()=>void contextControl.refresh()}/>
             </div>
               <div className="pixel-composer-actions">

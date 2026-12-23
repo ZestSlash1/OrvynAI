@@ -96,7 +96,7 @@ describe('Pixel', () => {
         compaction:{status:'idle',count:0},history:{revision:null,acknowledgedMessages:0}}))
       : url==='/api/pixel/projects/restore-options' ? Promise.resolve(restoreOptionsAnswer())
       : url==='/api/pixel/workspace/uploads' ? Promise.resolve(response({uploads:[]}))
-      : ['/api/pixel/user-profile','/api/pixel/user-conversations'].includes(url) ? Promise.resolve(response({}))
+      : ['/api/pixel/user-profile','/api/pixel/user-conversations','/api/chat-models'].includes(url) ? Promise.resolve(response({}))
       : responses(url,...args))
     for(const method of ['mockResolvedValue','mockResolvedValueOnce','mockRejectedValue','mockRejectedValueOnce','mockImplementation','mockImplementationOnce']) {
       fetchMock[method]=(...args)=>{responses[method](...args);return fetchMock}
