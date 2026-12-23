@@ -9280,7 +9280,7 @@ def _read_request_body_bytes(handler, length: int) -> bytes:
                 pass  # A disconnected client cannot reuse this socket.
 
 
-def read_json_body(handler) -> dict | None:
+def read_json_body(handler, limit: int | None = None) -> dict | None:
     try:
         length = int(handler.headers.get("Content-Length", 0))
     except (ValueError, TypeError):
@@ -9289,7 +9289,7 @@ def read_json_body(handler) -> dict | None:
     if length <= 0:
         json_response(handler, 400, {"error": "Request body required"})
         return None
-    if length > MAX_BODY:
+    if length > (limit or MAX_BODY):
         handler.close_connection = True
         json_response(handler, 413, {"error": "Request body exceeds size limit"})
         return None
@@ -10841,6 +10841,24 @@ def _darwin_system_metrics():
         return payload
 
 
+# A long description of a task, in any script, with room for its JSON.
+_PROJECT_TASK_BODY_BYTES = 512 * 1024
+_project_tasks = None
+_project_tasks_lock = threading.Lock()
+
+
+def _open_project_tasks():
+    """This install's project tasks. They are opened once, when they are first asked for."""
+    global _project_tasks
+    from project_tasks import setup
+    with _project_tasks_lock:
+        if _project_tasks is None:
+            tasks = setup.create(INSTALL_DIR, DATA_DIR, load_env(INSTALL_DIR / ".env"), Path.home())
+            tasks.start()
+            _project_tasks = tasks
+        return _project_tasks
+
+
 class AgentHandler(BaseHTTPRequestHandler):
     # Dashboard API keeps a small connection pool to avoid exhausting macOS
     # ephemeral ports when requests traverse the private Colima TCP bridge.
@@ -10938,8 +10956,31 @@ class AgentHandler(BaseHTTPRequestHandler):
             self._handle_opencode_status()
         elif path == "/v1/setup/state":
             self._handle_setup_state()
+        elif path == "/v1/project-tasks" or path.startswith("/v1/project-tasks/"):
+            self._handle_project_tasks("GET")
         else:
             json_response(self, 404, {"error": "Not found"})
+
+    def _handle_project_tasks(self, method: str):
+        """Tasks that a model does on a copy of a project. See bin/project_tasks."""
+        if not check_auth(self):
+            return
+        from project_tasks import routes
+        from project_tasks.projects import ProjectError
+        body = {}
+        if method == "POST":
+            body = read_json_body(self, limit=_PROJECT_TASK_BODY_BYTES)
+            if body is None:
+                return
+        try:
+            tasks = _open_project_tasks()
+        except ProjectError as exc:
+            json_response(self, 404, {"error": str(exc)})
+            return
+        parsed = urlparse(self.path)
+        query = {name: values[0] for name, values in parse_qs(parsed.query).items()}
+        status, reply = routes.answer(tasks, method, parsed.path, query, body)
+        json_response(self, status, reply, no_store=True)
 
     def _handle_pixel_access_mode(self, change: bool):
         if not check_auth(self):
@@ -11529,6 +11570,8 @@ class AgentHandler(BaseHTTPRequestHandler):
         self.close_connection = True
         if self.path == "/v1/pixel/approval-terminal":
             self._handle_pixel_approval_terminal()
+        elif self.path == "/v1/project-tasks" or self.path.startswith("/v1/project-tasks/"):
+            self._handle_project_tasks("POST")
         elif self.path == "/v1/pixel/access-mode":
             self._handle_pixel_access_mode(True)
         elif self.path == "/v1/pixel/apps/open":

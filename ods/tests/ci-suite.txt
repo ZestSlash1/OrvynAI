@@ -363,6 +363,9 @@ tests/performance/test_engine_timings.py
 
 tests/performance/test_open_loop.py
 
+tests/test_project_tasks_projects.py
+tests/test_project_tasks_service.py
+extensions/services/project-tasks/tests/test_gateway.py
 extensions/services/upscayl/tests/test_colab.py
 extensions/services/upscayl/tests/test_glimmer.py
 extensions/services/upscayl/tests/test_h3.py

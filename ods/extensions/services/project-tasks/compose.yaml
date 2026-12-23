@@ -1,0 +1,42 @@
+# The sandbox network for project tasks, and the only way out of it.
+# The tasks themselves are started one by one by the host agent. See README.md.
+services:
+  project-task-gateway:
+    build:
+      context: ./extensions/services/project-tasks/gateway
+      dockerfile: Dockerfile
+    image: ods-project-task-gateway:local
+    container_name: ods-project-task-gateway
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      default:
+      project-tasks:
+        aliases: [gateway]
+    environment:
+      - MODEL_URL=http://litellm:4000
+      - LITELLM_KEY=${LITELLM_KEY:?Set LITELLM_KEY in .env}
+      # The models a task may ask for, by the names LiteLLM knows them.
+      - PROJECT_TASK_MODELS=${PROJECT_TASK_MODELS:-ods/current,${EXTERNAL_LLM_MODEL:-default},muse-glimmer-1.5-30b-uncensored}
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  project-tasks:
+    name: ods-project-tasks
+    internal: true

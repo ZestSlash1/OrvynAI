@@ -182,6 +182,12 @@
       "auth_required": false,
       "notes": "Host port remains loopback-only, independently of BIND_ADDRESS. NVIDIA-only image generation UI; default loopback binding. No application authentication is provisioned; keep local or place behind an authenticated proxy before changing exposure."
     },
+    "project-tasks": {
+      "risk": "sandbox-egress-gateway",
+      "lan_exposure": "none",
+      "auth_required": false,
+      "notes": "Internal-only way out of the project task sandbox; it must not publish a host port. It passes on completion requests for listed models only, and opens HTTPS connections to public addresses only."
+    },
     "upscayl": {
       "risk": "image-and-model-studio-ui",
       "lan_exposure": "loopback-only",

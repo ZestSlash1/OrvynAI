@@ -180,6 +180,18 @@
       "value": "python:3.11-slim@sha256:e41613d42d4891e4930f79523f93f81bbc7632584ec65e36ab055f41a800b41e"
     },
     {
+      "id": "project-tasks.gateway-python",
+      "type": "image",
+      "path": "extensions/services/project-tasks/gateway/Dockerfile",
+      "value": "python:3.11-slim@sha256:e41613d42d4891e4930f79523f93f81bbc7632584ec65e36ab055f41a800b41e"
+    },
+    {
+      "id": "project-tasks.runner-node",
+      "type": "image",
+      "path": "extensions/services/project-tasks/runner/Dockerfile",
+      "value": "node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63"
+    },
+    {
       "id": "pixel-workspace-preview.python",
       "type": "image",
       "path": "extensions/services/pixel-agent/host/Dockerfile.preview",
@@ -453,6 +465,11 @@
       "path": "extensions/services/langfuse/compose.yaml.disabled",
       "value": "ods-langfuse-mc:RELEASE.2025-08-13T08-35-41Z",
       "reason": "Built locally from immutable upstream mc source commit 7394ce0dd2a80935aded936b09fa12cbb3cb8096; required release image is unavailable."
+    },
+    {
+      "path": "extensions/services/project-tasks/compose.yaml",
+      "value": "ods-project-task-gateway:local",
+      "reason": "Built from the adjacent gateway/Dockerfile when project tasks are switched on."
     }
   ],
   "allow_variable_refs": [
