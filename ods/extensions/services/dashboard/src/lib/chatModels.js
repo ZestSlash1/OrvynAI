@@ -34,8 +34,32 @@ export function describeModel(model) {
   return `Google Colab · ${model.missing?.length ? 'Sign in once in Studio first' : 'Off'}`
 }
 
-export function describeUnits(usage) {
-  if (!usage) return ''
-  const left = `${Math.floor(usage.available)} Colab units`
-  return usage.rate > 0 ? `${left}, ${usage.rate.toFixed(1)} an hour` : left
+const CHEAPEST_GPU = 'T4'
+const LOW_HOURS = 2
+const LOW_SHARE = 0.1
+
+function duration(hours) {
+  if (hours >= 10) return `${Math.round(hours)} h`
+  const total = Math.round(hours * 60)
+  if (total < 60) return `${total} min`
+  return total % 60 ? `${Math.floor(total / 60)} h ${total % 60} min` : `${total / 60} h`
 }
+
+// What is left of the Colab units, and for how long that is enough on the GPU that runs now or would run next.
+export function colabLeft(model) {
+  if (!model?.usage) return null
+  const { available, rate, total, rates = {} } = model.usage
+  const on = model.state === 'ready' && rate > 0
+  const gpu = on || rates[model.gpuChoice] ? (on ? model.gpu : model.gpuChoice) : CHEAPEST_GPU
+  const hourly = on ? rate : rates[gpu]
+  const hours = hourly > 0 ? available / hourly : null
+  const share = total > 0 ? Math.min(1, Math.max(0, available / total)) : 0
+  return {
+    units: available >= 10 ? String(Math.floor(available)) : available.toFixed(1), total: Math.round(total), share, empty: Boolean(model.outOfUnits),
+    low: share < LOW_SHARE || (hours != null && hours < LOW_HOURS),
+    time: hours == null ? '' : on ? `About ${duration(hours)} left on this ${gpu}` : `Enough for about ${duration(hours)} on a ${gpu}`,
+    hourly: on ? `${rate.toFixed(1)} an hour` : '',
+  }
+}
+
+export const gpuName = id => id === 'any' ? 'Auto' : id

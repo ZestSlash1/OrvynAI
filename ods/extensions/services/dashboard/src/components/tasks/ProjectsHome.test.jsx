@@ -305,3 +305,35 @@ it('makes a new project without losing what you wrote', async () => {
     ['/projects/new', { name: 'mine', address: '' }],
   ])
 })
+
+const COLAB = { ...MODELS.models[1], state: 'ready', gpu: 'T4', gpuChoice: 'T4', outOfUnits: false, usage: { available: 196.91, rate: 1.32, total: 600, rates: { T4: 1.32 } } }
+
+it('shows how long Colab lasts, and keeps that up to date while a task uses it', async () => {
+  vi.useFakeTimers()
+  models = { ...MODELS, models: [MODELS.models[0], COLAB] }
+  tasks = [{ ...TASK, state: 'working', model: 'glimmer' }]
+  render(<ProjectsHome />)
+  await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+  expect(screen.getByText('196 left, 1.3 an hour')).toBeVisible()
+  expect(screen.getByText('About 149 h left on this T4. Then Qwen4 35B at home takes over.')).toBeVisible()
+  models = { ...MODELS, models: [MODELS.models[0], { ...COLAB, usage: { ...COLAB.usage, available: 1.1 } }] }
+  await act(async () => { await vi.advanceTimersByTimeAsync(31000) })
+  expect(screen.getByText(/About 50 min left/)).toBeVisible()
+})
+
+it('shows where the model at home took over', async () => {
+  steps = [...STEPS, { at: 5, kind: 'switch', text: 'Your Colab units are used up. Qwen4 35B on your home machine goes on from here.' }]
+  tasks = [{ ...TASK, state: 'working' }]
+  render(<ProjectsHome />)
+  await openTask()
+  expect(await screen.findByText(/goes on from here/)).toBeVisible()
+})
+
+it('says before a start that the home model does it when the units are used up', async () => {
+  tasks = []
+  models = { ...MODELS, models: [MODELS.models[0], { ...COLAB, state: 'off', outOfUnits: true }] }
+  render(<ProjectsHome />)
+  await screen.findByRole('button', { name: 'Start' })
+  fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'glimmer' } })
+  expect(screen.getByText(/so the model on your home machine does it/)).toBeInTheDocument()
+})

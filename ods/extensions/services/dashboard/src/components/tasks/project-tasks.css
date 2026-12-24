@@ -18,6 +18,7 @@
 .task-row strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 500; line-height: 1.4; }
 .task-row small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--orvyn-text-muted); }
 .task-row time { flex-shrink: 0; font-size: 11px; line-height: 1.7; color: var(--orvyn-text-muted); }
+.tasks-list > .colab-usage { position: sticky; bottom: -12px; margin: auto 0 -12px; padding: 12px 10px 14px; border-top: 1px solid var(--orvyn-border); background: var(--orvyn-bg-surface); }
 .task-dot { flex-shrink: 0; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--orvyn-border-strong); }
 .task-row[data-state="review"] .task-dot { background: var(--orvyn-text-primary); }
 .task-row[data-state="added"] .task-dot { background: var(--orvyn-diff-add-fg); }
@@ -135,6 +136,8 @@
 
 .task-problem { display: flex; align-items: baseline; gap: 8px; line-height: 1.55; color: var(--orvyn-diff-remove-fg); overflow-wrap: anywhere; }
 .task-problem > svg { flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
+.task-switch { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; padding: 9px 11px; border: 1px solid var(--orvyn-border-strong); border-radius: 10px; color: var(--orvyn-text-secondary); line-height: 1.5; }
+.task-switch > svg { flex-shrink: 0; transform: translateY(2px); }
 .task-progress { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--orvyn-border); border-radius: 12px; background: var(--orvyn-bg-elevated); }
 .task-progress > span:first-of-type { flex: 1; min-width: 0; }
 .task-progress b { display: block; font-weight: 500; }
@@ -200,6 +203,7 @@
   .tasks[data-open="list"] { grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
   .tasks[data-open="list"] > .tasks-list { order: 2; border-right: 0; overflow: visible; }
   .tasks[data-open="list"] .task-new { display: none; }
+  .tasks-list > .colab-usage { position: static; margin: 6px 0 0; }
   .tasks[data-open="task"] > .tasks-list { display: none; }
   .task-start { padding: 18px 14px 6px; }
   .task-head > .task-back { display: grid; }

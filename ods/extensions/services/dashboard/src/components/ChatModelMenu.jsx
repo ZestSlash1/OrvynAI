@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Loader2 } from 'lucide-react'
-import { describeModel, describeUnits, isChanging } from '../lib/chatModels'
+import { describeModel, gpuName, isChanging } from '../lib/chatModels'
+import ColabUsage from './ColabUsage'
 import { modelDisplayName } from './PortalModelSelector'
 import './portal-model-selector.css'
 import './chat-model-menu.css'
@@ -37,7 +38,7 @@ function ModelRow({ model, chosen, answering, busy, onChoose, onStop }) {
 const GPU_KEY = 'orvyn.colab-gpu.v1'
 
 function storedGpu() {
-  try { return globalThis.localStorage?.getItem(GPU_KEY) || 'L4' } catch { return 'L4' }
+  try { return globalThis.localStorage?.getItem(GPU_KEY) || 'any' } catch { return 'any' }
 }
 
 function storeGpu(gpu) {
@@ -50,7 +51,7 @@ function GpuChoice({ model, value, disabled, onChange }) {
   return <div className="chat-model-gpus">
     <div role="radiogroup" aria-label="Colab GPU">
       <span aria-hidden="true">GPU</span>
-      {model.gpus.map(gpu => <button key={gpu.id} type="button" role="radio" aria-checked={gpu.id === value} title={gpu.note || 'The usual choice'} disabled={disabled} onClick={() => onChange(gpu.id)}>{gpu.id}</button>)}
+      {model.gpus.map(gpu => <button key={gpu.id} type="button" role="radio" aria-checked={gpu.id === value} title={gpu.note || 'The usual choice'} disabled={disabled} onClick={() => onChange(gpu.id)}>{gpuName(gpu.id)}</button>)}
     </div>
     {note && <small>{note}.</small>}
   </div>
@@ -116,11 +117,12 @@ export default function ChatModelMenu({ view, error, busy, choose, stop, refresh
       <ChevronDown size={12} aria-hidden="true" />
     </button>
     {open && <section id={id} role="dialog" aria-label="Choose model" className="portal-model-menu">
-      <header><strong>Who answers</strong><span>{describeUnits(colab?.usage)}</span></header>
+      <header><strong>Who answers</strong></header>
+      <ColabUsage models={view.models} />
       <div ref={list} role="menu" aria-label="Chat models" onKeyDown={moveFocus}>
         {view.models.map(model => <ModelRow key={model.id} model={model} chosen={model.id === view.chosen} answering={model.id === view.active} busy={busy} onChoose={pick} onStop={() => void stop()} />)}
       </div>
-      {colab && !colab.missing?.length && (colab.state === 'off' || colab.waitingForGpu) && <GpuChoice model={colab} value={colab.waitingForGpu ? colab.gpu : gpu} disabled={busy} onChange={pickGpu} />}
+      {colab && !colab.missing?.length && (colab.state === 'off' || colab.waitingForGpu) && <GpuChoice model={colab} value={colab.waitingForGpu ? colab.gpuChoice : gpu} disabled={busy} onChange={pickGpu} />}
       <Note view={view} />
       {failed.map(model => <p key={model.id} role="alert" className="portal-model-notice">{model.error}</p>)}
       {error && <p role="alert" className="portal-model-notice">{error}</p>}

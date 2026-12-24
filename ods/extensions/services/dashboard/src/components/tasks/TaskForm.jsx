@@ -26,7 +26,9 @@ export default function TaskForm({ projects, project, onProject, onNewProject, m
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const chosenModel = knownModel(models, model)
-  const waitsForColab = models.some(item => item.id === chosenModel && item.place === 'colab' && item.state !== 'ready')
+  const colab = models.find(item => item.id === chosenModel && item.place === 'colab')
+  const start = colab?.outOfUnits ? ' Your Colab units are used up, so the model on your home machine does it.'
+    : colab && colab.state !== 'ready' ? ' Google Colab starts first, which takes a few minutes.' : ''
   const missing = !prompt.trim() ? (projects ? 'Write what should be done first.' : 'Write your message first.')
     : projects && !project ? 'Choose a project first.'
       : !chosenModel ? 'There is no model to work with. Look at Models.' : ''
@@ -70,7 +72,7 @@ export default function TaskForm({ projects, project, onProject, onNewProject, m
           <input type="radio" name={`${id}-way`} checked={planFirst === way.planFirst} onChange={() => setPlanFirst(way.planFirst)} /><span>{way.label}</span>
         </label>)}
       </span>}
-      {projects && <p className="task-way-hint">{WAYS.find(way => way.planFirst === planFirst).hint}{waitsForColab && ' Google Colab starts first, which takes a few minutes.'}</p>}
+      {projects && <p className="task-way-hint">{WAYS.find(way => way.planFirst === planFirst).hint}{start}</p>}
       <button type="submit" className="orvyn-btn-lime" disabled={sending} title="Ctrl/⌘+Enter">
         {sending ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={13} aria-hidden="true" />}{submitLabel}
       </button>

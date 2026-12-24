@@ -21,7 +21,7 @@ from services import project_tasks
 _ASK_SECONDS = 15
 _STOP_SECONDS = 150
 _HOME_LOAD_SECONDS = 320
-USUAL_GPU = "L4"
+USUAL_GPU = "any"  # whichever Google has free
 
 _background: set[asyncio.Task[None]] = set()
 
@@ -139,8 +139,8 @@ def _colab_view(glimmer: dict[str, Any]) -> dict[str, Any]:
         "id": glimmer["model"], "name": glimmer["name"], "place": "colab", "state": glimmer["phase"],
         "step": glimmer["step"], "percent": glimmer["percent"], "elapsed": glimmer["elapsed"],
         "error": glimmer["error"], "notice": glimmer["notice"], "missing": glimmer["missing"],
-        "gpu": glimmer["gpu"], "gpus": glimmer["gpus"], "waitingForGpu": glimmer["waiting_for_gpu"],
-        "idleMinutes": glimmer["idle_minutes"], "usage": glimmer.get("usage"),
+        "gpu": glimmer["gpu"], "gpuChoice": glimmer["gpu_choice"], "gpus": glimmer["gpus"], "waitingForGpu": glimmer["waiting_for_gpu"],
+        "idleMinutes": glimmer["idle_minutes"], "usage": glimmer["usage"], "outOfUnits": glimmer["out_of_units"],
     }
 
 
@@ -150,7 +150,7 @@ async def start_glimmer(gpu: str | None = None) -> None:
     if glimmer["phase"] == "stopping":
         raise ChatModelError("Glimmer's last machine is still stopping. Try again in a minute.")
     # Google may have none of one GPU. Until it does, another can be asked for instead.
-    asks_for_another = glimmer["waiting_for_gpu"] and gpu not in (None, glimmer["gpu"])
+    asks_for_another = glimmer["waiting_for_gpu"] and gpu not in (None, glimmer["gpu_choice"])
     if glimmer["phase"] == "off" or asks_for_another:
         await _ask_studio("POST", "/glimmer/start", {"gpu": gpu or USUAL_GPU})
 

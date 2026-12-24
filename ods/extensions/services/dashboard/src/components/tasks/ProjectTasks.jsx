@@ -4,6 +4,7 @@ import NewProject from './NewProject'
 import ProjectNotes from './ProjectNotes'
 import TaskDetail from './TaskDetail'
 import TaskForm from './TaskForm'
+import ColabUsage from '../ColabUsage'
 import { age, awaitsReview, createTask, isActive, taskStatus, taskTitle } from '../../lib/projectTasks'
 import { openTask, startTask, useTaskSelection } from '../../lib/taskSelection'
 import './project-tasks.css'
@@ -60,6 +61,7 @@ export default function ProjectTasks({ tasks, projects, models, defaultModel, er
       {error && <p role="alert" className="task-problem">{error}</p>}
       {tasks.length > 0 ? <ul>{tasks.map(task => <TaskRow key={task.id} task={task} open={task.id === opened} />)}</ul>
         : <p className="task-aside">Tasks you start show up here.</p>}
+      <ColabUsage models={models} />
     </nav>
     {opened ? <TaskDetail key={opened} id={opened} models={models} onChanged={changed} onBack={() => startTask()} />
       : <section className="task-start" aria-label="New task">

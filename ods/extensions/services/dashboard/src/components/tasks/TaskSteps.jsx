@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronRight, FileText, ListChecks, MessageSquare, PencilLine, Search, ShieldCheck, Terminal, Wrench } from 'lucide-react'
+import { AlertCircle, ArrowRightLeft, ChevronRight, FileText, ListChecks, MessageSquare, PencilLine, Search, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { stepVerb } from '../../lib/projectTasks'
@@ -47,6 +47,7 @@ function Step({ step }) {
   if (step.kind === 'part') return <h3 className="task-part">{step.number > 0 && <small>Step {step.number} of {step.count}</small>}{step.text}</h3>
   if (step.kind === 'tool') return <ToolStep step={step} />
   if (step.kind === 'say') return <TaskText>{step.text}</TaskText>
+  if (step.kind === 'switch') return <p className="task-switch"><ArrowRightLeft size={13} aria-hidden="true" />{step.text}</p>
   if (step.kind === 'problem') return <p className="task-problem"><AlertCircle size={13} aria-hidden="true" />{step.text}</p>
   return <div className="task-asked"><MessageSquare size={13} aria-hidden="true" /><p>{step.text}</p><small>{step.model}</small></div>
 }

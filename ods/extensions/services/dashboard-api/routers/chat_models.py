@@ -15,8 +15,8 @@ router = APIRouter(prefix="/api/chat-models", tags=["chat-models"], dependencies
 
 class UseModel(BaseModel):
     model: str = Field(min_length=1, max_length=256)
-    # Which Colab GPU to ask Google for. Left out, the usual one, or the one already asked for.
-    gpu: Literal["L4", "A100", "G4", "T4"] | None = None
+    # Which Colab GPU to ask Google for. Left out, any that is free, or the one already asked for.
+    gpu: Literal["any", "L4", "A100", "G4", "T4"] | None = None
 
 
 @router.get("")

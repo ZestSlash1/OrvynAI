@@ -5,7 +5,7 @@ import { useChatModels } from '../hooks/useChatModels'
 const HOME = { id: 'qwen4-35b-a3b-custom', name: 'Qwen4 35B', place: 'home', state: 'ready', error: '' }
 const COLAB = {
   id: 'muse-glimmer', name: 'Muse Glimmer 1.5 30B', place: 'colab', state: 'off', step: '', percent: null, elapsed: 0, error: '', notice: '',
-  missing: [], gpu: 'L4', gpus: [{ id: 'L4', note: '' }, { id: 'A100', note: 'Faster, and uses more units an hour' }, { id: 'T4', note: 'Slower' }], waitingForGpu: false, idleMinutes: 15, usage: { available: 568.6, rate: 0 },
+  missing: [], gpu: 'L4', gpuChoice: 'any', outOfUnits: false, gpus: [{ id: 'any', note: 'The first one that is free' }, { id: 'L4', note: '' }, { id: 'A100', note: 'Faster, and uses more units an hour' }, { id: 'T4', note: 'Slower' }], waitingForGpu: false, idleMinutes: 15, usage: { available: 568.6, rate: 0, total: 600, rates: { T4: 1.32 } },
 }
 const view = (home = {}, colab = {}, rest = {}) => ({ active: HOME.id, chosen: HOME.id, models: [{ ...HOME, ...home }, { ...COLAB, ...colab }], ...rest })
 const reply = (body, status = 200) => ({ ok: status < 300, status, json: async () => body })
@@ -39,13 +39,16 @@ it('keeps the usual menu when there is nothing to choose between', async () => {
 it('starts Glimmer on Colab when it is chosen, while the home model keeps answering', async () => {
   render(<Page activeModel={HOME.id} />)
   await open()
-  expect(screen.getByText('568 Colab units')).toBeVisible()
+  expect(screen.getByText('568 left')).toBeVisible()
+  expect(screen.getByRole('meter', { name: 'Colab units left' })).toHaveAttribute('aria-valuenow', '95')
+  expect(screen.getByText('Enough for about 431 h on a T4. Then Qwen4 35B at home takes over.')).toBeVisible()
+  expect(screen.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true')
   expect(row(/Qwen4 35B/)).toHaveAttribute('aria-checked', 'true')
   expect(screen.getByText(/turns itself off after 15 idle minutes/)).toBeVisible()
   server = view({}, { state: 'starting', step: 'Downloading the model', percent: 43 }, { chosen: COLAB.id })
   fireEvent.click(row(/Muse Glimmer/))
   expect(await screen.findByText('Google Colab L4 · Downloading the model, 43%')).toBeVisible()
-  expect(posts()).toEqual([['/api/chat-models/use', { model: COLAB.id, gpu: 'L4' }]])
+  expect(posts()).toEqual([['/api/chat-models/use', { model: COLAB.id, gpu: 'any' }]])
   expect(screen.queryByRole('radiogroup')).toBeNull()
   expect(screen.getByText('Qwen4 35B keeps answering until Muse Glimmer 1.5 30B is ready.')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Choose model: Qwen4 35B' })).toHaveTextContent('43%')
@@ -101,11 +104,12 @@ it('shows what went wrong', async () => {
 })
 
 it('turns Colab off, or cancels its start', async () => {
-  server = view({}, { state: 'ready', elapsed: 4000, usage: { available: 500.2, rate: 1.96 } }, { chosen: COLAB.id, active: COLAB.id })
+  server = view({}, { state: 'ready', elapsed: 4000, usage: { available: 5, rate: 4, total: 600, rates: {} } }, { chosen: COLAB.id, active: COLAB.id })
   render(<Page />)
   await open()
   expect(screen.getByText('Google Colab L4 · On for 1 h 6 min')).toBeVisible()
-  expect(screen.getByText('500 Colab units, 2.0 an hour')).toBeVisible()
+  expect(screen.getByText('5.0 left, 4.0 an hour')).toBeVisible()
+  expect(screen.getByText(/About 1 h 15 min left on this L4/)).toBeVisible()
   server = view()
   fireEvent.click(screen.getByRole('button', { name: 'Turn off' }))
   await waitFor(() => expect(posts()).toEqual([['/api/chat-models/colab/stop', {}]]))
@@ -157,4 +161,11 @@ it('choosing the model that already answers only closes the menu', async () => {
   fireEvent.click(row(/Qwen4 35B/))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(posts()).toEqual([])
+})
+
+it('says when the Colab units are used up, and who answers instead', async () => {
+  server = view({}, { outOfUnits: true, usage: { available: 0.01, rate: 0, total: 600, rates: { T4: 1.32 } } })
+  render(<Page />)
+  await open()
+  expect(screen.getByText('Used up. Qwen4 35B at home does the work now.')).toBeVisible()
 })

@@ -18,10 +18,10 @@ class Studio:
 
     def __init__(self):
         self.status = {
-            "phase": "off", "error": "", "notice": "", "missing": [], "gpu": "L4", "elapsed": 0, "idle_minutes": 15,
+            "phase": "off", "error": "", "notice": "", "missing": [], "gpu": "L4", "gpu_choice": "any", "elapsed": 0, "idle_minutes": 15,
             "model": GLIMMER, "name": "Muse Glimmer", "context": 131072,
             "gpus": [{"id": "L4", "note": ""}, {"id": "T4", "note": "slower"}], "waiting_for_gpu": False,
-            "answers_chats": False, "step": "", "percent": None, "usage": {"available": 500.0, "rate": 0.0},
+            "answers_chats": False, "step": "", "percent": None, "usage": {"available": 500.0, "rate": 0.0, "total": 600, "rates": {"T4": 1.32}}, "out_of_units": False,
         }
         self.asked, self.refuse, self.down = [], {}, False
         self.loaded: str | None = HOME  # what runs at home
@@ -36,7 +36,7 @@ class Studio:
             status, detail = self.refuse[path]
             return httpx.Response(status, json={"detail": detail})
         if path == "/glimmer/start":
-            self.status |= {"phase": "starting", "gpu": body["gpu"], "step": "Waiting for Google to hand over a machine"}
+            self.status |= {"phase": "starting", "gpu": "L4" if body["gpu"] == "any" else body["gpu"], "gpu_choice": body["gpu"], "step": "Waiting for Google to hand over a machine"}
         if path == "/glimmer/chats":
             self.status["answers_chats"] = body["on"]
         if path == "/glimmer/stop":
@@ -114,7 +114,7 @@ def test_choosing_glimmer_again_does_not_start_a_second_machine(studio):
 def test_another_gpu_can_be_asked_for_only_while_google_has_none(studio):
     async def scenario():
         await chat_models.use_glimmer()
-        assert studio.asked[1] == ("/glimmer/start", {"gpu": "L4"})
+        assert studio.asked[1] == ("/glimmer/start", {"gpu": "any"})
         studio.asked.clear()
         await chat_models.use_glimmer("T4")  # the L4 is on its way already
         assert studio.paths() == ["/glimmer/chats"]

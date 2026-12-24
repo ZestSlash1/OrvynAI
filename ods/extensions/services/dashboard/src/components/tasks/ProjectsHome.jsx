@@ -3,7 +3,7 @@ import ProjectsHub from '../workbench/ProjectsHub'
 import ProjectTasks from './ProjectTasks'
 import { useChatModels } from '../../hooks/useChatModels'
 import { useProjectTasks } from '../../hooks/useProjectTasks'
-import { awaitsReview } from '../../lib/projectTasks'
+import { awaitsReview, isActive } from '../../lib/projectTasks'
 import { useTaskSelection } from '../../lib/taskSelection'
 
 const TABS = [{ id: 'tasks', label: 'Tasks' }, { id: 'chats', label: 'Chats and files' }]
@@ -12,7 +12,7 @@ const TABS = [{ id: 'tasks', label: 'Tasks' }, { id: 'chats', label: 'Chats and 
 export default function ProjectsHome() {
   const id = useId()
   const { tasks, offered, known, projects, error, replace, describe, addProject } = useProjectTasks()
-  const { view } = useChatModels()
+  const { view } = useChatModels(undefined, tasks.some(isActive))
   const [tab, setTab] = useState('tasks')
   const { opened } = useTaskSelection()
   useEffect(() => { if (opened) setTab('tasks') }, [opened]) // chosen in the sidebar
