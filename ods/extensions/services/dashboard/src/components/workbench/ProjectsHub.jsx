@@ -234,7 +234,7 @@ export default function ProjectsHub() {
   }
 
   return (
-    <div className="orvyn-hub flex h-full min-h-0 flex-col bg-[var(--orvyn-bg-void,#0c0d10)] text-[var(--orvyn-text-primary,#f4f4f5)]">
+    <div className="orvyn-hub flex h-full min-h-0 flex-col bg-[var(--orvyn-bg-surface,#181b22)] text-[var(--orvyn-text-primary,#f4f4f5)]">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--orvyn-border,rgba(255,255,255,0.08))] bg-[var(--orvyn-bg-sidebar,#121318)] px-3 py-2.5 md:px-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <Server size={14} className="text-[var(--orvyn-text-muted,#8e929b)] shrink-0" aria-hidden="true" />

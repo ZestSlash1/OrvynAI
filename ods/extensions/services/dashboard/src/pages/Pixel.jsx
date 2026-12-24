@@ -56,6 +56,7 @@ import {goalCommand,continueGoal} from '../lib/portalGoal'
 import PortalContextRing from '../components/PortalContextRing'
 import {compactCommand,CONTEXT_REQUEST_ID,CONTINUE_FAILED,historySnapshot,STOP_UNCONFIRMED,usePortalContext} from '../lib/portalContext'
 import PortalModelSelector from '../components/PortalModelSelector'
+import UploadProgress from '../components/UploadProgress'
 import ChatModelMenu from '../components/ChatModelMenu'
 import PortalRuntimeIdentity from '../components/PortalRuntimeIdentity'
 import PortalReadiness from '../components/PortalReadiness'
@@ -2523,6 +2524,8 @@ export default function Pixel({ systemStatus = null }) {
       onCompositionEnd={() => setComposing(false)}
       placeholder={showPill ? 'Write your next message…' : modelSwitching ? 'Switching model…' : status === 'available'
         ? `Message ${displayName}...`
+        : status === 'loading'
+          ? `Connecting to ${displayName}…`
         : status === 'switching'
           ? 'Waiting for model switch...'
           : status === 'unloaded'
@@ -2757,6 +2760,7 @@ export default function Pixel({ systemStatus = null }) {
 
       <div className="pixel-composer px-4 py-3 sm:px-6">
         {chatScroll.showLatest && <button type="button" onClick={chatScroll.jumpToLatest} className="portal-jump-latest"><ArrowDown size={13} aria-hidden="true"/>Jump to latest</button>}
+        {showPill && <UploadProgress/>}
         <MorphingComposer
           isRunning={showPill}
           stopping={stopping}
@@ -2775,6 +2779,7 @@ export default function Pixel({ systemStatus = null }) {
           {command && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-theme-card/70 px-3 py-2 text-xs text-theme-text-secondary" role="group" aria-label="Agent team mode"><span className="font-medium text-theme-text">Agent team</span><span>Describe your task. Portal will choose the team.</span><button type="button" disabled={isDisabled} onClick={()=>setInput(command.task)} className="ml-auto whitespace-nowrap rounded px-2 py-1 hover:bg-theme-border/30">Exit team mode</button></div>}
           {goalDraft && <div className="portal-goal-mode" role="group" aria-label="Goal mode"><span>Goal</span><small>Describe the outcome. Portal will plan, work and check its progress.</small><button type="button" disabled={isDisabled} onClick={()=>setInput(goalDraft.task)}>Exit goal mode</button></div>}
           {teams.error && <p role="alert" className="text-xs text-theme-text-secondary">{teams.error}</p>}
+          <UploadProgress/>
           {composerField}
           {nextKept && !inputEmpty && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{nextKept}</p>}
           {sendHint && sendBlocked && <p role="status" className="mt-1.5 px-1 text-xs text-theme-text-secondary">{sendBlocked}</p>}

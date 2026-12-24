@@ -90,12 +90,12 @@
 .conversation-delete { position:absolute; left:4px; top:50%; transform:translateY(-50%); width:26px; height:26px; display:grid; place-items:center; opacity:0; color:#aeb5be; border:0; border-radius:5px; background:transparent; pointer-events:none; }
 .conversation-row:hover .conversation-delete,.conversation-row:focus-within .conversation-delete { opacity:1; pointer-events:auto; }
 .conversation-delete:hover { color:#fff; background:#ffffff12; }
-.chat-delete-dialog { width:min(380px,calc(100vw - 32px)); padding:24px; border:1px solid #3a3e44; border-radius:14px; background:#181b20; color:#dce1e7; box-shadow:0 20px 90px #0008; }
+.chat-delete-dialog { width:min(380px,calc(100vw - 32px)); padding:24px; border:1px solid var(--orvyn-border-strong); border-radius:16px; background:var(--orvyn-bg-elevated); color:var(--orvyn-text-primary); box-shadow:0 24px 70px -20px #0009; }
 .chat-delete-dialog::backdrop { background:#0007; backdrop-filter:blur(6px); }
 .chat-delete-dialog h3 { font-size:16px; font-weight:550; margin-bottom:12px; }
-.chat-delete-dialog p { font-size:12px; line-height:1.7; color:#aeb6c1; overflow-wrap:anywhere; }
+.chat-delete-dialog p { font-size:12.5px; line-height:1.65; color:var(--orvyn-text-secondary); overflow-wrap:anywhere; }
 .chat-delete-dialog footer { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
-.chat-delete-dialog footer button { padding:7px 12px; border-radius:7px; border:1px solid #3d434b; font-size:12px; }
+.chat-delete-dialog footer button { padding:7px 12px; border-radius:8px; border:1px solid var(--orvyn-border-strong); font-size:12.5px; }
 .chat-delete-dialog footer button:last-child { background:#d5dae0; color:#171b20; }
 @media(hover:none) { .conversation-delete { opacity:1; pointer-events:auto; } }
 @media(prefers-reduced-transparency:reduce) {

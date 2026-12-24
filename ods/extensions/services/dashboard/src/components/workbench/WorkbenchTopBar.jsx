@@ -126,6 +126,7 @@ export function ModeSwitch({ mode, setMode, compact = false }) {
   </div>
 }
 
+const IS_MAC = /mac|iphone|ipad/i.test(globalThis.navigator?.platform || '')
 const STATUS_COPY = { available: 'Connected', loading: 'Connecting', switching: 'Switching model', unavailable: 'Offline', held: 'Held', unloaded: 'Model paused', recovery: 'Needs recovery' }
 
 export default function WorkbenchTopBar({ onToggleSidebar }) {
@@ -147,7 +148,7 @@ export default function WorkbenchTopBar({ onToggleSidebar }) {
     <button type="button" className="orvyn-command-pill" aria-label="Open command palette" onClick={() => window.dispatchEvent(new Event(OPEN_PIXEL_SEARCH))}>
       <Command size={13} aria-hidden="true" />
       <span>Search files, chats & commands</span>
-      <kbd>⌘K</kbd>
+      <kbd>{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
     </button>
     <div className="orvyn-topbar-right">
       {isProjectBound && (

@@ -15,7 +15,13 @@
   }
   .pixel-app.orvyn-shell.sidebar-collapsed { --navigation-width: 0px; }
   .pixel-app.orvyn-shell.sidebar-collapsed .pixel-sidebar { transform: translateX(calc(-100% - 16px)); opacity: 0; visibility: hidden; pointer-events: none; }
-  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell { transition: margin-left .35s var(--orvyn-ease-out); }
+  .pixel-app.orvyn-shell .pixel-workspace.dashboard-market-shell {
+    --orvyn-panel-h: calc(100dvh - var(--orvyn-chrome-h) - 16px);
+    margin: calc(var(--orvyn-chrome-h) + 8px) 8px 8px max(8px, var(--navigation-width));
+    height: var(--orvyn-panel-h); min-height: var(--orvyn-panel-h);
+    border: 1px solid var(--orvyn-card-edge); border-radius: 16px;
+    transition: margin-left .35s var(--orvyn-ease-out);
+  }
 }
 
 /* ==========================================================================
@@ -24,7 +30,7 @@
 .orvyn-topbar {
   isolation: isolate;
   background: var(--orvyn-bg-void);
-  border-bottom-color: var(--orvyn-border);
+  border-bottom-color: transparent;
 }
 
 .orvyn-sidebar-toggle { transition: background-color .2s ease, color .2s ease; }

@@ -445,7 +445,7 @@ export default function Models({ compact = false }) {
               aria-expanded={showLocalModelsInApiMode}
               onClick={() => setShowLocalModelsInApiMode(open => !open)}
               className={compact
-                ? 'models-browse-link'
+                ? 'models-browse-link inline-flex items-center gap-1.5'
                 : 'inline-flex items-center gap-2 rounded-lg border border-theme-border bg-theme-bg/45 px-3 py-2 text-xs font-semibold text-theme-text-secondary transition-colors hover:border-theme-accent/35 hover:text-theme-text'}
             >
               <ChevronRight size={14} className={showLocalModelsInApiMode ? 'rotate-90 transition-transform' : 'transition-transform'} />

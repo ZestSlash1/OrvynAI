@@ -86,25 +86,99 @@
 @container pixel-chat-column (max-width: 620px) { .chat-head-button > span:not(.comfort-glyph) { display: none; } }
 
 /* ---------- Message box: text on top, one row of tools below ---------- */
-.orvyn-shell .pixel-composer { position: relative; padding-top: 6px; padding-bottom: 18px; }
-.orvyn-shell .portal-glass-composer { --rim-radius: 24px; border-radius: 24px; padding: 11px 10px 9px 18px; }
+.orvyn-shell .pixel-composer { position: relative; padding-top: 6px; padding-bottom: 20px; }
+.orvyn-shell .portal-glass-composer { --rim-radius: 22px; border-radius: 22px; padding: 12px 12px 10px 16px; border-color: var(--orvyn-border-strong); box-shadow: 0 14px 40px -24px rgb(0 0 0 / .7); }
 :root .orvyn-shell .pixel-chat .portal-glass-composer textarea.pixel-composer-input, :root .pixel-chat .next-message textarea.pixel-composer-input {
-  min-height: 0; max-height: min(42vh, 380px); padding: 5px 8px 5px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--chat-size); line-height: 1.5; color: var(--orvyn-text-primary); resize: none; scrollbar-width: thin;
+  min-height: 0; max-height: min(42vh, 380px); padding: 4px 8px 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--chat-size); line-height: 1.5; color: var(--orvyn-text-primary); resize: none; scrollbar-width: thin;
 }
-.orvyn-shell .portal-glass-composer .pixel-composer-secondary { flex-wrap: nowrap; align-items: center; gap: 4px; padding: 5px 0 0; margin-left: -8px; }
-.orvyn-shell .pixel-composer-tools { flex-wrap: nowrap; gap: 1px; min-width: 0; }
-.orvyn-shell .pixel-composer-tools > :is(button, a), .orvyn-shell .pixel-composer-tools > :is(button, a):has(> span, > small):not([aria-label="Attach image"]) { min-width: 32px; height: 32px; min-height: 32px; justify-content: center; padding: 0 8px; border: 0; border-radius: 9px; }
-.orvyn-shell .pixel-composer-tools > :is(button, a):hover { background: var(--orvyn-bg-hover); }
-.orvyn-shell .pixel-composer-tools > a > span:not(.pixel-character) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.orvyn-shell .pixel-composer-limits { gap: 2px; min-width: 0; } .orvyn-shell .pixel-composer-actions { height: 36px; gap: 2px; align-items: center; } .orvyn-shell .pixel-composer-actions > * { margin: 0; }
-.pixel-composer-hint { margin-top: 7px; padding-left: 1px; font-size: 11.5px; color: var(--orvyn-text-muted); }
+/* Every control is 32px high on one line. Only the names of the project and the model give way when it gets narrow,
+   so nothing ever lies on top of something else. */
+.orvyn-shell .portal-glass-composer .pixel-composer-secondary { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8px; margin: 0; padding: 8px 0 0; }
+.orvyn-shell .pixel-composer-tools { flex: 1 1 0; flex-wrap: nowrap; gap: 2px; min-width: 0; margin-left: -8px; }
+.orvyn-shell .pixel-composer-tools > * { flex: 0 0 auto; }
+.orvyn-shell .pixel-composer-tools > .composer-project { flex: 0 1 auto; min-width: 32px; }
+.orvyn-shell .pixel-composer-tools > .composer-project > button { min-width: 32px; max-width: 200px; }
+.orvyn-shell .pixel-composer-tools > .composer-project > button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orvyn-shell .pixel-composer-secondary :is(.pixel-composer-tools > :is(button, a), .composer-project > button, .pixel-composer-tools > div:not(.composer-project) > button, .portal-context-trigger, .pixel-dictation > button) {
+  align-items: center; justify-content: center; gap: 6px; min-width: 32px; height: 32px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 9px; font-size: 12.5px; color: var(--orvyn-text-secondary);
+}
+.orvyn-shell .pixel-composer-secondary :is(.pixel-composer-tools > :is(button, a), .composer-project > button, .pixel-composer-tools > div:not(.composer-project) > button, .portal-context-trigger, .pixel-dictation > button):hover:not(:disabled) { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
+.orvyn-shell .pixel-composer-secondary svg { flex-shrink: 0; }
+.orvyn-shell .pixel-composer-secondary .pixel-composer-tools > a.pixel-access-unknown:not(:disabled) { color: #E9B872; }
+.orvyn-shell .pixel-composer-tools > a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.orvyn-shell .pixel-composer-limits { flex: 0 1 auto; gap: 2px; min-width: 0; margin: 0; }
+.orvyn-shell .pixel-composer-limits .portal-model-selector { flex: 0 1 auto; min-width: 0; }
+.orvyn-shell .pixel-composer-limits .portal-model-trigger { height: 32px; min-width: 0; max-width: 190px; padding: 0 11px; }
+.orvyn-shell .pixel-composer-actions { flex: 0 0 auto; height: 36px; gap: 4px; align-items: center; }
+.orvyn-shell .pixel-composer-actions > * { margin: 0; }
+.orvyn-shell .pixel-composer-actions .pixel-dictation { align-self: center; min-height: 32px; }
 .orvyn-shell .pixel-composer-actions button[title="Send"] { width: 36px; height: 36px; }
-@container pixel-chat-column (max-width: 560px) {
-  .orvyn-shell .pixel-composer-tools :is(.pixel-tool-divider, .pixel-draft-preview), .orvyn-shell .pixel-composer-tools > a.pixel-composer-agent, .orvyn-shell .pixel-composer-limits .portal-context { display: none; }
-}
-@container pixel-chat-column (max-width: 500px) { .orvyn-shell .pixel-composer-tools [aria-label="Project workspace"] > span { display: none; } .orvyn-shell .pixel-composer-limits .portal-model-trigger { max-width: 120px; } }
+.pixel-composer-hint { margin-top: 8px; font-size: 11.5px; color: var(--orvyn-text-muted); }
+@container pixel-chat-column (max-width: 640px) { .orvyn-shell .pixel-composer-tools .pixel-draft-preview { display: none; } .orvyn-shell .pixel-composer-limits .portal-model-trigger { max-width: 150px; } }
+@container pixel-chat-column (max-width: 560px) { .orvyn-shell .pixel-composer-limits .portal-context { display: none; } }
+@container pixel-chat-column (max-width: 500px) { .orvyn-shell .pixel-composer-tools > .composer-project > button > :is(span, svg:last-child) { display: none; } .orvyn-shell .pixel-composer-limits .portal-model-trigger { max-width: 124px; } }
 /* Typing "/" opens the same commands. */
 @container pixel-chat-column (max-width: 430px) { .orvyn-shell .pixel-composer-tools :is([aria-label="Open prompt commands"], [aria-label="Mention source"], [aria-label="Saved prompts"]) { display: none; } }
+/* On a phone the menus use the width of the box, so they never hang off the screen. */
+@container pixel-chat-column (max-width: 500px) { .orvyn-shell .pixel-composer-secondary :is(.portal-model-selector, .composer-project, .pixel-composer-tools) { position: static; } .orvyn-shell .pixel-composer-secondary :is(.portal-model-menu, .project-menu) { left: 0; right: 0; width: auto; max-width: none; } }
+@container pixel-chat-column (max-width: 345px) { .orvyn-shell .pixel-composer-limits .portal-model-trigger { max-width: 80px; } }
+
+/* ---------- A folder on its way to Orvyn: a line of its own, above what you write ---------- */
+.composer-upload { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; margin-bottom: 10px; padding: 9px 8px 10px 12px; border: 1px solid var(--orvyn-border); border-radius: 13px; background: var(--orvyn-bg-surface); font-size: 12.5px; color: var(--orvyn-text-secondary); }
+.composer-upload > svg { color: var(--orvyn-text-muted); }
+.composer-upload > p { min-width: 0; line-height: 1.45; }
+.composer-upload > p > strong { font-weight: 500; color: var(--orvyn-text-primary); overflow-wrap: anywhere; }
+.composer-upload > p > small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.composer-upload > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.composer-upload > div > button { min-height: 28px; padding: 0 10px; border-radius: 8px; color: var(--orvyn-text-secondary); }
+.composer-upload > div > button:hover { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
+.composer-upload > div > button.is-main { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
+.composer-upload > .composer-upload-bar { grid-column: 1 / -1; height: 3px; margin-top: 7px; margin-right: 4px; border-radius: 2px; background: var(--orvyn-border-strong); overflow: hidden; }
+.composer-upload-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--meter); transition: width .5s ease; }
+.composer-upload[role="alert"] > svg { color: var(--orvyn-diff-remove-fg); }
+@container pixel-chat-column (max-width: 500px) { .composer-upload[role="group"] { grid-template-columns: auto minmax(0, 1fr); } .composer-upload[role="group"] > div { grid-column: 1 / -1; } }
+
+/* ---------- The projects you can bring into a chat ---------- */
+.project-menu { display: flex; flex-direction: column; max-height: min(460px, 60dvh); position: absolute; z-index: 50; bottom: calc(100% + 10px); left: 0; width: 312px; max-width: calc(100vw - 2rem); padding: 8px; border: 1px solid var(--orvyn-border-strong); border-radius: 14px; background: var(--orvyn-bg-elevated); box-shadow: 0 22px 54px -18px rgb(0 0 0 / .55); font-size: 12.5px; color: var(--orvyn-text-secondary); }
+.project-menu > header { display: flex; align-items: center; justify-content: space-between; padding: 3px 6px 9px; }
+.project-menu > header > strong { font-weight: 500; color: var(--orvyn-text-primary); }
+.project-menu > header > a { display: inline-flex; align-items: center; gap: 5px; }
+.project-menu :is(a, button):hover { color: var(--orvyn-text-primary); }
+.project-menu-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.project-menu-add > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; border: 1px solid var(--orvyn-border-strong); border-radius: 9px; color: var(--orvyn-text-primary); }
+.project-menu-add > button:hover, .project-menu-row:hover, .project-menu-row[data-chosen] { background: var(--orvyn-bg-hover); }
+.project-menu > label { display: flex; align-items: flex-start; gap: 8px; padding: 9px 6px; line-height: 1.4; cursor: pointer; }
+.project-menu > label > input { margin-top: 2px; accent-color: #5B8DEF; }
+.project-menu > form { display: flex; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--orvyn-border); }
+.project-menu > form > input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--orvyn-border-strong); border-radius: 9px; background: var(--orvyn-bg-surface); color: var(--orvyn-text-primary); outline: none; }
+.project-menu > form > input:focus { border-color: var(--orvyn-text-muted); }
+.project-menu > form > input::placeholder { color: var(--orvyn-text-muted); }
+.project-menu > form > button { display: grid; place-items: center; width: 34px; border-radius: 9px; border: 1px solid var(--orvyn-border-strong); }
+.project-menu > form > button:disabled { opacity: .45; }
+.project-menu > :not(.project-menu-list) { flex-shrink: 0; }
+.project-menu-list { flex: 0 1 auto; min-height: 44px; margin-top: 6px; overflow-y: auto; scrollbar-width: thin; }
+.project-menu-list > p { padding: 10px; text-align: center; color: var(--orvyn-text-muted); }
+.project-menu-row { display: flex; align-items: center; gap: 4px; border-radius: 9px; }
+.project-menu-row > button { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding: 8px; text-align: left; }
+.project-menu-row > button > svg { flex-shrink: 0; color: var(--orvyn-text-muted); }
+.project-menu-row[data-chosen] > button > svg { color: var(--orvyn-diff-add-fg); }
+.project-menu-row > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--orvyn-text-primary); }
+.project-menu-row > button > small { flex-shrink: 0; font-size: 11px; color: var(--orvyn-text-muted); }
+.project-menu-row > a { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; }
+.project-menu-leave { width: 100%; margin-top: 6px; padding: 8px; border-top: 1px solid var(--orvyn-border); color: var(--orvyn-text-muted); }
+
+/* ---------- An empty chat: the question and the box belong together, in the middle ---------- */
+.orvyn-shell .pixel-welcome { padding: 0 16px 26px; text-align: center; }
+.orvyn-shell .pixel-welcome .pixel-welcome-character { margin-inline: auto; }
+.orvyn-shell .pixel-welcome h2 { font-size: clamp(22px, 2.2vw + 10px, 31px); margin: 18px 0 8px; }
+.orvyn-shell .pixel-welcome-description { font-size: 14px; color: var(--orvyn-text-secondary); }
+@media (min-width: 768px) and (min-height: 620px) {
+  .orvyn-shell .pixel-chat-column:has(.pixel-welcome) > .pixel-chat-region { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 0; }
+  .orvyn-shell .pixel-chat-column:has(.pixel-welcome) > .pixel-composer { flex: 1.15 1 0; }
+  /* The box is halfway up here, so there is less room above it for what opens there. */
+  .orvyn-shell .pixel-chat-column:has(.pixel-welcome) :is(.project-menu, .portal-model-menu) { max-height: calc(46dvh - 40px); overflow-y: auto; }
+}
+@media (max-width: 767px), (max-height: 619px) { .orvyn-shell .pixel-welcome { padding-top: clamp(20px, 12vh, 110px); } }
 
 /* ---------- Your next message, under the working pill ---------- */
 .next-message { position: relative; display: flex; align-items: flex-end; gap: 8px; width: 100%; margin-top: 12px; padding: 6px 7px 6px 18px; border: 1px solid var(--orvyn-border); border-radius: 21px; background: var(--orvyn-bg-surface); transition: border-color .2s ease; animation: next-message-in .42s .12s var(--orvyn-ease-out) both; }

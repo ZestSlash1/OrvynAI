@@ -10,7 +10,12 @@
 .orvyn-shell .pixel-conversation-navigation > .rail-new-task,
 .orvyn-shell .pixel-conversation-navigation > .rail-new-task-reason { order: 0; }
 .orvyn-shell .pixel-nav > .orvyn-rail-actions { order: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
-.orvyn-shell .pixel-nav > .orvyn-files { order: 2; margin-top: 14px; }
+.orvyn-shell .pixel-nav > :is(.sidebar-tasks, .orvyn-files) { order: 2; margin-top: 14px; }
+.orvyn-shell .pixel-nav > .sidebar-tasks { padding: 0; }
+.sidebar-tasks .conversation-link > strong { font-weight: 400; }
+.sidebar-tasks .rail-task-added { flex-shrink: 0; color: var(--orvyn-text-muted); }
+.sidebar-tasks .rail-section > summary > .orvyn-project-add-btn + .rail-chevron { margin-left: 0; }
+.sidebar-tasks .rail-empty { white-space: normal; line-height: 1.5; }
 .orvyn-shell .pixel-conversation-navigation > .pixel-original-sections { order: 3; }
 .orvyn-shell .pixel-conversation-navigation > .rail-archive-toggle { order: 4; }
 .orvyn-shell .pixel-nav > :is(.pixel-sidebar-sections, .pixel-help) { order: 5; }
@@ -84,6 +89,8 @@
 }
 
 .orvyn-footer-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 4px;

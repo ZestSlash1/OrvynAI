@@ -21,6 +21,9 @@ function shouldSkipPath(relPath) {
   return parts.some(p => IGNORED_SEGMENTS.has(p))
 }
 
+/** How much of a folder is packages and build output, which its owner can make again. */
+export const rebuildableBytes = files => files.reduce((sum, file) => sum + (shouldSkipPath(file.webkitRelativePath) ? file.size || 0 : 0), 0)
+
 // Minimal POSIX ustar TAR builder (supports long paths via PAX/ustar prefix)
 function buildTarHeader(name, size) {
   const enc = new TextEncoder()

@@ -19,6 +19,7 @@ import {
   Server,
   UserPlus,
   WalletCards,
+  X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -955,7 +956,7 @@ function Banner({ tone = 'info', children, onClose }) {
   return (
     <div className={`mb-6 flex w-full items-center justify-between rounded-lg border p-4 text-sm ${cls}`}>
       <span>{children}</span>
-      {onClose ? <button onClick={onClose} className="ml-4 opacity-60 hover:opacity-100">x</button> : null}
+      {onClose ? <button type="button" aria-label="Dismiss" onClick={onClose} className="ml-4 grid h-7 w-7 shrink-0 place-items-center rounded-lg opacity-70 hover:opacity-100"><X size={15} aria-hidden="true" /></button> : null}
     </div>
   )
 }

@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AtSign, Slash, ShieldCheck, AlertTriangle, ListChecks, Globe2, CheckCheck, Users, Minimize2, Package } from 'lucide-react'
 import PortalExtensionMention, { extensionMentionQuery } from './PortalExtensionMention'
-import PixelMascot from './PixelMascot'
 import PixelPromptLibrary from './PixelPromptLibrary'
-import { usePortalIdentity } from '../contexts/PortalIdentityContext'
 
 const commands = [
   { title: 'Goal', detail: 'Plan, work and verify the outcome', icon: ListChecks, text: '/goal ' },
@@ -20,7 +18,6 @@ const sources = [
   { title: 'Retained evidence', detail: 'Request evidence; no files are attached automatically', icon: AtSign, text: '@retained-evidence ' },
 ]
 export default function PixelComposerTools({ disabled, input, onInsert, onCompact, accessUnknown = false, children }) {
-  const {displayName} = usePortalIdentity()
   const [menu, setMenu] = useState(null)
   const [dismissedMention, setDismissedMention] = useState(null)
   const extensionQuery = extensionMentionQuery(input)
@@ -56,8 +53,6 @@ export default function PixelComposerTools({ disabled, input, onInsert, onCompac
     <button type="button" disabled={disabled} title="Mention source" aria-label="Mention source" aria-expanded={menu === 'sources'} onClick={event => toggle('sources', event)}><AtSign size={16}/></button>
     <PixelPromptLibrary input={input} disabled={disabled} onInsert={onInsert}/>
     <button type="button" disabled={disabled} title="Prompt commands" aria-label="Open prompt commands" aria-expanded={menu === 'commands'} onClick={event => toggle('commands', event)}><Slash size={16}/></button>
-    <span className="pixel-tool-divider" aria-hidden="true"/>
-    <Link to="/models" className="pixel-composer-agent" title="Choose the agent model"><PixelMascot name={displayName}/><span>{displayName} agent</span></Link>
     <Link
       to="/pixel/settings?section=access"
       className={accessUnknown ? 'pixel-access-unknown text-amber-400' : undefined}

@@ -127,7 +127,7 @@ it('offers Verify now for a stale Sandbox proof instead of a settings link',asyn
  expect(screen.queryByRole('region',{name:'Portal recovery'})).toBeNull()
  await act(async()=>{await vi.advanceTimersByTimeAsync(VERIFY_HINT_DELAY_MS)})
  const recovery=within(screen.getByRole('region',{name:'Portal recovery'}))
- expect(recovery.getByRole('status')).toHaveTextContent('ODS usually re-checks it on its own; if this message stays, you can check it now.')
+ expect(recovery.getByRole('status')).toHaveTextContent('You can keep chatting; ODS usually re-checks it on its own.')
  expect(recovery.getByRole('button',{name:'Verify now'})).toBeEnabled()
  expect(screen.queryByLabelText('Runtime readiness')).toBeNull()
  // Chat stays usable meanwhile; the notice is not a hold.
