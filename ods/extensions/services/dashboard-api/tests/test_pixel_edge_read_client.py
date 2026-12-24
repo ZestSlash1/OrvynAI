@@ -144,7 +144,7 @@ async def test_auth_rotates_and_pool_never_retains_cookies_or_credentials(monkey
         assert client.auth is None
     assert len(settings) == 1
     limits = settings[0]['limits']
-    assert (limits.max_connections, limits.max_keepalive_connections, limits.keepalive_expiry) == (8, 4, 30)
+    assert (limits.max_connections, limits.max_keepalive_connections, limits.keepalive_expiry) == (64, 4, 30)
     assert settings[0]['trust_env'] is False and settings[0]['follow_redirects'] is False
     assert [request.headers['authorization'] for request in seen] == ['Bearer first-key', 'Bearer rotated-key']
     assert all('cookie' not in request.headers for request in seen)

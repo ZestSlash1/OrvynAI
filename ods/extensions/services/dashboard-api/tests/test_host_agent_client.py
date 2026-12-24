@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import http.server
+import random
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import anyio
 import httpx
 import pytest
 
@@ -61,8 +66,8 @@ async def test_async_client_is_singleton_with_bounded_limits(monkeypatch):
     assert len(created) == 1
     assert all(client is clients[0] for client in clients)
     assert created[0]["trust_env"] is False
-    assert created[0]["limits"].max_connections == 2
-    assert created[0]["limits"].max_keepalive_connections == 2
+    assert created[0]["limits"].max_connections == 64
+    assert created[0]["limits"].max_keepalive_connections == 4
 
 
 def test_async_client_is_recreated_after_its_event_loop_closes(monkeypatch):
@@ -292,3 +297,52 @@ def test_pooled_keepalive_expires_well_before_agent_idle_close(limits):
     # Docker Desktop's proxy that close may never arrive and the GET hangs.
     assert limits.keepalive_expiry is not None
     assert limits.keepalive_expiry <= _agent_idle_socket_timeout() / 2
+
+
+class _SlowAgent(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128
+
+    def handle_error(self, request, client_address):
+        pass  # clients leave in the middle here, which is the point
+
+
+class _SlowAnswers(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_GET(self):
+        time.sleep(random.random() * 0.03)
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+    def log_message(self, *args):
+        pass
+
+
+def test_browsers_that_leave_do_not_use_up_the_connections(monkeypatch):
+    server = _SlowAgent(("127.0.0.1", 0), _SlowAnswers)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(agent_client, "AGENT_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(agent_client, "_async_client", None)
+
+    async def visit() -> None:
+        # The way the web server ends the requests of a browser that left.
+        with anyio.move_on_after(random.random() * 0.04):
+            async with anyio.create_task_group() as group:
+                for _ in range(3):
+                    group.start_soon(lambda: agent_client.async_request_json("GET", "/x", timeout=2))
+
+    async def scenario() -> list[object]:
+        for _ in range(60):
+            await asyncio.gather(*(visit() for _ in range(6)), return_exceptions=True)
+        assert await agent_client.async_request_json("GET", "/x", timeout=2) == {}
+        client = await agent_client._get_async_client()
+        busy = [connection for connection in client._transport._pool.connections if not connection.is_idle()]
+        await client.aclose()
+        return busy
+
+    random.seed(4)
+    assert asyncio.run(scenario()) == []
+    server.shutdown()

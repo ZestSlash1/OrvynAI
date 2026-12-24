@@ -25,7 +25,8 @@ async def edge_read_client_lifespan():
         raise RuntimeError('Portal edge read client already has an owner')
     async with httpx.AsyncClient(
         timeout=5.0, trust_env=False, follow_redirects=False,
-        limits=httpx.Limits(max_connections=8, max_keepalive_connections=4, keepalive_expiry=30.0),
+        # No queue for a connection, see _ASYNC_LIMITS in host_agent_client.
+        limits=httpx.Limits(max_connections=64, max_keepalive_connections=4, keepalive_expiry=30.0),
         cookies=CookieJar(policy=_NoCookies()),
     ) as client:
         _client, _owner_loop = client, asyncio.get_running_loop()

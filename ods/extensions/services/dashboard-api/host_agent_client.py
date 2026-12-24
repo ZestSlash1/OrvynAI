@@ -63,9 +63,13 @@ _SYNC_LIMITS = httpx.Limits(
     max_keepalive_connections=4,
     keepalive_expiry=_KEEPALIVE_EXPIRY_SECONDS,
 )
+# Enough that no request ever queues for a connection. When one leaves the queue
+# (a browser reloads, or five seconds are over) just as it gets its connection,
+# httpcore 1.0.9 keeps that connection reserved for ever. With two connections,
+# two such moments cut every page off from the host agent until a restart.
 _ASYNC_LIMITS = httpx.Limits(
-    max_connections=2,
-    max_keepalive_connections=2,
+    max_connections=64,
+    max_keepalive_connections=4,
     keepalive_expiry=_KEEPALIVE_EXPIRY_SECONDS,
 )
 _sync_client: httpx.Client | None = None
