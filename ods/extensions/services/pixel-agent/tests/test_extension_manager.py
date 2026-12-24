@@ -138,6 +138,15 @@ class ExtensionManagerTests(unittest.TestCase):
         self.assertEqual(result['outcome'], 'blocked')
         mutate.assert_not_called()
 
+    def test_any_key_the_dashboard_accepts_can_be_used(self):
+        # secrets.token_urlsafe(32) is what dashboard-api makes by itself.
+        for key in ('a' * 64, 'Ab3-_' * 8 + 'Ab3', '!' * 32):
+            with self.subTest(key=key):
+                self.assertEqual(manager._read_env_key({'DASHBOARD_API_KEY': key}, 'DASHBOARD_API_KEY'), key)
+        for key in ('', 'a' * 31, 'a' * 4097, 'a' * 40 + ' b', 'a' * 40 + '\r\nX: y', 'a' * 40 + '\n', '\u00e9' * 40):
+            with self.subTest(refused=key[:45]), self.assertRaises(manager.ManagerError):
+                manager._read_env_key({'DASHBOARD_API_KEY': key}, 'DASHBOARD_API_KEY')
+
     def test_environment_rotation_is_read_on_the_next_operation(self):
         with mock.patch.object(manager, '_detail', return_value=detail('enabled')) as read:
             self.execute('inspect')

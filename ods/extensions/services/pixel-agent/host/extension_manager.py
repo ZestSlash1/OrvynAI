@@ -46,6 +46,9 @@ BOUNDARY = (
 )
 SERVICE_ID = re.compile(r"^[a-z0-9](?:[a-z0-9_-]|\.(?=[a-z0-9])){0,63}$")
 HEX_KEY = re.compile(r"^[0-9a-f]{64}$")
+# The installer makes a hex key, but an owner may set another one, and
+# dashboard-api makes a URL-safe one itself. Same rule as the access relay.
+DASHBOARD_KEY = re.compile(r"[!-~]{32,4096}")
 JOB_ID = re.compile(r"^ops-[0-9]{13}-[a-f0-9]{12}$")
 INVENTORY_BOUNDARY = (
     "Read-only live ODS extension inventory; it exposes only bounded status metadata "
@@ -369,7 +372,7 @@ def _read_env(env_path: pathlib.Path) -> dict[str, str]:
 
 def _read_env_key(values: dict[str, str], name: str) -> str:
     value = values.get(name, "")
-    if HEX_KEY.fullmatch(value) is None:
+    if DASHBOARD_KEY.fullmatch(value) is None:
         raise ManagerError("ODS dashboard credential is unavailable")
     return value
 
@@ -885,7 +888,7 @@ def _refresh_projected_credential(source: pathlib.Path, destination: pathlib.Pat
             if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
                 value = value[1:-1]
             matches.append(value)
-    if len(matches) != 1 or HEX_KEY.fullmatch(matches[0]) is None:
+    if len(matches) != 1 or DASHBOARD_KEY.fullmatch(matches[0]) is None:
         raise ManagerError('invalid projected credential')
     if matches[0] == existing['DASHBOARD_API_KEY']:
         return
