@@ -76,6 +76,13 @@ three sentences that the next engineer needs: what is there now, and what it is 
 
 UNFINISHED = "This step was started before and interrupted. Look with `git status` and `git diff` at what is already there.\n"
 
+TAKE_OVER = """\
+The model that worked on this was cut off, and you take over from it. What it read and did so far is above, and what it
+changed is in the copy. Go on from there instead of starting over. This is what was asked:
+
+{prompt}
+"""
+
 REVIEW = """\
 The work on the task below is done, by others. You are the last one to look at it before the owner does. The task was:
 {task}
@@ -135,6 +142,10 @@ def step_prompt(task: str, plan: str, steps: list[Step], index: int) -> str:
         task=task, plan=plan, progress=progress, number=index + 1, count=len(steps), title=step.title,
         unfinished=UNFINISHED if step.state == "working" else "",
     )
+
+
+def take_over_prompt(prompt: str) -> str:
+    return TAKE_OVER.format(prompt=prompt)
 
 
 def review_prompt(task: str) -> str:

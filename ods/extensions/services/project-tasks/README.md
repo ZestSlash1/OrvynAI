@@ -20,7 +20,9 @@ out by itself. `AGENTS.md` or `CLAUDE.md` in the project is read too.
 1. **Copy.** The project is copied as it is now, with changes you have not committed. Everything that git ignores stays
    out, and so do files with secrets such as `.env` and private keys.
 2. **Model.** The task uses the model you picked, by name. Muse Glimmer is started on Google Colab when it is off. When
-   Google has no L4 for two minutes, a T4 is used, which is slower. The model at home is loaded when it is not running.
+   Google has no L4, the next free GPU is used, mostly a T4, which is slower. The model at home is loaded when it is not
+   running. When Colab cannot go on, because your units are used up, there is no GPU or Google took the machine away, the
+   model at home takes over in the middle of the task: the copy, the plan and the conversation stay.
 3. **Before.** While the model gets ready, Orvyn installs the packages and runs the project's checks. So it knows what
    failed before the task.
 4. **Plan.** The model can only read now. Its plan is a list of steps.

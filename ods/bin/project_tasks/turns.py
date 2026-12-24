@@ -28,8 +28,9 @@ class ModelFailed(ProjectError):
 class Turn:
     def __init__(
         self, task: Task, folder: Path, limits: sandbox.Limits, about: dict[str, str], stopped: threading.Event,
-        update: Callable[..., None], report: Callable[[dict[str, Any]], None],
+        update: Callable[..., None], report: Callable[[dict[str, Any]], None], resumed: bool = False,
     ) -> None:
+        self._resumed = resumed  # another model began this turn and could not finish it
         self._task, self._folder, self._limits, self._about, self._stopped = task, folder, limits, about, stopped
         self._update, self._report = update, report
         self._copy = Copy(folder)
@@ -61,8 +62,8 @@ class Turn:
 
     def _ask(self) -> str:
         before = self._copy.snapshot()
-        summary = self._ask_model(self._task.asked[-1], self._task.session).summary
-        if self._copy.snapshot() != before:
+        summary = self._ask_model(self._handed_over(self._task.asked[-1]), self._task.session).summary
+        if self._resumed or self._copy.snapshot() != before:
             summary = "\n\n".join(filter(None, [summary, self._check_and_repair()[1]]))
         self._update(summary=summary)
         return ""
@@ -70,11 +71,15 @@ class Turn:
     def _plan(self) -> str:
         task = self._task
         prompt = plans.change_plan_prompt(task.asked[-1]) if task.plan else plans.plan_prompt(task.goal)
-        plan = plans.read_plan(self._ask_model(prompt, task.session, read_only=True).summary)
+        plan = plans.read_plan(self._ask_model(self._handed_over(prompt), task.session, read_only=True).summary)
         if not plan:
             raise ModelFailed("The model did not write a plan. Try again, or choose another model.")
         self._update(plan=plan, planSteps=saved_steps(plans.read_steps(plan)))
         return "planned"
+
+    def _handed_over(self, prompt: str) -> str:
+        """The request, for a model that takes over in the middle of a conversation. A plan's steps say so themselves."""
+        return plans.take_over_prompt(prompt) if self._resumed and self._task.session else prompt
 
     def _build(self) -> str:
         steps = self._task.steps

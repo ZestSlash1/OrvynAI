@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from . import plans, sandbox
-from .models import Models
+from .models import ColabGone, Models
 from .notes import ProjectNotes
 from .projects import Copy, ProjectError, Root, add_to_project, create_project, find_project, list_projects, remove_from_project
 from .task import ACTIVE, Task, saved_steps
@@ -210,20 +210,39 @@ class ProjectTasks:
         if not (folder / "work").is_dir():
             self._copy(task)
         self._prepare(lambda text: self._set(task, note=text))
+        try:
+            self._try_turn(task, stopped)
+        except (ColabGone, ModelFailed) as exc:
+            if stopped.is_set():
+                raise
+            gone = str(exc) if isinstance(exc, ColabGone) else self._models.why_gone(task.model)
+            if not gone or not self._models.home:
+                raise ProjectError(gone or self._models.explain_failure(task.model, str(exc))) from exc
+            self._go_on_at_home(task, stopped, gone)
+
+    def _try_turn(self, task: Task, stopped: threading.Event, resumed: bool = False) -> None:
         turn = Turn(
-            task, folder, self._limits, self._notes.of(task.project), stopped,
-            update=lambda **values: self._set(task, **values), report=lambda step: self._add_step(task, step),
+            task, self._task_folder(task), self._limits, self._notes.of(task.project), stopped,
+            update=lambda **values: self._set(task, **values), report=lambda step: self._add_step(task, step), resumed=resumed,
         )
         self._running, done = turn, threading.Event()
         try:
             self._make_ready(task, turn, stopped)
             threading.Thread(target=self._keep_awake, args=(task.model, done), daemon=True).start()
             self._end(task, turn.work(), "")
-        except ModelFailed as exc:
-            raise ProjectError(str(exc) if stopped.is_set() else self._models.explain_failure(task.model, str(exc))) from exc
         finally:
             done.set()
             self._running = None
+
+    def _go_on_at_home(self, task: Task, stopped: threading.Event, why: str) -> None:
+        """Let the model at home finish the turn that Colab could not. What is done so far stays."""
+        model, name = self._models.home
+        self._add_step(task, {"kind": "switch", "text": f"{why} {name} on your home machine goes on from here."})
+        self._set(task, model=model, modelName=name)
+        try:
+            self._try_turn(task, stopped, resumed=True)
+        except ModelFailed as exc:
+            raise ProjectError(str(exc) if stopped.is_set() else self._models.explain_failure(model, str(exc))) from exc
 
     def _make_ready(self, task: Task, turn: Turn, stopped: threading.Event) -> None:
         """Get the model running. Its machine can take minutes, in which the project's packages and checks are done."""

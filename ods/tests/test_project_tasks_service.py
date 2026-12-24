@@ -27,6 +27,9 @@ tool = lambda name, asked, **state: say(type="tool_use", part={"tool": name, "st
 print("a line that is not an event")
 if "wait" in prompt:
     say(type="step_start", part={}); time.sleep(30)
+if "cut off once" in prompt.split("only that one: ")[-1].split("\n")[0] and not (work.parent / "was-cut").exists():
+    (work.parent / "was-cut").touch(); (work / "half.txt").write_text("half")
+    say(type="error", error={"name": "APIError", "data": {"message": "no answer"}}); sys.exit(1)
 if "break" in prompt:
     say(type="error", error={"name": "APIError", "data": {"message": "the model gave up"}}); sys.exit(1)
 if "empty" in prompt:
@@ -67,12 +70,22 @@ class FakeModels:
             pass
         if self.problem:
             raise ProjectError(self.problem)
+        if self.no_colab and model == "glimmer":
+            raise models.ColabGone(self.no_colab)
+
+    no_colab = ""
 
     def keep_awake(self, model):
         self.asked.append(f"keep {model}")
 
     def explain_failure(self, model, error):
         return error
+
+    home = None
+    gone = ""
+
+    def why_gone(self, model):
+        return self.gone if model == "glimmer" else ""
 
 
 class Rig:
@@ -192,6 +205,58 @@ def test_a_model_that_cannot_start_fails_the_task_and_it_can_be_tried_again(rig)
     rig.models.problem = ""
     rig.tasks.ask(task_id, "change it", "glimmer", "Muse Glimmer")
     rig.until(task_id, "review")
+
+
+HOME = ("qwen", "Qwen4 35B")
+
+
+def test_the_home_model_starts_when_colab_cannot(rig):
+    rig.models.home, rig.models.no_colab = HOME, "Your Colab units are used up."
+    task = rig.until(rig.create("change it"), "review")
+    assert (task["model"], task["modelName"]) == HOME
+    switch = next(step for step in rig.tasks.detail(task["id"])["steps"] if step["kind"] == "switch")
+    assert switch["text"] == "Your Colab units are used up. Qwen4 35B on your home machine goes on from here."
+
+
+def test_the_home_model_takes_over_an_answer_that_colab_did_not_finish(rig):
+    rig.models.home, rig.models.gone = HOME, "Your Colab units are used up."
+    rig.checks("true")
+    task = rig.until(rig.create("cut off once, then explain"), "review")
+    assert task["modelName"] == "Qwen4 35B" and (rig.data / task["id"] / "work" / "half.txt").exists()
+    assert "you take over" in task["summary"] and "cut off once" in task["summary"]
+    assert rig.checked.count("true") == 2  # also what the first model had changed is checked
+
+
+def test_the_home_model_goes_on_with_the_step_that_colab_did_not_finish(rig):
+    rig.models.home, rig.models.gone = HOME, "Google took the Colab machine away."
+    (rig.project / "PLAN").write_text("- [ ] First\n- [ ] Second is cut off once\n- [ ] Third\n")
+    task_id = rig.create("build it", plan_first=True)
+    rig.tasks.build(task_id, rig.until(task_id, "planned")["plan"], "glimmer", "Muse Glimmer")
+    task = rig.until(task_id, "review")
+    assert task["modelName"] == "Qwen4 35B" and all(step["state"] == "done" for step in task["planSteps"])
+    assert (rig.data / task_id / "work" / "steps.txt").read_text() == "First\nSecond is cut off once!\nThird\n"
+
+
+def test_no_other_model_takes_over_when_the_owner_stops_or_colab_still_works(rig):
+    rig.models.home = HOME
+    task = rig.until(rig.create("break"), "failed")
+    assert (task["error"], task["modelName"]) == ("the model gave up", "Muse Glimmer")
+    rig.models.gone = "Your Colab units are used up."
+    task_id = rig.create("wait here")
+    rig.until(task_id, "working")
+    rig.tasks.stop(task_id)
+    assert rig.until(task_id, "stopped")["modelName"] == "Muse Glimmer"
+
+
+def test_without_a_home_model_the_reason_is_told(rig):
+    rig.models.gone = "Your Colab units are used up."
+    assert rig.until(rig.create("break"), "failed")["error"] == "Your Colab units are used up."
+
+
+def test_a_home_model_that_fails_too_ends_the_task(rig):
+    rig.models.home, rig.models.gone = HOME, "Your Colab units are used up."
+    task = rig.until(rig.create("break"), "failed")
+    assert (task["error"], task["modelName"]) == ("the model gave up", "Qwen4 35B")
 
 
 def test_tasks_wait_for_each_other(rig):
@@ -568,15 +633,32 @@ def test_colab_problems_reach_the_owner(servers, monkeypatch, replies, message):
         make_ready(servers, "glimmer", monkeypatch)
 
 
-def test_another_gpu_is_asked_for_when_google_has_none_of_the_usual_one(servers, monkeypatch):
-    monkeypatch.setattr(models, "SPARE_GPU_AFTER_SECONDS", 0)
-    sold_out = colab("starting", waiting_for_gpu=True, gpu="L4")
+def test_no_colab_at_all_is_told_apart_from_other_problems(servers, monkeypatch):
     servers.replies = {
-        "/glimmer/status": [colab("off"), sold_out, sold_out, colab("starting", waiting_for_gpu=False, gpu="T4"), colab("ready")],
-        "/glimmer/start": [colab("starting"), colab("starting"), (409, {"detail": "It came just now."})],
+        "/glimmer/status": [colab("off"), colab("off", error="Your Colab units are used up.")], "/glimmer/start": [colab("starting")],
     }
-    make_ready(servers, "glimmer", monkeypatch)
-    assert servers.asked.count("POST /glimmer/start") == 3
+    with pytest.raises(models.ColabGone, match="used up"):
+        make_ready(servers, "glimmer", monkeypatch)
+
+
+@pytest.mark.parametrize(
+    ("replies", "reason"),
+    [
+        ({"/glimmer/status": [colab("ready", out_of_units=True)]}, "units are used up"),
+        ({"/glimmer/status": [colab("off", error="Google took the Colab machine away.")]}, "took the Colab machine away"),
+        ({"/glimmer/status": [colab("ready")], "/glimmer/v1/models": [(502, {})]}, "does not answer any more"),
+        ({"/glimmer/status": [(500, {})]}, "Studio"),
+        ({"/glimmer/status": [colab("ready")], "/glimmer/v1/models": [(200, {})]}, None),
+    ],
+)
+def test_why_colab_is_gone(servers, replies, reason):
+    servers.replies = replies
+    choice = models.Models("qwen4-35b-a3b-custom", servers.url, servers.url)
+    why = choice.why_gone("glimmer")
+    assert reason in why if reason else why == ""
+    assert choice.why_gone("qwen4-35b-a3b-custom") == ""
+    assert choice.home == ("qwen4-35b-a3b-custom", "Qwen4 35B")
+    assert models.Models("", servers.url, servers.url).home is None
 
 
 def test_a_home_server_that_is_gone_after_a_failure_is_explained(servers):
