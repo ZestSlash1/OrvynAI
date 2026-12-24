@@ -65,11 +65,11 @@ it('starts a task in a project with the model you choose, and remembers both', a
   tasks = []
   const { unmount } = render(<ProjectsHome />)
   const start = await screen.findByRole('button', { name: 'Start' })
-  expect(start).toBeDisabled()
-  expect(screen.getByRole('option', { name: 'Muse Glimmer · Google Colab, starts when needed' })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'Muse Glimmer · Google Colab' })).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('What should be done?'), { target: { value: '  Add a discount  ' } })
   fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'uploads/site' } })
   fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'glimmer' } })
+  expect(screen.getByText(/Google Colab starts first/)).toBeInTheDocument()
   expect(screen.getByRole('radio', { name: 'Plan first' })).toBeChecked()
   fireEvent.click(screen.getByRole('radio', { name: 'Do it now' }))
   const made = { ...TASK, state: 'waiting', note: 'Downloading the model, 40%', files: 0, summary: '' }
@@ -84,6 +84,26 @@ it('starts a task in a project with the model you choose, and remembers both', a
   expect(await screen.findByLabelText('Model')).toHaveValue('glimmer')
   expect(screen.getByRole('radio', { name: 'Do it now' })).toBeChecked()
   await waitFor(() => expect(screen.getByLabelText('Project')).toHaveValue('uploads/site'))
+})
+
+it('says what is missing when you start without a task', async () => {
+  tasks = []
+  render(<ProjectsHome />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Write what should be done first.')
+  expect(screen.getByLabelText('What should be done?')).toHaveFocus()
+  expect(posts()).toEqual([])
+  fireEvent.change(screen.getByLabelText('What should be done?'), { target: { value: 'A' } })
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('fills the box with an example, and does not start it by itself', async () => {
+  tasks = []
+  render(<ProjectsHome />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Explain how this project works' }))
+  expect(screen.getByLabelText('What should be done?')).toHaveValue('Explain how this project works')
+  expect(screen.getByRole('radio', { name: 'Do it now' })).toBeChecked()
+  expect(posts()).toEqual([])
 })
 
 it('keeps what you wrote when a task cannot start', async () => {

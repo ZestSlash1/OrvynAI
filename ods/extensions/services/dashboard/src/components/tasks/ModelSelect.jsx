@@ -1,7 +1,7 @@
 // Where each model runs, so that the choice also tells what it takes.
 function modelOption(model) {
   if (model.place === 'home') return `${model.name} · ${model.state === 'ready' ? 'your home machine' : 'your home machine, not running'}`
-  return `${model.name} · Google Colab${model.state === 'ready' ? ', on' : ', starts when needed'}`
+  return `${model.name} · Google Colab${model.state === 'ready' ? ', on' : ''}`
 }
 
 export const knownModel = (models, id) => models.some(item => item.id === id) ? id : models[0]?.id || ''

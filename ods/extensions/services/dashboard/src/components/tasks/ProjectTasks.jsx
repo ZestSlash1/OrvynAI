@@ -67,7 +67,7 @@ export default function ProjectTasks({ tasks, projects, models, defaultModel, er
         <p>The model works on a copy of your project, runs its checks there, and shows you the changes. Your project stays as it is until you add them.</p>
         {project ? <>
           <TaskForm projects={projects} project={project.id} onProject={setWanted} onNewProject={() => setMaking(true)} models={models} initial={{ model: last.model || defaultModel, planFirst: last.planFirst }} draft="new" label="What should be done?" submitLabel="Start" autoFocus onSubmit={start}
-            placeholder="For example: add a dark mode switch to the settings page, and remember the choice" />
+            placeholder="Write what you want done…" />
           {making ? <NewProject onMade={made} onCancel={() => setMaking(false)} /> : <ProjectNotes key={project.id} project={project} onSaved={describe} />}
         </> : <>
           <p>There is no project on this server yet. Make one to begin.</p>
