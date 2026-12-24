@@ -14,6 +14,16 @@
 .portal-glass-composer .pixel-composer-secondary { border:0; padding-top:5px; }
 .portal-glass-composer .pixel-composer-actions button[title='Send'] { color:var(--orvyn-action-primary-fg); background:var(--orvyn-action-primary-bg); border:0; border-radius:50%; box-shadow:none; }
 .portal-recovery { display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:14px 16px; border:1px solid var(--orvyn-border); border-radius:14px; background:var(--orvyn-bg-elevated); color:var(--orvyn-text-secondary); font-size:12px; line-height:1.55; }
+/* A state of Portal that wants something from you: one quiet line under the header. */
+.portal-recovery-bar { flex-shrink:0; margin:4px 16px 0; padding:7px 8px 7px 13px; border:1px solid var(--orvyn-border); border-radius:12px; background:var(--orvyn-bg-elevated); color:var(--orvyn-text-secondary); font-size:12.5px; line-height:1.5; }
+.portal-recovery-bar > div:first-child { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.portal-recovery-bar > div:first-child > svg { flex-shrink:0; color:#E9B872; }
+.portal-recovery-bar > div:first-child > p { flex:1 1 260px; min-width:0; }
+.portal-recovery-bar > div:first-child > button { display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:0 11px; border:1px solid var(--orvyn-border-strong); border-radius:8px; color:var(--orvyn-text-primary); font-weight:500; white-space:nowrap; }
+.portal-recovery-bar > div:first-child > button:hover:not(:disabled) { background:var(--orvyn-bg-hover); }
+.portal-recovery-bar > div:first-child > button:disabled { cursor:wait; opacity:.6; }
+.portal-recovery-bar > div:first-child > button.is-quiet { padding:0 7px; border-color:transparent; color:var(--orvyn-text-muted); }
+[data-theme="alabaster"] .portal-recovery-bar > div:first-child > svg { color:#92400E; }
 .portal-recovery-icon { flex-shrink:0; margin-top:2px; color:rgb(var(--theme-text-muted)); }
 .portal-recovery-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
 .portal-recovery-copy > strong { display:block; color:rgb(var(--theme-text)); font-size:13px; font-weight:500; margin-bottom:3px; }

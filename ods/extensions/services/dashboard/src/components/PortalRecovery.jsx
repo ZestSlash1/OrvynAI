@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Loader2} from 'lucide-react'
+import {AlertTriangle, Loader2, X} from 'lucide-react'
 import {Link} from 'react-router-dom'
 import HelpLink from './HelpLink'
 import {recoveryReceipt} from './PortalModelRecovery'
@@ -33,12 +33,20 @@ const COPY = {
 // Held states show the API's own explanation. An available or offline Portal
 // already shows its status text elsewhere, so it gets these short lines.
 const MESSAGES = {
-  'verify-sandbox': 'Portal’s sandbox check is out of date. ODS usually re-checks it on its own; if this message stays, you can check it now.',
+  'verify-sandbox': 'Portal’s sandbox check is out of date. You can keep chatting; ODS usually re-checks it on its own.',
   'restore-sandbox': 'An earlier permissions change did not finish, so Portal’s sandbox is not verified.',
   'resume-model': 'The model runtime is not running, so Portal is paused.',
   'recover-model': 'A model switch stopped before it finished, so new messages are held.',
 }
 const HELD_STATES = new Set(['recovery', 'unloaded', 'model-recovery'])
+// Put away until the browser closes. Only for a notice that holds nothing up.
+const HIDDEN_KEY = 'orvyn.sandbox-notice-hidden'
+function readHidden() {
+  try { return globalThis.sessionStorage?.getItem(HIDDEN_KEY) === '1' } catch { return false }
+}
+function storeHidden() {
+  try { globalThis.sessionStorage?.setItem(HIDDEN_KEY, '1') } catch { /* Private browsing: hidden until the page is loaded again. */ }
+}
 // Verify for an available Portal holds no messages, and the host usually
 // re-checks the sandbox by itself within seconds of Portal going idle. So a
 // new hint of it is drawn only once it has stayed this long; drawn at once, it
@@ -105,8 +113,12 @@ async function recoverAccess() {
     throw new RecoveryFailure('ODS is busy with a model or Portal change, so nothing was changed.',
       'Try again in a moment.', {help: false})
   }
+  if (change.body?.detail?.code === 'installation_unfinished') {
+    throw new RecoveryFailure('Portal’s installation was never finished, so its sandbox cannot be confirmed.',
+      'Trying again will not help. Run the ODS installer again to finish it.', {help: false})
+  }
   if (!change.ok || !verified(change.body)) {
-    throw new RecoveryFailure('Portal could not confirm its sandbox, so messages stay held.',
+    throw new RecoveryFailure('Portal could not confirm its sandbox.',
       'Try again. If it fails again, open Portal permissions in Settings to see what is unfinished.')
   }
 }
@@ -150,6 +162,7 @@ export default function PortalRecovery({status, action = null, detail = '', upda
   const named = portalRecoveryAction(status, action)
   const quiet = status === 'available' && named === 'verify-sandbox'
   const [quietDue, setQuietDue] = useState(false)
+  const [hidden, setHidden] = useState(readHidden)
   const chosen = quiet && !quietDue && run?.action !== named ? null : named
   const lock = useRef(false), mounted = useRef(true)
   const settled = useRef(onSettled)
@@ -207,18 +220,24 @@ export default function PortalRecovery({status, action = null, detail = '', upda
       {detail} <Link to="/settings?section=access" className="underline">Portal permissions</Link>
     </p>
   }
+  const canHide = status === 'available' && shown === 'verify-sandbox'
+  if (canHide && hidden) return null
   const working = run?.phase === 'working'
   const [label, progress] = COPY[shown]
   const message = HELD_STATES.has(status) && shown === chosen && detail ? detail : MESSAGES[shown]
-  return <section aria-label="Portal recovery"
-    className="shrink-0 border-b border-theme-border px-4 py-2 text-xs text-theme-text-secondary sm:px-6">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <p role={status === 'available' ? 'status' : 'alert'} className="min-w-0 flex-1">{message}</p>
-      <button type="button" disabled={working} onClick={() => { void start() }}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-theme-accent px-3 py-1.5 font-medium text-white transition hover:bg-theme-accent-hover disabled:cursor-wait disabled:opacity-60">
+  // What failed says more than what was wrong before, so it takes its place.
+  const failure = run?.phase === 'failed' ? run.failure : null
+  return <section aria-label="Portal recovery" className="portal-recovery-bar" data-held={canHide ? undefined : ''}>
+    <div>
+      <AlertTriangle size={14} aria-hidden="true"/>
+      <p role={failure || status !== 'available' ? 'alert' : 'status'}>
+        {failure ? <>{failure.message} {failure.next}{canHide && ' You can keep chatting.'}{failure.help && <> <HelpLink/></>}</> : message}
+      </p>
+      <button type="button" disabled={working} onClick={() => { void start() }}>
         {working && <Loader2 size={13} className="animate-spin" aria-hidden="true"/>}
         {label}
       </button>
+      {canHide && !working && <button type="button" className="is-quiet" aria-label="Hide this notice" title="Hide this notice" onClick={() => { storeHidden(); setHidden(true) }}><X size={14} aria-hidden="true"/></button>}
     </div>
     {shown === 'restore-sandbox' && <p className="mt-1">If Full Access was on, this turns it off. You can turn it on again in Portal permissions.</p>}
     {working && <p role="status" className="mt-1">{progress}</p>}
@@ -228,9 +247,5 @@ export default function PortalRecovery({status, action = null, detail = '', upda
       <p className="mt-1">The switch did not change anything, so ODS can release it and put Portal back on the model settings it had before. If that model was not working, choose another model or rerun the installer afterwards.</p>
       <button type="button" className="mt-1 underline" onClick={() => { void start(true) }}>Release without checking</button>
     </div>}
-    {run?.phase === 'failed' && <p role="alert" className="mt-1">
-      {run.failure.message} {run.failure.next}
-      {run.failure.help && <> <HelpLink/></>}
-    </p>}
   </section>
 }

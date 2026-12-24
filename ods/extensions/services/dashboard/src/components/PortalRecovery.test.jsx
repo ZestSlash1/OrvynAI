@@ -1,4 +1,4 @@
-import {act, fireEvent, screen, within} from '@testing-library/react'
+import {act, cleanup, fireEvent, screen, within} from '@testing-library/react'
 import {render} from '../test/test-utils'
 import PortalRecovery, {VERIFY_HINT_DELAY_MS} from './PortalRecovery'
 
@@ -19,6 +19,7 @@ function host(routes) {
   }))
 }
 
+beforeEach(() => sessionStorage.clear())
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
 // An available Portal's hint, once it has stayed long enough to be drawn.
@@ -35,9 +36,9 @@ it('verifies an idle Sandbox with a fresh revision, exactly as Portal permission
   const settled = vi.fn()
   await renderHint({onSettled: settled})
   // An out-of-date check is not a restart (laptop, 2026-10-31: shown after hours
-  // of uptime), and ODS usually clears it by itself, so the line says when to act.
+  // of uptime), and ODS usually clears it by itself. It holds nothing up, and says so.
   expect(banner().getByRole('status')).toHaveTextContent(
-    'Portal’s sandbox check is out of date. ODS usually re-checks it on its own; if this message stays, you can check it now.')
+    'Portal’s sandbox check is out of date. You can keep chatting; ODS usually re-checks it on its own.')
   expect(banner().getByRole('status')).not.toHaveTextContent('restarted')
   // Nothing is sent before the owner chooses it.
   expect(fetch).not.toHaveBeenCalled()
@@ -87,7 +88,10 @@ it.each([
     'ODS is busy with a model or Portal change, so nothing was changed. Try again in a moment.', false],
   ['unconfirmed change', {'GET /api/pixel/access-mode': reply(stale), 'POST /api/pixel/access-mode':
     reply({detail:'The access change was not verified. Refresh status before retrying or restoring safer mode.'}, 409)},
-    'Portal could not confirm its sandbox, so messages stay held. Try again. If it fails again, open Portal permissions in Settings to see what is unfinished.', true],
+    'Portal could not confirm its sandbox. Try again. If it fails again, open Portal permissions in Settings to see what is unfinished. You can keep chatting.', true],
+  ['installation that never finished', {'GET /api/pixel/access-mode': reply(stale), 'POST /api/pixel/access-mode':
+    reply({detail:{code:'installation_unfinished', message:'Run the installer again.'}}, 409)},
+    'Portal’s installation was never finished, so its sandbox cannot be confirmed. Trying again will not help. Run the ODS installer again to finish it. You can keep chatting.', false],
   ['unreadable permissions', {'GET /api/pixel/access-mode': reply({detail:'Portal access service is unavailable'}, 503)},
     'ODS could not read Portal’s permissions, so nothing was changed. Wait a moment and try again.', true],
   ['no answer', {'GET /api/pixel/access-mode': () => { throw new TypeError('Failed to fetch') }},
@@ -105,6 +109,20 @@ it.each([
   expect(settled).not.toHaveBeenCalled()
   // The button stays for another attempt.
   expect(banner().getByRole('button', {name:'Verify now'})).toBeEnabled()
+})
+
+it('can be put away while it holds nothing up, and stays away', async () => {
+  host({})
+  await renderHint()
+  fireEvent.click(banner().getByRole('button', {name:'Hide this notice'}))
+  expect(screen.queryByRole('region', {name:'Portal recovery'})).toBeNull()
+  cleanup()
+  await renderHint()
+  expect(screen.queryByRole('region', {name:'Portal recovery'})).toBeNull()
+  // What does hold messages is always shown.
+  render(<PortalRecovery status="recovery" action="verify-sandbox" detail="Messages are held."/>)
+  expect(banner().getByRole('alert')).toHaveTextContent('Messages are held.')
+  expect(banner().queryByRole('button', {name:'Hide this notice'})).toBeNull()
 })
 
 it('draws the Verify hint for an available Portal only once it has stayed, and held states at once', async () => {
