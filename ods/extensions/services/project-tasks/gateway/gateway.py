@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import socket
+import time
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
@@ -22,17 +23,32 @@ PROXY_PORT = 3128
 MAX_BODY = 32 * 1024 * 1024
 HEAD_SECONDS = 15
 CONNECT_SECONDS = 20
-# OpenCode tries a failed request again five times, which takes a minute or two. Then it ends the task with this text.
+# OpenCode tries a failed request again. After this many in a row it gets an answer that ends the task: a server that
+# goes down over a request would otherwise be started and brought down again and again.
+MOST_FAILURES = 4
+FORGET_FAILURES_SECONDS = 300
+GIVE_UP = 424  # OpenCode tries again after a 5xx or 429, and not after this
 FAILED = "The model's server is not working right now (error {}). Try again later, or go on with another model."
 
 log = logging.getLogger("project-task-gateway")
 MODEL_URL = web.AppKey("model_url", str)
 KEY = web.AppKey("key", str)
 MODELS = web.AppKey("models", frozenset)
+FAILURES = web.AppKey("failures", dict)
 
 
 class Refused(Exception):
     """A connection that the sandbox may not make."""
+
+
+def failed(app: web.Application, model: str, status: int) -> web.Response:
+    """Say that the model's server failed, and for good when it keeps failing."""
+    count, last = app[FAILURES].get(model, (0, 0.0))
+    now = time.monotonic()
+    count = count + 1 if now - last < FORGET_FAILURES_SECONDS else 1
+    app[FAILURES][model] = (count, now)
+    message = {"type": "model_unavailable", "message": FAILED.format(status)}
+    return web.json_response({"error": message}, status=GIVE_UP if count >= MOST_FAILURES else status)
 
 
 async def complete(request: web.Request) -> web.StreamResponse:
@@ -49,14 +65,18 @@ async def complete(request: web.Request) -> web.StreamResponse:
         try:
             answer = await client.post(
                 request.app[MODEL_URL] + "/v1/chat/completions", data=body,
-                headers={"Authorization": f"Bearer {request.app[KEY]}", "Content-Type": "application/json"},
+                headers={
+                    "Authorization": f"Bearer {request.app[KEY]}", "Content-Type": "application/json",
+                    "x-litellm-num-retries": "0",  # otherwise LiteLLM quietly asks three times
+                },
             )
         except ClientError:
-            return web.json_response({"error": {"type": "model_unavailable", "message": FAILED.format(502)}}, status=502)
+            return failed(request.app, model, 502)
         async with answer:
             if answer.status >= 500 or answer.status == 429:
                 log.warning("the model's server failed with %d: %s", answer.status, (await answer.text())[:500])
-                return web.json_response({"error": {"type": "model_unavailable", "message": FAILED.format(answer.status)}}, status=answer.status)
+                return failed(request.app, model, answer.status)
+            request.app[FAILURES].pop(model, None)
             response = web.StreamResponse(
                 status=answer.status, headers={"Content-Type": answer.headers.get("Content-Type", "application/json")},
             )
@@ -73,7 +93,7 @@ async def health(_request: web.Request) -> web.Response:
 
 def model_app(model_url: str, key: str, models: frozenset[str]) -> web.Application:
     app = web.Application(client_max_size=MAX_BODY)
-    app[MODEL_URL], app[KEY], app[MODELS] = model_url.rstrip("/"), key, models
+    app[MODEL_URL], app[KEY], app[MODELS], app[FAILURES] = model_url.rstrip("/"), key, models, {}
     app.router.add_post("/v1/chat/completions", complete)
     app.router.add_get("/health", health)
     return app

@@ -39,12 +39,19 @@ def _read(tasks: ProjectTasks, parts: list[str], query: Mapping[str, str]) -> di
 
 def _change(tasks: ProjectTasks, parts: list[str], body: Mapping[str, Any]) -> dict[str, Any]:
     if parts == [""]:
-        return {"task": tasks.create(_text(body, "project"), _text(body, "prompt"), _text(body, "model"), _text(body, "modelName"))}
+        made = tasks.create(_text(body, "project"), _text(body, "prompt"), _text(body, "model"), _text(body, "modelName"), body.get("planFirst") is True)
+        return {"task": made}
+    if parts == ["projects", "new"]:
+        return {"project": tasks.create_project(_text(body, "name"), _text(body, "address", True))}
+    if parts == ["projects"]:
+        return {"project": tasks.describe_project(_text(body, "project"), _text(body, "notes", True), _text(body, "checks", True))}
     if len(parts) != 2:
         raise LookupError("Not found")
     task_id, action = parts
     if action == "ask":
         return {"task": tasks.ask(task_id, _text(body, "prompt"), _text(body, "model"), _text(body, "modelName"))}
+    if action == "build":
+        return {"task": tasks.build(task_id, _text(body, "plan"), _text(body, "model"), _text(body, "modelName"))}
     if action == "discard":
         tasks.discard(task_id)
         return {"task": None}
@@ -53,8 +60,8 @@ def _change(tasks: ProjectTasks, parts: list[str], body: Mapping[str, Any]) -> d
     raise LookupError("Not found")
 
 
-def _text(body: Mapping[str, Any], name: str) -> str:
-    value = body[name] if name in body else None
-    if not isinstance(value, str) or not value:
+def _text(body: Mapping[str, Any], name: str, may_be_empty: bool = False) -> str:
+    value = body.get(name)
+    if not isinstance(value, str) or not (value or may_be_empty):
         raise ValueError(name)
     return value

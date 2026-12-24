@@ -1,5 +1,5 @@
 # What a project task works in: OpenCode, git, and the usual tools for web and
-# Python projects. bin/project_tasks.py builds and runs it, and passes the
+# Python projects. bin/project_tasks builds and runs it, and passes the
 # reviewed OpenCode release from installers/lib/opencode-release.tsv.
 FROM node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
 

@@ -23,16 +23,33 @@ class Ask(BaseModel):
 
 class NewTask(Ask):
     project: str = Field(min_length=1, max_length=300)
+    planFirst: bool = False
 
 
-async def _host(method: str, path: str = "", payload: dict[str, Any] | None = None, params: dict[str, Any] | None = None) -> dict[str, Any]:
+class Build(BaseModel):
+    plan: str = Field(min_length=1, max_length=40_000)
+    model: str = Field(min_length=1, max_length=256)
+
+
+class NewProject(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    address: str = Field(default="", max_length=500)
+
+
+class ProjectNotes(BaseModel):
+    project: str = Field(min_length=1, max_length=300)
+    notes: str = Field(max_length=8000)
+    checks: str = Field(max_length=2000)
+
+
+async def _host(method: str, path: str = "", payload: dict[str, Any] | None = None, params: dict[str, Any] | None = None, seconds: float = 60) -> dict[str, Any]:
     try:
-        return await project_tasks.ask(method, path, payload, params)
+        return await project_tasks.ask(method, path, payload, params, seconds)
     except project_tasks.ProjectTaskError as exc:
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 
 
-async def _named(body: Ask) -> dict[str, Any]:
+async def _named(body: Ask | Build) -> dict[str, Any]:
     """The request, with the model's name as people know it. Only models that Orvyn has are accepted."""
     for model in (await chat_models.overview())["models"]:
         if model["id"] == body.model:
@@ -48,6 +65,16 @@ async def list_tasks() -> dict[str, Any]:
 @router.get("/projects")
 async def list_projects() -> dict[str, Any]:
     return await _host("GET", "/projects")
+
+
+@router.post("/projects/new", status_code=201)
+async def create_project(body: NewProject) -> dict[str, Any]:
+    return await _host("POST", "/projects/new", payload=body.model_dump(), seconds=170)  # a large repository takes a while
+
+
+@router.post("/projects")
+async def describe_project(body: ProjectNotes) -> dict[str, Any]:
+    return await _host("POST", "/projects", payload=body.model_dump())
 
 
 @router.post("", status_code=202)
@@ -68,6 +95,11 @@ async def get_changes(task_id: TaskId) -> dict[str, Any]:
 @router.post("/{task_id}/ask", status_code=202)
 async def ask_for_more(task_id: TaskId, body: Ask) -> dict[str, Any]:
     return await _host("POST", f"/{task_id}/ask", payload=await _named(body))
+
+
+@router.post("/{task_id}/build", status_code=202)
+async def build_plan(task_id: TaskId, body: Build) -> dict[str, Any]:
+    return await _host("POST", f"/{task_id}/build", payload=await _named(body))
 
 
 @router.post("/{task_id}/{action}")

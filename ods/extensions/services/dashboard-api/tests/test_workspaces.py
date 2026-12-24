@@ -54,6 +54,11 @@ class TestLocalFsProvider(unittest.IsolatedAsyncioTestCase):
         names = [p["name"] for p in projects]
         self.assertEqual(names, ["alpha"])
 
+    async def test_list_projects_leaves_out_settings_and_caches(self) -> None:
+        for name in (".github", ".ruff_cache"):
+            os.mkdir(os.path.join(self.root, name))
+        self.assertEqual([p["name"] for p in await self.provider.list_projects()], ["alpha"])
+
     async def test_create_project_and_conflict(self) -> None:
         created = await self.provider.create_project("beta")
         self.assertEqual(created["name"], "beta")

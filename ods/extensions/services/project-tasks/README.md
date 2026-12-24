@@ -1,20 +1,49 @@
 # Project Tasks
 
-Give a model a task in one of your projects. It works on a copy, runs the project's own checks there, and shows you what
-it changed. You decide whether that is added to the project.
+Give a model a task in one of your projects. It makes a plan that you approve, works on a copy step by step, and shows you
+what it changed. Orvyn runs the project's own checks itself, before and after. You decide whether the result is added.
+
+## Work on a project
+1. Open **Projects**, or press **+** beside a project under **Project tasks** in the sidebar.
+   For something new, choose **New project…** in the list of projects: an empty one, or a copy from GitHub.
+2. Say what should be different when it is done. Choose the project, the model, and how to work:
+   - **Plan first** for anything larger. You get a plan before anything is changed.
+   - **Do it now** for small changes and questions.
+3. Read the plan. Press **Go ahead**, change it yourself, or say below it what should be different.
+4. Leave it alone. The sidebar shows a spinning ring while it works, and a dot when it needs you.
+5. Read the summary, what Orvyn's checks say, and the changes. Then **Add to** the project, ask for more, or discard it.
+
+Under **Notes for** the project, write what every task there should know, and how the work is checked if Orvyn does not find
+out by itself. `AGENTS.md` or `CLAUDE.md` in the project is read too.
 
 ## How it works
 1. **Copy.** The project is copied as it is now, with changes you have not committed. Everything that git ignores stays
    out, and so do files with secrets such as `.env` and private keys.
-2. **Model.** The task uses the model you picked, by name. Muse Glimmer is started on Google Colab when it is off, and the
-   model on your home machine is loaded when it is not running.
-3. **Work.** [OpenCode](https://opencode.ai) works in a sandbox: a container that sees the copy and nothing else.
-4. **Look.** You see every step while it works, and all changes when it is done. You can ask for more in the same
-   conversation.
-   When the model's server fails, the task tries again for a minute or two, then ends and says so. The copy
-   and the conversation are kept, so you can go on later or with another model.
-5. **Add.** Adding makes all changes in your project, or none when you edited the same places meanwhile. It does not
+2. **Model.** The task uses the model you picked, by name. Muse Glimmer is started on Google Colab when it is off. When
+   Google has no L4 for two minutes, a T4 is used, which is slower. The model at home is loaded when it is not running.
+3. **Before.** While the model gets ready, Orvyn installs the packages and runs the project's checks. So it knows what
+   failed before the task.
+4. **Plan.** The model can only read now. Its plan is a list of steps.
+5. **Work.** [OpenCode](https://opencode.ai) works in a sandbox: a container that sees the copy and nothing else. Each step
+   is a new conversation that knows the task, the plan and what is done, so a long task does not wear the model out.
+6. **Check.** After each step Orvyn runs the checks. What passed before and fails now goes back to the model, twice at
+   most. If it still fails, the plan stops there and tells you.
+7. **Last look.** After a plan with several steps, a new conversation compares the result with what you asked for, and
+   repairs what is missing.
+8. **Add.** Adding makes all changes in your project, or none when you edited the same places meanwhile. It does not
    commit. Undo takes them out again. The newest 10 added tasks can be undone.
+
+When the model's server fails, the task tries again for a short time, then ends and says so. The copy, the plan and the
+conversation are kept: press **Continue the plan**, also with another model.
+
+### Which checks
+| Project | Packages | Checks |
+|---|---|---|
+| `package.json` | npm, pnpm or yarn, by its lockfile | the scripts `typecheck`, `lint`, `test` and `build` |
+| `pyproject.toml`, `requirements.txt` or `setup.py` | uv | pytest, when there are tests |
+| `Makefile` only | | `make test` |
+
+Files that a check writes, such as reports or a build, do not become part of the task.
 
 Tasks are done one at a time. The task's files are in `data/project-tasks/`.
 
@@ -34,7 +63,7 @@ A task can send what is in the copy to the internet, like any coding tool with i
 | Setting in `.env` | Default | Meaning |
 |---|---|---|
 | `PROJECT_TASK_FOLDER` | your home folder | The folder whose sub-folders are your projects |
-| `PROJECT_TASK_MINUTES` | `60` | The most one turn of a task may take |
+| `PROJECT_TASK_MINUTES` | `60` | The most that one step, plan or answer may take. One check gets 10 minutes |
 | `PROJECT_TASK_MEMORY`, `PROJECT_TASK_CPUS` | `4g`, `2` | What the sandbox may use |
 | `PROJECT_TASK_MODELS` | the chat models | The models a task may use, by their LiteLLM names, with commas |
 
@@ -42,7 +71,8 @@ A folder counts as a project when it has a `.git` folder or a file such as `pack
 A copy may have at most 20,000 files and 500 MB. List data and build folders in `.gitignore` to keep them out.
 
 ## Where the code is
-- `bin/project_tasks/`: the tasks themselves, inside the host agent (`/v1/project-tasks`)
+- `bin/project_tasks/`: the tasks themselves, inside the host agent (`/v1/project-tasks`). `plans.py` has what the model is
+  told, `checks.py` how a project is checked, and `turns.py` the order of it all
 - `extensions/services/dashboard-api/routers/project_tasks.py`: the dashboard's `/api/project-tasks`
 - `extensions/services/dashboard/src/components/tasks/`: the Projects page
 - Tests: `tests/test_project_tasks_*.py` and `tests/` here

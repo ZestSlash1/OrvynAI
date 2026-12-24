@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -32,8 +33,22 @@ if "empty" in prompt:
     say(type="step_start", part={}); say(type="step_finish", part={"reason": "stop"}); sys.exit(0)
 if "crash" in prompt:
     print("out of disk"); sys.exit(3)
+if "Make a plan" in prompt or "want" in prompt:
+    tool("read", {"filePath": "/work/app.js"})
+    say(type="text", part={"text": (work / "PLAN").read_text() if (work / "PLAN").exists() else ""}); sys.exit(0)
+if "one step of a plan" in prompt:
+    title = prompt.split("only that one: ")[1].split("\n")[0]
+    (work / "steps.txt").open("a").write(title + ("!" if "interrupted" in prompt else "") + "\n")
+    if "snap here" in title: (work / "broken").touch()
+    say(type="text", part={"text": f"{title} is there"}); sys.exit(0)
+if "does not pass" in prompt:
+    if "fixable" in prompt: (work / "broken").unlink()
+    say(type="text", part={"text": "Repaired it"}); sys.exit(0)
+if "last one to look" in prompt:
+    say(type="text", part={"text": "All of it is there"}); sys.exit(0)
 if "change" in prompt:
     (work / "app.js").write_text(prompt)
+    if "badly" in prompt: (work / "broken").touch()
     tool("edit", {"filePath": "/work/app.js"})
     tool("bash", {"command": "npm test"}, output="1 failing", metadata={"exit": 1})
 say(type="text", part={"text": f"Done: {prompt}"})
@@ -56,6 +71,9 @@ class FakeModels:
     def keep_awake(self, model):
         self.asked.append(f"keep {model}")
 
+    def explain_failure(self, model, error):
+        return error
+
 
 class Rig:
     def __init__(self, tmp_path, monkeypatch):
@@ -69,15 +87,25 @@ class Rig:
         self.running, self.removed = [], []
         self.leftover = []
 
-        def command(task_id, folder, model, session, limits):
+        self.read_only, self.checked = [], []
+
+        def command(task_id, folder, model, session, limits, read_only=False):
+            self.read_only.append(read_only)
             return [sys.executable, str(fake), str(folder / "work"), session]
+
+        def check(task_id, folder, limits, text):
+            assert sandbox.settings_folder(folder / "home").is_dir()  # or Docker makes it, as root
+            self.checked.append(text)
+            return ["sh", "-c", f"cd '{folder / 'work'}' && exec {text}"]
 
         def remove(task_id):
             self.removed.append(task_id)
-            if self.tasks._running and self.tasks._running.process:
-                self.tasks._running.process.kill()
+            turn = self.tasks._running
+            if turn and turn._run and turn._run.process:
+                turn._run.process.kill()
 
         monkeypatch.setattr(sandbox, "container_command", command)
+        monkeypatch.setattr(sandbox, "check_command", check)
         monkeypatch.setattr(sandbox, "remove_container", remove)
         monkeypatch.setattr(sandbox, "leftover_tasks", lambda: self.leftover)
         self.tasks = self.open()
@@ -88,8 +116,11 @@ class Rig:
         tasks.start()
         return tasks
 
-    def create(self, prompt="change it"):
-        return self.tasks.create("server/site", prompt, "glimmer", "Muse Glimmer")["id"]
+    def create(self, prompt="change it", plan_first=False):
+        return self.tasks.create("server/site", prompt, "glimmer", "Muse Glimmer", plan_first)["id"]
+
+    def checks(self, *commands):
+        self.tasks.describe_project("server/site", "", "\n".join(commands))
 
     def until(self, task_id, *states):
         deadline = time.monotonic() + 10
@@ -257,6 +288,14 @@ def test_routes(rig):
         return routes.answer(rig.tasks, method, f"/v1/project-tasks{path}", query, body or {})
 
     assert ask("GET", "/projects")[1]["projects"][0]["id"] == "server/site"
+    notes = {"project": "server/site", "notes": "Prices are in cents.", "checks": ""}
+    assert ask("POST", "/projects", notes)[1]["project"] == {"notes": "Prices are in cents.", "checks": ""}
+    assert ask("GET", "/projects")[1]["projects"][0]["notes"] == "Prices are in cents."
+    assert ask("POST", "/projects", notes | {"project": "server/nope"})[0] == 409
+    assert ask("POST", "/projects", {"project": "server/site"})[0] == 400
+    made = ask("POST", "/projects/new", {"name": "fresh", "address": ""})[1]["project"]
+    assert (made["id"], made["notes"]) == ("server/fresh", "")
+    assert ask("POST", "/projects/new", {"name": "../x", "address": ""})[0] == 409
     new = {"project": "server/site", "prompt": "change it", "model": "glimmer", "modelName": "Muse Glimmer"}
     for missing in new:
         assert ask("POST", "", {key: value for key, value in new.items() if key != missing})[0] == 400
@@ -272,11 +311,130 @@ def test_routes(rig):
     assert ask("POST", f"/{task_id}/add")[1]["task"]["state"] == "added"
     assert ask("POST", f"/{task_id}/ask", {"prompt": "x", "model": "m", "modelName": "M"})[0] == 409
     assert ask("POST", f"/{task_id}/undo")[1]["task"]["state"] == "review"
+    assert ask("POST", f"/{task_id}/build", {"plan": "x", "model": "m", "modelName": "M"})[0] == 409
     assert ask("POST", f"/{task_id}/discard") == (200, {"task": None})
     for path in (f"/{task_id}", "/../../etc/passwd", "/nope/changes", f"/{task_id}/changes/x"):
         assert ask("GET", path)[0] == 404
     for path in ("/nope/add", f"/{task_id}/explode", "/a/b/c"):
         assert ask("POST", path)[0] == 404
+
+
+# Plans, checks and repairs.
+
+PLAN = "**Goal.** It works.\n\n**Steps**\n- [ ] Add the page\n  In app.js.\n- [ ] Link to it\n"
+
+
+def test_a_plan_is_made_changed_and_carried_out_step_by_step(rig):
+    (rig.project / "PLAN").write_text(PLAN)
+    task_id = rig.create("Add a page", plan_first=True)
+    task = rig.until(task_id, "planned")
+    assert (task["plan"], task["files"], rig.read_only) == (PLAN.strip(), 0, [True])
+    assert [(step["title"], step["state"]) for step in task["planSteps"]] == [("Add the page", "waiting"), ("Link to it", "waiting")]
+    rig.tasks.ask(task_id, "I want it smaller", "glimmer", "Muse Glimmer")
+    assert rig.until(task_id, "planned")["goal"] == "Add a page"
+
+    rig.tasks.build(task_id, PLAN.replace("Link to it", "Link to it twice"), "glimmer", "Muse Glimmer")
+    task = rig.until(task_id, "review")
+    assert (rig.data / task_id / "work" / "steps.txt").read_text() == "Add the page\nLink to it twice\n"
+    assert [(step["state"], step["summary"]) for step in task["planSteps"]] == [("done", "Add the page is there"), ("done", "Link to it twice is there")]
+    assert task["summary"] == "All of it is there" and rig.read_only == [True, True, False, False, False]
+    parts = [step["text"] for step in rig.tasks.detail(task_id)["steps"] if step["kind"] == "part"]
+    assert parts == ["Add the page", "Link to it twice", "A last look at everything"]
+
+
+def test_a_model_without_a_plan_is_a_failure_and_the_wish_is_not_lost(rig):
+    task_id = rig.create("Add a page", plan_first=True)
+    assert "did not write a plan" in rig.until(task_id, "failed")["error"]
+    with pytest.raises(ProjectError, match="no plan yet"):
+        rig.tasks.build(task_id, PLAN, "glimmer", "Muse Glimmer")
+    rig.tasks.ask(task_id, "In blue", "glimmer", "Muse Glimmer")
+    assert rig.until(task_id, "failed")["goal"] == "Add a page\n\nIn blue"
+
+
+def test_a_step_that_stays_broken_stops_the_plan_which_can_go_on_later(rig):
+    rig.checks("test ! -e broken")
+    plan = "- [ ] Add the page\n- [ ] snap here\n- [ ] Link to it"
+    (rig.project / "PLAN").write_text(plan)
+    task_id = rig.create("Add a page", plan_first=True)
+    rig.until(task_id, "planned")
+    rig.tasks.build(task_id, plan, "glimmer", "Muse Glimmer")
+    task = rig.until(task_id, "failed")
+    assert task["error"].startswith("Step 2 is written, but this still fails after 2 repairs: test ! -e broken")
+    assert [step["state"] for step in task["planSteps"]] == ["done", "working", "waiting"]
+    (rig.data / task_id / "work" / "broken").unlink()
+    rig.tasks.build(task_id, plan, "glimmer", "Muse Glimmer")
+    rig.until(task_id, "failed")
+    assert (rig.data / task_id / "work" / "steps.txt").read_text() == "Add the page\nsnap here\nsnap here!\n"
+
+
+def test_what_a_model_broke_is_sent_back_until_it_passes(rig):
+    rig.checks("sh -c 'test ! -e broken || { echo fixable; exit 1; }'")
+    task = rig.until(rig.create("change it badly"), "review")
+    assert [(check["before"], check["now"]) for check in task["checks"]] == [("passed", "passed")]
+    assert task["summary"] == "Done: change it badly\n\nRepaired it"
+    shown = [(step["early"], step["ok"], step["broke"]) for step in rig.tasks.detail(task["id"])["steps"] if step["kind"] == "check"]
+    assert shown == [(True, True, False), (False, False, True), (False, True, False)]
+
+
+def test_what_failed_before_is_not_the_models_fault(rig):
+    rig.checks("false")
+    task = rig.until(rig.create("change it"), "review")
+    assert (task["checks"][0]["before"], task["checks"][0]["now"], task["summary"]) == ("failed", "failed", "Done: change it")
+    assert rig.checked == ["false", "false"]
+
+
+def test_a_question_does_not_run_the_checks_again(rig):
+    rig.checks("true")
+    rig.until(rig.create("explain it"), "answered")
+    assert rig.checked == ["true"]
+
+
+def test_checks_leave_nothing_behind(rig):
+    rig.checks("sh -c 'echo report > report.txt; echo formatted >> app.js; rm package.json; mkdir -p node_modules; touch node_modules/kept'")
+    task_id = rig.create("change it")
+    task = rig.until(task_id, "review")
+    work = rig.data / task_id / "work"
+    assert task["files"] == 1 and (work / "app.js").read_text() == "change it"
+    assert (work / "package.json").exists() and not (work / "report.txt").exists() and (work / "node_modules/kept").exists()
+
+
+def test_packages_are_installed_first_and_again_only_when_they_change(rig, monkeypatch):
+    monkeypatch.setattr("project_tasks.checks.NODE_INSTALLS", (("package-lock.json", "npm", "mkdir -p node_modules"),))
+    (rig.project / "package-lock.json").write_text("{}")
+    (rig.project / "package.json").write_text(json.dumps({"dependencies": {"x": "1"}}))
+    rig.checks("test -d node_modules")
+    task_id = rig.create("change it")
+    task = rig.until(task_id, "review")
+    assert rig.checked == ["mkdir -p node_modules", "test -d node_modules", "test -d node_modules"]
+    assert sandbox.settings_folder(rig.data / task_id / "home").stat().st_uid == os.getuid()
+    assert [(check["name"], check["now"]) for check in task["checks"]] == [("Packages", "passed"), ("test -d node_modules", "passed")]
+    rig.tasks.add(task_id)
+    assert not (rig.data / task_id / "work" / "node_modules").exists()
+    rig.tasks.undo(task_id)
+    rig.checked.clear()
+    rig.tasks.ask(task_id, "change it more", "glimmer", "Muse Glimmer")
+    rig.until(task_id, "review")
+    assert rig.checked == ["mkdir -p node_modules", "test -d node_modules"]
+
+
+def test_when_packages_cannot_be_installed_the_other_checks_are_not_run(rig, monkeypatch):
+    monkeypatch.setattr("project_tasks.checks.NODE_INSTALLS", (("package.json", "npm", "false"),))
+    (rig.project / "package.json").write_text(json.dumps({"dependencies": {"x": "1"}}))
+    rig.checks("true")
+    task = rig.until(rig.create("change it"), "review")
+    assert [(check["before"], check["now"]) for check in task["checks"]] == [("failed", "failed"), ("failed", "")]
+
+
+def test_a_model_that_cannot_start_does_not_wait_for_the_checks(rig, monkeypatch):
+    monkeypatch.setattr(sandbox, "remove_container", lambda task_id: subprocess.run(["pkill", "-f", "sleep 42.6"], check=False))
+    rig.checks("sleep 42.6")
+    rig.models.problem = "Google has no L4 free right now."
+    assert rig.until(rig.create("change it"), "failed")["error"] == "Google has no L4 free right now."
+
+
+def test_a_home_server_that_went_down_is_named(rig):
+    rig.models.explain_failure = lambda model, error: f"{model} went down"
+    assert rig.until(rig.create("break it"), "failed")["error"] == "glimmer went down"
 
 
 # What the sandbox is allowed.
@@ -292,6 +450,32 @@ def test_the_sandbox_has_no_way_out_but_the_gateway(tmp_path):
         f"{tmp_path}/work:/work", f"{tmp_path}/home:/home/task", f"{tmp_path}/home/.config/opencode:/home/task/.config/opencode:ro"]
     assert command[-2:] == ["--session", "ses_1"]
     assert "--session" not in sandbox.container_command("20261223-0123abcd", tmp_path, "glimmer", "", sandbox.Limits())
+
+
+def test_a_model_that_only_plans_cannot_change_the_copy(tmp_path):
+    command = sandbox.container_command("20261223-0123abcd", tmp_path, "glimmer", "", sandbox.Limits(), read_only=True)
+    assert f"{tmp_path}/work:/work:ro" in command
+    sandbox.prepare_home(tmp_path, "glimmer", "Muse Glimmer", read_only=True)
+    assert json.loads((tmp_path / ".config/opencode/opencode.json").read_text())["permission"]["edit"] == "deny"
+
+
+def test_checks_run_in_the_same_sandbox(tmp_path):
+    command = sandbox.check_command("20261223-0123abcd", tmp_path, sandbox.Limits(), "npm test")
+    asked = sandbox.container_command("20261223-0123abcd", tmp_path, "glimmer", "", sandbox.Limits())
+    start = asked.index("start-task") + 1
+    assert command[:start] == asked[:start] and command[start:] == ["sh", "-c", "npm test"]
+
+
+def test_a_command_reports_how_it_went_and_the_end_of_what_it_printed(monkeypatch):
+    def run(text, minutes=1.0, stopped=None):
+        return sandbox.run_command(["sh", "-c", text], "20261223-0123abcd", minutes, stopped or threading.Event())
+
+    assert run("printf '\\033[31mred\\033[0m'; exit 1") == (False, "red")
+    passed, output = run("head -c 3000000 /dev/zero | tr '\\0' x; echo the end")
+    assert passed and output.endswith("the end") and len(output) == sandbox.KEPT_OUTPUT
+    monkeypatch.setattr(sandbox, "remove_container", lambda task_id: subprocess.run(["pkill", "-f", "sleep 41.7"], check=False))
+    passed, output = run("sleep 41.7", minutes=0.001)
+    assert not passed and "the most a check may take" in output
 
 
 def test_opencode_gets_the_model_and_no_key(tmp_path):
@@ -382,6 +566,26 @@ def test_colab_problems_reach_the_owner(servers, monkeypatch, replies, message):
     servers.replies = replies
     with pytest.raises(ProjectError, match=message):
         make_ready(servers, "glimmer", monkeypatch)
+
+
+def test_another_gpu_is_asked_for_when_google_has_none_of_the_usual_one(servers, monkeypatch):
+    monkeypatch.setattr(models, "SPARE_GPU_AFTER_SECONDS", 0)
+    sold_out = colab("starting", waiting_for_gpu=True, gpu="L4")
+    servers.replies = {
+        "/glimmer/status": [colab("off"), sold_out, sold_out, colab("starting", waiting_for_gpu=False, gpu="T4"), colab("ready")],
+        "/glimmer/start": [colab("starting"), colab("starting"), (409, {"detail": "It came just now."})],
+    }
+    make_ready(servers, "glimmer", monkeypatch)
+    assert servers.asked.count("POST /glimmer/start") == 3
+
+
+def test_a_home_server_that_is_gone_after_a_failure_is_explained(servers):
+    choice = models.Models("qwen", servers.url, servers.url)
+    servers.replies = {"/v1/models": [LOADED]}
+    assert choice.explain_failure("qwen", "too long") == "too long"
+    servers.replies = {"/v1/models": [(502, {})]}
+    assert "went down" in choice.explain_failure("qwen", "error 520")
+    assert choice.explain_failure("glimmer", "error 520") == "error 520"
 
 
 def test_waiting_for_colab_ends_when_the_task_is_stopped(servers, monkeypatch):

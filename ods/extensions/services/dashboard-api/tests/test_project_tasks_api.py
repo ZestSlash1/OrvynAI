@@ -43,14 +43,20 @@ def test_routes_pass_requests_on(host, test_client):
     made = test_client.post("/api/project-tasks", headers=headers, json={"project": "server/site", "prompt": "do it", "model": "qwen"})
     assert made.status_code == 202
     test_client.post(f"/api/project-tasks/{TASK}/ask", headers=headers, json={"prompt": "more", "model": "qwen"})
+    test_client.post(f"/api/project-tasks/{TASK}/build", headers=headers, json={"plan": "- [ ] It", "model": "qwen"})
+    test_client.post("/api/project-tasks/projects", headers=headers, json={"project": "server/site", "notes": "Cents.", "checks": ""})
+    assert test_client.post("/api/project-tasks/projects/new", headers=headers, json={"name": "shop"}).status_code == 201
     test_client.post(f"/api/project-tasks/{TASK}/add", headers=headers)
     assert host.asked == [
         ("GET", "/v1/project-tasks", None, None),
         ("GET", "/v1/project-tasks/projects", None, None),
         ("GET", f"/v1/project-tasks/{TASK}", None, {"after": 3}),
         ("GET", f"/v1/project-tasks/{TASK}/changes", None, None),
-        ("POST", "/v1/project-tasks", {"project": "server/site", "prompt": "do it", "model": "qwen", "modelName": "Qwen4 35B"}, None),
+        ("POST", "/v1/project-tasks", {"project": "server/site", "prompt": "do it", "model": "qwen", "modelName": "Qwen4 35B", "planFirst": False}, None),
         ("POST", f"/v1/project-tasks/{TASK}/ask", {"prompt": "more", "model": "qwen", "modelName": "Qwen4 35B"}, None),
+        ("POST", f"/v1/project-tasks/{TASK}/build", {"plan": "- [ ] It", "model": "qwen", "modelName": "Qwen4 35B"}, None),
+        ("POST", "/v1/project-tasks/projects", {"project": "server/site", "notes": "Cents.", "checks": ""}, None),
+        ("POST", "/v1/project-tasks/projects/new", {"name": "shop", "address": ""}, None),
         ("POST", f"/v1/project-tasks/{TASK}/add", {}, None),
     ]
 
@@ -64,6 +70,8 @@ def test_bad_requests_never_reach_the_host(host, test_client):
     for bad in ({}, good | {"prompt": ""}, good | {"prompt": "x" * 40_001}):
         assert test_client.post("/api/project-tasks", headers=headers, json=bad).status_code == 422
     assert test_client.post("/api/project-tasks", headers=headers, json=good | {"model": "gpt"}).status_code == 404
+    assert test_client.post(f"/api/project-tasks/{TASK}/build", headers=headers, json={"plan": "", "model": "qwen"}).status_code == 422
+    assert test_client.post("/api/project-tasks/projects", headers=headers, json={"project": "server/site", "notes": "x" * 8001, "checks": ""}).status_code == 422
     assert host.asked == []
 
 

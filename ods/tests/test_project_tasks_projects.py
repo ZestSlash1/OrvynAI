@@ -208,3 +208,35 @@ def test_only_projects_are_listed_and_found(tmp_path):
     for wrong in ("server/photos", "server/../home", "server/", "other/site", "server/site/../../x", "server/alias", ""):
         with pytest.raises(ProjectError):
             find_project(roots, wrong)
+
+
+def test_a_new_project_is_empty_or_comes_from_a_repository(tmp_path, monkeypatch):
+    root = projects.Root("server", tmp_path)
+    assert projects.create_project(root, "My shop 2.0") == "server/My shop 2.0"
+    assert projects.is_project(tmp_path / "My shop 2.0") and projects.find_project([root], "server/My shop 2.0")
+    with pytest.raises(projects.ProjectError, match="already something"):
+        projects.create_project(root, "My shop 2.0")
+    asked, problems = [], [b"fatal: could not read Username for 'https://github.com'", b"fatal: disk full"]
+
+    def run(command, **options):
+        asked.append((command, options["env"]["GIT_TERMINAL_PROMPT"]))
+        return subprocess.CompletedProcess(command, 128, b"", problems.pop(0))
+
+    monkeypatch.setattr(projects.subprocess, "run", run)
+    for message in ("private", "disk full"):
+        with pytest.raises(projects.ProjectError, match=message):
+            projects.create_project(root, "other", "https://github.com/a/b")
+    assert asked[0][0][-3:] == ["--", "https://github.com/a/b", str(tmp_path / "other")] and asked[0][1] == "0"
+
+
+@pytest.mark.parametrize("name", ["", "../up", "a/b", ".hidden", "-x", "a" * 81, "dot.", "new\nline"])
+def test_a_project_name_cannot_lead_anywhere_else(tmp_path, name):
+    with pytest.raises(projects.ProjectError, match="for the name"):
+        projects.create_project(projects.Root("server", tmp_path), name)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("address", ["ext::sh -c id", "file:///etc", "git@github.com:a/b", "http://a/b", "--upload-pack=x"])
+def test_only_https_repositories_are_copied(tmp_path, address):
+    with pytest.raises(projects.ProjectError, match="must begin with https"):
+        projects.create_project(projects.Root("server", tmp_path), "x", address)

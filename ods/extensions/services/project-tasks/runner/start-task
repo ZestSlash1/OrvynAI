@@ -1,11 +1,13 @@
 #!/bin/sh
-# Starts OpenCode on the copy in /work. The first time, the copy becomes a git
+# Runs a command on the copy in /work. The first time, the copy becomes a git
 # repository of its own, so that the model can look at what it changed. Nothing
 # outside the sandbox ever reads that repository.
 set -eu
-if [ ! -d .git ]; then
+if [ ! -d .git ] && [ -w . ]; then
     git init --quiet --initial-branch=work
     git add --all
     git commit --quiet --allow-empty --message "The project as the owner has it"
+    # Installed later, also in a project without a .gitignore.
+    printf '%s\n' node_modules/ .venv/ __pycache__/ .pytest_cache/ >> .git/info/exclude
 fi
-exec opencode run "$@"
+exec "$@"

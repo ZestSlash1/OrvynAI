@@ -9,6 +9,7 @@ from __future__ import annotations
 import http.client
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Callable
@@ -17,6 +18,13 @@ from .projects import ProjectError
 
 POLL_SECONDS = 3
 HOME_LOAD_SECONDS = 320
+# Google can be out of the usual GPU for hours, and nearly always has this one. A slow task beats one that never starts.
+SPARE_GPU = "T4"
+SPARE_GPU_AFTER_SECONDS = 120
+HOME_WENT_DOWN = (
+    "The model server on your home machine went down while it worked on this, and does not answer now. It may be too small for "
+    "requests of this size. Go on with another model, or look at the server's log at home before you try again."
+)
 
 
 class Models:
@@ -37,6 +45,10 @@ class Models:
                 self._ask("POST", f"{self._studio_url}/glimmer/keep")
             except (OSError, http.client.HTTPException, ValueError):
                 pass  # the task notices by itself if the model is really gone
+
+    def explain_failure(self, model: str, error: str) -> str:
+        """Why a model failed. A server at home that went down is worth saying: trying again would do it again."""
+        return HOME_WENT_DOWN if model == self._home_model and not self._home_answers() else error
 
     def _make_home_ready(self, note: Callable[[str], None]) -> None:
         if self._home_answers():
@@ -61,7 +73,7 @@ class Models:
         return False
 
     def _make_colab_ready(self, model: str, note: Callable[[str], None], stopped: threading.Event) -> None:
-        asked = False
+        asked, waiting_since = False, None
         while not stopped.is_set():
             status = self._colab_status()
             if status["model"] != model:
@@ -73,8 +85,17 @@ class Models:
                     raise ProjectError(status["error"] or status["notice"] or "The model on Colab did not start.")
                 self._start_colab()
                 asked = True
+            waiting_since = (waiting_since or time.monotonic()) if status.get("waiting_for_gpu") else None
+            if waiting_since and status["gpu"] != SPARE_GPU and time.monotonic() - waiting_since >= SPARE_GPU_AFTER_SECONDS:
+                self._ask_for_spare_gpu()
             note(_progress(status))
             stopped.wait(POLL_SECONDS)
+
+    def _ask_for_spare_gpu(self) -> None:
+        try:
+            self._start_colab(SPARE_GPU)
+        except ProjectError:
+            pass  # the usual one came just now, which the next look at the status shows
 
     def _colab_status(self) -> dict[str, Any]:
         try:
@@ -82,9 +103,9 @@ class Models:
         except (OSError, http.client.HTTPException, ValueError) as exc:
             raise ProjectError("Studio, which runs Google Colab for Orvyn, is not answering.") from exc
 
-    def _start_colab(self) -> None:
+    def _start_colab(self, gpu: str = "") -> None:
         try:
-            self._ask("POST", f"{self._studio_url}/glimmer/start", {})
+            self._ask("POST", f"{self._studio_url}/glimmer/start", {"gpu": gpu} if gpu else {})
         except urllib.error.HTTPError as exc:
             raise ProjectError(_detail(exc)) from exc
 

@@ -37,6 +37,8 @@ MAX_FILES = 20_000
 MAX_BYTES = 500 * 1024 * 1024
 MAX_SHOWN_PATCH = 200_000
 GIT_SECONDS = 120
+CLONE_SECONDS = 150  # the dashboard waits for three minutes
+PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,79}")
 
 
 class ProjectError(Exception):
@@ -85,6 +87,41 @@ def find_project(roots: Iterable[Root], project_id: str) -> Path:
     raise ProjectError("This project is not on this server any more.")
 
 
+def create_project(root: Root, name: str, address: str = "") -> str:
+    """Make a new project, empty or as a copy of a git repository. Returns its id."""
+    if not PROJECT_NAME.fullmatch(name) or name.endswith((".", " ")):
+        raise ProjectError("Use letters, numbers, spaces, dots and dashes for the name, and begin with a letter or number.")
+    folder = root.folder / name
+    if os.path.lexists(folder):
+        raise ProjectError(f"There is already something called {name} in {root.folder}.")
+    if address:
+        _clone(address, folder)
+    else:
+        folder.mkdir()
+        _git(["init", "--quiet", "--initial-branch=main", str(folder)], root.folder)
+    return f"{root.key}/{name}"
+
+
+def _clone(address: str, folder: Path) -> None:
+    if not address.startswith("https://"):
+        raise ProjectError("The address must begin with https://, for example https://github.com/name/project.")
+    # With the owner's own git settings, so that their private repositories work too. Only https: other kinds of
+    # addresses can run programs.
+    command = ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "clone", "--quiet", "--", address, str(folder)]
+    try:
+        done = subprocess.run(
+            command, cwd=folder.parent, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, capture_output=True, timeout=CLONE_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        shutil.rmtree(folder, ignore_errors=True)  # git had made this folder just now
+        raise ProjectError("Getting this repository took too long.") from exc
+    if done.returncode:
+        problem = done.stderr.decode(errors="replace").strip()
+        if any(words in problem for words in ("could not read Username", "Authentication failed", "not found")):
+            raise ProjectError("There is no such repository, or it is private and this server is not signed in to it.")
+        raise ProjectError(f"git could not get this repository: {problem[-300:]}")
+
+
 def is_secret(path: str) -> bool:
     *folders, name = path.split("/")
     if SECRET_FOLDERS.intersection(folders):
@@ -118,9 +155,9 @@ class Copy:
         self.work = folder / "work"
         self._base = folder / "base.git"
 
-    def _own_git(self, *arguments: str, tree: Path | None = None) -> bytes:
+    def _own_git(self, *arguments: str, tree: Path | None = None, **options: Any) -> bytes:
         tree = tree or self.work
-        return _git([f"--git-dir={self._base}", f"--work-tree={tree}", *arguments], tree)
+        return _git([f"--git-dir={self._base}", f"--work-tree={tree}", *arguments], tree, **options)
 
     def create(self, project: Path) -> list[str]:
         """Copy the project as it is now. Returns the secret files that were left out."""
@@ -183,6 +220,34 @@ class Copy:
         statuses = list(zip(fields[1::2], fields[0::2]))
         patches = re.split(r"^(?=diff --git )", self._diff().decode("utf-8", "replace"), flags=re.MULTILINE)[1:]
         return [_change(path, status, patch) for (path, status), patch in zip(statuses, patches)]
+
+    def snapshot(self) -> str:
+        """Remember how the files are now, for `restore`."""
+        self._stage()
+        return self._own_git("write-tree").decode().strip()
+
+    def restore(self, snapshot: str) -> None:
+        """Put the files back as they were. What git ignores stays, such as installed packages.
+
+        A project's checks may write reports or a build. Those are not part of a task's work.
+        """
+        self._stage()
+        for path in self._paths_since(snapshot, "A"):
+            (self.work / os.fsdecode(path)).unlink()
+        changed = self._paths_since(snapshot, "MDT")
+        if changed:
+            self._own_git("read-tree", snapshot)
+            self._own_git("checkout-index", "--force", "-z", "--stdin", input=b"\0".join(changed) + b"\0")
+
+    def _paths_since(self, snapshot: str, kinds: str) -> list[bytes]:
+        listed = self._own_git("diff", "--cached", "--no-renames", "--name-only", "-z", "--ignore-submodules=all", f"--diff-filter={kinds}", snapshot)
+        return [path for path in listed.split(b"\0") if path]
+
+    def drop_packages(self) -> None:
+        """Free the disk. The packages are installed again when the task goes on."""
+        for name in REBUILT_FOLDERS - {".git"}:
+            if (self.work / name).is_dir() and not (self.work / name).is_symlink():
+                shutil.rmtree(self.work / name)
 
     def patch(self) -> bytes:
         """Every change, in the form that `add_to_project` takes."""

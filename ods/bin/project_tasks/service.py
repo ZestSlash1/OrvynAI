@@ -7,6 +7,8 @@ Each task has a folder:
   work/          the copy it works on, and base.git/, what that looked like first
   home/          OpenCode's settings and the conversation
   changes.patch  what was added to the project, so that it can be undone
+
+What happens during a turn is in turns.py.
 """
 
 from __future__ import annotations
@@ -19,42 +21,24 @@ import secrets
 import shutil
 import threading
 import time
-from dataclasses import asdict, dataclass, field
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from . import sandbox
+from . import plans, sandbox
 from .models import Models
-from .projects import Copy, ProjectError, Root, add_to_project, find_project, list_projects, remove_from_project
+from .notes import ProjectNotes
+from .projects import Copy, ProjectError, Root, add_to_project, create_project, find_project, list_projects, remove_from_project
+from .task import ACTIVE, Task, saved_steps
+from .turns import ModelFailed, Turn
 
 logger = logging.getLogger("ods-project-tasks")
 
-ACTIVE = frozenset({"queued", "preparing", "waiting", "working"})
 TASK_ID = re.compile(r"[0-9]{8}-[0-9a-f]{8}")
 MAX_PROMPT = 40_000
 KEPT_ADDED = 10
 KEEP_AWAKE_SECONDS = 60
-
-
-@dataclass
-class Task:
-    id: str
-    project: str
-    projectName: str
-    model: str
-    modelName: str
-    asked: list[str]
-    state: str = "queued"  # then preparing, waiting, working; then review, answered, failed or stopped; then added
-    note: str = ""  # what it is waiting for
-    error: str = ""
-    summary: str = ""
-    session: str = ""
-    leftOut: list[str] = field(default_factory=list)
-    files: int = 0
-    additions: int = 0
-    deletions: int = 0
-    createdAt: float = field(default_factory=time.time)
-    updatedAt: float = field(default_factory=time.time)
 
 
 class ProjectTasks:
@@ -66,8 +50,9 @@ class ProjectTasks:
         self._lock = threading.RLock()
         self._queue: queue.Queue[str] = queue.Queue()
         self._stopped: dict[str, threading.Event] = {}
-        self._running: sandbox.Run | None = None
+        self._running: Turn | None = None
         self._folder.mkdir(parents=True, exist_ok=True)
+        self._notes = ProjectNotes(self._folder / "projects.json")
         self._tasks = {task.id: task for task in self._saved()}
 
     def start(self) -> None:
@@ -82,7 +67,7 @@ class ProjectTasks:
     # What the owner sees
 
     def projects(self) -> list[dict[str, Any]]:
-        return list_projects(self._roots)
+        return [{**project, **self._notes.of(project["id"])} for project in list_projects(self._roots)]
 
     def overview(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -96,6 +81,10 @@ class ProjectTasks:
 
     def changes(self, task_id: str) -> list[dict[str, Any]]:
         task = self._find(task_id)
+        # While a turn runs, its own git commands use the copy. Two at once would get in each other's way.
+        return [] if task.state in ACTIVE else self._changed(task)
+
+    def _changed(self, task: Task) -> list[dict[str, Any]]:
         if not self._path(task, "work").is_dir():
             return []
         with self._lock:
@@ -103,30 +92,54 @@ class ProjectTasks:
 
     # What the owner can do
 
-    def create(self, project_id: str, prompt: str, model: str, model_name: str) -> dict[str, Any]:
+    def create_project(self, name: str, address: str) -> dict[str, Any]:
+        project_id = create_project(self._roots[0], name.strip(), address.strip())
+        return next(project for project in self.projects() if project["id"] == project_id)
+
+    def describe_project(self, project_id: str, notes: str, checks: str) -> dict[str, str]:
+        """Keep what every task in this project should know, and how the project is checked."""
+        find_project(self._roots, project_id)
+        with self._lock:
+            return self._notes.write(project_id, notes, checks)
+
+    def create(self, project_id: str, prompt: str, model: str, model_name: str, plan_first: bool = False) -> dict[str, Any]:
         project = find_project(self._roots, project_id)
         task_id = f"{time.strftime('%Y%m%d')}-{secrets.token_hex(4)}"
         task = Task(task_id, project_id, project.name, model, model_name, [_checked(prompt)])
+        if plan_first:
+            task.turn, task.goal = "plan", task.asked[0]
         self._task_folder(task).mkdir()
         with self._lock:
             self._tasks[task.id] = task
         return self._enqueue(task, prompt)
 
     def ask(self, task_id: str, prompt: str, model: str, model_name: str) -> dict[str, Any]:
-        """Go on with a task: change something, answer, or try again."""
-        task = self._find(task_id)
-        if task.state in ACTIVE or task.state == "added":
-            raise ProjectError("This task is still being worked on." if task.state in ACTIVE else "This task was already added. Start a new one.")
+        """Go on with a task: change something, answer, or try again. While there is only a plan, this changes the plan."""
+        task = self._find_idle(task_id)
         task.asked.append(_checked(prompt))
+        if task.turn == "plan" and not task.plan:  # the first try failed, so this belongs to what the plan is for
+            task.goal = f"{task.goal}\n\n{task.asked[-1]}"
+        task.turn = "plan" if task.turn == "plan" else "ask"
         task.model, task.modelName = model, model_name
         return self._enqueue(task, prompt)
+
+    def build(self, task_id: str, plan: str, model: str, model_name: str) -> dict[str, Any]:
+        """Carry out the plan, as the owner left it. Steps that are done stay done."""
+        task = self._find_idle(task_id)
+        if not task.plan:
+            raise ProjectError("This task has no plan yet.")
+        done = {step.title: step for step in task.steps if step.state != "waiting"}
+        task.plan = _checked(plan)
+        task.planSteps = saved_steps(done.get(step.title, step) for step in plans.read_steps(task.plan))
+        task.turn, task.model, task.modelName = "build", model, model_name
+        return self._enqueue(task, "Carry out the plan.")
 
     def stop(self, task_id: str) -> dict[str, Any]:
         task = self._find(task_id)
         with self._lock:
             if task.state in ACTIVE:
                 self._stopped[task.id].set()
-                if self._running and task.state == "working":
+                if self._running and task.state != "queued":
                     self._running.stop()
                 elif task.state == "queued":
                     self._set(task, state="stopped", error="Stopped.")
@@ -145,6 +158,7 @@ class ProjectTasks:
             self._path(task, "changes.patch").write_bytes(patch)
             add_to_project(find_project(self._roots, task.project), patch)
             self._set(task, state="added", error="")
+            Copy(self._task_folder(task)).drop_packages()
             self._forget_old()
         return asdict(task)
 
@@ -196,24 +210,35 @@ class ProjectTasks:
         if not (folder / "work").is_dir():
             self._copy(task)
         self._prepare(lambda text: self._set(task, note=text))
-        self._set(task, state="waiting", note="Getting the model ready")
-        self._models.make_ready(task.model, lambda text: self._set(task, note=text), stopped)
-        if stopped.is_set():
-            raise ProjectError("Stopped.")
-        sandbox.prepare_home(folder / "home", task.model, task.modelName)
-        command = sandbox.container_command(task.id, folder, task.model, task.session, self._limits)
-        with self._lock:
-            self._running = sandbox.Run(command, task.id, self._limits, lambda step: self._add_step(task, step))
-            self._set(task, state="working", note="")
-        done = threading.Event()
-        threading.Thread(target=self._keep_awake, args=(task.model, done), daemon=True).start()
+        turn = Turn(
+            task, folder, self._limits, self._notes.of(task.project), stopped,
+            update=lambda **values: self._set(task, **values), report=lambda step: self._add_step(task, step),
+        )
+        self._running, done = turn, threading.Event()
         try:
-            outcome = self._running.follow(task.asked[-1])
+            self._make_ready(task, turn, stopped)
+            threading.Thread(target=self._keep_awake, args=(task.model, done), daemon=True).start()
+            self._end(task, turn.work(), "")
+        except ModelFailed as exc:
+            raise ProjectError(str(exc) if stopped.is_set() else self._models.explain_failure(task.model, str(exc))) from exc
         finally:
             done.set()
             self._running = None
-        self._set(task, session=outcome.session or task.session, summary=outcome.summary)
-        self._end(task, "stopped" if stopped.is_set() else "failed" if outcome.error else "", outcome.error)
+
+    def _make_ready(self, task: Task, turn: Turn, stopped: threading.Event) -> None:
+        """Get the model running. Its machine can take minutes, in which the project's packages and checks are done."""
+        self._set(task, state="waiting", note="Getting the model ready")
+        with ThreadPoolExecutor(1) as beside:
+            prepared = beside.submit(turn.prepare)
+            try:
+                self._models.make_ready(task.model, lambda text: self._set(task, note=text), stopped)
+            except BaseException:
+                turn.stop()  # otherwise this waits for packages that nobody needs now
+                raise
+            if stopped.is_set():
+                raise ProjectError("Stopped.")
+            self._set(task, state="working", note="" if prepared.done() else "Installing packages and running the project's checks")
+            prepared.result()
 
     def _copy(self, task: Task) -> None:
         folder = self._task_folder(task)
@@ -227,7 +252,7 @@ class ProjectTasks:
 
     def _end(self, task: Task, state: str, error: str) -> None:
         try:
-            changed = self.changes(task.id)
+            changed = self._changed(task)
         except ProjectError as exc:
             changed, state, error = [], state or "failed", error or str(exc)
         self._set(
@@ -272,6 +297,12 @@ class ProjectTasks:
         task = self._tasks.get(task_id) if TASK_ID.fullmatch(task_id) else None
         if task is None:
             raise LookupError("This task does not exist any more.")
+        return task
+
+    def _find_idle(self, task_id: str) -> Task:
+        task = self._find(task_id)
+        if task.state in ACTIVE or task.state == "added":
+            raise ProjectError("This task is still being worked on." if task.state in ACTIVE else "This task was already added. Start a new one.")
         return task
 
     def _task_folder(self, task: Task) -> Path:

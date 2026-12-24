@@ -17,10 +17,10 @@ class ProjectTaskError(Exception):
         self.status = status
 
 
-async def ask(method: str, path: str = "", payload: dict[str, Any] | None = None, params: dict[str, Any] | None = None) -> dict[str, Any]:
+async def ask(method: str, path: str = "", payload: dict[str, Any] | None = None, params: dict[str, Any] | None = None, seconds: float = 60) -> dict[str, Any]:
     """Ask the host agent. Its own refusals are already worded for the owner."""
     try:
-        return await async_request_json(method, f"/v1/project-tasks{path}", payload=payload, params=params, timeout=60)
+        return await async_request_json(method, f"/v1/project-tasks{path}", payload=payload, params=params, timeout=seconds)
     except AgentHTTPError as exc:
         if exc.status_code in _PASSED_ON:
             raise ProjectTaskError(exc.status_code, _reason(exc)) from exc

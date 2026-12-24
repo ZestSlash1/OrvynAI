@@ -30,6 +30,7 @@ async def with_model(check):
 
     async def answer(request):
         seen["key"], seen["body"] = request.headers["Authorization"], await request.json()
+        seen["retries"] = request.headers.get("x-litellm-num-retries")
         if seen["body"].get("fail"):
             return web.json_response({"error": {"message": "litellm: too long"}}, status=seen["body"]["fail"])
         response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
@@ -61,6 +62,7 @@ def test_completions_pass_through_with_the_key_added():
             assert (reply.status, await reply.text()) == (200, "data: 0\n\ndata: 1\n\n")
             assert reply.headers["Content-Type"] == "text/event-stream"
         assert seen["key"] == "Bearer secret" and seen["body"] == {"model": "glimmer"}
+        assert seen["retries"] == "0"  # LiteLLM would otherwise send each failing request three times
 
     asyncio.run(with_model(check))
 
@@ -72,6 +74,20 @@ def test_a_failing_model_server_is_explained_in_plain_words(status):
             assert reply.status == status  # so that OpenCode tries it again
             message = (await reply.json())["error"]["message"]
             assert f"not working right now (error {status})" in message and "litellm" not in message
+
+    asyncio.run(with_model(check))
+
+
+def test_a_server_that_keeps_failing_is_left_alone():
+    async def check(client, url, _seen):
+        async def ask(**body):
+            async with client.post(f"{url}/v1/chat/completions", json={"model": "glimmer", **body}) as reply:
+                return reply.status
+
+        # OpenCode tries again after the first three, and ends the task at the fourth.
+        assert [await ask(fail=520) for _ in range(4)] == [520, 520, 520, 424]
+        assert await ask() == 200
+        assert await ask(fail=520) == 520
 
     asyncio.run(with_model(check))
 

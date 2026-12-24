@@ -289,7 +289,8 @@ class LocalFsProvider:
             except OSError:
                 continue
             for entry in entries:
-                if entry.name in SKIP_DIRS or entry.name in SENSITIVE_TOP_LEVEL_DOTDIRS:
+                # Hidden folders are settings and caches of tools, not projects.
+                if entry.name in SKIP_DIRS or entry.name.startswith("."):
                     continue
                 if not entry.is_dir(follow_symlinks=False):
                     continue
