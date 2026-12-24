@@ -473,6 +473,9 @@ async def pixel_access_change(change: PixelAccessChange):
         if agent_reports_busy(exc):
             # Refused before any change, unlike an unverified attempt.
             raise HTTPException(status_code=409, detail={"code": "model_lifecycle_busy", "message": "ODS is busy with a model or Portal change. Nothing was changed; try again in a moment."}) from None
+        if exc.detail == "installation-unfinished":
+            # The same answer every time: only finishing the installation helps.
+            raise HTTPException(status_code=409, detail={"code": "installation_unfinished", "message": "Portal's installation was not finished, so its sandbox cannot be verified. Run the ODS installer again."}) from None
         raise HTTPException(status_code=409, detail="The access change was not verified. Refresh status before retrying or restoring safer mode.") from None
     except AgentClientError:
         raise HTTPException(status_code=409, detail="The access change was not verified. Refresh status before retrying or restoring safer mode.") from None

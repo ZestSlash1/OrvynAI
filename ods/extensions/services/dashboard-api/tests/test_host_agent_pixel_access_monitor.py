@@ -340,3 +340,14 @@ def test_the_latch_clears_only_on_a_verified_read_only_status(monkeypatch, answe
 def test_the_wake_settle_and_backoff_bounds_are_the_documented_ones():
     assert (_mod._PIXEL_ACCESS_RECHECK_SECONDS, _mod._PIXEL_ACCESS_BACKOFF_CAP_SECONDS,
             _mod._PIXEL_ACCESS_WAKE_SETTLE_SECONDS) == (30, 300, 5)
+
+
+@pytest.mark.parametrize(
+    ("record", "unfinished"),
+    [('{"state": "installing"}', True), ('{"state": "ready"}', False), ("[]", False), ("not json", False), (None, False)],
+)
+def test_an_installation_that_never_finished_is_recognised(tmp_path, record, unfinished):
+    if record is not None:
+        (tmp_path / ".config" / "ods").mkdir(parents=True)
+        (tmp_path / ".config" / "ods" / "pixel-managed.json").write_text(record)
+    assert _mod._pixel_installation_is_unfinished(tmp_path) is unfinished

@@ -80,3 +80,15 @@ def test_sandbox_recheck_is_offered_only_while_portal_is_idle():
     # A held chat keeps its own recovery either way.
     held = {**safe, "reason": "chat-recovery-required", "busy": True}
     assert pixel._access_recovery(held) == "verify-sandbox"
+
+
+def test_an_unfinished_installation_is_named_because_trying_again_cannot_help():
+    from host_agent_client import AgentHTTPError
+
+    request = {"mode": "sandboxed", "confirmed": False, "revision": safe["revision"]}
+    for error, code in (("installation-unfinished", "installation_unfinished"), ("access-change-unconfirmed", None)):
+        refused = AgentHTTPError(409, error, f'{{"error": "{error}"}}')
+        with patch.object(pixel, "request_agent_json", new_callable=AsyncMock, side_effect=refused):
+            response = client.post("/api/pixel/access-mode", headers=headers, json=request)
+        detail = response.json()["detail"]
+        assert response.status_code == 409 and (detail.get("code") if isinstance(detail, dict) else None) == code

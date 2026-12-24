@@ -11009,6 +11009,8 @@ class AgentHandler(BaseHTTPRequestHandler):
             return
         try:
             status, response = request_runtime_access("change", body, config=config)
+            if status == 409 and _pixel_installation_is_unfinished(Path.home()):
+                response = {"error": "installation-unfinished"}
             json_response(self, status, response)
         except Exception:
             json_response(self, 503, {"error": "access-transition-unavailable"})
@@ -22875,6 +22877,19 @@ def _pixel_access_stale_sandbox_proof(value) -> bool:
             and value.get('effective_mode') == 'unknown' and value.get('runtime_verified') is False
             and value.get('busy') is False and value.get('pending') is False
             and value.get('reason') == 'runtime-proof-required')
+
+
+def _pixel_installation_is_unfinished(home: Path) -> bool:
+    """Whether the installer never got to mark Portal as ready.
+
+    The access coordinator then refuses every sandbox check, and on the way here
+    its reason is replaced by a general one.
+    """
+    try:
+        marker = json.loads((home / ".config" / "ods" / "pixel-managed.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(marker, dict) and marker.get("state") == "installing"
 
 
 def _pixel_model_hold_pending() -> bool:
