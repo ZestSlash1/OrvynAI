@@ -8,6 +8,7 @@ public address.
 
 import asyncio
 import contextlib
+import json
 import shlex
 import time
 from collections.abc import Iterator
@@ -19,7 +20,7 @@ import httpx
 from fastapi.responses import JSONResponse, Response
 from starlette.types import Message, Receive, Scope, Send
 
-from app.colab import ColabError, ConnectionLost, Machine, NoCapacity, last_line
+from app.colab import ColabError, ConnectionLost, Machine, NoCapacity, NoneFree, NotOffered, last_line
 from app.glimmer_worker import MARK, PORT
 
 WORKER = Path(__file__).with_name("glimmer_worker.py")
@@ -49,6 +50,14 @@ GPUS = {
     "G4": Gpu((FULL, VISION), "Faster, and uses more units an hour"),
     "T4": Gpu((SMALL,), "Nearly always free and uses fewer units, but slower, less exact and without images"),
 }
+
+ANY = "any"  # whichever Google has free, in this order: the usual one, then the cheapest first
+ORDER = ("L4", "T4", "G4", "A100")
+ANY_NOTE = "The first one that is free: L4, then T4, G4 and A100"
+
+PLAN_UNITS = 600  # what the bar counts as full, like Studio's own: a month of Colab Pro+
+KNOWN_RATES = {"T4": 1.32}  # units an hour, as measured. Others are learned when they run
+USED_UP = "Your Colab units are used up"
 
 
 def server_options(gpu: str) -> list[str]:
@@ -85,13 +94,14 @@ class Glimmer(Machine):
     reconnect_seconds: float = 2
     ask_again_seconds: float = 20
     give_up_seconds: float = 30 * 60  # of asking for a GPU that Google has none of
+    give_up_any_seconds: float = 10 * 60  # when it has none of any kind
     # Chats use Glimmer from the moment it is ready until it stops. A project
     # task can also use it by name while chats stay with the model at home.
     answers_chats: bool = field(default=False, init=False)
     step: str = field(default="", init=False)
     percent: int | None = field(default=None, init=False)
     waiting_for_gpu: bool = field(default=False, init=False)
-    _wanted_gpu: str = field(default="L4", init=False)
+    _wanted_gpu: str = field(default=ANY, init=False)
     _requests: int = field(default=0, init=False)
 
     @property
@@ -100,46 +110,95 @@ class Glimmer(Machine):
 
     @property
     def answering(self) -> bool:
-        return self.answers_chats and self.phase == "ready"
+        return self.answers_chats and self.takes_requests
+
+    @property
+    def takes_requests(self) -> bool:
+        """With the units used up, the answer that is being written is finished and no other is begun."""
+        return self.phase == "ready" and not self.balance.is_used_up
 
     def missing(self) -> list[str]:
         return [] if self.config.credentials.is_file() else ["signin"]
 
     def status(self) -> dict[str, Any]:
         return super().status() | {
-            "model": MODEL, "name": NAME, "context": CONTEXT, "gpu": self._wanted_gpu,
-            "gpus": [{"id": name, "note": gpu.note} for name, gpu in GPUS.items()],
+            "model": MODEL, "name": NAME, "context": CONTEXT,
+            "gpu": self.config.gpu if self._wanted_gpu == ANY else self._wanted_gpu, "gpu_choice": self._wanted_gpu,
+            "gpus": [{"id": ANY, "note": ANY_NOTE}, *({"id": name, "note": gpu.note} for name, gpu in GPUS.items())],
             "answers_chats": self.answers_chats, "step": self.step, "percent": self.percent,
-            "waiting_for_gpu": self.waiting_for_gpu,
+            "waiting_for_gpu": self.waiting_for_gpu, "usage": self._usage(), "out_of_units": self.balance.is_used_up,
         }
 
+    def _usage(self) -> dict[str, Any] | None:
+        units = self.balance.latest()
+        return units and units | {"total": max(PLAN_UNITS, units["available"]), "rates": self._rates()}
+
+    def _rates(self) -> dict[str, float]:
+        """What each kind of GPU used in an hour when it last ran."""
+        saved = self.config.home / "gpu-rates.json"
+        return KNOWN_RATES | (json.loads(saved.read_text()) if saved.is_file() else {})
+
+    def _learn_rate(self) -> None:
+        units = self.balance.latest()
+        rates = self._rates()
+        if units and units["rate"] > 0 and rates.get(self.config.gpu) != units["rate"]:
+            (self.config.home / "gpu-rates.json").write_text(json.dumps(rates | {self.config.gpu: units["rate"]}))
+
     def start_on(self, gpu: str) -> None:
-        """Start on this kind of GPU. While Google has none of another kind, ask for this one instead."""
+        """Start on this kind of GPU, or on any. While Google has none of another kind, ask for this one instead."""
         if not self.waiting_for_gpu:
             self.start()
         self._wanted_gpu = gpu
-        self._show(f"Asking Google for a GPU ({gpu})")
+        if gpu == ANY:
+            self.config = replace(self.config, gpu=ORDER[0])
+        self._show(f"Asking Google for a GPU ({self.config.gpu if gpu == ANY else gpu})")
 
     async def _create_machine(self) -> None:
         """Ask until Google has a GPU. The model at home keeps answering chats meanwhile."""
-        give_up = time.monotonic() + self.give_up_seconds
+        self.balance.latest()
+        await self.balance.settle()
+        if self.balance.is_used_up:
+            raise ColabError(f"{USED_UP}.")
+        began = time.monotonic()
         try:
-            while True:
-                self.config = replace(self.config, gpu=self._wanted_gpu)
-                try:
-                    await super()._create_machine()
-                    break
-                except NoCapacity as exc:
-                    if time.monotonic() >= give_up:
-                        raise
-                    self.waiting_for_gpu = True
-                    if self._wanted_gpu == self.config.gpu:
-                        self._show(f"{exc.why}. Still asking")
-                        await asyncio.sleep(self.ask_again_seconds)
+            while refusal := await self._ask_for(wanted := self._wanted_gpu):
+                if time.monotonic() - began >= (self.give_up_any_seconds if wanted == ANY else self.give_up_seconds):
+                    raise refusal
+                if self._wanted_gpu == wanted:
+                    self._show(f"{refusal.why}. Still asking")
+                    await asyncio.sleep(self.ask_again_seconds)
         finally:
             self.waiting_for_gpu = False
         self._wanted_gpu = self.config.gpu  # another kind may have been chosen just as this one came
         self._started = time.monotonic()  # from here on the machine uses units
+
+    async def _ask_for(self, wanted: str) -> NoCapacity | None:
+        """Ask once for this kind of GPU, or for each kind in turn. Returns why there is none, or None when one came."""
+        if wanted != ANY:
+            self.config = replace(self.config, gpu=wanted)
+            try:
+                await super()._create_machine()
+            except NoCapacity as exc:
+                self.waiting_for_gpu = True
+                return exc
+            return None
+        refusals: list[ColabError] = []
+        for gpu in ORDER:
+            if refusals:
+                self._show(f"Google has no {self.config.gpu} for you right now. Asking for a {gpu}")
+            self.config = replace(self.config, gpu=gpu)
+            try:
+                await super()._create_machine()
+                return None
+            except (NoCapacity, NotOffered) as exc:
+                refusals.append(exc)
+                self.waiting_for_gpu = True
+            if self._wanted_gpu != wanted:  # one kind was chosen meanwhile
+                return NoCapacity("Google has none so far")
+        later = [refusal for refusal in refusals if isinstance(refusal, NoCapacity)]
+        if not later:
+            raise ColabError("Google does not give your account a GPU now.")
+        return next((refusal for refusal in later if not isinstance(refusal, NoneFree)), NoneFree("Google has no GPU free right now"))
 
     @contextlib.contextmanager
     def in_use(self) -> Iterator[None]:
@@ -192,6 +251,11 @@ class Glimmer(Machine):
                     raise ColabError("Contact with the Colab machine was lost, so it was stopped.")
                 elif self.phase == "starting" and now - self._started >= self.config.start_seconds:
                     raise ColabError(f"{NAME} did not start in time, so Colab was stopped.")
+                self.balance.latest()
+                if self.balance.is_used_up and not self._requests:
+                    return f"{USED_UP}, so {NAME} was stopped."
+                if self.phase == "ready":
+                    self._learn_rate()
                 if self.phase == "ready" and not self._requests and now - self._last_used >= self.config.idle_seconds:
                     return f"{NAME} stopped because it was idle."
                 await asyncio.sleep(self.config.poll_seconds)
@@ -241,6 +305,7 @@ class Glimmer(Machine):
 
     async def _cleanup(self) -> None:
         self.answers_chats = False
+        self.balance.forget()
         self._show("")
 
 

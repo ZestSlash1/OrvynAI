@@ -81,9 +81,24 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
+def run(scenario) -> None:
+    """Python hangs when its loop closes while a command is being launched, so wait for the last look at the balance."""
+    async def whole():
+        try:
+            await scenario
+        finally:
+            await asyncio.gather(*(rig.glimmer.balance.settle() for rig in Rig.made))
+            Rig.made.clear()
+
+    asyncio.run(whole())
+
+
 class Rig:
+    made: list["Rig"] = []
+
     def __init__(self, home: Path, **overrides):
         self.home = home
+        Rig.made.append(self)
         (home / "colab.py").write_text(FAKE_COLAB)
         (home / "ssh.py").write_text(FAKE_SSH)
         settings = {"poll_seconds": 0.05, "idle_seconds": 30, "start_seconds": 30, "lost_seconds": 30} | overrides
@@ -102,7 +117,11 @@ class Rig:
 
     def calls(self) -> list[str]:
         path = self.home / "calls"
-        return path.read_text().split() if path.exists() else []
+        # The balance is asked for beside everything else, so it is not part of the order of things.
+        return [call for call in path.read_text().split() if call != "usage"] if path.exists() else []
+
+    def units(self, available: float, rate: float = 0) -> None:
+        self.script("usage", f"print('Current balance: {available} compute units\\nUsage rate: {rate}/hr')")
 
     async def until(self, condition) -> None:
         async with asyncio.timeout(20):
@@ -129,7 +148,7 @@ def test_chats_move_over_only_once_the_model_is_ready(tmp_path):
         assert (rig.glimmer.phase, rig.glimmer.answering, rig.glimmer.answers_chats) == ("off", False, False)
         assert rig.calls() == ["new", "setup", "serve", "link", "stop"]
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 @pytest.mark.parametrize("works", [True, False])
@@ -142,7 +161,7 @@ def test_the_first_slow_answer_happens_before_chats_move_over(tmp_path, works):
         assert json.loads((tmp_path / "request").read_text())["max_tokens"] == 8
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_progress_is_reported(tmp_path):
@@ -156,7 +175,7 @@ def test_progress_is_reported(tmp_path):
         await rig.glimmer.stop()
         assert rig.glimmer.status()["step"] == ""
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 @pytest.mark.parametrize(
@@ -181,7 +200,7 @@ def test_failed_start_stops_the_machine_and_explains(tmp_path, action, code, mes
         assert not rig.glimmer.answers_chats
         assert rig.calls()[-1] == "stop"
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 NONE_FREE = "print('Backend returned HTTP 503 while allocating it.'); sys.exit(1)"
@@ -202,7 +221,7 @@ def test_it_keeps_asking_until_google_has_a_gpu(tmp_path):
         assert not rig.glimmer.status()["waiting_for_gpu"]
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_another_gpu_can_be_chosen_while_it_asks(tmp_path):
@@ -221,7 +240,124 @@ def test_another_gpu_can_be_chosen_while_it_asks(tmp_path):
         assert rig.glimmer.status()["gpu"] == "T4"
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
+
+
+def test_the_next_free_gpu_is_taken_at_once(tmp_path):
+    async def scenario():
+        rig = Rig(tmp_path)
+        rig.script("new", "(home / 'kinds').open('a').write(args[-1] + ' ')\nif args[-1] == 'L4':\n    " + NONE_FREE)
+        rig.glimmer.start_on("any")
+        assert (rig.glimmer.status()["gpu"], rig.glimmer.status()["gpu_choice"]) == ("L4", "any")
+        await rig.until(lambda: rig.glimmer.phase == "ready")
+        assert (tmp_path / "kinds").read_text().split() == ["L4", "T4"]
+        assert (rig.glimmer.status()["gpu"], rig.glimmer.status()["waiting_for_gpu"]) == ("T4", False)
+        await rig.glimmer.stop()
+
+    run(scenario())
+
+
+REJECTED = "print(\"Backend rejected accelerator 'it'.\"); sys.exit(1)"
+
+
+@pytest.mark.parametrize(
+    ("new", "message"),
+    [
+        (NONE_FREE, "no GPU free right now"),
+        (REJECTED, "does not give your account a GPU"),
+        ("if args[-1] != 'T4':\n    " + REJECTED + "\n" + NONE_FREE, "no GPU free right now"),
+        ("print('Allocation refused (precondition failed).'); sys.exit(1)", "one GPU machine at a time"),
+    ],
+)
+def test_every_kind_is_tried_before_giving_up(tmp_path, new, message):
+    async def scenario():
+        rig = Rig(tmp_path)
+        rig.glimmer.give_up_any_seconds = 0
+        rig.script("new", new)
+        rig.glimmer.start_on("any")
+        await rig.until(lambda: rig.glimmer.phase == "off")
+        assert message in rig.glimmer.error
+        assert rig.calls().count("new") == 4
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("refusal", [NONE_FREE, REJECTED])
+def test_one_kind_can_be_chosen_while_any_is_asked_for(tmp_path, refusal):
+    async def scenario():
+        rig = Rig(tmp_path)
+        rig.script("new", "if args[-1] != 'A100' or not (home / 'chosen').exists():\n    time.sleep(0.2); " + refusal)
+        rig.glimmer.start_on("any")
+        await rig.until(lambda: rig.glimmer.waiting_for_gpu)
+        (tmp_path / "chosen").touch()
+        rig.glimmer.start_on("A100")
+        await rig.until(lambda: rig.glimmer.phase == "ready")
+        assert rig.glimmer.config.gpu == "A100"
+        await rig.glimmer.stop()
+
+    run(scenario())
+
+
+def test_a_failed_look_at_the_balance_does_not_bring_units_back(tmp_path):
+    async def scenario():
+        balance = Rig(tmp_path, usage_seconds=0).glimmer.balance
+        for script in ("print('Current balance: 0.00 compute units\\nUsage rate: 0.00/hr')", "sys.exit(1)"):
+            (tmp_path / "usage.py").write_text(script)
+            balance.latest()
+            await balance.settle()
+            assert balance.is_used_up
+        assert "Could not read" in balance.error
+
+    run(scenario())
+
+
+def test_no_machine_is_asked_for_without_units(tmp_path):
+    async def scenario():
+        rig = Rig(tmp_path)
+        rig.units(0.01)
+        rig.glimmer.start_on("any")
+        await rig.until(lambda: rig.glimmer.phase == "off")
+        assert "used up" in rig.glimmer.error and "new" not in rig.calls()
+        assert rig.glimmer.status()["out_of_units"]
+
+    run(scenario())
+
+
+def test_the_last_answer_is_finished_before_a_machine_without_units_stops(tmp_path, monkeypatch):
+    async def scenario():
+        rig = Rig(tmp_path, usage_seconds=0.1)
+        monkeypatch.setattr(main, "glimmer", rig.glimmer)
+        rig.units(200, 1.32)
+        await rig.ready()
+        rig.glimmer.answers_chats = True
+        assert rig.glimmer.answering
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://studio") as client:
+            with rig.glimmer.in_use():
+                rig.units(1, 12)  # five more minutes
+                await rig.until(lambda: rig.glimmer.balance.is_used_up)
+                await asyncio.sleep(0.3)
+                assert (rig.glimmer.phase, rig.glimmer.answering) == ("ready", False)
+                refused = await client.post("/glimmer/v1/chat/completions", json={})
+                assert (refused.status_code, refused.json()["error"]["type"]) == (424, "out_of_units")
+            await rig.until(lambda: rig.glimmer.phase == "off")
+        assert "used up" in rig.glimmer.notice and rig.calls()[-1] == "stop"
+
+    run(scenario())
+
+
+def test_what_a_gpu_uses_is_remembered(tmp_path):
+    async def scenario():
+        rig = Rig(tmp_path, usage_seconds=0.1)
+        rig.units(700, 2.5)
+        await rig.ready()
+        await rig.until(lambda: rig.glimmer.status()["usage"]["rates"].get("L4") == 2.5)
+        await rig.glimmer.stop()
+        assert rig.glimmer.status()["usage"] == {"available": 700, "rate": 2.5, "total": 700, "rates": {"T4": 1.32, "L4": 2.5}}
+        rig.units(150)
+        await rig.until(lambda: rig.glimmer.status()["usage"]["available"] == 150)
+        assert rig.glimmer.status()["usage"]["total"] == 600
+
+    run(scenario())
 
 
 def test_stop_while_it_asks(tmp_path):
@@ -234,7 +370,7 @@ def test_stop_while_it_asks(tmp_path):
         await rig.glimmer.stop()
         assert (rig.glimmer.phase, rig.glimmer.waiting_for_gpu, rig.glimmer.error) == ("off", False, "")
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_no_capacity_is_a_kind_of_colab_error():
@@ -249,7 +385,7 @@ def test_model_that_never_loads_is_given_up(tmp_path):
         await rig.until(lambda: rig.glimmer.phase == "off")
         assert "did not start in time" in rig.glimmer.error
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_idle_machine_stops_but_a_request_keeps_it(tmp_path):
@@ -263,7 +399,7 @@ def test_idle_machine_stops_but_a_request_keeps_it(tmp_path):
         assert "idle" in rig.glimmer.notice and not rig.glimmer.error
         assert rig.calls()[-1] == "stop"
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_a_project_task_can_keep_the_machine(tmp_path, monkeypatch):
@@ -277,7 +413,7 @@ def test_a_project_task_can_keep_the_machine(tmp_path, monkeypatch):
                 assert (await client.post("/glimmer/keep")).json()["phase"] == "ready"
         await rig.until(lambda: rig.glimmer.phase == "off")
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_losing_the_connection_that_started_the_model_is_harmless(tmp_path):
@@ -290,7 +426,7 @@ def test_losing_the_connection_that_started_the_model_is_harmless(tmp_path):
         assert rig.calls().count("serve") == 1
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_dropped_link_is_made_again(tmp_path):
@@ -303,7 +439,7 @@ def test_dropped_link_is_made_again(tmp_path):
         await rig.until(lambda: rig.glimmer.phase == "ready")
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_link_is_never_made_to_a_machine_that_is_gone(tmp_path):
@@ -316,7 +452,7 @@ def test_link_is_never_made_to_a_machine_that_is_gone(tmp_path):
         assert "took the Colab machine away" in rig.glimmer.error
         assert rig.calls().count("link") == 1
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_silent_machine_is_given_up(tmp_path):
@@ -327,7 +463,7 @@ def test_silent_machine_is_given_up(tmp_path):
         await rig.until(lambda: rig.glimmer.phase == "off")
         assert "Contact" in rig.glimmer.error
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 @pytest.mark.parametrize("wait_for", [None, "new", "setup", "serve", "link"])
@@ -345,7 +481,7 @@ def test_stop_at_any_point_ends_the_machine(tmp_path, wait_for):
         assert (rig.glimmer.phase, rig.glimmer.error) == ("off", "")
         assert not wait_for or rig.calls()[-1] == "stop"
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_requests_reach_the_model_and_stop_with_the_caller(tmp_path, monkeypatch):
@@ -386,7 +522,7 @@ def test_requests_reach_the_model_and_stop_with_the_caller(tmp_path, monkeypatch
         assert rig.glimmer._requests == 0
         await rig.glimmer.stop()
 
-    asyncio.run(scenario())
+    run(scenario())
 
 
 def test_unreachable_model_is_an_honest_error(tmp_path, monkeypatch):
@@ -425,7 +561,7 @@ def test_server_uses_exactly_the_files_that_setup_downloads(gpu):
 
 def test_routes_accept_every_gpu():
     offered = main.GlimmerStart.model_json_schema()["properties"]["gpu"]["enum"]
-    assert offered == list(GPUS)
+    assert offered == ["any", *GPUS]
 
 
 # The part that runs on the Colab machine.

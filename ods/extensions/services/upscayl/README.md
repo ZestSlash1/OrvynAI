@@ -44,8 +44,9 @@ Glimmer does not. One-time setup:
 2. Set `ORVYN_STUDIO_URL=http://upscayl:8000` in `.env`, and recreate `litellm`, `dashboard-api` and `upscayl`.
 
 Then choose it in the model menu of the chat. What happens:
-- Studio asks Google for the GPU you picked, and keeps asking for up to 30 minutes while Google has none. You can pick
-  another GPU meanwhile. The model at home keeps answering until Glimmer is ready.
+- Studio asks Google for an L4. When there is none it asks at once for a T4, then a G4, then an A100, and begins again
+  for up to 10 minutes. You can also pick one kind, which it asks for for up to 30 minutes, and change it meanwhile. The
+  model at home keeps answering until Glimmer is ready.
 - The machine downloads llama.cpp (a fixed build from its maintainers, each part checked by SHA-256) and the model, about
   19 GB. On a T4 this took 5 to 6 minutes in our tests. We have not been able to time an L4 yet.
 - The model listens on the Colab machine only. `colab ssh` brings its port to this container, so it has no public address.
@@ -53,6 +54,10 @@ Then choose it in the model menu of the chat. What happens:
   the answer changes, and a request that names a model is never moved.
 - The machine stops when you choose the home model or press Turn off, after `GLIMMER_IDLE_MINUTES` (default `15`) without
   a request, when contact is lost, and when this service restarts. Chats then go back to the model at home.
+- When the Colab units are nearly used up (10 minutes left, or half a unit), the answer that is being written is finished,
+  the machine stops, and the next request goes to the model at home. No machine is started without units.
+- The model menu and the Projects page show what is left and for how long. A full bar is 600 units, a month of Colab Pro+.
+  What a GPU uses in an hour is learned when it runs, and kept in `/data/gpu-rates.json`.
 
 | GPU | Model file | Images | Notes |
 |-----|------------|--------|-------|

@@ -10,11 +10,11 @@ from typing import Annotated, Any, Literal
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi import Path as PathParam
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.colab import Colab, ColabError, Machine, config_from_env
-from app.glimmer import Glimmer, ModelAnswer
+from app.glimmer import USED_UP, Glimmer, ModelAnswer
 from app.h3 import H3, make_task
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
@@ -47,6 +47,7 @@ glimmer = Glimmer(replace(
     config_from_env(), gpu="L4", poll_seconds=5, lost_seconds=90,
     idle_seconds=float(os.environ.get("GLIMMER_IDLE_MINUTES", "15")) * 60,
 ))
+glimmer.balance = colab.balance  # one account, so one balance
 COLAB_USERS: dict[str, Machine] = {"Enhance": colab, "Video": h3, "Muse Glimmer": glimmer}
 
 
@@ -73,7 +74,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         leftover = asyncio.create_task(_stop_leftovers())
         yield
         await leftover
-        await asyncio.gather(colab.close(), h3.stop(), glimmer.stop())
+        await asyncio.gather(h3.stop(), glimmer.stop())
+        await colab.close()  # last, because the others look at the balance until they stop
 
 
 app = FastAPI(lifespan=lifespan)
@@ -254,7 +256,7 @@ async def h3_stop() -> dict[str, Any]:
 
 
 class GlimmerStart(BaseModel):
-    gpu: Literal["L4", "A100", "G4", "T4"] = "L4"
+    gpu: Literal["any", "L4", "A100", "G4", "T4"] = "any"
 
 
 class GlimmerChats(BaseModel):
@@ -263,7 +265,7 @@ class GlimmerChats(BaseModel):
 
 @app.get("/glimmer/status")
 async def glimmer_status() -> dict[str, Any]:
-    return glimmer.status() | {"usage": colab.status()["usage"]}
+    return glimmer.status()
 
 
 @app.post("/glimmer/start", status_code=202)
@@ -314,6 +316,9 @@ async def glimmer_answering() -> dict[str, bool]:
 async def glimmer_model(path: str, request: Request) -> Response:
     if glimmer.phase != "ready":
         raise HTTPException(status_code=503, detail="Muse Glimmer is not running.")
+    if not glimmer.takes_requests:
+        # Not a 5xx or 429, after which programs ask again: a new answer would only be cut off.
+        return JSONResponse({"error": {"message": f"{USED_UP}.", "type": "out_of_units"}}, 424)
     return ModelAnswer(glimmer, request.method, f"/v1/{path}", await request.body())
 
 

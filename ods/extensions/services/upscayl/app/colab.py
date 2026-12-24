@@ -24,8 +24,12 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # How the tool words the two ways in which Google turns a request down for now.
 NONE_FREE = re.compile(r"HTTP 50[234] while allocating")
 ONE_AT_A_TIME = re.compile(r"Allocation refused")
+NOT_OFFERED = re.compile(r"Backend rejected accelerator")
 SEND_TRIES = 3
 CONNECTION_LOST = "Connection was lost."
+# Below this a machine is not worth starting, and with this little time left its work moves elsewhere.
+LEAST_UNITS = 0.5
+LAST_MINUTES = 10
 
 
 class ColabError(Exception):
@@ -38,6 +42,14 @@ class NoCapacity(ColabError):
     def __init__(self, why: str) -> None:
         super().__init__(f"{why}. Try again in a few minutes.")
         self.why = why
+
+
+class NoneFree(NoCapacity):
+    """Google has none of this kind of GPU for now. It may have another kind."""
+
+
+class NotOffered(ColabError):
+    """Google does not give this account this kind of GPU. It may give another kind."""
 
 
 class ConnectionLost(ColabError):
@@ -85,6 +97,68 @@ def parse_usage(text: str) -> dict[str, float]:
     return {"available": float(balance[1]), "rate": float(rate[1])}
 
 
+async def run_tool(config: ColabConfig, *args: str, timeout: float, env: dict[str, str] | None = None) -> tuple[int, str]:
+    """Run one `colab` command to its end. Returns its exit code and what it printed."""
+    process = await asyncio.create_subprocess_exec(
+        *config.command, *args, env=os.environ | (env or {}),
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+    )
+    try:
+        output, _ = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError as exc:
+        raise ColabError(f"Colab did not answer within {timeout:.0f} seconds.") from exc
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    return process.returncode or 0, output.decode(errors="replace")
+
+
+@dataclass
+class Balance:
+    """The account's compute units. Google is asked at most once in `usage_seconds`, and only while someone looks."""
+
+    config: ColabConfig
+    units: dict[str, float] | None = field(default=None, init=False)  # None while unknown
+    error: str = field(default="", init=False)
+    _read_at: float | None = field(default=None, init=False)
+    _reading: asyncio.Task[None] | None = field(default=None, init=False, repr=False)
+
+    @property
+    def is_used_up(self) -> bool:
+        """Whether too little is left to work with. Google takes a machine away without a word when nothing is left."""
+        if not self.units:
+            return False
+        return self.units["available"] <= max(LEAST_UNITS, self.units["rate"] * LAST_MINUTES / 60)
+
+    def latest(self) -> dict[str, float] | None:
+        """What is known now. A newer figure is asked for beside this when it is time."""
+        now = time.monotonic()
+        fresh = self._read_at is not None and now - self._read_at < self.config.usage_seconds
+        if not fresh and self.config.credentials.is_file():
+            self._read_at = now
+            self._reading = asyncio.create_task(self._read())
+        return self.units
+
+    async def settle(self) -> None:
+        """Wait for a figure that was asked for."""
+        if self._reading:
+            await asyncio.wait([self._reading])
+
+    def forget(self) -> None:
+        """Ask again next time, because the rate just changed."""
+        self._read_at = None
+
+    async def _read(self) -> None:
+        try:
+            code, text = await run_tool(self.config, "usage", timeout=60)
+            if code:
+                raise ColabError(f"Could not read your Colab balance: {last_line(text)}")
+            self.units, self.error = parse_usage(text), ""
+        except ColabError as exc:
+            self.error = str(exc)  # the last figure stays: forgetting that nothing is left would start work again
+
+
 def last_line(text: str) -> str:
     lines = [line.strip() for line in ANSI.sub("", text).splitlines() if line.strip()]
     return lines[-1][:300] if lines else "no details were given"
@@ -118,6 +192,10 @@ class Machine:
     _last_used: float = field(default=0, init=False)
     _stopped: float | None = field(default=None, init=False)
     _task: asyncio.Task[None] | None = field(default=None, init=False, repr=False)
+    balance: Balance = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        self.balance = Balance(self.config)
 
     def missing(self) -> list[str]:
         raise NotImplementedError
@@ -207,9 +285,11 @@ class Machine:
             await creating
             raise
         if code and NONE_FREE.search(text):
-            raise NoCapacity(f"Google has no {self.config.gpu} free right now")
+            raise NoneFree(f"Google has no {self.config.gpu} free right now")
         if code and ONE_AT_A_TIME.search(text):
             raise NoCapacity("Google gives you one GPU machine at a time, and another one of yours may still be running")
+        if code and NOT_OFFERED.search(text):
+            raise NotOffered(f"Google does not give your account a {self.config.gpu} now.")
         if code:
             raise ColabError(f"Google could not start a {self.config.gpu} machine: {last_line(text)}")
 
@@ -229,19 +309,7 @@ class Machine:
             self.error = f"Could not stop the Colab machine, so it may still be using credits. Stop it in Colab. ({exc})"
 
     async def _cli(self, *args: str, timeout: float, env: dict[str, str] | None = None) -> tuple[int, str]:
-        process = await asyncio.create_subprocess_exec(
-            *self.config.command, *args, env=os.environ | (env or {}),
-            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-        )
-        try:
-            output, _ = await asyncio.wait_for(process.communicate(), timeout)
-        except TimeoutError as exc:
-            raise ColabError(f"Colab did not answer within {timeout:.0f} seconds.") from exc
-        finally:
-            if process.returncode is None:
-                process.kill()
-                await process.wait()
-        return process.returncode or 0, output.decode(errors="replace")
+        return await run_tool(self.config, *args, timeout=timeout, env=env)
 
     async def _remote(self, task: dict[str, Any], silence: float) -> dict[str, Any]:
         """Run one worker action on the machine. Returns everything it reported."""
@@ -307,11 +375,7 @@ class Colab(Machine):
 
     session = SESSION
     read_health: Callable[[], Awaitable[dict[str, Any] | None]]
-    usage: dict[str, float] | None = None
-    usage_error: str = ""
-    _usage_read: float | None = None
     _worker: asyncio.subprocess.Process | None = field(default=None, repr=False)
-    _usage_task: asyncio.Task[None] | None = field(default=None, repr=False)
 
     def missing(self) -> list[str]:
         checks = {
@@ -322,18 +386,16 @@ class Colab(Machine):
         return [name for name, done in checks.items() if not done]
 
     def status(self) -> dict[str, Any]:
-        self._refresh_usage()
         return super().status() | {
             "just_stopped": self._stopped is not None and time.monotonic() - self._stopped < SETTLE_SECONDS,
-            "usage": self.usage,
-            "usage_error": self.usage_error,
+            "usage": self.balance.latest(),
+            "usage_error": self.balance.error,
         }
 
     async def close(self) -> None:
         """Stop the machine and let a balance lookup finish before shutdown."""
         await self.stop()
-        if self._usage_task:
-            await self._usage_task
+        await self.balance.settle()
 
     async def _serve(self) -> str:
         # Python can hang when a command is cancelled while it is being launched,
@@ -351,7 +413,7 @@ class Colab(Machine):
             self._worker.kill()
             await self._worker.wait()
         self._worker = None
-        self._usage_read = None
+        self.balance.forget()
 
     async def _launch_worker(self) -> asyncio.subprocess.Process:
         # The tool writes its output notebook beside the input, so run a copy.
@@ -394,20 +456,3 @@ class Colab(Machine):
     def _worker_error(self) -> str:
         text = (self.config.home / "run/worker.log").read_text(errors="replace")
         return last_line(text.replace(self.config.register_token, "[token]"))
-
-    def _refresh_usage(self) -> None:
-        now = time.monotonic()
-        fresh = self._usage_read is not None and now - self._usage_read < self.config.usage_seconds
-        if fresh or not self.config.credentials.is_file():
-            return
-        self._usage_read = now
-        self._usage_task = asyncio.create_task(self._read_usage())
-
-    async def _read_usage(self) -> None:
-        try:
-            code, text = await self._cli("usage", timeout=60)
-            if code:
-                raise ColabError(f"Could not read your Colab balance: {last_line(text)}")
-            self.usage, self.usage_error = parse_usage(text), ""
-        except ColabError as exc:
-            self.usage, self.usage_error = None, str(exc)
