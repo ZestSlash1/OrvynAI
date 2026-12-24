@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, Check, Loader2, Square, Undo2 } from 'lucide-react'
 import GitDiffViewer from '../workbench/GitDiffViewer'
+import TaskChecks from './TaskChecks'
 import TaskForm from './TaskForm'
+import TaskPlan, { PlanBar } from './TaskPlan'
 import TaskSteps, { TaskText } from './TaskSteps'
 import { useProjectTask } from '../../hooks/useProjectTask'
-import { actOnTask, askForMore, changeSummary, clock, currentTurn, stateLabel, taskTitle } from '../../lib/projectTasks'
+import { actOnTask, askForMore, buildPlan, changeSummary, clock, currentTurn, stateLabel, taskTitle } from '../../lib/projectTasks'
 
 function useSeconds(running) {
   const [now, setNow] = useState(() => Date.now() / 1000)
@@ -41,18 +43,23 @@ function Progress({ task, steps, busy, onStop }) {
   </div>
 }
 
-function Decision({ task, busy, act }) {
+function Discard({ busy, act }) {
   const [sure, setSure] = useState(false)
+  if (!sure) return <button type="button" className="orvyn-btn-ghost" disabled={busy} onClick={() => setSure(true)}>Discard</button>
+  return <>
+    <button type="button" className="orvyn-btn-ghost is-danger" disabled={busy} onClick={() => act('discard')}>Delete this task</button>
+    <button type="button" className="orvyn-btn-ghost" onClick={() => setSure(false)}>Keep it</button>
+  </>
+}
+
+function Decision({ task, busy, act }) {
   if (task.state === 'added') {
     return <div className="task-decision"><span><Check size={14} aria-hidden="true" />These changes are in {task.projectName} now, not committed.</span>
       <button type="button" className="orvyn-btn-ghost" disabled={busy} onClick={() => act('undo')}><Undo2 size={13} aria-hidden="true" />Undo</button></div>
   }
   return <div className="task-decision">
     {task.files > 0 && <button type="button" className="orvyn-btn-lime" disabled={busy} onClick={() => act('add')}><Check size={13} aria-hidden="true" />Add to {task.projectName}</button>}
-    {sure ? <>
-      <button type="button" className="orvyn-btn-ghost is-danger" disabled={busy} onClick={() => act('discard')}>Delete this task</button>
-      <button type="button" className="orvyn-btn-ghost" onClick={() => setSure(false)}>Keep it</button>
-    </> : <button type="button" className="orvyn-btn-ghost" disabled={busy} onClick={() => setSure(true)}>Discard</button>}
+    <Discard busy={busy} act={act} />
   </div>
 }
 
@@ -70,35 +77,50 @@ export default function TaskDetail({ id, models, onChanged, onBack }) {
 
   if (!task) return <div className="task-detail"><p className="task-empty">{error || 'Opening the task…'}</p></div>
 
-  const act = async action => {
+  const attempt = async (request, leaves = false) => {
     setBusy(true)
     setRefusal('')
     try {
-      onChanged(id, await actOnTask(id, action))
-      if (action !== 'discard') reload()
+      onChanged(id, await request())
+      if (!leaves) reload()
+      return true
     } catch (failure) {
       setRefusal(failure.message)
+      return false
     } finally {
       setBusy(false)
     }
   }
+  const act = action => attempt(() => actOnTask(id, action), action === 'discard')
+  const build = choice => attempt(() => buildPlan(id, choice))
   const ask = async more => {
     onChanged(id, await askForMore(id, more))
     setRefusal('')
     reload()
   }
 
+  const isBuilding = Boolean(task.plan) && task.turn === 'build'
+  const plan = <TaskPlan task={task} models={models} active={active} busy={busy} onBuild={build}>
+    {state === 'planned' && <Discard busy={busy} act={act} />}
+  </TaskPlan>
+
   return <article className="task-detail" aria-label={taskTitle(task)}>
     <header className="task-head">
       <button type="button" className="orvyn-icon-btn task-back" aria-label="All tasks" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /></button>
       <span><strong>{taskTitle(task)}</strong><small>{task.projectName} · {task.modelName} · {stateLabel(task)}</small></span>
     </header>
+    {active && isBuilding && <PlanBar steps={task.planSteps} />}
     <div className="task-body" {...scroll}>
-      {active ? <TaskSteps steps={steps} /> : <>
+      {active ? <>
+        {isBuilding && plan}
+        <TaskSteps steps={isBuilding ? currentTurn(steps) : steps} />
+      </> : <>
         {task.error && <p role="alert" className="task-problem"><AlertCircle size={14} aria-hidden="true" />{task.error}</p>}
         {task.summary && <TaskText>{task.summary}</TaskText>}
+        {task.files > 0 && <TaskChecks checks={task.checks} />}
+        {task.plan && plan}
         {task.leftOut.length > 0 && <p className="task-aside">Not in the copy, because {task.leftOut.length === 1 ? 'it holds' : 'they hold'} secrets: {task.leftOut.slice(0, 6).join(', ')}{task.leftOut.length > 6 ? ` and ${task.leftOut.length - 6} more` : ''}.</p>}
-        <Decision key={state} task={task} busy={busy} act={act} />
+        {state !== 'planned' && <Decision key={state} task={task} busy={busy} act={act} />}
         {refusal && <p role="alert" className="task-problem"><AlertCircle size={14} aria-hidden="true" />{refusal}</p>}
         {task.files > 0 && <section className="task-changes" aria-label={changeSummary(task)}>
           <GitDiffViewer files={changes.files} loading={changes.loading} error={changes.error} onRefresh={loadChanges} />
@@ -111,8 +133,8 @@ export default function TaskDetail({ id, models, onChanged, onBack }) {
     </div>
     <footer className="task-foot">
       {active ? <Progress task={task} steps={steps} busy={busy} onStop={() => act('stop')} />
-        : state !== 'added' && <TaskForm key={id} models={models} initial={{ model: task.model }} label="Go on with this task" submitLabel="Send" onSubmit={ask}
-          placeholder={task.error ? 'Say what to do differently, or just “go on”' : 'Ask for a change, or ask about it'} />}
+        : state !== 'added' && <TaskForm key={id} models={models} initial={{ model: task.model }} draft={id} label={state === 'planned' ? 'Change the plan' : 'Go on with this task'} submitLabel="Send" onSubmit={ask}
+          placeholder={task.error ? 'Say what to do differently, or just “go on”' : state === 'planned' ? 'Say what should be different in the plan' : 'Ask for a change, or ask about it'} />}
     </footer>
   </article>
 }

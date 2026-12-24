@@ -1,18 +1,21 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import ProjectsHub from '../workbench/ProjectsHub'
 import ProjectTasks from './ProjectTasks'
 import { useChatModels } from '../../hooks/useChatModels'
 import { useProjectTasks } from '../../hooks/useProjectTasks'
 import { awaitsReview } from '../../lib/projectTasks'
+import { useTaskSelection } from '../../lib/taskSelection'
 
 const TABS = [{ id: 'tasks', label: 'Tasks' }, { id: 'chats', label: 'Chats and files' }]
 
 /** The Projects page: tasks where they are set up, and always the projects' chats and files. */
 export default function ProjectsHome() {
   const id = useId()
-  const { tasks, offered, known, projects, error, replace } = useProjectTasks()
+  const { tasks, offered, known, projects, error, replace, describe, addProject } = useProjectTasks()
   const { view } = useChatModels()
   const [tab, setTab] = useState('tasks')
+  const { opened } = useTaskSelection()
+  useEffect(() => { if (opened) setTab('tasks') }, [opened]) // chosen in the sidebar
   // Wait for the answer, so that the page does not first show one view and then the other.
   if (!known) return <div className="projects-home" aria-busy="true" />
   if (!offered || !view?.models.length) return <ProjectsHub />
@@ -31,7 +34,7 @@ export default function ProjectsHome() {
       </button>)}
     </div>
     <div className="projects-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`}>
-      {tab === 'tasks' ? <ProjectTasks tasks={tasks} projects={projects} models={view.models} defaultModel={view.active || view.chosen} error={error} replace={replace} /> : <ProjectsHub />}
+      {tab === 'tasks' ? <ProjectTasks tasks={tasks} projects={projects} models={view.models} defaultModel={view.active || view.chosen} error={error} replace={replace} describe={describe} addProject={addProject} /> : <ProjectsHub />}
     </div>
   </div>
 }

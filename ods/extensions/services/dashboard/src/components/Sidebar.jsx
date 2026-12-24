@@ -15,6 +15,7 @@ import { ODS_HELP_DISCORD_URL } from '../lib/support'
 import UserAvatar from './UserAvatar'
 import { useNewTaskBlocked } from '../lib/portalTaskState'
 import { useOptionalWorkbench } from './workbench/WorkbenchContext'
+import SidebarTasks from './tasks/SidebarTasks'
 
 function SidebarLink({ item: { path, label, icon: Icon }, onClick }) {
   return <NavLink to={path} end title={label} aria-label={label} onClick={event => onClick(event, path)} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`}><Icon size={16} /><span>{label}</span></NavLink>
@@ -72,6 +73,11 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
       navigate('/')
     }
   }
+  function openProjects() {
+    workbench?.openHub()
+    if (pathname !== '/' && pathname !== '/pixel') navigate('/')
+    onMobileClose?.()
+  }
   function toggleSearch() {
     if (searchOpen) { closeSearch(); return }
     setSearchOpen(true)
@@ -110,11 +116,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
         {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>}
         {!railCollapsed && <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>}
         {!railCollapsed && searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
-        {!railCollapsed && workbench && <button type="button" className="pixel-nav-item" title="Projects and tasks" aria-label="Projects" onClick={() => {
-          workbench.openHub()
-          if (pathname !== '/' && pathname !== '/pixel') navigate('/')
-          onMobileClose?.()
-        }}><FolderGit2 size={16} /><span>Projects</span></button>}
+        {!railCollapsed && workbench && <button type="button" className="pixel-nav-item" title="Projects and tasks" aria-label="Projects" onClick={openProjects}><FolderGit2 size={16} /><span>Projects</span></button>}
         {railCollapsed && (
           <div className="orvyn-rail-actions">
             <button
@@ -136,10 +138,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
               className="pixel-nav-item"
               title="Projects"
               aria-label="Projects"
-              onClick={() => {
-                workbench?.openHub()
-                if (pathname !== '/' && pathname !== '/pixel') navigate('/')
-              }}
+              onClick={openProjects}
             >
               <FolderGit2 size={16} />
               <span>Projects</span>
@@ -173,6 +172,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
             })}
           </details>
         )}
+        {!railCollapsed && workbench && <SidebarTasks onOpen={openProjects} />}
         {!railCollapsed && files}
         <PixelConversationNavigation collapsed={railCollapsed} />
         {pixelMode && !railCollapsed && <div className="pixel-sidebar-sections"><PixelHandoffApproval label="Approvals" /></div>}

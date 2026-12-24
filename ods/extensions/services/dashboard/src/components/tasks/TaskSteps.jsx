@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronRight, FileText, ListChecks, MessageSquare, PencilLine, Search, Terminal, Wrench } from 'lucide-react'
+import { AlertCircle, ChevronRight, FileText, ListChecks, MessageSquare, PencilLine, Search, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { stepVerb } from '../../lib/projectTasks'
@@ -27,7 +27,24 @@ function ToolStep({ step }) {
   </details>
 }
 
+function CheckStep({ step }) {
+  const how = step.ok ? 'passed' : step.early ? 'failed already' : step.broke ? 'failed' : 'failed as before'
+  const line = <>
+    <ShieldCheck size={13} aria-hidden="true" />
+    <span className="task-step-what"><b>{step.early ? 'Before starting:' : 'Orvyn checked:'}</b> {step.name}</span>
+    <span className={step.broke ? 'task-step-failed' : 'task-step-how'}>{how}</span>
+    {step.seconds >= 1 && <small className="tabular-nums">{Math.round(step.seconds)} s</small>}
+  </>
+  if (!step.output) return <div className="task-step">{line}</div>
+  return <details className="task-step-more">
+    <summary className="task-step">{line}<ChevronRight size={13} className="task-step-arrow" aria-hidden="true" /></summary>
+    <pre tabIndex={0}>{step.output.trim()}</pre>
+  </details>
+}
+
 function Step({ step }) {
+  if (step.kind === 'check') return <CheckStep step={step} />
+  if (step.kind === 'part') return <h3 className="task-part">{step.number > 0 && <small>Step {step.number} of {step.count}</small>}{step.text}</h3>
   if (step.kind === 'tool') return <ToolStep step={step} />
   if (step.kind === 'say') return <TaskText>{step.text}</TaskText>
   if (step.kind === 'problem') return <p className="task-problem"><AlertCircle size={13} aria-hidden="true" />{step.text}</p>

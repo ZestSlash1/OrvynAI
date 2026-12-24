@@ -1,5 +1,5 @@
 /* Project tasks: the list on one side, and one task or a new one on the other. */
-.projects-home { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--orvyn-bg-void); color: var(--orvyn-text-primary); }
+.projects-home { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--orvyn-bg-surface); color: var(--orvyn-text-primary); }
 .projects-tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--orvyn-border); flex-shrink: 0; }
 .projects-tabs > button { position: relative; padding: 8px 12px 10px; font-size: 12.5px; color: var(--orvyn-text-muted); }
 .projects-tabs > button:hover { color: var(--orvyn-text-primary); }
@@ -25,20 +25,52 @@
 /* The one light on this page: the task that is being worked on. */
 .task-row[data-state="active"] .task-dot { background: #7DF3FF; box-shadow: 0 0 10px 2px rgb(125 243 255 / .55); animation: orvyn-breathe 1.6s ease-in-out infinite; }
 
-:root[data-theme="light"] .task-row[data-state="active"] .task-dot { background: #0891B2; box-shadow: 0 0 8px 1px rgb(8 145 178 / .4); }
+:root:is([data-theme="light"], [data-theme="alabaster"]) .task-row[data-state="active"] .task-dot { background: #0891B2; box-shadow: 0 0 8px 1px rgb(8 145 178 / .4); }
 
 .task-start { align-self: center; justify-self: center; width: min(620px, 100%); padding: 24px; }
 .tasks .task-start > h2 { font-size: 22px; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
 .task-start > p { margin: 8px 0 18px; line-height: 1.6; color: var(--orvyn-text-secondary); text-wrap: pretty; }
-.task-form { border: 1px solid var(--orvyn-border-strong); border-radius: 14px; background: var(--orvyn-bg-surface); }
+.task-form { border: 1px solid var(--orvyn-border-strong); border-radius: 16px; background: var(--orvyn-bg-elevated); box-shadow: 0 14px 40px -26px rgb(0 0 0 / .7); }
+:root:is([data-theme="light"], [data-theme="alabaster"]) .task-form { background: var(--orvyn-bg-surface); }
 .task-form:focus-within { border-color: rgb(255 255 255 / .28); }
 .task-form textarea { display: block; width: 100%; padding: 13px 15px 6px; border: 0; background: transparent; color: inherit; font: inherit; line-height: 1.55; resize: none; outline: none; field-sizing: content; min-height: 3.4em; max-height: 40vh; }
 .task-form textarea::placeholder { color: var(--orvyn-text-muted); }
 .task-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px 8px; }
-.task-form-row select { max-width: 280px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-secondary); font: inherit; font-size: 12px; text-overflow: ellipsis; }
+.task-form-row select { max-width: 280px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: var(--orvyn-bg-hover); color: var(--orvyn-text-secondary); font: inherit; font-size: 12px; text-overflow: ellipsis; }
 .task-form-row select:hover { color: var(--orvyn-text-primary); }
 .task-form-row > button { margin-left: auto; }
 .task-form .task-problem { padding: 0 15px 11px; }
+.task-ways { display: inline-flex; height: 30px; padding: 2px; border-radius: 8px; background: var(--orvyn-bg-surface); }
+.task-ways > label { display: flex; cursor: pointer; }
+.task-ways input { position: absolute; opacity: 0; pointer-events: none; }
+.task-ways span { display: flex; align-items: center; padding: 0 9px; border-radius: 6px; font-size: 12px; color: var(--orvyn-text-muted); }
+.task-ways label:hover span { color: var(--orvyn-text-primary); }
+.task-ways input:checked + span { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); box-shadow: inset 0 0 0 1px var(--orvyn-border-strong); }
+.task-ways input:focus-visible + span { outline: 2px solid var(--orvyn-text-secondary); outline-offset: 1px; }
+.task-way-hint { flex: 1 1 220px; padding: 0 8px; font-size: 12px; line-height: 1.45; color: var(--orvyn-text-muted); }
+
+.task-new-project { display: grid; gap: 7px; margin-top: 14px; padding: 14px 15px; border: 1px solid var(--orvyn-border); border-radius: 14px; }
+.task-new-project label { font-size: 12.5px; color: var(--orvyn-text-secondary); }
+.task-new-project label > small { margin-left: 5px; font-size: 11px; color: var(--orvyn-text-muted); }
+.task-new-project input { width: 100%; height: 34px; margin-bottom: 5px; padding: 0 11px; border: 1px solid var(--orvyn-border-strong); border-radius: 9px; background: var(--orvyn-bg-surface); color: inherit; font: inherit; outline: none; }
+.task-new-project input:focus { border-color: rgb(255 255 255 / .28); }
+.task-new-project input::placeholder { color: var(--orvyn-text-muted); }
+.task-new-project > div { display: flex; gap: 8px; }
+:root:is([data-theme="light"], [data-theme="alabaster"]) .task-new-project input:focus { border-color: rgb(0 0 0 / .35); }
+.task-notes { margin-top: 14px; }
+.task-notes > summary { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-radius: 7px; color: var(--orvyn-text-muted); font-size: 12.5px; cursor: pointer; list-style: none; }
+.task-notes > summary::-webkit-details-marker { display: none; }
+.task-notes > summary:hover { color: var(--orvyn-text-primary); }
+.task-notes[open] > summary > .task-step-arrow { transform: rotate(90deg); }
+.task-notes > summary > small { font-size: 11px; opacity: .8; }
+.task-notes > form { display: grid; gap: 7px; padding: 8px 4px 4px; }
+.task-notes label { font-size: 12.5px; color: var(--orvyn-text-secondary); }
+.task-notes textarea, .plan-edit { width: 100%; padding: 10px 12px; border: 1px solid var(--orvyn-border-strong); border-radius: 10px; background: var(--orvyn-bg-surface); color: inherit; font: inherit; line-height: 1.55; resize: vertical; outline: none; }
+.task-notes textarea { margin-bottom: 7px; }
+.task-notes textarea.is-code, .plan-edit { font-family: var(--orvyn-font-code); font-size: 12px; }
+.task-notes textarea:focus, .plan-edit:focus { border-color: rgb(255 255 255 / .28); }
+.task-notes textarea::placeholder { color: var(--orvyn-text-muted); }
+:root:is([data-theme="light"], [data-theme="alabaster"]) :is(.task-notes textarea, .plan-edit):focus { border-color: rgb(0 0 0 / .35); }
 
 .task-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .task-head { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--orvyn-border); flex-shrink: 0; }
@@ -86,7 +118,7 @@
 
 .task-problem { display: flex; align-items: baseline; gap: 8px; line-height: 1.55; color: var(--orvyn-diff-remove-fg); overflow-wrap: anywhere; }
 .task-problem > svg { flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
-.task-progress { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--orvyn-border); border-radius: 12px; background: var(--orvyn-bg-surface); }
+.task-progress { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--orvyn-border); border-radius: 12px; background: var(--orvyn-bg-elevated); }
 .task-progress > span:first-of-type { flex: 1; min-width: 0; }
 .task-progress b { display: block; font-weight: 500; }
 .task-progress small { display: block; font-size: 12px; color: var(--orvyn-text-muted); }
@@ -94,7 +126,46 @@
 .task-decision { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .task-decision > span { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
 .task-decision > span > svg { color: var(--orvyn-diff-add-fg); }
+.tasks .orvyn-btn-ghost:disabled { opacity: .45; cursor: default; }
 .tasks .is-danger { color: var(--orvyn-diff-remove-fg); }
+.task-plan > * + * { margin-top: 12px; }
+.task-plan .task-decision select { max-width: 260px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-secondary); font: inherit; font-size: 12px; text-overflow: ellipsis; }
+/* A plan can be long. What to do with it stays in view while you read. */
+.task-decision[data-in-view] { position: sticky; bottom: -28px; z-index: 1; margin-inline: -4px; padding: 12px 4px 14px; background: linear-gradient(transparent, var(--orvyn-bg-surface) 10px); }
+.plan-edit { display: block; min-height: 42vh; }
+/* The steps of a plan look the same before the work as while it goes on. */
+.task-plan .task-text .contains-task-list { padding-left: 0; counter-reset: step; }
+.task-plan .task-text .task-list-item { position: relative; padding-left: 30px; list-style: none; counter-increment: step; }
+.task-plan .task-text .task-list-item + .task-list-item { margin-top: 12px; }
+.task-plan .task-text .task-list-item::before { content: counter(step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--orvyn-border-strong); border-radius: 50%; font-size: 10.5px; color: var(--orvyn-text-muted); }
+.task-plan .task-list-item input[type="checkbox"] { display: none; }
+.task-plan .task-list-item strong { font-weight: 500; }
+.plan-steps { display: grid; gap: 7px; }
+.plan-steps > li { display: flex; align-items: flex-start; gap: 10px; line-height: 20px; color: var(--orvyn-text-muted); }
+.plan-steps > li[data-state="working"] { color: var(--orvyn-text-primary); }
+.plan-steps > li[data-state="done"] { color: var(--orvyn-text-secondary); }
+.plan-mark { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border: 1px solid var(--orvyn-border-strong); border-radius: 50%; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.plan-steps > li[data-state="done"] .plan-mark { border-color: transparent; background: var(--orvyn-bg-hover); color: var(--orvyn-diff-add-fg); }
+.plan-bar { display: flex; gap: 4px; padding: 10px 20px 0; flex-shrink: 0; }
+.plan-bar > span { flex: 1; height: 3px; border-radius: 2px; background: var(--orvyn-border-strong); }
+.plan-bar > span[data-state="done"] { background: var(--orvyn-text-secondary); }
+/* The one light here: the step that is being worked on. */
+.plan-bar > span[data-state="working"] { background: #7DF3FF; box-shadow: 0 0 8px rgb(125 243 255 / .5); animation: orvyn-breathe 1.6s ease-in-out infinite; }
+:root:is([data-theme="light"], [data-theme="alabaster"]) .plan-bar > span[data-state="working"] { background: #0891B2; box-shadow: none; }
+.task-part { margin: 20px 0 8px; padding-top: 14px; border-top: 1px solid var(--orvyn-border); font-size: 13.5px; font-weight: 500; }
+.task-part > small { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 400; color: var(--orvyn-text-muted); }
+.task-steps > li:first-child > .task-part { margin-top: 0; padding-top: 0; border-top: 0; }
+.task-step-how { flex-shrink: 0; font-size: 11.5px; color: var(--orvyn-text-muted); }
+
+.task-checks > summary { display: flex; align-items: center; gap: 8px; line-height: 1.5; cursor: pointer; list-style: none; }
+.task-checks > summary::-webkit-details-marker { display: none; }
+.task-checks > summary > svg { flex-shrink: 0; color: var(--orvyn-diff-add-fg); }
+.task-checks[data-ok="false"] > summary > svg { color: var(--orvyn-diff-remove-fg); }
+.task-checks > summary > small { flex-shrink: 0; font-size: 11.5px; color: var(--orvyn-text-muted); }
+.task-checks > ul { margin: 6px 0 0 22px; }
+.task-step[data-check="passed"] > svg:first-child { color: var(--orvyn-diff-add-fg); }
+.task-step[data-check="failed"] > svg:first-child, .task-step[data-check="failed"] > small { color: var(--orvyn-diff-remove-fg); }
+
 .task-history > summary { padding: 6px 0; color: var(--orvyn-text-muted); font-size: 12.5px; cursor: pointer; }
 .task-history > summary:hover { color: var(--orvyn-text-primary); }
 .task-history > .task-steps { margin-top: 10px; }
@@ -116,10 +187,11 @@
   .task-start { padding: 18px 14px 6px; }
   .task-head > .task-back { display: grid; }
   .task-head { padding: 8px 14px 8px 8px; }
-  .task-body { padding-inline: 14px; }
+  .task-body, .plan-bar { padding-inline: 14px; }
   .task-foot { padding-inline: 10px; }
   .task-form-row select { flex: 1 1 130px; max-width: none; min-width: 0; height: 34px; }
   .task-form-row > button, .task-decision > button { height: 34px; }
+  .task-plan .task-decision select { flex: 1 1 110px; min-width: 0; height: 34px; }
 }
-@media (prefers-reduced-motion: reduce) { .task-row[data-state="active"] .task-dot { animation: none; } .task-step-arrow { transition: none; } }
-@media (forced-colors: active) { .task-dot { background: CanvasText; } .task-row[aria-current] { outline: 1px solid Highlight; } }
+@media (prefers-reduced-motion: reduce) { :is(.task-row[data-state="active"] .task-dot, .plan-bar > span[data-state="working"]) { animation: none; } .task-step-arrow { transition: none; } }
+@media (forced-colors: active) { .task-dot { background: CanvasText; } .task-row[aria-current], .task-ways input:checked + span { outline: 1px solid Highlight; } .plan-bar > span { background: GrayText; } .plan-bar > span[data-state="done"] { background: CanvasText; } .plan-bar > span[data-state="working"] { background: Highlight; } }

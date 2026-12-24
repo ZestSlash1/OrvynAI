@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import ProjectsHome from './ProjectsHome'
+import { forgetSelection, openTask as selectTask, startTask } from '../../lib/taskSelection'
 
 vi.mock('../workbench/ProjectsHub', () => ({ default: () => <p>Chats and files of your projects</p> }))
 
@@ -10,6 +11,12 @@ const MODELS = {
 const TASK = {
   id: '20261223-0123abcd', project: 'server/shop', projectName: 'shop', model: 'qwen', modelName: 'Qwen4 35B', asked: ['Add a discount\nwith tests'], state: 'review', note: '', error: '',
   summary: 'I added **a discount**.', leftOut: ['.env'], files: 1, additions: 2, deletions: 1, createdAt: 1000, updatedAt: Date.now() / 1000 - 120,
+  turn: 'ask', plan: '', planSteps: [], checks: [],
+}
+const PLAN = '**Goal.** Discounts.\n\n**Steps**\n- [ ] Add the codes\n  In cart.js.\n- [ ] Show them'
+const PLANNED = {
+  ...TASK, turn: 'plan', state: 'planned', files: 0, summary: '', plan: PLAN,
+  planSteps: [{ title: 'Add the codes', state: 'waiting', summary: '' }, { title: 'Show them', state: 'waiting', summary: '' }],
 }
 const STEPS = [
   { at: 1, kind: 'ask', text: 'Add a discount\nwith tests', model: 'Qwen4 35B' },
@@ -25,6 +32,8 @@ const posts = () => fetch.mock.calls.filter(([, options]) => options?.method ===
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
+  forgetSelection()
   tasks = [TASK]
   steps = STEPS
   models = MODELS
@@ -61,15 +70,19 @@ it('starts a task in a project with the model you choose, and remembers both', a
   fireEvent.change(screen.getByLabelText('What should be done?'), { target: { value: '  Add a discount  ' } })
   fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'uploads/site' } })
   fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'glimmer' } })
+  expect(screen.getByRole('radio', { name: 'Plan first' })).toBeChecked()
+  fireEvent.click(screen.getByRole('radio', { name: 'Do it now' }))
   const made = { ...TASK, state: 'waiting', note: 'Downloading the model, 40%', files: 0, summary: '' }
   answers[''] = () => { tasks = [made]; return reply({ task: made }, 202) }
   steps = STEPS.slice(0, 1)
   fireEvent.click(start)
   expect(await screen.findAllByText('Downloading the model, 40%')).not.toHaveLength(0)
-  expect(posts()).toEqual([['', { prompt: 'Add a discount', project: 'uploads/site', model: 'glimmer' }]])
+  expect(posts()).toEqual([['', { prompt: 'Add a discount', project: 'uploads/site', model: 'glimmer', planFirst: false }]])
   unmount()
+  act(() => startTask())
   render(<ProjectsHome />)
   expect(await screen.findByLabelText('Model')).toHaveValue('glimmer')
+  expect(screen.getByRole('radio', { name: 'Do it now' })).toBeChecked()
   await waitFor(() => expect(screen.getByLabelText('Project')).toHaveValue('uploads/site'))
 })
 
@@ -160,4 +173,115 @@ it('switches between tasks and the usual page, also with the arrow keys', async 
   fireEvent.keyDown(tab, { key: 'ArrowRight' })
   expect(screen.getByText('Chats and files of your projects')).toBeVisible()
   expect(screen.getByRole('tab', { name: 'Chats and files' })).toHaveFocus()
+})
+
+it('shows a plan before anything is done, and carries it out as you left it', async () => {
+  tasks = [PLANNED]
+  render(<ProjectsHome />)
+  expect(await screen.findByTitle('1 to look at')).toBeVisible()
+  await openTask()
+  const plan = within(await screen.findByRole('region', { name: 'The plan' }))
+  expect(plan.getByText('Discounts.', { exact: false })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Add to shop' })).toBeNull()
+
+  fireEvent.click(plan.getByRole('button', { name: 'Change it myself' }))
+  const editor = screen.getByRole('textbox', { name: /Each line that starts with/ })
+  expect(editor).toHaveValue(PLAN)
+  fireEvent.change(editor, { target: { value: '- [ ] Only the codes' } })
+  fireEvent.change(screen.getByLabelText('Model', { selector: '.task-plan select' }), { target: { value: 'glimmer' } })
+  answers[`/${TASK.id}/build`] = () => reply({ detail: 'This task is still being worked on.' }, 409)
+  fireEvent.click(screen.getByRole('button', { name: 'Go ahead with this' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('still being worked on')
+  expect(editor).toHaveValue('- [ ] Only the codes')
+
+  answers[`/${TASK.id}/build`] = () => {
+    tasks = [{ ...PLANNED, turn: 'build', state: 'working', planSteps: [{ ...PLANNED.planSteps[0], state: 'done' }, { ...PLANNED.planSteps[1], state: 'working' }] }]
+    return reply({ task: tasks[0] }, 202)
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Go ahead with this' }))
+  expect(await screen.findByRole('img', { name: '1 of 2 steps done' })).toBeVisible()
+  expect(within(screen.getByRole('list', { name: 'Plan' })).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Add the codes, done', 'Show them, started'])
+  expect(posts().at(-1)).toEqual([`/${TASK.id}/build`, { plan: '- [ ] Only the codes', model: 'glimmer' }])
+  // How the plan came about is not repeated while it is carried out.
+  steps = [...STEPS, { at: 5, kind: 'ask', text: 'Carry out the plan.', model: 'Muse Glimmer' }]
+  await waitFor(() => expect(within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')).toHaveLength(1), { timeout: 4000 })
+})
+
+it('asks for a different plan in words, and keeps what you wrote while you look elsewhere', async () => {
+  tasks = [PLANNED]
+  render(<ProjectsHome />)
+  await openTask()
+  const wish = await screen.findByRole('textbox', { name: 'Change the plan' })
+  fireEvent.change(wish, { target: { value: 'Leave out shipping' } })
+  fireEvent.click(screen.getByRole('button', { name: 'New task' }))
+  act(() => selectTask(TASK.id))
+  expect(await screen.findByRole('textbox', { name: 'Change the plan' })).toHaveValue('Leave out shipping')
+})
+
+it('continues a plan that stopped halfway, also with another model', async () => {
+  tasks = [{
+    ...PLANNED, turn: 'build', state: 'failed', files: 1, error: 'The model server on your home machine went down.',
+    planSteps: [{ ...PLANNED.planSteps[0], state: 'done' }, { ...PLANNED.planSteps[1], state: 'working' }],
+  }]
+  render(<ProjectsHome />)
+  await openTask()
+  fireEvent.change(await screen.findByLabelText('Model', { selector: '.task-plan select' }), { target: { value: 'glimmer' } })
+  answers[`/${TASK.id}/build`] = () => reply({ task: { ...tasks[0], state: 'queued' } }, 202)
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue the plan' }))
+  await waitFor(() => expect(posts()).toEqual([[`/${TASK.id}/build`, { plan: PLAN, model: 'glimmer' }]]))
+})
+
+const check = (name, before, now, output = '') => ({ name, command: `npm run ${name.toLowerCase()}`, before, now, output })
+it.each([
+  [[check('Tests', 'passed', 'passed'), check('Build', 'passed', 'passed')], 'Tests and Build passed'],
+  [[check('Tests', 'passed', 'passed'), check('Linter', 'failed', 'failed', 'old problem')], 'Nothing new is broken. Linter failed before this task too'],
+  [[check('Tests', 'passed', 'failed', '1 failing')], 'Tests failed'],
+  [[], /found no tests, linter or build/],
+])('says what Orvyn saw when it checked the work', async (checks, text) => {
+  tasks = [{ ...TASK, checks }]
+  steps = [...STEPS.slice(0, 1), { at: 2, kind: 'part', text: 'Add the codes', number: 1, count: 2 }, { at: 3, kind: 'check', name: 'Tests', target: 'npm test', ok: false, early: true, broke: false, seconds: 0, output: 'x' }]
+  render(<ProjectsHome />)
+  await openTask()
+  expect(await screen.findByText(text)).toBeVisible()
+  expect(screen.getByText('Add the codes', { selector: 'h3' })).toBeInTheDocument()
+  expect(screen.getByText('failed already')).toBeInTheDocument()
+})
+
+it('keeps notes for each project', async () => {
+  tasks = []
+  render(<ProjectsHome />)
+  fireEvent.click(await screen.findByText('Notes for shop'))
+  fireEvent.change(screen.getByLabelText('What should every task know?'), { target: { value: 'Prices are in cents.' } })
+  answers['/projects'] = () => reply({ project: { notes: 'Prices are in cents.', checks: '' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save notes' }))
+  expect(await screen.findByRole('button', { name: 'Saved' })).toBeDisabled()
+  expect(posts()).toEqual([['/projects', { project: 'server/shop', notes: 'Prices are in cents.', checks: '' }]])
+  fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'uploads/site' } })
+  expect(screen.getByLabelText('What should every task know?')).toHaveValue('')
+})
+
+it('makes a new project without losing what you wrote', async () => {
+  tasks = []
+  render(<ProjectsHome />)
+  const box = await screen.findByLabelText('What should be done?')
+  fireEvent.change(box, { target: { value: 'Build a shop' } })
+  fireEvent.change(await screen.findByLabelText('Project'), { target: { value: 'new' } })
+  const form = within(screen.getByRole('form', { name: 'New project' }))
+  expect(form.getByRole('button', { name: 'Make an empty project' })).toBeDisabled()
+  fireEvent.change(form.getByLabelText(/Copy it from GitHub/), { target: { value: 'https://github.com/someone/Corner-Shop.git' } })
+  answers['/projects/new'] = () => reply({ detail: 'git could not get this repository.' }, 409)
+  fireEvent.click(form.getByRole('button', { name: 'Copy the project' }))
+  expect(await form.findByRole('alert')).toHaveTextContent('could not get this repository')
+
+  answers['/projects/new'] = () => reply({ project: { id: 'server/mine', name: 'mine', place: 'server', notes: '', checks: '' } }, 201)
+  fireEvent.change(form.getByLabelText('Name'), { target: { value: 'mine' } })
+  fireEvent.change(form.getByLabelText(/Copy it from GitHub/), { target: { value: '' } })
+  fireEvent.click(form.getByRole('button', { name: 'Make an empty project' }))
+  await waitFor(() => expect(screen.getByLabelText('Project')).toHaveValue('server/mine'))
+  expect(box).toHaveValue('Build a shop')
+  expect(screen.queryByRole('form', { name: 'New project' })).toBeNull()
+  expect(posts()).toEqual([
+    ['/projects/new', { name: 'Corner-Shop', address: 'https://github.com/someone/Corner-Shop.git' }],
+    ['/projects/new', { name: 'mine', address: '' }],
+  ])
 })

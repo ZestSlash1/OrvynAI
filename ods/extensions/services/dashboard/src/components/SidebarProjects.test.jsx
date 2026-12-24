@@ -4,6 +4,7 @@ import Sidebar from './Sidebar'
 
 const workbench = vi.hoisted(() => ({ openHub: vi.fn(), setMode: vi.fn() }))
 vi.mock('./workbench/WorkbenchContext', () => ({ useOptionalWorkbench: () => workbench }))
+vi.mock('./tasks/SidebarTasks', () => ({ default: ({ onOpen }) => <button onClick={onOpen}>A task</button> }))
 vi.mock('./ODSLogo', () => ({ default: () => null }))
 vi.mock('./PixelConversationNavigation', () => ({ default: () => null }))
 vi.mock('../plugins/registry', () => ({ getSidebarExternalLinks: () => [], getSidebarNavItems: () => [] }))
@@ -19,4 +20,11 @@ it('opens the projects and tasks from the open menu, from any page, and closes t
   expect(workbench.openHub).toHaveBeenCalledOnce()
   expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
   expect(close).toHaveBeenCalled()
+})
+
+it('opens a task from any page', () => {
+  render(<MemoryRouter initialEntries={['/models']}><Sidebar status={{}} /><Location /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: 'A task' }))
+  expect(workbench.openHub).toHaveBeenCalledOnce()
+  expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
 })
