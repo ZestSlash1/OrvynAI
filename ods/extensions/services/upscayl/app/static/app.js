@@ -6,12 +6,13 @@ const POLL_MS = 2000;
 // A long job survives brief network drops; its result stays on the server.
 const MAX_POLL_FAILURES = 5;
 
-const MAX_RESULTS = 12;
+const MAX_RESULTS = 24;
+const MAX_PHOTOS = 12;
 
 const TOOLS = {
-  "kandinsky-sr": { prefix: "ksr", takesImage: true, usesHost: false, title: "Drop a picture here to enhance it", empty: "It comes back larger, with fine detail redrawn. You can compare it with the original." },
-  upscayl: { prefix: "u", takesImage: true, usesHost: true, title: "Drop a picture here to upscale it", empty: "Fast, and best for sharp lines and illustrations." },
-  kandinsky: { prefix: "k", takesImage: false, usesHost: true, title: "Describe a picture to generate it", empty: "" },
+  "kandinsky-sr": { prefix: "ksr", takesImage: true, usesHost: false, title: "Drop pictures here to enhance them", empty: "They come back larger, with fine detail redrawn. You can compare each with its original." },
+  upscayl: { prefix: "u", takesImage: true, usesHost: true, title: "Drop pictures here to upscale them", empty: "Fast, and best for sharp lines and illustrations." },
+  kandinsky: { prefix: "k", takesImage: true, imageOptional: true, usesHost: false, title: "Describe a picture, or add photos to edit", empty: "" },
   h3: { prefix: "v", takesImage: false, usesHost: false, title: "Describe a video to make it", empty: "A short clip with matching sound, made on a Google Colab GPU." },
 };
 const tabFor = (name) => byId(`tab-${name}`);
@@ -19,13 +20,16 @@ const panelFor = (name) => byId(`panel-${name}`);
 
 let activeTool = "kandinsky-sr";
 let job = null; // { source, startedAt } while a job runs
+let batch = null; // { index, total, stopped } while several run one after another
 const results = []; // newest first: { url, source, filename, caption }
 let result = null; // the one on the table
 let showSource = false; // the chosen image is shown instead of the last result
 let hostReady = null; // null until the first check finishes
 let hostTools = {};
 let srStatus = null; // null while unknown
-const sources = { upscayl: null, "kandinsky-sr": null }; // { file, url, width, height }
+const sources = { upscayl: [], "kandinsky-sr": [], kandinsky: [] }; // lists of { file, url, width, height }
+const shown = {}; // the photo of each tool that is on the table
+const current = (name) => shown[name] || sources[name]?.[0] || null;
 
 /* ---------- small helpers ---------- */
 
@@ -40,7 +44,7 @@ function clearError() {
 }
 
 function releaseUrl(url) {
-  const inUse = [...results.flatMap((r) => [r.url, r.source?.url]), job?.source?.url, ...Object.values(sources).map((s) => s?.url)];
+  const inUse = [...results.flatMap((r) => [r.url, r.source?.url]), job?.source?.url, ...Object.values(sources).flat().map((s) => s.url)];
   if (url && !inUse.includes(url)) URL.revokeObjectURL(url);
 }
 
@@ -68,7 +72,7 @@ function cleanErrorText(raw, status) {
 /* ---------- stage ---------- */
 
 function renderStage() {
-  const source = job ? job.source : sources[activeTool];
+  const source = job ? job.source : current(activeTool);
   const showResult = !job && result && !showSource;
   const image = showResult ? result.url : source?.url;
   const comparing = Boolean(showResult && result.source?.url);
@@ -76,6 +80,8 @@ function renderStage() {
   byId("empty-title").textContent = TOOLS[activeTool].title;
   byId("empty-text").textContent = TOOLS[activeTool].empty;
   byId("empty-pick").classList.toggle("hidden", !TOOLS[activeTool].takesImage);
+  byId("empty-pick").classList.toggle("primary", !TOOLS[activeTool].imageOptional);
+  byId("empty-pick").textContent = TOOLS[activeTool].imageOptional ? "Add photos" : "Choose images";
   byId("empty-state").classList.toggle("hidden", Boolean(image || job));
   byId("progress-card").classList.toggle("hidden", !job);
 
@@ -99,6 +105,9 @@ function renderStage() {
 
   byId("download-link").classList.toggle("hidden", !showResult);
   byId("zoom-btn").classList.toggle("hidden", !showResult || showVideo);
+  byId("edit-result").classList.toggle("hidden", !showResult || showVideo);
+  byId("enhance-result").classList.toggle("hidden", !showResult || showVideo);
+  byId("batch-stop").classList.toggle("hidden", !(batch && batch.total > 1));
   if (showResult) {
     byId("download-link").href = result.url;
     byId("download-link").download = result.filename;
@@ -155,12 +164,13 @@ byId("empty-pick").addEventListener("click", () => byId(`${TOOLS[activeTool].pre
 
 // Why the tool cannot run right now, or "" when it can.
 function blockedReason(name) {
-  if (job) return "A job is already running.";
+  if (job || batch) return "A job is already running.";
+  if (name === "kandinsky") return createBlockedReason();
   if (TOOLS[name].usesHost && hostReady === false) return "Your home PC is offline.";
   if (TOOLS[name].usesHost && hostTools[name] === false) return "This tool is not installed on your home PC.";
   if (name === "kandinsky-sr" && colabLeaving()) return "Switching GPUs after stopping Colab. This takes about a minute.";
   if (name === "kandinsky-sr" && srStatus?.backend === "offline") return "No GPU is online. Start one from the GPU menu.";
-  if (TOOLS[name].takesImage && !sources[name]) return "Choose an image first.";
+  if (TOOLS[name].takesImage && !sources[name].length) return "Choose an image first.";
   if (name === "h3") return videoBlockedReason();
   return "";
 }
@@ -171,15 +181,19 @@ function renderControls() {
     byId(`${tool.prefix}-submit`).disabled = Boolean(reason);
     // Only say what the page does not already show: a running job, an empty
     // image slot and an offline host are all visible.
-    byId(`${tool.prefix}-note`).textContent = job || (tool.takesImage && !sources[name] && reason.startsWith("Choose")) || (tool.usesHost && hostReady === false) ? "" : reason || (name === "h3" ? videoCost() : "");
+    byId(`${tool.prefix}-note`).textContent = job || batch || (tool.takesImage && reason.startsWith("Choose an image")) || (tool.usesHost && hostReady === false) ? "" : reason || (name === "h3" ? videoCost() : "");
 
     if (tool.usesHost) panelFor(name).querySelector("[data-host-notice]").classList.toggle("hidden", hostReady !== false);
-    if (tool.takesImage) {
-      const source = sources[name];
+    if (tool.takesImage && !tool.imageOptional) {
+      const source = current(name);
       const scale = Number(byId(`${tool.prefix}-scale`).value);
       byId(`${tool.prefix}-output`).textContent = source?.width ? `${source.width * scale} × ${source.height * scale}` : "";
+      const count = sources[name].length;
+      const verb = name === "upscayl" ? "Upscale" : "Enhance";
+      byId(`${tool.prefix}-submit`).textContent = count > 1 ? `${verb} ${count} photos` : verb;
     }
   }
+  renderCreate();
 }
 
 function render() {
@@ -189,6 +203,7 @@ function render() {
 
 function selectTool(name) {
   activeTool = name;
+  document.body.classList.toggle("beside", name === "kandinsky");
   for (const key of Object.keys(TOOLS)) {
     const selected = key === name;
     tabFor(key).classList.toggle("active", selected);
@@ -214,7 +229,7 @@ toolNames.forEach((name, index) => {
   });
 });
 
-document.querySelectorAll(".segments").forEach((group) => {
+document.querySelectorAll(".segments[data-target]").forEach((group) => {
   const buttons = [...group.querySelectorAll("button")];
   const mark = (active) => buttons.forEach((b) => {
     b.classList.toggle("active", b === active);
@@ -254,37 +269,71 @@ function readSize(url) {
   });
 }
 
-async function chooseImage(name, file) {
-  if (!file) return;
+async function addImages(name, files) {
   clearError();
-  if (file.type && !file.type.startsWith("image/")) { showError("That file is not an image."); return; }
-  if (file.size > MAX_UPLOAD_BYTES) { showError(`That image is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`); return; }
-
-  const previous = sources[name];
-  const source = { file, url: URL.createObjectURL(file) };
-  sources[name] = source;
+  const before = sources[name].length;
+  const added = [];
+  for (const file of files) {
+    if (file.type && !file.type.startsWith("image/")) { showError(`${file.name} is not an image.`); continue; }
+    if (file.size > MAX_UPLOAD_BYTES) { showError(`${file.name} is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`); continue; }
+    if (sources[name].length >= MAX_PHOTOS) { showError(`You can add up to ${MAX_PHOTOS} photos at a time.`); break; }
+    const source = { file, url: URL.createObjectURL(file) };
+    sources[name].push(source);
+    added.push(source);
+  }
+  if (!added.length) return;
+  shown[name] = added[0];
   showSource = true;
-  releaseUrl(previous?.url);
+  photosChanged(name, before);
+  renderTray(name);
+  render();
+  await Promise.all(added.map(async (source) => Object.assign(source, await readSize(source.url))));
+  renderTray(name);
+  render();
+}
 
+function removeImage(name, source) {
+  sources[name] = sources[name].filter((other) => other !== source);
+  if (shown[name] === source) shown[name] = null;
+  releaseUrl(source.url);
+  renderTray(name);
+  render();
+  byId(`${TOOLS[name].prefix}-file`).focus();
+}
+
+function renderTray(name) {
   const zone = byId(`${TOOLS[name].prefix}-dropzone`);
-  zone.classList.add("has-file");
-  zone.querySelector(".thumb").src = source.url;
-  zone.querySelector(".file-name").textContent = file.name || "Pasted image";
-  zone.querySelector(".file-dims").textContent = formatBytes(file.size);
-  render();
-
-  Object.assign(source, await readSize(source.url));
-  if (sources[name] !== source) return;
-  zone.querySelector(".file-dims").textContent = source.width
-    ? `${source.width} × ${source.height}, ${formatBytes(file.size)}`
-    : `${formatBytes(file.size)}, no preview here`;
-  render();
+  zone.classList.toggle("has-file", sources[name].length > 0);
+  zone.classList.toggle("numbered", name === "kandinsky" && sources[name].length > 1); // the prompt can say "image 2"
+  zone.querySelector(".shots").replaceChildren(...sources[name].map((source, index) => {
+    const item = document.createElement("span");
+    const show = document.createElement("button");
+    const remove = document.createElement("button");
+    const thumb = document.createElement("img");
+    const label = source.file.name || "Pasted image";
+    thumb.src = source.url;
+    thumb.alt = "";
+    item.className = "shot";
+    item.dataset.number = String(index + 1);
+    show.type = remove.type = "button";
+    show.title = [label, source.width ? `${source.width} × ${source.height}` : "", formatBytes(source.file.size)].filter(Boolean).join(", ");
+    show.setAttribute("aria-label", `Show photo ${index + 1}, ${label}`);
+    show.setAttribute("aria-current", String(source === current(name)));
+    show.append(thumb);
+    show.addEventListener("click", () => { shown[name] = source; showSource = true; renderTray(name); render(); });
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Remove photo ${index + 1}, ${label}`);
+    remove.addEventListener("click", () => { if (!job && !batch) removeImage(name, source); });
+    item.append(show, remove);
+    return item;
+  }));
 }
 
 for (const [name, tool] of Object.entries(TOOLS)) {
   if (!tool.takesImage) continue;
   byId(`${tool.prefix}-file`).addEventListener("change", (e) => {
-    void chooseImage(name, e.target.files[0]);
+    void addImages(name, [...e.target.files]);
     e.target.value = ""; // choosing the same file again must still fire
   });
 }
@@ -304,13 +353,13 @@ document.addEventListener("drop", (e) => {
   if (!hasFiles(e.dataTransfer)) return;
   e.preventDefault();
   markDrag(false);
-  if (TOOLS[activeTool].takesImage && !job) void chooseImage(activeTool, e.dataTransfer.files[0]);
+  if (TOOLS[activeTool].takesImage && !job) void addImages(activeTool, [...e.dataTransfer.files]);
 });
 document.addEventListener("paste", (e) => {
-  const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith("image/"));
-  if (!file || !TOOLS[activeTool].takesImage || job) return;
+  const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  if (!files.length || !TOOLS[activeTool].takesImage || job) return;
   e.preventDefault();
-  void chooseImage(activeTool, file);
+  void addImages(activeTool, files);
 });
 
 /* ---------- compute status ---------- */
@@ -348,8 +397,8 @@ function renderBalance() {
 function describeColab() {
   if (!colab) return { dot: "", text: "Status unavailable." };
   const cost = `Uses about ${readBalance()?.rate || 4} compute units an hour and stops after ${colab.idle_minutes} idle minutes.`;
-  if (colab.phase === "off" && h3 && h3.phase !== "off") return { dot: "", text: "Not available while Video is using Colab." };
-  if (colab.phase === "starting") return { dot: "wait", text: `Starting, ${formatClock(colab.elapsed)}. Loading the model can take several minutes.`, action: "Cancel" };
+  if (colab.phase === "off" && colab.taken_by) return { dot: "", text: `Not available while ${SHOWN_AS[colab.taken_by] || colab.taken_by} is using Colab.` };
+  if (colab.phase === "starting") return { dot: "wait", text: `Starting, ${formatClock(colab.elapsed)}. ${colab.step || "Loading the model can take several minutes"}.`, action: "Cancel" };
   if (colab.phase === "stopping") return { dot: "wait", text: "Stopping…", action: "Stopping…", disabled: true };
   if (colab.phase === "ready") return { dot: "good", text: `Running for ${formatClock(colab.elapsed)}. ${cost}`, action: "Stop Colab", disabled: machineBusyHere() };
   if (colabLeaving()) return { dot: "wait", text: "Stopped. Switching to another GPU, which takes about a minute." };
@@ -360,7 +409,7 @@ function describeColab() {
 
 function renderColab() {
   const view = describeColab();
-  byId("colab-title").textContent = `Google Colab, ${colab?.gpu || "GPU"}`;
+  byId("colab-title").textContent = `Colab for Enhance, ${colab?.gpu || "GPU"}`;
   byId("colab-dot").className = `dot ${view.dot}`;
   byId("colab-text").textContent = view.text;
   byId("colab-btn").classList.toggle("hidden", !view.action);
@@ -404,10 +453,26 @@ function renderVideoMachine() {
   byId("h3-error").classList.toggle("hidden", !h3?.error);
 }
 
+function renderCreateMachine() {
+  const view = images ? describeStrip("k", images) : { dot: "", title: "Status unavailable" };
+  const running = Boolean(images) && ["starting", "ready"].includes(images.phase);
+  byId("create-dot").className = `dot ${running ? view.dot : ""}`;
+  byId("create-text").textContent = running || !images ? `${view.title}.` : `${images.notice || "Off."} Starts when you make a picture.`;
+  byId("create-stop").classList.toggle("hidden", !running);
+}
+
+byId("create-stop").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  try { await call("images/stop", { method: "POST" }); } catch (err) { showError(err.message); }
+  e.target.disabled = false;
+  await refreshImages();
+});
+
 function videoBlockedReason() {
   if (!h3) return "The video service is not answering.";
   if (h3.missing.length) return "Video needs a one-time setup. Open the GPU menu for the steps.";
-  if (colab && colab.phase !== "off") return "Enhance is using Colab. Stop it in the GPU menu first.";
+  const user = colab && (colab.phase !== "off" ? "Enhance" : colab.taken_by !== "Video" && colab.taken_by);
+  if (user) return `${SHOWN_AS[user] || user} is using Colab. Stop it first.`;
   if (h3.phase === "stopping") return "The video machine is stopping. This takes a few seconds.";
   return "";
 }
@@ -425,6 +490,7 @@ function describeActive() {
     if (h3.phase === "stopping") return ["wait", "Colab stopping"];
     return h3.phase === "ready" ? ["good", "Colab L4"] : ["", "Colab off"];
   }
+  if (activeTool === "kandinsky") return describeCreate();
   if (TOOLS[activeTool].usesHost) return hostReady ? ["good", "Home PC"] : hostReady === null ? ["", "Checking GPUs…"] : ["bad", "Home PC offline"];
   if (colab?.phase === "starting") return ["wait", `Colab starting, ${formatClock(colab.elapsed)}`];
   if (colabLeaving()) return ["wait", "Switching GPUs"];
@@ -444,6 +510,8 @@ function renderMachines() {
   byId("home-text").textContent = homeText;
   renderColab();
   renderVideoMachine();
+  renderCreateMachine();
+  renderStrips();
 
   const waking = Boolean(srStatus?.waking);
   byId("kaggle-dot").className = `dot ${kaggleOnline() ? "good" : waking ? "wait" : ""}`;
@@ -487,6 +555,7 @@ byId("colab-btn").addEventListener("click", async () => {
   const starting = colab.phase === "off";
   byId("colab-btn").disabled = true;
   byId("colab-btn").textContent = starting ? "Starting…" : "Stopping…";
+  // Without a body the server uses the GPU from its settings; the strip on the page can choose another.
   await refreshColab(starting ? "start" : "stop", { method: "POST" });
   void refreshSrStatus();
 });
@@ -675,6 +744,7 @@ function parseTools(data) {
 /* ---------- jobs ---------- */
 
 function setProgress(phase, pct = null) {
+  if (batch && batch.total > 1) phase = `${batch.index + 1} of ${batch.total}. ${phase}`;
   if (byId("progress-phase").textContent !== phase) byId("progress-phase").textContent = phase;
   const fill = byId("progress-fill");
   fill.classList.toggle("indeterminate", pct === null);
@@ -738,8 +808,10 @@ const upload = (url, body, contentType, next) => sendWithProgress(url, body, con
 
 // Runs one job from click to result. `work` returns { blob, width, height, gpu, notes }.
 async function runJob({ source = null, filename, gpu, work }) {
-  clearError();
+  if (!batch) clearError();
   job = { source, startedAt: Date.now() };
+  byId("batch-stop").disabled = Boolean(batch?.stopped);
+  if (!batch?.stopped) byId("batch-stop").textContent = "Stop after this one";
   setProgress("Starting…");
   byId("progress-gpu").textContent = gpu;
   byId("progress-time").textContent = "0s";
@@ -764,15 +836,41 @@ async function runJob({ source = null, filename, gpu, work }) {
     for (const old of results.splice(MAX_RESULTS)) [old.url, old.source?.url].forEach(releaseUrl);
     showSource = false;
     setComparePosition(50);
+    return "";
   } catch (err) {
-    showError(cleanErrorText(err.message, 500));
+    const message = cleanErrorText(err.message, 500);
+    showError(message);
+    return message;
   } finally {
     clearInterval(clock);
     job = null;
     render();
+    void refreshSrStatus();
   }
-  void refreshSrStatus();
 }
+
+// Runs jobs one after another. One that fails does not hold up the rest.
+async function runBatch(jobs) {
+  clearError();
+  batch = { index: 0, total: jobs.length, stopped: false };
+  const failures = [];
+  for (const [index, item] of jobs.entries()) {
+    if (batch.stopped) break;
+    batch.index = index;
+    const message = await runJob(item);
+    if (message) failures.push(message);
+  }
+  const { total } = batch;
+  batch = null;
+  render();
+  if (failures.length && total > 1) showError(`${failures.length} of ${total} did not work. ${failures[0]}`);
+}
+
+byId("batch-stop").addEventListener("click", () => {
+  batch.stopped = true;
+  byId("batch-stop").disabled = true;
+  byId("batch-stop").textContent = "Stopping after this one";
+});
 
 const outputName = (source, suffix) => `${(source.file.name || "image").replace(/\.[^.]+$/, "")}-${suffix}.png`;
 
@@ -787,31 +885,18 @@ async function hostResult(url, body, contentType, phase) {
 
 panelFor("upscayl").addEventListener("submit", (e) => {
   e.preventDefault();
-  const source = sources.upscayl;
-  const form = new FormData();
-  form.append("file", source.file, source.file.name || "image.png");
-  form.append("model", byId("u-model").value);
-  form.append("scale", byId("u-scale").value);
-  void runJob({
+  const model = byId("u-model").value;
+  const scale = byId("u-scale").value;
+  void runBatch(sources.upscayl.map((source) => ({
     source, filename: outputName(source, "upscaled"), gpu: "Home PC",
-    work: () => hostResult("upscale", form, null, "Upscaling…"),
-  });
-});
-
-panelFor("kandinsky").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const payload = {
-    prompt: byId("k-prompt").value,
-    negative_prompt: byId("k-negative").value,
-    width: Number(byId("k-width").value),
-    height: Number(byId("k-height").value),
-    steps: Number(byId("k-steps").value),
-  };
-  if (byId("k-seed").value !== "") payload.seed = Number(byId("k-seed").value);
-  void runJob({
-    filename: "kandinsky.png", gpu: "Home PC",
-    work: () => hostResult("generate", JSON.stringify(payload), "application/json", "Generating…"),
-  });
+    work: () => {
+      const form = new FormData();
+      form.append("file", source.file, source.file.name || "image.png");
+      form.append("model", model);
+      form.append("scale", scale);
+      return hostResult("upscale", form, null, "Upscaling…");
+    },
+  })));
 });
 
 // Asks for a job's state until it ends. `show` gets every state in between.
@@ -880,41 +965,53 @@ byId("v-size").addEventListener("change", renderControls);
 
 panelFor("kandinsky-sr").addEventListener("submit", (e) => {
   e.preventDefault();
-  const source = sources["kandinsky-sr"];
+  const scale = byId("ksr-scale").value;
+  const creativity = byId("ksr-creativity").value;
+  void runBatch(sources["kandinsky-sr"].map((source) => ({
+    source, filename: outputName(source, "enhanced"), gpu: srBackendLabel(srStatus?.backend === "rtx3060" ? "local" : "remote"),
+    work: () => enhance(source, scale, creativity),
+  })));
+});
+
+async function enhance(source, scale, creativity) {
   const form = new FormData();
   form.append("file", source.file, source.file.name || "image.png");
-  form.append("scale", byId("ksr-scale").value);
-  form.append("creativity", byId("ksr-creativity").value);
-  void runJob({
-    source, filename: outputName(source, "enhanced"), gpu: srBackendLabel(srStatus?.backend === "rtx3060" ? "local" : "remote"),
-    work: async () => {
-      const { blob: accepted } = await upload("kandinsky-sr/jobs", form, null, "Waiting for the GPU…");
-      const { job_id: jobId } = JSON.parse(await accepted.text());
-      const info = await waitForSrJob(jobId);
-      setProgress("Downloading the result…");
-      const res = await fetch(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}/result`);
-      if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
-      return {
-        blob: await res.blob(),
-        width: res.headers.get("x-output-width") || info.width,
-        height: res.headers.get("x-output-height") || info.height,
-        gpu: srBackendLabel(res.headers.get("x-kandinsky-backend") || info.backend),
-      };
-    },
-  });
-});
+  form.append("scale", scale);
+  form.append("creativity", creativity);
+  const { blob: accepted } = await upload("kandinsky-sr/jobs", form, null, "Waiting for the GPU…");
+  const { job_id: jobId } = JSON.parse(await accepted.text());
+  const info = await waitForSrJob(jobId);
+  setProgress("Downloading the result…");
+  const res = await fetch(`kandinsky-sr/jobs/${encodeURIComponent(jobId)}/result`);
+  if (!res.ok) throw new Error(cleanErrorText(await res.text(), res.status));
+  return {
+    blob: await res.blob(),
+    width: res.headers.get("x-output-width") || info.width,
+    height: res.headers.get("x-output-height") || info.height,
+    gpu: srBackendLabel(res.headers.get("x-kandinsky-backend") || info.backend),
+  };
+}
 
 /* ---------- start ---------- */
 
-selectTool("kandinsky-sr");
-void refreshSrStatus();
-void refreshHost();
-void refreshColab();
-void refreshVideo().then(() => {
-  // A video takes minutes, so pick it up again after the page was reloaded.
-  if (job || !["queued", "running"].includes(h3?.job?.status)) return;
-  selectTool("h3");
-  followVideo(h3.job.id);
+// After create.js, which this page also needs, has loaded.
+window.addEventListener("DOMContentLoaded", () => {
+  selectTool("kandinsky-sr");
+  void refreshSrStatus();
+  void refreshHost();
+  void refreshColab();
+  void Promise.all([refreshVideo(), refreshImages()]).then(() => {
+    // These take minutes, so pick them up again after the page was reloaded.
+    if (job) return;
+    if (["queued", "running"].includes(h3?.job?.status)) {
+      selectTool("h3");
+      followVideo(h3.job.id);
+    } else if (["queued", "running"].includes(images?.job?.status)) {
+      selectTool("kandinsky");
+      const { id } = images.job;
+      void runBatch([{ filename: "picture.png", gpu: "Google Colab", work: () => followPicture(id) }]);
+    }
+  });
 });
 setInterval(() => { if (!document.hidden) void refreshSrStatus(); }, 10000);
 setInterval(() => { if (!document.hidden && !job) void refreshHost(); }, 60000);

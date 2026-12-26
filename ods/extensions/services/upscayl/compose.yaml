@@ -13,6 +13,9 @@ services:
       - COLAB_GPU=${COLAB_GPU:-L4}
       - COLAB_IDLE_MINUTES=${COLAB_IDLE_MINUTES:-5}
       - GLIMMER_IDLE_MINUTES=${GLIMMER_IDLE_MINUTES:-15}
+      # Lets a chat model write prompts for the picture tools.
+      - LITELLM_KEY=${LITELLM_KEY:-}
+      - EXTERNAL_LLM_MODEL=${EXTERNAL_LLM_MODEL:-}
     volumes:
       - upscayl-data:/data
     # Time to stop a running Colab machine before the container goes away.

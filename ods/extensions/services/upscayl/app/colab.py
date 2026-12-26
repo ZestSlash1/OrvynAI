@@ -13,7 +13,7 @@ import re
 import shutil
 import time
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -30,6 +30,20 @@ CONNECTION_LOST = "Connection was lost."
 # Below this a machine is not worth starting, and with this little time left its work moves elsewhere.
 LEAST_UNITS = 0.5
 LAST_MINUTES = 10
+
+ANY = "any"  # whichever Google has free, in this order: the usual one, then the cheapest first
+ORDER = ("L4", "T4", "G4", "A100")
+ANY_NOTE = "The first one that is free: L4, then T4, G4 and A100"
+
+PLAN_UNITS = 600  # what the bar counts as full, like Studio's own: a month of Colab Pro+
+KNOWN_RATES = {"T4": 1.32}  # units an hour, as measured. Others are learned when they run
+USED_UP = "Your Colab units are used up"
+GPU_NOTES = {
+    "L4": "The usual choice",
+    "T4": "Nearly always free and uses fewer units, but slower",
+    "G4": "Faster, and uses more units an hour",
+    "A100": "Faster, and uses more units an hour",
+}
 
 
 class ColabError(Exception):
@@ -370,7 +384,103 @@ class Machine:
 
 
 @dataclass
-class Colab(Machine):
+class GpuSeeker(Machine):
+    """A machine that keeps asking for a GPU: one kind, or whichever Google has free."""
+
+    create_env = {"COLAB_CLI_ASSIGN_RETRIES": "0"}  # `_create_machine` asks again itself
+    ask_again_seconds: float = field(default=20, kw_only=True)
+    give_up_seconds: float = field(default=30 * 60, kw_only=True)  # of asking for a GPU that Google has none of
+    give_up_any_seconds: float = field(default=10 * 60, kw_only=True)  # when it has none of any kind
+    step: str = field(default="", init=False)
+    percent: int | None = field(default=None, init=False)
+    waiting_for_gpu: bool = field(default=False, init=False)
+    _wanted_gpu: str = field(default=ANY, init=False)
+
+    def status(self) -> dict[str, Any]:
+        return super().status() | {
+            "gpu": self.config.gpu if self._wanted_gpu == ANY else self._wanted_gpu, "gpu_choice": self._wanted_gpu,
+            "gpus": [{"id": ANY, "note": ANY_NOTE}, *({"id": name, "note": GPU_NOTES[name]} for name in ORDER)],
+            "step": self.step, "percent": self.percent, "waiting_for_gpu": self.waiting_for_gpu,
+            "usage": self._usage(), "out_of_units": self.balance.is_used_up,
+        }
+
+    def _usage(self) -> dict[str, Any] | None:
+        units = self.balance.latest()
+        return units and units | {"total": max(PLAN_UNITS, units["available"]), "rates": self._rates()}
+
+    def _rates(self) -> dict[str, float]:
+        """What each kind of GPU used in an hour when it last ran."""
+        saved = self.config.home / "gpu-rates.json"
+        return KNOWN_RATES | (json.loads(saved.read_text()) if saved.is_file() else {})
+
+    def _learn_rate(self) -> None:
+        units = self.balance.latest()
+        rates = self._rates()
+        if units and units["rate"] > 0 and rates.get(self.config.gpu) != units["rate"]:
+            (self.config.home / "gpu-rates.json").write_text(json.dumps(rates | {self.config.gpu: units["rate"]}))
+
+    def start_on(self, gpu: str) -> None:
+        """Start on this kind of GPU, or on any. While Google has none of another kind, ask for this one instead."""
+        if not self.waiting_for_gpu:
+            self.start()
+        self._wanted_gpu = gpu
+        if gpu == ANY:
+            self.config = replace(self.config, gpu=ORDER[0])
+        self._show(f"Asking Google for a GPU ({self.config.gpu if gpu == ANY else gpu})")
+
+    async def _create_machine(self) -> None:
+        """Ask until Google has a GPU. The model at home keeps answering chats meanwhile."""
+        self.balance.latest()
+        await self.balance.settle()
+        if self.balance.is_used_up:
+            raise ColabError(f"{USED_UP}.")
+        began = time.monotonic()
+        try:
+            while refusal := await self._ask_for(wanted := self._wanted_gpu):
+                if time.monotonic() - began >= (self.give_up_any_seconds if wanted == ANY else self.give_up_seconds):
+                    raise refusal
+                if self._wanted_gpu == wanted:
+                    self._show(f"{refusal.why}. Still asking")
+                    await asyncio.sleep(self.ask_again_seconds)
+        finally:
+            self.waiting_for_gpu = False
+        self._wanted_gpu = self.config.gpu  # another kind may have been chosen just as this one came
+        self._started = time.monotonic()  # from here on the machine uses units
+
+    async def _ask_for(self, wanted: str) -> NoCapacity | None:
+        """Ask once for this kind of GPU, or for each kind in turn. Returns why there is none, or None when one came."""
+        if wanted != ANY:
+            self.config = replace(self.config, gpu=wanted)
+            try:
+                await super()._create_machine()
+            except NoCapacity as exc:
+                self.waiting_for_gpu = True
+                return exc
+            return None
+        refusals: list[ColabError] = []
+        for gpu in ORDER:
+            if refusals:
+                self._show(f"Google has no {self.config.gpu} for you right now. Asking for a {gpu}")
+            self.config = replace(self.config, gpu=gpu)
+            try:
+                await super()._create_machine()
+                return None
+            except (NoCapacity, NotOffered) as exc:
+                refusals.append(exc)
+                self.waiting_for_gpu = True
+            if self._wanted_gpu != wanted:  # one kind was chosen meanwhile
+                return NoCapacity("Google has none so far")
+        later = [refusal for refusal in refusals if isinstance(refusal, NoCapacity)]
+        if not later:
+            raise ColabError("Google does not give your account a GPU now.")
+        return next((refusal for refusal in later if not isinstance(refusal, NoneFree)), NoneFree("Google has no GPU free right now"))
+
+    def _show(self, phase: str, step: int | None = None) -> None:
+        self.step, self.percent = phase, step
+
+
+@dataclass
+class Colab(GpuSeeker):
     """The Kandinsky SR worker, which registers itself with the GPU proxy."""
 
     session = SESSION
@@ -388,7 +498,6 @@ class Colab(Machine):
     def status(self) -> dict[str, Any]:
         return super().status() | {
             "just_stopped": self._stopped is not None and time.monotonic() - self._stopped < SETTLE_SECONDS,
-            "usage": self.balance.latest(),
             "usage_error": self.balance.error,
         }
 
@@ -414,6 +523,7 @@ class Colab(Machine):
             await self._worker.wait()
         self._worker = None
         self.balance.forget()
+        self._show("")
 
     async def _launch_worker(self) -> asyncio.subprocess.Process:
         # The tool writes its output notebook beside the input, so run a copy.
@@ -441,6 +551,7 @@ class Colab(Machine):
                     self.phase = "ready"
                     self.touch()
                 last_online = now
+                self._learn_rate()
                 if busy:
                     self.touch()
                 if now - self._last_used >= self.config.idle_seconds + self.config.idle_grace_seconds:

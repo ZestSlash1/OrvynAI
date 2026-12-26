@@ -79,7 +79,7 @@ def test_stop_while_google_is_creating_the_machine(tmp_path):
             await asyncio.sleep(0.01)
         await rig.colab.stop()
         assert (tmp_path / "created").exists()
-        assert rig.calls() == ["new", "stop"]
+        assert [call for call in rig.calls() if call != "usage"] == ["new", "stop"]
 
     asyncio.run(scenario())
 

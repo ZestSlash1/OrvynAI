@@ -15,7 +15,8 @@ Image upscaling for Orvyn via two parts:
 
 ## Tools
 - **Upscayl**: upscale an image.
-- **Kandinsky 3**: text to image (heavy; first call downloads ~25 GB of weights on the host, needs most of a 12 GB GPU free; install with `host/install-kandinsky.ps1`).
+- **Generate**: new pictures and photo edits, on Colab with FLUX.2 klein, or new pictures on the home PC with Kandinsky 3 (below).
+- **Kandinsky 3**: text to image on the home PC (heavy; first call downloads ~25 GB of weights on the host, needs most of a 12 GB GPU free; install with `host/install-kandinsky.ps1`).
 - Web UI is served at `/` on port 3055.
 - The UI is reachable in the dashboard at `/image-tools/` (sign-in required).
 
@@ -34,7 +35,24 @@ A running machine uses compute units. It is stopped by the Stop button, after `C
 without a job, when the worker fails or disappears, and when this service restarts. `COLAB_GPU` (default `L4`) picks
 the machine. The sign-in and notebook live in the `upscayl-data` volume. Worker output is in `/data/run/worker.log`.
 
-Google gives this account one GPU machine at a time, so Enhance, Video and Muse Glimmer take turns.
+Google gives this account one GPU machine at a time, so Enhance, Generate, Video and Muse Glimmer take turns. Enhance and
+Generate show the machine, the GPU choice and the units left in their own panel, and can take over from another tool there.
+Only use one Google account: Colab's rules forbid several accounts to get around its limits.
+
+## Pictures and photo edits (Generate)
+[FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache 2.0) runs on a Colab machine that starts
+with the first picture. It needs only the Google sign-in from step 1 above.
+- Without photos it makes a new picture. With photos it edits each one, or combines up to 4 into one picture.
+- Any free GPU works: L4, then T4, G4 and A100. A T4 keeps the part that reads the prompt in 4 bits to fit its memory.
+  In our tests on a T4, setup took 5 to 6 minutes, a new picture about 70 seconds, an edit about 90, and combining two photos 2 minutes.
+- When Colab cannot start, or its units are used up, a new picture is made on the home PC if that is on. Edits need Colab.
+- Photos are made smaller in the browser, and deleted here after each job. The newest 40 pictures are kept in `/data/images/pictures`.
+- The machine stops with its Stop button, after `COLAB_IDLE_MINUTES` without a job, when the units are nearly used up, and when
+  this service restarts.
+
+A chat model can write the prompt: Qwen at home, or Muse Glimmer while it runs. Both are reached through LiteLLM with
+`LITELLM_KEY`. Photos go to the model in a message before the request, because the home model server hands a photo that comes
+with the request itself to Kandinsky SR. The writer declines edits that undress or sexualise a person in a photo.
 
 ## Muse Glimmer chat model (optional)
 Runs [Muse Glimmer 1.5 30B Uncensored](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF) on a Colab

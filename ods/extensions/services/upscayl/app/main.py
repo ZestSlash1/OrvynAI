@@ -16,6 +16,8 @@ from pydantic import BaseModel, Field
 from app.colab import Colab, ColabError, Machine, config_from_env
 from app.glimmer import USED_UP, Glimmer, ModelAnswer
 from app.h3 import H3, make_task
+from app.images import MAX_PHOTOS, SHAPES, Images
+from app.writer import Action, Goal, WriterError, writer_from_env
 
 UPSCAYL_REMOTE_URL = os.environ["UPSCAYL_REMOTE_URL"].rstrip("/")
 UPSCAYL_TOKEN = os.environ["UPSCAYL_TOKEN"]
@@ -48,7 +50,13 @@ glimmer = Glimmer(replace(
     idle_seconds=float(os.environ.get("GLIMMER_IDLE_MINUTES", "15")) * 60,
 ))
 glimmer.balance = colab.balance  # one account, so one balance
-COLAB_USERS: dict[str, Machine] = {"Enhance": colab, "Video": h3, "Muse Glimmer": glimmer}
+images = Images(replace(config_from_env(), gpu="L4"))
+images.balance = colab.balance
+COLAB_USERS: dict[str, Machine] = {"Enhance": colab, "Create": images, "Video": h3, "Muse Glimmer": glimmer}
+writer = writer_from_env()
+
+PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")
+Gpu = Literal["any", "L4", "A100", "G4", "T4"]
 
 
 async def _stop_leftovers() -> None:
@@ -58,9 +66,16 @@ async def _stop_leftovers() -> None:
 
 def _refuse_if_colab_is_taken(wanted_by: Machine) -> None:
     """Google gives this account one GPU machine at a time."""
-    for name, machine in COLAB_USERS.items():
-        if machine is not wanted_by and machine.phase != "off":
-            raise HTTPException(status_code=409, detail=f"{name} is using Colab. Stop it first.")
+    if user := _colab_taken_by(wanted_by):
+        raise HTTPException(status_code=409, detail=f"{user} is using Colab. Stop it first.")
+
+
+def _colab_taken_by(wanted_by: Machine) -> str | None:
+    return next((name for name, machine in COLAB_USERS.items() if machine is not wanted_by and machine.phase != "off"), None)
+
+
+def _colab_view(machine: Machine) -> dict[str, Any]:
+    return machine.status() | {"taken_by": _colab_taken_by(machine)}
 
 
 @asynccontextmanager
@@ -74,7 +89,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         leftover = asyncio.create_task(_stop_leftovers())
         yield
         await leftover
-        await asyncio.gather(h3.stop(), glimmer.stop())
+        await asyncio.gather(h3.stop(), glimmer.stop(), images.stop())
         await colab.close()  # last, because the others look at the balance until they stop
 
 
@@ -110,6 +125,11 @@ async def index() -> FileResponse:
 @app.get("/app.js")
 async def app_js() -> FileResponse:
     return FileResponse(STATIC_DIR / "app.js", media_type="text/javascript", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/create.js")
+async def create_js() -> FileResponse:
+    return FileResponse(STATIC_DIR / "create.js", media_type="text/javascript", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health")
@@ -190,25 +210,109 @@ async def kandinsky_sr_colab_cu(request: Request) -> Response:
     ))
 
 
+class ColabStart(BaseModel):
+    gpu: Gpu = "any"
+
+
 @app.get("/colab/status")
 async def colab_status() -> dict[str, Any]:
-    return colab.status()
+    return _colab_view(colab)
 
 
 @app.post("/colab/start", status_code=202)
-async def colab_start() -> dict[str, Any]:
+async def colab_start(body: ColabStart | None = None) -> dict[str, Any]:
     _refuse_if_colab_is_taken(wanted_by=colab)
     try:
-        colab.start()
+        colab.start_on(body.gpu if body else colab.config.gpu)
     except ColabError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return colab.status()
+    return _colab_view(colab)
 
 
 @app.post("/colab/stop")
 async def colab_stop() -> dict[str, Any]:
     await colab.stop()
-    return colab.status()
+    return _colab_view(colab)
+
+
+@app.get("/images/status")
+async def images_status() -> dict[str, Any]:
+    return _colab_view(images)
+
+
+@app.post("/images/start", status_code=202)
+async def images_start(body: ColabStart) -> dict[str, Any]:
+    _refuse_if_colab_is_taken(wanted_by=images)
+    try:
+        images.start_on(body.gpu)
+    except ColabError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return _colab_view(images)
+
+
+@app.post("/images/stop")
+async def images_stop() -> dict[str, Any]:
+    await images.stop()
+    return _colab_view(images)
+
+
+async def _read_photos(files: list[UploadFile]) -> list[tuple[str, bytes]]:
+    if len(files) > MAX_PHOTOS:
+        raise HTTPException(status_code=400, detail=f"Use up to {MAX_PHOTOS} photos at once.")
+    photos = [(file.content_type or "", await file.read()) for file in files]
+    if any(kind not in PHOTO_TYPES or not content for kind, content in photos):
+        raise HTTPException(status_code=400, detail="Photos must be JPEG, PNG or WebP pictures.")
+    return photos
+
+
+@app.post("/images/jobs", status_code=202)
+async def images_create_job(
+    prompt: Annotated[str, Form(min_length=1, max_length=4000)],
+    shape: Annotated[Literal["photo", *SHAPES], Form()] = "square",
+    seed: Annotated[int | None, Form(ge=0, lt=2**31)] = None,
+    gpu: Annotated[Gpu, Form()] = "any",
+    photos: Annotated[list[UploadFile], File()] = [],  # noqa: B006 (FastAPI copies it)
+) -> dict[str, Any]:
+    """Make a new picture, or edit the photos that come with the prompt."""
+    _refuse_if_colab_is_taken(wanted_by=images)
+    contents = [content for _, content in await _read_photos(photos)]
+    try:
+        return images.submit(prompt, shape, secrets.randbelow(2**31) if seed is None else seed, contents, gpu).view()
+    except ColabError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/images/jobs/{job_id}")
+async def images_get_job(job_id: JobId) -> dict[str, Any]:
+    if not images.job or images.job.id != job_id:
+        raise HTTPException(status_code=404, detail="Studio no longer has this picture job.")
+    return images.job.view()
+
+
+@app.get("/images/jobs/{job_id}/result")
+async def images_get_job_result(job_id: JobId) -> FileResponse:
+    picture = images.picture(job_id)
+    if not picture.is_file():
+        raise HTTPException(status_code=404, detail="This picture is not available.")
+    return FileResponse(picture, media_type="image/png")
+
+
+@app.post("/prompts")
+async def write_prompt(
+    model: Annotated[Literal["qwen", "glimmer"], Form()],
+    action: Annotated[Action, Form()],
+    goal: Annotated[Goal, Form()] = "make",
+    text: Annotated[str, Form(max_length=4000)] = "",
+    style: Annotated[str, Form(max_length=300)] = "",
+    photos: Annotated[list[UploadFile], File()] = [],  # noqa: B006 (FastAPI copies it)
+) -> dict[str, list[str]]:
+    """Let a chat model write or improve a prompt."""
+    if model == "glimmer" and not glimmer.takes_requests:
+        raise HTTPException(status_code=409, detail="Muse Glimmer is not running. Start it, or let Qwen write.")
+    try:
+        return {"prompts": await writer.write(model, action, goal, text, style, await _read_photos(photos))}
+    except WriterError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 class VideoRequest(BaseModel):
@@ -256,7 +360,7 @@ async def h3_stop() -> dict[str, Any]:
 
 
 class GlimmerStart(BaseModel):
-    gpu: Literal["any", "L4", "A100", "G4", "T4"] = "any"
+    gpu: Gpu = "any"
 
 
 class GlimmerChats(BaseModel):

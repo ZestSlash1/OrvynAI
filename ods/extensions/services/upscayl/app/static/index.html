@@ -189,18 +189,25 @@
     .note:empty { display: none; }
     .notice { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--bad); }
 
-    .source { position: relative; display: flex; align-items: center; gap: 12px; width: 230px; height: 58px; padding: 5px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
-    .source:hover, .source.dragover { border-color: var(--text); }
-    .source:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
-    .source input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .source .pick { margin: auto; font-weight: 500; }
-    .source .chosen { display: none; }
-    .source.has-file { border-style: solid; }
-    .source.has-file .pick { display: none; }
-    .source.has-file .chosen { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .thumb { flex: none; width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: var(--table); }
-    .file { min-width: 0; line-height: 1.35; }
-    .file > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* The photos a tool works on. The first one is the biggest target on an empty panel. */
+    .tray { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+    .shots { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 7px 7px 4px 2px; scrollbar-width: none; }
+    .shots:empty { display: none; }
+    .shot { position: relative; flex: none; }
+    .shot > button:first-child { display: block; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--raised); }
+    .shot > button[aria-current="true"] { box-shadow: 0 0 0 1.5px var(--text); }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .shot .remove { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--raised); font-size: 15px; line-height: 1; }
+    .shot .remove:hover { background: var(--line); }
+    .numbered .shot::after { content: attr(data-number); position: absolute; left: 4px; bottom: 4px; min-width: 17px; padding: 0 4px; border-radius: 9px; background: rgb(0 0 0 / .72); font-size: 11.5px; text-align: center; pointer-events: none; }
+    .add { flex: none; display: grid; place-items: center; min-width: 190px; height: 52px; padding: 0 20px; border: 1px dashed var(--line); border-radius: 999px; cursor: pointer; font-weight: 500; }
+    .add:hover, .tray.dragover .add { border-color: var(--text); }
+    .add:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+    .add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .add .more { display: none; font-size: 22px; font-weight: 400; }
+    .has-file .add { min-width: 0; width: 52px; padding: 0; border-radius: 12px; }
+    .has-file .add .pick { display: none; }
+    .has-file .add .more { display: block; }
 
     .segments { display: flex; padding: 3px; border-radius: 9px; background: var(--table); }
     .segments button { height: 32px; min-width: 50px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-weight: 500; }
@@ -232,7 +239,13 @@
       .history button { flex: none; }
       .dock { width: 100%; margin: 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
       .controls { padding: 16px; gap: 16px; }
-      .controls > .field, .source { width: 100%; flex: 1 1 100%; }
+      .controls > .field, .controls > .tray { width: 100%; flex: 1 1 100%; }
+      .add { flex: 1; } .has-file .add { flex: none; }
+      .controls .third { flex: 1 1 28%; width: auto; min-width: 0; }
+      .group .pair { flex: 1 1 28%; }
+      .strip { grid-template-columns: 8px minmax(0, 1fr); }
+      .strip-controls { grid-column: 1 / -1; } .strip-controls > * { flex: 1; }
+      .actions { overflow-x: auto; scrollbar-width: none; } .caption { flex-wrap: wrap; }
       .controls > .field.pair { flex: 1 1 40%; width: auto; }
       .slim { width: 100%; }
       .segments button { flex: 1; }
@@ -255,7 +268,6 @@
     .button.primary:disabled { background: transparent; border: 1px solid var(--line); box-shadow: none; }
     .controls { border: 1px solid #242427; border-radius: 26px; padding: 18px 22px; }
     .segments { border: 1px solid var(--line); border-radius: 999px; } .segments button { border-radius: 999px; }
-    .source { border-radius: 999px; padding: 5px 16px; } .source.has-file { border-radius: 18px; padding: 5px; }
     input:not([type="range"], [type="file"]), select, textarea { border-color: var(--line); border-radius: 14px; }
     .meter { height: 2px; overflow: visible; background: #232327; } .meter div { background: linear-gradient(90deg, #14148c, #2f6bff 55%, #bfe0ff 88%, #fff); box-shadow: 0 3px 14px rgb(47 107 255 / .85); }
     input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, #2f6bff, #fff var(--fill, 50%), #333338 var(--fill, 50%)); }
@@ -264,6 +276,50 @@
     .empty h2 { font-weight: 400; }
     .table::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .8s ease;
       background: radial-gradient(34% 44% at 36% 44%, rgb(4 62 125 / .62), rgb(4 62 125 / .18) 52%, #0000), radial-gradient(34% 44% at 66% 62%, rgb(6 20 150 / .56), rgb(6 20 150 / .16) 52%, #0000); }
+    /* ---- Generate: which GPU, the prompt and who writes it ---- */
+    .full { flex: 1 1 100%; } .full .segments { justify-self: start; } .third { flex: 1 1 130px; min-width: 0; }
+    .group { display: flex; flex: 1 1 340px; flex-wrap: wrap; align-items: end; gap: 16px 28px; min-width: 0; }
+    .where .segments { align-self: start; justify-self: start; }
+    .where small { margin-left: 7px; font-weight: 400; color: var(--muted); }
+    .strip { flex: 1 1 100%; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--raised); }
+    .strip-words { display: grid; } .strip-words strong { font-weight: 500; }
+    .strip-controls { display: flex; gap: 8px; } .strip-controls select { width: auto; min-width: 128px; background: transparent; border-radius: 999px; }
+    .strip-units { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; } .strip-units .meter { flex: 1; background: #34343a; } .strip-units span:empty { display: none; }
+    .progress .meter { clip-path: inset(-12px 0); } /* the light must not glide past the card */
+    .writer .chips { flex: 1 1 100%; }
+    .strip .meter div { transition: width .5s ease; }
+    .composer { flex: 1 1 100%; min-width: 0; display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 22px; transition: border-color .2s ease; }
+    .composer:focus-within { border-color: #7d8088; }
+    .composer .add { min-width: 0; height: 40px; } .composer .has-file .add { height: 52px; }
+    .composer textarea { height: 76px; padding: 2px 4px; border: 0; border-radius: 0; background: none; font-size: 16px; resize: none; outline: none; }
+    .composer textarea.being-written { opacity: .45; }
+    .writer, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+    .writer select { width: auto; height: 34px; border-radius: 999px; }
+    .chip { height: 34px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 13px; white-space: nowrap; }
+    .chip:hover:not(:disabled) { background: var(--raised); border-color: #7d8088; } .chip:disabled { color: var(--muted); opacity: .55; cursor: not-allowed; }
+    .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .ideas:empty { display: none; }
+    .ideas button { padding: 12px 14px; border: 0; border-radius: 14px; background: var(--raised); text-align: left; font-size: 13.5px; line-height: 1.5; } .ideas button:hover { background: #222227; }
+    @media (max-width: 760px) {
+      .strip { grid-template-columns: 8px minmax(0, 1fr); }
+      .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+      .full .segments { justify-self: stretch; } .where small { display: none; }
+      .writer select { flex: 1 1 100%; }
+      .chip, .writer select { height: 38px; }
+      .controls { padding: 14px; } .full { width: 100%; }
+      .controls .third select { padding-inline: 10px 6px; }
+    }
+    /* Generate has many settings. With room to spare they stand beside the picture, not under it. */
+    @media (min-width: 1000px) {
+      body.beside { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(430px, 34vw, 560px); }
+      .beside .topbar { grid-column: 1 / -1; }
+      .beside .dock { width: auto; min-height: 0; margin: 0; padding: 4px 20px 20px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+      .beside .caption { flex-wrap: wrap; } .beside .actions { flex-wrap: wrap; }
+      .beside .controls { gap: 16px; padding: 18px; }
+      .beside .third { flex-basis: 28%; } .beside .group { flex-basis: 100%; gap: 16px; } .beside .group .third { flex-basis: 45%; }
+      .beside .group .pair { flex: 1 1 28%; } .beside .slim { width: 100%; }
+      .beside .button.primary { flex: 1; }
+      .beside .strip-units { flex-wrap: wrap; }
+    }
     /* A picture on the table turns every coloured light off, so its own colours read true. */
     body:has(#viewer:not(.hidden)) .table::before { opacity: 0; }
     body:has(#viewer:not(.hidden)) .button.primary:not(:disabled) { background: transparent; border: 1px solid #fff; box-shadow: none; }
@@ -279,7 +335,7 @@
     <nav class="tabs" role="tablist" aria-label="Image tools">
       <button type="button" id="tab-kandinsky-sr" role="tab" aria-controls="panel-kandinsky-sr">Enhance<small>Kandinsky SR 2.0</small></button>
       <button type="button" id="tab-upscayl" role="tab" aria-controls="panel-upscayl">Upscale<small>Upscayl</small></button>
-      <button type="button" id="tab-kandinsky" role="tab" aria-controls="panel-kandinsky">Generate<small>Kandinsky</small></button>
+      <button type="button" id="tab-kandinsky" role="tab" aria-controls="panel-kandinsky">Generate<small>FLUX.2 or Kandinsky</small></button>
       <button type="button" id="tab-h3" role="tab" aria-controls="panel-h3">Video<small>MiniMax H3</small></button>
     </nav>
 
@@ -289,7 +345,7 @@
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>
       </button>
       <section id="gpu-panel" class="gpu-panel hidden" aria-label="GPUs">
-        <p class="muted small">Enhance uses a cloud GPU while one is running, and your home PC otherwise. Upscale and Generate always use your home PC. Video always uses Colab, which can run either Enhance or Video, not both.</p>
+        <p class="muted small">Enhance uses a cloud GPU while one is running, and your home PC otherwise. Upscale uses your home PC. Generate uses either. Video always uses Colab, which gives you one GPU at a time, so Enhance, Generate, Video and Muse Glimmer take turns.</p>
 
         <div class="machine">
           <span class="dot" id="home-dot"></span>
@@ -300,7 +356,7 @@
 
         <div class="machine">
           <span class="dot" id="colab-dot"></span>
-          <h3 id="colab-title">Google Colab</h3>
+          <h3 id="colab-title">Colab for Enhance</h3>
           <button type="button" id="colab-btn" class="button compact">Start Colab</button>
           <p class="muted small" id="colab-text" role="status"></p>
           <p class="small error-text hidden" id="colab-error" role="alert"></p>
@@ -319,6 +375,13 @@
             </form>
             <div class="meter"><div id="cu-bar-fill"></div></div>
           </div>
+        </div>
+
+        <div class="machine">
+          <span class="dot" id="create-dot"></span>
+          <h3>Colab for Generate</h3>
+          <button type="button" id="create-stop" class="button compact hidden">Stop</button>
+          <p class="muted small" id="create-text" role="status"></p>
         </div>
 
         <div class="machine">
@@ -370,7 +433,7 @@
       <div id="progress-card" class="progress hidden">
         <div class="row"><strong id="progress-phase" role="status"></strong><span id="progress-time"></span></div>
         <div class="meter"><div id="progress-fill"></div></div>
-        <span class="muted small" id="progress-gpu"></span>
+        <div class="row"><span class="muted small" id="progress-gpu"></span><button type="button" class="button compact hidden" id="batch-stop">Stop after this one</button></div>
       </div>
     </div>
     <nav class="history hidden" id="history" aria-label="Results from this visit"></nav>
@@ -380,18 +443,28 @@
     <div class="caption" id="caption">
       <span class="muted" id="stage-meta"></span>
       <div class="actions">
-        <button type="button" id="zoom-btn" class="button hidden" aria-pressed="false">Actual size</button>
         <a id="download-link" class="button hidden">Download</a>
+        <button type="button" id="edit-result" class="button hidden">Edit this</button>
+        <button type="button" id="enhance-result" class="button hidden">Enhance this</button>
+        <button type="button" id="zoom-btn" class="button hidden" aria-pressed="false">Actual size</button>
       </div>
     </div>
     <div id="error-banner" class="error-banner" role="alert"></div>
 
     <form id="panel-kandinsky-sr" class="controls" role="tabpanel" aria-labelledby="tab-kandinsky-sr">
-      <label class="source" id="ksr-dropzone">
-        <input type="file" id="ksr-file" accept="image/*" aria-label="Source image">
-        <span class="pick">Choose an image</span>
-        <span class="chosen"><img class="thumb" alt=""><span class="file"><span class="file-name"></span><span class="file-dims muted small"></span></span></span>
-      </label>
+      <section class="strip" id="ksr-strip" aria-label="Google Colab GPU">
+        <span class="dot" data-part="dot"></span>
+        <div class="strip-words"><strong data-part="title" role="status"></strong><span class="muted small" data-part="text"></span></div>
+        <div class="strip-controls">
+          <select data-part="gpu" aria-label="Which Colab GPU"><option value="any">Any free GPU</option></select>
+          <button type="button" class="button" data-part="action"></button>
+        </div>
+        <div class="strip-units"><div class="meter" data-part="meter"><div data-part="fill"></div></div><span class="muted small" data-part="units"></span></div>
+      </section>
+      <div class="tray" id="ksr-dropzone">
+        <div class="shots"></div>
+        <label class="add"><input type="file" id="ksr-file" accept="image/*" multiple aria-label="Photos to enhance"><span class="pick">Choose images</span><span class="more" aria-hidden="true">+</span></label>
+      </div>
       <div class="field">
         <span class="label" id="ksr-scale-label">Size <output id="ksr-output"></output></span>
         <input type="hidden" id="ksr-scale" value="2">
@@ -408,11 +481,10 @@
     </form>
 
     <form id="panel-upscayl" class="controls hidden" role="tabpanel" aria-labelledby="tab-upscayl">
-      <label class="source" id="u-dropzone">
-        <input type="file" id="u-file" accept="image/*" aria-label="Source image">
-        <span class="pick">Choose an image</span>
-        <span class="chosen"><img class="thumb" alt=""><span class="file"><span class="file-name"></span><span class="file-dims muted small"></span></span></span>
-      </label>
+      <div class="tray" id="u-dropzone">
+        <div class="shots"></div>
+        <label class="add"><input type="file" id="u-file" accept="image/*" multiple aria-label="Photos to upscale"><span class="pick">Choose images</span><span class="more" aria-hidden="true">+</span></label>
+      </div>
       <div class="field">
         <span class="label" id="u-scale-label">Size <output id="u-output"></output></span>
         <input type="hidden" id="u-scale" value="4">
@@ -430,21 +502,75 @@
     </form>
 
     <form id="panel-kandinsky" class="controls hidden" role="tabpanel" aria-labelledby="tab-kandinsky">
-      <div class="field" style="flex:1 1 100%">
-        <label for="k-prompt">Describe the picture</label>
-        <textarea id="k-prompt" required placeholder="A lighthouse at dusk, heavy rain, seen from the water"></textarea>
+      <div class="field full where">
+        <div class="segments" role="group" aria-label="Where to make the picture">
+          <button type="button" data-engine="colab" class="active" aria-pressed="true">Colab<small>makes and edits</small></button><button type="button" data-engine="home" aria-pressed="false">Home PC<small>new pictures only</small></button>
+        </div>
       </div>
-      <div class="field grow">
-        <label for="k-negative">Leave out</label>
-        <input type="text" id="k-negative" placeholder="Optional">
+      <section class="strip" id="k-strip" aria-label="Google Colab GPU">
+        <span class="dot" data-part="dot"></span>
+        <div class="strip-words"><strong data-part="title" role="status"></strong><span class="muted small" data-part="text"></span></div>
+        <div class="strip-controls">
+          <select data-part="gpu" aria-label="Which Colab GPU"><option value="any">Any free GPU</option></select>
+          <button type="button" class="button" data-part="action"></button>
+        </div>
+        <div class="strip-units"><div class="meter" data-part="meter"><div data-part="fill"></div></div><span class="muted small" data-part="units"></span></div>
+      </section>
+
+      <div class="composer">
+        <div class="tray" id="k-dropzone">
+        <div class="shots"></div>
+        <label class="add"><input type="file" id="k-file" accept="image/*" multiple aria-label="Photos to edit"><span class="pick">Add photos to edit</span><span class="more" aria-hidden="true">+</span></label>
       </div>
-      <div class="field pair"><label for="k-width">Width</label><select id="k-width" class="slim"></select></div>
-      <div class="field pair"><label for="k-height">Height</label><select id="k-height" class="slim"></select></div>
-      <div class="field pair"><label for="k-steps">Steps</label><input type="number" id="k-steps" class="slim" value="25" min="1" max="100" required></div>
-      <div class="field pair"><label for="k-seed">Seed</label><input type="number" id="k-seed" class="slim" placeholder="Random"></div>
+        <label class="sr-only" for="k-prompt" id="k-prompt-label">Describe the picture</label>
+        <textarea id="k-prompt" required maxlength="4000" rows="3"></textarea>
+        <div class="chips hidden" id="k-quick" role="group" aria-label="Quick edits"></div>
+        <div class="writer" role="group" aria-label="Let a model write the prompt">
+          <select id="k-writer" aria-label="Who writes the prompt"><option value="qwen">Qwen writes</option><option value="glimmer">Muse Glimmer writes</option></select>
+          <div class="chips">
+          <button type="button" class="chip" data-write="improve">Improve</button>
+          <button type="button" class="chip" data-write="photos">From my photos</button>
+          <button type="button" class="chip" data-write="ideas">3 ideas</button>
+          <button type="button" class="chip" data-write="shorter">Shorter</button>
+          <button type="button" class="chip" data-write="surprise">Surprise me</button>
+          <button type="button" class="chip hidden" id="k-undo">Undo</button>
+          <button type="button" class="chip hidden" id="k-write-stop">Stop writing</button>
+          </div>
+          <span class="muted small" id="k-writer-note" role="status"></span>
+          <button type="button" class="chip hidden" id="k-glimmer-start">Start Muse Glimmer</button>
+        </div>
+        <div class="ideas" id="k-ideas"></div>
+      </div>
+
+      <div class="field full hidden" id="k-mode-field">
+        <span class="label" id="k-mode-label">With several photos</span>
+        <input type="hidden" id="k-mode" value="each">
+        <div class="segments" role="group" aria-labelledby="k-mode-label" data-target="k-mode">
+          <button type="button" data-value="each" class="active">Edit each one</button><button type="button" data-value="combine">Combine into one</button>
+        </div>
+      </div>
+      <div class="field third"><label for="k-style">Style</label><select id="k-style"><option value="">Any</option><option value="realistic photo, natural detail">Photo</option><option value="cinematic film still">Cinematic</option><option value="portrait photo, 85mm lens, soft background">Portrait</option><option value="clean studio product photo">Product</option><option value="anime illustration">Anime</option><option value="inked comic book art">Comic</option><option value="loose watercolour on paper">Watercolour</option><option value="oil painting with visible brushwork">Oil painting</option><option value="polished 3D render">3D</option><option value="pixel art">Pixel art</option><option value="fine black line drawing on white">Line drawing</option><option value="layered paper craft">Paper craft</option></select></div>
+      <div class="field third"><label for="k-light">Light</label><select id="k-light"><option value="">Any</option><option value="soft morning light">Morning</option><option value="warm golden hour light">Golden hour</option><option value="even overcast light">Overcast</option><option value="soft studio lighting">Studio</option><option value="neon light at night">Neon</option><option value="warm candlelight">Candle</option><option value="hard midday sun with sharp shadows">Hard sun</option></select></div>
+      <div class="field third"><label for="k-view">View</label><select id="k-view"><option value="">Any</option><option value="close-up">Close-up</option><option value="seen at eye level">Eye level</option><option value="seen straight from above">From above</option><option value="low angle, looking up">Low angle</option><option value="wide shot">Wide shot</option><option value="aerial view">Aerial</option><option value="macro detail">Macro</option></select></div>
+      <div class="group" id="k-colab-options">
+        <div class="field third"><label for="k-shape">Shape</label><select id="k-shape"><option value="photo">Same as photo</option><option value="square" selected>Square, 1:1</option><option value="landscape">Landscape, 4:3</option><option value="portrait">Portrait, 3:4</option><option value="wide">Wide, 16:9</option><option value="tall">Tall, 9:16</option></select></div>
+        <div class="field">
+          <span class="label" id="k-count-label">Versions</span>
+          <input type="hidden" id="k-count" value="1">
+          <div class="segments" role="group" aria-labelledby="k-count-label" data-target="k-count">
+            <button type="button" data-value="1" class="active">1</button><button type="button" data-value="2">2</button><button type="button" data-value="4">4</button>
+          </div>
+        </div>
+      </div>
+      <div class="group hidden" id="k-home-options">
+        <div class="field grow"><label for="k-negative">Leave out</label><input type="text" id="k-negative" maxlength="1000" placeholder="Optional"></div>
+        <div class="field pair"><label for="k-width">Width</label><select id="k-width" class="slim"></select></div>
+        <div class="field pair"><label for="k-height">Height</label><select id="k-height" class="slim"></select></div>
+        <div class="field pair"><label for="k-steps">Steps</label><input type="number" id="k-steps" class="slim" value="25" min="10" max="50" required></div>
+      </div>
+      <div class="field pair"><label for="k-seed">Seed</label><input type="number" id="k-seed" class="slim" min="0" max="2147483000" placeholder="Random"></div>
       <button type="submit" class="button primary" id="k-submit">Generate</button>
-      <p class="note" id="k-note"></p>
-      <div class="notice hidden" data-host-notice><span>Your home PC’s image service is not reachable.</span><button type="button" class="button compact" data-host-retry>Check again</button></div>
+      <p class="note" id="k-note" role="status"></p>
     </form>
 
     <form id="panel-h3" class="controls hidden" role="tabpanel" aria-labelledby="tab-h3">
@@ -478,6 +604,7 @@
     </form>
   </section>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
+  <script src="create.js?v=1"></script>
 </body>
 </html>
