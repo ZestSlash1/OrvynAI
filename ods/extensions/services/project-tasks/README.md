@@ -10,8 +10,27 @@ what it changed. Orvyn runs the project's own checks itself, before and after. Y
    - **Plan first** for anything larger. You get a plan before anything is changed.
    - **Do it now** for small changes and questions.
 3. Read the plan. Press **Go ahead**, change it yourself, or say below it what should be different.
-4. Leave it alone. The sidebar shows a spinning ring while it works, and a dot when it needs you.
-5. Read the summary, what Orvyn's checks say, and the changes. Then **Add to** the project, ask for more, or discard it.
+4. Watch it, or leave it alone. The sidebar shows a spinning ring while it works, and a dot when it needs you.
+5. Read what it says, and look at the changes and checks beside it. Then **Add to** the project, ask for more, or discard it.
+
+### What you see
+The conversation is in the middle, and the work stands beside it:
+
+| Beside the conversation | What it shows |
+|---|---|
+| **Live** | Each step as it happens: code that is written, files that are read, what commands print. It holds still once you look into it; **Now** follows the work again |
+| **Replay** | The same after the work. Press play, or drag along the line of marks. Each mark is a step, larger edits are taller, and red ones failed |
+| **Changes** | Every changed file. While it works: the edits so far |
+| **Checks**, **Plan** | What Orvyn's own checks said, and how far the plan is |
+
+Press a file, a command or a file name in the conversation to see it there. Choose at the top how much the conversation
+tells, or press `Ctrl+O` for the next view:
+
+- **Focus**: only what you asked for and what came of it.
+- **Normal**: everything that was said, with the work in between in a few words.
+- **Verbose**: every step, with its thoughts and its output.
+
+Under **Aa** you choose the colour of your light, the text size and the line width. These choices are kept in your browser.
 
 Under **Notes for** the project, write what every task there should know, and how the work is checked if Orvyn does not find
 out by itself. `AGENTS.md` or `CLAUDE.md` in the project is read too.
@@ -72,9 +91,16 @@ A task can send what is in the copy to the internet, like any coding tool with i
 A folder counts as a project when it has a `.git` folder or a file such as `package.json`, `pyproject.toml` or `index.html`.
 A copy may have at most 20,000 files and 500 MB. List data and build folders in `.gitignore` to keep them out.
 
+## What is kept of each step
+`steps.jsonl` has one line for each step. An edit is kept as a patch of up to 40,000 characters, a thought of up to 4,000,
+and what a command printed or a search found of up to 6,000. What was read is not kept: the page asks for the file as it is
+in the copy now (`/file?path=`). No link in the copy is followed for that, because a model could point one at any file of this
+server. Tasks from before this was kept show their files as they are now.
+
 ## Where the code is
 - `bin/project_tasks/`: the tasks themselves, inside the host agent (`/v1/project-tasks`). `plans.py` has what the model is
   told, `checks.py` how a project is checked, and `turns.py` the order of it all
 - `extensions/services/dashboard-api/routers/project_tasks.py`: the dashboard's `/api/project-tasks`
-- `extensions/services/dashboard/src/components/tasks/`: the Projects page
+- `extensions/services/dashboard/src/components/tasks/`: the Projects page. `thread/` is the conversation, `bench/` what stands
+  beside it, and `src/lib/taskStory.js` decides what each view tells
 - Tests: `tests/test_project_tasks_*.py` and `tests/` here

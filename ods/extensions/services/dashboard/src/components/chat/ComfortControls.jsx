@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { COMFORT_OPTIONS, setComfort, useComfort } from '../../lib/comfort'
 
-// Text size, line width, light, and how the page behaves while a reply is
+// The colours of your light are shown, not only named.
+function Choice({ name, id, text, checked }) {
+  return <label data-colour={name === 'colour' ? id : undefined}>
+    <input type="radio" name={`comfort-${name}`} value={id} checked={checked} onChange={() => setComfort({ [name]: id })} />
+    {name === 'colour' && <i aria-hidden="true" />}<span>{text}</span>
+  </label>
+}
+
+// Your light, text size, line width, and how the page behaves while a reply is
 // written. Each choice applies at once, so the page behind is the preview.
 export function ComfortControls() {
   const comfort = useComfort()
   return <div className="comfort-controls">
     {Object.entries(COMFORT_OPTIONS).map(([name, { label, choices }]) => <div key={name} role="radiogroup" aria-label={label} className="comfort-row">
       <span aria-hidden="true">{label}</span>
-      <span className="comfort-choices">
-        {choices.map(([id, text]) => <label key={id}><input type="radio" name={`comfort-${name}`} value={id} checked={comfort[name] === id} onChange={() => setComfort({ [name]: id })} /><span>{text}</span></label>)}
+      <span className={name === 'colour' ? 'light-choices' : 'comfort-choices'}>
+        {choices.map(([id, text]) => <Choice key={id} name={name} id={id} text={text} checked={comfort[name] === id} />)}
       </span>
     </div>)}
   </div>
@@ -34,7 +42,7 @@ export default function ComfortMenu() {
     return () => { window.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape, true) }
   }, [open])
   return <div ref={root} className="comfort-menu">
-    <button ref={trigger} type="button" className="chat-head-button" aria-label="Reading comfort" title="Text size, line width and light" aria-expanded={open} onClick={() => setOpen(value => !value)}><span className="comfort-glyph" aria-hidden="true">A<small>a</small></span></button>
-    {open && <div className="comfort-panel" role="group" aria-label="Reading comfort"><ComfortControls /></div>}
+    <button ref={trigger} type="button" className="chat-head-button" aria-label="Make it yours" title="Your light, text size and line width" aria-expanded={open} onClick={() => setOpen(value => !value)}><span className="comfort-glyph" aria-hidden="true">A<small>a</small></span></button>
+    {open && <div className="comfort-panel" role="group" aria-label="Make it yours"><ComfortControls /></div>}
   </div>
 }

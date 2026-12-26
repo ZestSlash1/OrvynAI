@@ -45,13 +45,20 @@ beforeEach(() => {
     if (path === '') return tasks ? reply({ tasks }) : reply({ detail: 'off' }, 404)
     if (path === '/projects') return reply({ projects: [{ id: 'server/shop', name: 'shop', place: 'server' }, { id: 'uploads/site', name: 'site', place: 'uploads' }] })
     if (path.endsWith('/changes')) return reply({ files: FILES })
+    if (path.endsWith('/file')) return reply({ path: 'src/cart.js', text: 'old\n', cut: false })
     const after = Number(new URLSearchParams(query).get('after'))
     return reply({ task: tasks.find(task => path === `/${task.id}`), steps: steps.slice(after), next: steps.length })
   }))
 })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
-const openTask = async () => fireEvent.click(await screen.findByRole('button', { name: /Add a discount/ }))
+const inList = async name => within(await screen.findByRole('navigation', { name: 'Tasks' })).findByRole('button', { name })
+const openTask = async () => fireEvent.click(await inList(/Add a discount/))
+const choose = async (label, option) => {
+  fireEvent.click(await screen.findByRole('combobox', { name: label }))
+  fireEvent.click(screen.getByRole('option', { name: option }))
+}
+const chosen = label => screen.getByRole('combobox', { name: label }).textContent
 
 it('shows only the usual page where tasks are not set up', async () => {
   tasks = null
@@ -65,10 +72,9 @@ it('starts a task in a project with the model you choose, and remembers both', a
   tasks = []
   const { unmount } = render(<ProjectsHome />)
   const start = await screen.findByRole('button', { name: 'Start' })
-  expect(screen.getByRole('option', { name: 'Muse Glimmer · Google Colab' })).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('What should be done?'), { target: { value: '  Add a discount  ' } })
-  fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'uploads/site' } })
-  fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'glimmer' } })
+  await choose('Project', /site/)
+  await choose('Model', /Muse Glimmer.*Google Colab/)
   expect(screen.getByText(/Google Colab starts first/)).toBeInTheDocument()
   expect(screen.getByRole('radio', { name: 'Plan first' })).toBeChecked()
   fireEvent.click(screen.getByRole('radio', { name: 'Do it now' }))
@@ -81,9 +87,10 @@ it('starts a task in a project with the model you choose, and remembers both', a
   unmount()
   act(() => startTask())
   render(<ProjectsHome />)
-  expect(await screen.findByLabelText('Model')).toHaveValue('glimmer')
+  await screen.findByRole('button', { name: 'Start' })
+  expect(chosen('Model')).toBe('Muse Glimmer')
   expect(screen.getByRole('radio', { name: 'Do it now' })).toBeChecked()
-  await waitFor(() => expect(screen.getByLabelText('Project')).toHaveValue('uploads/site'))
+  await waitFor(() => expect(chosen('Project')).toBe('site'))
 })
 
 it('says what is missing when you start without a task', async () => {
@@ -117,16 +124,18 @@ it('keeps what you wrote when a task cannot start', async () => {
   expect(box).toHaveValue('Add a discount')
 })
 
-it('shows the result first, then the changes, and adds them to the project', async () => {
+it('shows what came of it, with the changes beside it, and adds them to the project', async () => {
   render(<ProjectsHome />)
   expect(await screen.findByTitle('1 to look at')).toBeVisible()
-  expect(screen.getByText('shop · Ready to look at, 1 file changed')).toBeVisible()
   await openTask()
   const detail = within(await screen.findByRole('article', { name: 'Add a discount' }))
-  expect(detail.getAllByText('a discount')[0].tagName).toBe('STRONG')
-  expect(detail.getByText('Not in the copy, because it holds secrets: .env.')).toBeVisible()
-  expect(await detail.findByText('new')).toBeVisible()
-  expect(detail.getByText('1 failing')).toBeInTheDocument()
+  const talk = within(detail.getByRole('region', { name: 'Conversation' }))
+  expect(talk.getByText('a discount').closest('strong')).toBeVisible()
+  expect(talk.getByText('Not in the copy, because it holds secrets: .env.')).toBeVisible()
+  const beside = within(detail.getByRole('complementary', { name: 'Beside the conversation' }))
+  expect(beside.getByRole('tab', { name: /Changes/ })).toHaveAttribute('aria-selected', 'true')
+  expect(await beside.findByText('new')).toBeVisible()
+  expect(talk.queryByText('1 failing')).toBeNull() // what a command printed is not in the conversation
 
   answers[`/${TASK.id}/add`] = () => reply({ detail: 'Your project changed in the same places since this task began, so nothing was added: src/cart.js.' }, 409)
   fireEvent.click(detail.getByRole('button', { name: 'Add to shop' }))
@@ -135,7 +144,7 @@ it('shows the result first, then the changes, and adds them to the project', asy
   answers[`/${TASK.id}/add`] = () => { tasks = [{ ...TASK, state: 'added' }]; return reply({ task: tasks[0] }) }
   fireEvent.click(detail.getByRole('button', { name: 'Add to shop' }))
   expect(await detail.findByText('These changes are in shop now, not committed.')).toBeVisible()
-  expect(detail.queryByRole('textbox')).toBeNull()
+  await waitFor(() => expect(detail.queryByRole('textbox')).toBeNull())
 
   answers[`/${TASK.id}/undo`] = () => { tasks = [TASK]; return reply({ task: TASK }) }
   fireEvent.click(detail.getByRole('button', { name: 'Undo' }))
@@ -149,7 +158,7 @@ it('asks once more before a task is deleted', async () => {
   expect(posts()).toEqual([])
   answers[`/${TASK.id}/discard`] = () => { tasks = []; return reply({ task: null }) }
   fireEvent.click(screen.getByRole('button', { name: 'Delete this task' }))
-  expect(await screen.findByText('What should be done?', { selector: 'h2' })).toBeVisible()
+  expect(await screen.findByRole('button', { name: 'Start' })).toBeVisible()
   expect(screen.getByText('Tasks you start show up here.')).toBeVisible()
 })
 
@@ -170,21 +179,22 @@ it('follows a running task step by step until it is done', async () => {
   steps = STEPS.slice(0, 2)
   render(<ProjectsHome />)
   await act(async () => {})
-  fireEvent.click(screen.getByRole('button', { name: /Add a discount/ }))
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Tasks' })).getByRole('button', { name: /Add a discount/ }))
   await act(async () => {})
-  const list = screen.getByRole('list', { name: 'Steps' })
-  expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+  const talk = within(screen.getByRole('region', { name: 'Conversation' }))
+  expect(talk.getByRole('button', { name: 'Read src/cart.js' })).toBeVisible()
   steps = STEPS.slice(0, 3)
   await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
-  expect(within(list).getAllByRole('listitem')).toHaveLength(3)
-  expect(within(list).getByText('did not work')).toBeVisible()
-  expect(within(list).getByText('1 failing')).toBeVisible()
+  expect(talk.getByRole('button', { name: /Ran npm test Failed/ })).toBeVisible()
+  await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+  expect(within(screen.getByRole('complementary')).getByText('1 failing')).toBeVisible() // on the screen beside it
   const asked = fetch.mock.calls.map(([url]) => url).filter(url => url.includes('after='))
-  expect(asked.at(-1)).toContain('after=2')
+  expect(asked.at(-1)).toContain('after=3')
   tasks = [TASK]
   steps = STEPS
   await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
   expect(screen.getByRole('button', { name: 'Add to shop' })).toBeVisible()
+  expect(screen.getByRole('tab', { name: /Changes/ })).toHaveAttribute('aria-selected', 'true')
 })
 
 it('switches between tasks and the usual page, also with the arrow keys', async () => {
@@ -197,18 +207,21 @@ it('switches between tasks and the usual page, also with the arrow keys', async 
 
 it('shows a plan before anything is done, and carries it out as you left it', async () => {
   tasks = [PLANNED]
+  steps = [STEPS[0], { at: 2, kind: 'say', text: PLAN }]
   render(<ProjectsHome />)
   expect(await screen.findByTitle('1 to look at')).toBeVisible()
   await openTask()
-  const plan = within(await screen.findByRole('region', { name: 'The plan' }))
-  expect(plan.getByText('Discounts.', { exact: false })).toBeVisible()
+  const talk = within(await screen.findByRole('region', { name: 'Conversation' }))
+  expect(talk.getByText('Discounts.', { exact: false })).toBeVisible()
+  expect(talk.getByText('Add the codes').closest('strong')).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Add to shop' })).toBeNull()
+  expect(screen.queryByRole('complementary')).toBeNull() // nothing was done yet, so the plan has all the room
 
-  fireEvent.click(plan.getByRole('button', { name: 'Change it myself' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Change it myself' }))
   const editor = screen.getByRole('textbox', { name: /Each line that starts with/ })
   expect(editor).toHaveValue(PLAN)
   fireEvent.change(editor, { target: { value: '- [ ] Only the codes' } })
-  fireEvent.change(screen.getByLabelText('Model', { selector: '.task-plan select' }), { target: { value: 'glimmer' } })
+  await choose('Model', /Muse Glimmer/)
   answers[`/${TASK.id}/build`] = () => reply({ detail: 'This task is still being worked on.' }, 409)
   fireEvent.click(screen.getByRole('button', { name: 'Go ahead with this' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('still being worked on')
@@ -216,15 +229,15 @@ it('shows a plan before anything is done, and carries it out as you left it', as
 
   answers[`/${TASK.id}/build`] = () => {
     tasks = [{ ...PLANNED, turn: 'build', state: 'working', planSteps: [{ ...PLANNED.planSteps[0], state: 'done' }, { ...PLANNED.planSteps[1], state: 'working' }] }]
+    steps = [...steps, { at: 5, kind: 'ask', text: 'Carry out the plan.', model: 'Muse Glimmer' }]
     return reply({ task: tasks[0] }, 202)
   }
   fireEvent.click(screen.getByRole('button', { name: 'Go ahead with this' }))
   expect(await screen.findByRole('img', { name: '1 of 2 steps done' })).toBeVisible()
-  expect(within(screen.getByRole('list', { name: 'Plan' })).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Add the codes, done', 'Show them, started'])
   expect(posts().at(-1)).toEqual([`/${TASK.id}/build`, { plan: '- [ ] Only the codes', model: 'glimmer' }])
-  // How the plan came about is not repeated while it is carried out.
-  steps = [...STEPS, { at: 5, kind: 'ask', text: 'Carry out the plan.', model: 'Muse Glimmer' }]
-  await waitFor(() => expect(within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')).toHaveLength(1), { timeout: 4000 })
+  expect(await screen.findByText('You approved the plan')).toBeVisible()
+  fireEvent.click(screen.getByRole('tab', { name: /Plan/ }))
+  expect(within(screen.getByRole('list', { name: 'Plan' })).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Add the codes, doneIn cart.js.', '2Show them, started'])
 })
 
 it('asks for a different plan in words, and keeps what you wrote while you look elsewhere', async () => {
@@ -245,10 +258,22 @@ it('continues a plan that stopped halfway, also with another model', async () =>
   }]
   render(<ProjectsHome />)
   await openTask()
-  fireEvent.change(await screen.findByLabelText('Model', { selector: '.task-plan select' }), { target: { value: 'glimmer' } })
+  expect(await screen.findByRole('alert')).toHaveTextContent('went down')
+  await choose('Model', /Muse Glimmer/)
   answers[`/${TASK.id}/build`] = () => reply({ task: { ...tasks[0], state: 'queued' } }, 202)
   fireEvent.click(await screen.findByRole('button', { name: 'Continue the plan' }))
   await waitFor(() => expect(posts()).toEqual([[`/${TASK.id}/build`, { plan: PLAN, model: 'glimmer' }]]))
+})
+
+it('goes on with a task that did not finish, with one press', async () => {
+  tasks = [{ ...TASK, state: 'failed', files: 0, error: 'The model gave up.' }]
+  steps = [...STEPS, { at: 5, kind: 'problem', text: 'The model gave up.' }]
+  render(<ProjectsHome />)
+  await openTask()
+  expect(await screen.findAllByText('The model gave up.')).toHaveLength(1) // the conversation says it already
+  answers[`/${TASK.id}/ask`] = () => reply({ task: { ...tasks[0], state: 'queued' } }, 202)
+  fireEvent.click(screen.getByRole('button', { name: 'Go on' }))
+  await waitFor(() => expect(posts()).toEqual([[`/${TASK.id}/ask`, { prompt: 'Go on where you stopped.', model: 'qwen' }]]))
 })
 
 const check = (name, before, now, output = '') => ({ name, command: `npm run ${name.toLowerCase()}`, before, now, output })
@@ -259,12 +284,10 @@ it.each([
   [[], /found no tests, linter or build/],
 ])('says what Orvyn saw when it checked the work', async (checks, text) => {
   tasks = [{ ...TASK, checks }]
-  steps = [...STEPS.slice(0, 1), { at: 2, kind: 'part', text: 'Add the codes', number: 1, count: 2 }, { at: 3, kind: 'check', name: 'Tests', target: 'npm test', ok: false, early: true, broke: false, seconds: 0, output: 'x' }]
   render(<ProjectsHome />)
   await openTask()
-  expect(await screen.findByText(text)).toBeVisible()
-  expect(screen.getByText('Add the codes', { selector: 'h3' })).toBeInTheDocument()
-  expect(screen.getByText('failed already')).toBeInTheDocument()
+  fireEvent.click(await screen.findByRole('tab', { name: 'Checks' }))
+  expect(within(screen.getByRole('complementary')).getByText(text)).toBeVisible()
 })
 
 it('keeps notes for each project', async () => {
@@ -276,7 +299,7 @@ it('keeps notes for each project', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save notes' }))
   expect(await screen.findByRole('button', { name: 'Saved' })).toBeDisabled()
   expect(posts()).toEqual([['/projects', { project: 'server/shop', notes: 'Prices are in cents.', checks: '' }]])
-  fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'uploads/site' } })
+  await choose('Project', /site/)
   expect(screen.getByLabelText('What should every task know?')).toHaveValue('')
 })
 
@@ -285,7 +308,7 @@ it('makes a new project without losing what you wrote', async () => {
   render(<ProjectsHome />)
   const box = await screen.findByLabelText('What should be done?')
   fireEvent.change(box, { target: { value: 'Build a shop' } })
-  fireEvent.change(await screen.findByLabelText('Project'), { target: { value: 'new' } })
+  await choose('Project', 'New project…')
   const form = within(screen.getByRole('form', { name: 'New project' }))
   expect(form.getByRole('button', { name: 'Make an empty project' })).toBeDisabled()
   fireEvent.change(form.getByLabelText(/Copy it from GitHub/), { target: { value: 'https://github.com/someone/Corner-Shop.git' } })
@@ -297,7 +320,7 @@ it('makes a new project without losing what you wrote', async () => {
   fireEvent.change(form.getByLabelText('Name'), { target: { value: 'mine' } })
   fireEvent.change(form.getByLabelText(/Copy it from GitHub/), { target: { value: '' } })
   fireEvent.click(form.getByRole('button', { name: 'Make an empty project' }))
-  await waitFor(() => expect(screen.getByLabelText('Project')).toHaveValue('server/mine'))
+  await waitFor(() => expect(chosen('Project')).toBe('mine'))
   expect(box).toHaveValue('Build a shop')
   expect(screen.queryByRole('form', { name: 'New project' })).toBeNull()
   expect(posts()).toEqual([
@@ -333,7 +356,6 @@ it('says before a start that the home model does it when the units are used up',
   tasks = []
   models = { ...MODELS, models: [MODELS.models[0], { ...COLAB, state: 'off', outOfUnits: true }] }
   render(<ProjectsHome />)
-  await screen.findByRole('button', { name: 'Start' })
-  fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'glimmer' } })
+  await choose('Model', /Muse Glimmer/)
   expect(screen.getByText(/so the model on your home machine does it/)).toBeInTheDocument()
 })

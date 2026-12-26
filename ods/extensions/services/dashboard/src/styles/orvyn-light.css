@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Your light: the colour of everything that is lit in Orvyn, chosen by the owner (lib/comfort.js).
+   Aurora is the usual one and stands in orvyn-lumen.css. The others are drawn from four colours each:
+   --l1 and --l2 are the two arcs that turn around a box, --l3 is where they are brightest, --l4 is the dark that they fade into.
+   ========================================================================== */
+:root, [data-theme="obsidian"] {
+  --light-a: #D873FF; --light-b: #F4FFFF; --light-c: #318BE5; /* a line of light, from one end to the other */
+  --light-now: #7DF3FF; --light-now-glow: rgb(125 243 255 / .5); /* the one thing that goes on now */
+}
+[data-theme="alabaster"] { --light-a: #B63CF0; --light-b: #60A5FA; --light-c: #2563EB; --light-now: #0891B2; --light-now-glow: rgb(8 145 178 / .3); }
+
+:root[data-comfort-colour="ember"] { --l1: #FF9A4D; --l2: #FFC46B; --l3: #FFF1D6; --l4: #5A2A14; --light-now: #FFC987; --light-now-glow: rgb(255 176 96 / .5); }
+:root[data-comfort-colour="lagoon"] { --l1: #2FD9C4; --l2: #3FA9F5; --l3: #E6FFFB; --l4: #0B3A4F; --light-now: #7FF5E3; --light-now-glow: rgb(64 224 208 / .5); }
+:root[data-comfort-colour="orchid"] { --l1: #F27BD5; --l2: #A98BFF; --l3: #FFEFFB; --l4: #47184A; --light-now: #FFB0EC; --light-now-glow: rgb(242 123 213 / .5); }
+:root[data-comfort-colour="moon"] { --l1: #B9C7DE; --l2: #8FA6CC; --l3: #FFFFFF; --l4: #2A3448; --light-now: #E4ECFA; --light-now-glow: rgb(185 199 222 / .45); }
+/* On white the same colours need more body. */
+:root[data-theme="alabaster"][data-comfort-colour="ember"] { --l1: #EA6A12; --l2: #F59E0B; --l3: #FBBF24; --l4: #FED7AA; --light-now: #C2570C; --light-now-glow: rgb(234 106 18 / .3); }
+:root[data-theme="alabaster"][data-comfort-colour="lagoon"] { --l1: #0D9488; --l2: #0284C7; --l3: #22D3EE; --l4: #BAE6FD; --light-now: #0F766E; --light-now-glow: rgb(13 148 136 / .3); }
+:root[data-theme="alabaster"][data-comfort-colour="orchid"] { --l1: #DB2FA8; --l2: #8B5CF6; --l3: #F0ABFC; --l4: #FBCFE8; --light-now: #BE1E8F; --light-now-glow: rgb(219 47 168 / .3); }
+:root[data-theme="alabaster"][data-comfort-colour="moon"] { --l1: #64748B; --l2: #475569; --l3: #94A3B8; --l4: #CBD5E1; --light-now: #334155; --light-now-glow: rgb(71 85 105 / .3); }
+
+:root[data-comfort-colour]:not([data-comfort-colour="aurora"]) {
+  --light-a: var(--l1); --light-b: var(--l3); --light-c: var(--l2);
+  --l1-soft: color-mix(in oklab, var(--l1) 72%, var(--l4)); --l2-soft: color-mix(in oklab, var(--l2) 62%, var(--l4));
+  --rim-card: conic-gradient(from 0deg,
+    var(--l1) 0deg, color-mix(in oklab, var(--l1) 78%, var(--l3)) 48deg, var(--l1) 66deg, color-mix(in oklab, var(--l1) 50%, var(--l3)) 92deg, var(--l1-soft) 118deg, var(--l4) 142deg, #0000 166deg,
+    #0000 208deg, var(--l4) 222deg, var(--l2) 238deg, var(--l3) 258deg, var(--l3) 268deg, var(--l2) 288deg, #0000 304deg, #0000 312deg, var(--l4) 324deg, var(--l1-soft) 340deg, var(--l1) 360deg);
+  --rim-card-glow: conic-gradient(from 0deg, var(--l1-soft) 0deg, var(--l1-soft) 90deg, var(--l4) 134deg, #0000 168deg, #0000 206deg, var(--l4) 222deg, var(--l2-soft) 244deg, var(--l2-soft) 276deg, #0000 306deg, #0000 312deg, var(--l4) 326deg, var(--l1-soft) 360deg);
+  --rim-pill: conic-gradient(from 0deg, var(--l3) 0deg, #fff 26deg, var(--l3) 52deg, var(--l2) 84deg, var(--l2) 140deg, var(--l4) 176deg, #0000 204deg, #0000 230deg, var(--l4) 250deg, var(--l1) 284deg, color-mix(in oklab, var(--l1) 55%, var(--l3)) 322deg, var(--l3) 360deg);
+  --rim-pill-glow: conic-gradient(from 0deg, var(--l1-soft) 0deg, var(--l2-soft) 52deg, var(--l2-soft) 120deg, var(--l4) 176deg, #0000 206deg, #0000 228deg, var(--l4) 250deg, var(--l1-soft) 300deg, var(--l1-soft) 360deg);
+  --meter: linear-gradient(90deg, var(--l4), var(--l2) 55%, var(--l3) 90%, #fff);
+  --ignite: var(--light-now); --ignite-mid: color-mix(in oklab, var(--light-now) 70%, var(--l1));
+  --ignite-glow: 0 0 2px var(--light-now), 0 0 12px var(--light-now-glow), 0 0 28px var(--light-now-glow);
+  --pool-azure: color-mix(in srgb, var(--l2) 17%, transparent); --pool-indigo: color-mix(in srgb, var(--l1) 13%, transparent); --pool-pill: color-mix(in srgb, var(--l2) 22%, transparent);
+}
+:root[data-theme="alabaster"][data-comfort-colour]:not([data-comfort-colour="aurora"]) {
+  --meter: linear-gradient(90deg, var(--l3), var(--l1)); --ignite-glow: 0 0 14px var(--light-now-glow);
+  --pool-azure: color-mix(in srgb, var(--l2) 12%, transparent); --pool-indigo: color-mix(in srgb, var(--l1) 9%, transparent);
+}
+/* Orvyn itself glows in your colour. */
+:root[data-comfort-colour]:not([data-comfort-colour="aurora"]) .orvyn-orb:not([data-state="error"], [data-state="blocked"]) .orvyn-orb-core {
+  background: radial-gradient(circle at 35% 32%, color-mix(in srgb, var(--l2) 44%, transparent) 0%, color-mix(in srgb, var(--l1) 34%, transparent) 36%, color-mix(in srgb, var(--l4) 62%, transparent) 62%, #10131a 88%, #090b10 100%);
+  box-shadow: inset 0 1px 6px color-mix(in srgb, var(--l3) 30%, transparent), inset 0 -3px 8px color-mix(in srgb, var(--l1) 32%, transparent);
+}
+:root[data-theme="alabaster"][data-comfort-colour]:not([data-comfort-colour="aurora"]) .orvyn-orb:not([data-state="error"], [data-state="blocked"]) .orvyn-orb-core { background: radial-gradient(circle at 35% 32%, color-mix(in srgb, var(--l3) 75%, #fff) 0%, var(--l2) 48%, var(--l1) 78%, color-mix(in srgb, var(--l1) 55%, #0f172a) 100%); }
+[data-comfort-light="off"] { --light-now-glow: transparent; }
+
+/* What was drawn in Aurora's own colours elsewhere follows your light too. */
+.orvyn-shell .portal-glass-composer .pixel-composer-input, .next-message textarea { caret-color: var(--light-now); }
+.orvyn-shell .pixel-sidebar .pixel-nav-item.is-active::before { background: linear-gradient(var(--light-a), var(--light-b) 45%, var(--light-c)); box-shadow: 2px 0 10px color-mix(in srgb, var(--light-c) 85%, transparent); }
+.orvyn-shell .pixel-sidebar .pixel-nav-item.is-active, .orvyn-shell .pixel-sidebar .pixel-nav-item.is-active:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--light-c) 17%, transparent), transparent 72%), var(--orvyn-bg-elevated); }
+.orvyn-shell .portal-side-panel > header > strong::before { background: linear-gradient(90deg, transparent, var(--light-c) 14%, var(--light-b) 36%, var(--light-a) 58%, transparent); }
+.orvyn-shell :is(.portal-model-tabs button[aria-selected=true], .extensions-library-tabs button[aria-pressed=true], .usage-tabs button[aria-pressed=true]) {
+  background: linear-gradient(90deg, #0000, var(--light-c) 22%, var(--light-b) 50%, var(--light-a) 78%, #0000) bottom / 100% 1px no-repeat, radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--light-c) 34%, transparent), transparent) bottom / 100% 20px no-repeat;
+}
+.question-rail-marks > i[data-current], .orvyn-composer-glint { background: linear-gradient(90deg, var(--light-c), var(--light-b) 55%, var(--light-a)); }
+.pixel-original-sections .rail-task-running { border-top-color: var(--light-now); }
+
+/* ---------- Choosing it ---------- */
+.light-choices { display: flex; justify-content: space-between; gap: 6px; }
+.light-choices label { position: relative; display: grid; justify-items: center; gap: 7px; flex: 1; padding: 9px 2px 7px; border: 1px solid transparent; border-radius: 11px; font-size: 11.5px; color: var(--orvyn-text-secondary); cursor: pointer; }
+.light-choices label:hover { color: var(--orvyn-text-primary); }
+.light-choices input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.light-choices label:has(input:checked) { border-color: var(--orvyn-border-strong); background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
+.light-choices label:has(input:focus-visible) { outline: 2px solid var(--orvyn-text-secondary); outline-offset: 2px; }
+.light-choices i { width: 26px; height: 26px; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated)) padding-box, conic-gradient(from 210deg, var(--s1), var(--s3), var(--s2), var(--s1)) border-box; box-shadow: 0 0 14px -4px var(--s1); }
+.light-choices [data-colour="aurora"] { --s1: #C65CF7; --s2: #318BE5; --s3: #F4FFFF; } .light-choices [data-colour="ember"] { --s1: #FF9A4D; --s2: #FFC46B; --s3: #FFF1D6; }
+.light-choices [data-colour="lagoon"] { --s1: #2FD9C4; --s2: #3FA9F5; --s3: #E6FFFB; } .light-choices [data-colour="orchid"] { --s1: #F27BD5; --s2: #A98BFF; --s3: #FFEFFB; } .light-choices [data-colour="moon"] { --s1: #B9C7DE; --s2: #8FA6CC; --s3: #FFFFFF; }
+@media (forced-colors: active) { .light-choices label:has(input:checked) { border-color: Highlight; } }

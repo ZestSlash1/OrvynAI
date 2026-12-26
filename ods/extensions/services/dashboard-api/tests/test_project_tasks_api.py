@@ -40,6 +40,7 @@ def test_routes_pass_requests_on(host, test_client):
     test_client.get("/api/project-tasks/projects", headers=headers)
     test_client.get(f"/api/project-tasks/{TASK}?after=3", headers=headers)
     test_client.get(f"/api/project-tasks/{TASK}/changes", headers=headers)
+    test_client.get(f"/api/project-tasks/{TASK}/file?path=src/a%20b.js", headers=headers)
     made = test_client.post("/api/project-tasks", headers=headers, json={"project": "server/site", "prompt": "do it", "model": "qwen"})
     assert made.status_code == 202
     test_client.post(f"/api/project-tasks/{TASK}/ask", headers=headers, json={"prompt": "more", "model": "qwen"})
@@ -52,6 +53,7 @@ def test_routes_pass_requests_on(host, test_client):
         ("GET", "/v1/project-tasks/projects", None, None),
         ("GET", f"/v1/project-tasks/{TASK}", None, {"after": 3}),
         ("GET", f"/v1/project-tasks/{TASK}/changes", None, None),
+        ("GET", f"/v1/project-tasks/{TASK}/file", None, {"path": "src/a b.js"}),
         ("POST", "/v1/project-tasks", {"project": "server/site", "prompt": "do it", "model": "qwen", "modelName": "Qwen4 35B", "planFirst": False}, None),
         ("POST", f"/v1/project-tasks/{TASK}/ask", {"prompt": "more", "model": "qwen", "modelName": "Qwen4 35B"}, None),
         ("POST", f"/v1/project-tasks/{TASK}/build", {"plan": "- [ ] It", "model": "qwen", "modelName": "Qwen4 35B"}, None),
@@ -63,7 +65,7 @@ def test_routes_pass_requests_on(host, test_client):
 
 def test_bad_requests_never_reach_the_host(host, test_client):
     headers = test_client.auth_headers
-    for path in ("/nope", f"/{TASK}x", f"/{TASK}?after=-1"):
+    for path in ("/nope", f"/{TASK}x", f"/{TASK}?after=-1", f"/{TASK}/file", f"/{TASK}/file?path="):
         assert test_client.get(f"/api/project-tasks{path}", headers=headers).status_code == 422
     assert test_client.post(f"/api/project-tasks/{TASK}/explode", headers=headers).status_code == 422
     good = {"project": "server/site", "prompt": "do it", "model": "qwen"}

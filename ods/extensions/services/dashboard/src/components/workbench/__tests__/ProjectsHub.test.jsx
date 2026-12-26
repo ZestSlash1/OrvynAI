@@ -30,6 +30,8 @@ describe('ProjectsHub', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+    HTMLDialogElement.prototype.showModal = function showModal() { this.open = true }
+    HTMLDialogElement.prototype.close = function close() { this.open = false }
 
     machinesApi.listMachines.mockResolvedValue([
       { machine_id: 'homelab-2', label: 'HOMELAB 2', online: true },
@@ -83,8 +85,8 @@ describe('ProjectsHub', () => {
     const unreadDot = screen.getByLabelText('Unread')
     expect(unreadDot).toHaveAttribute('data-status', 'unread')
 
-    const select = screen.getByLabelText('Select machine')
-    fireEvent.change(select, { target: { value: 'zebi-sg-01' } })
+    fireEvent.click(screen.getByRole('combobox', { name: 'Select machine' }))
+    fireEvent.click(screen.getByRole('option', { name: /zebi-sg-01/ }))
 
     await waitFor(() => {
       expect(screen.getByText('zebi-sg-01 offline')).toBeInTheDocument()
@@ -125,7 +127,7 @@ describe('ProjectsHub', () => {
         expect(screen.getByText('aether')).toBeInTheDocument()
       })
 
-      const input = screen.getByPlaceholderText('Ask anything, @ to mention, / for actions')
+      const input = screen.getByRole('textbox', { name: 'Ask about a project, or begin something new' })
       fireEvent.change(input, { target: { value: 'Run tests in aether' } })
       fireEvent.click(screen.getByLabelText('Send prompt'))
 
@@ -167,5 +169,18 @@ describe('ProjectsHub', () => {
     } finally {
       window.removeEventListener('ods:pixel-new-task', handler)
     }
+  })
+
+  it('makes a new project on the chosen machine, and says why it could not', async () => {
+    machinesApi.createMachineProject.mockRejectedValueOnce(new Error('There is one already')).mockResolvedValueOnce({ id: 'shop', name: 'shop' })
+    render(<ProjectsHub />)
+    await screen.findByText('aether')
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }))
+    fireEvent.change(screen.getByLabelText('Project name'), { target: { value: ' shop ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('There is one already')
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(screen.queryByLabelText('Project name')).toBeNull())
+    expect(machinesApi.createMachineProject).toHaveBeenLastCalledWith('homelab-2', { name: 'shop', git_url: null })
   })
 })

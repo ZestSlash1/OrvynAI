@@ -16,6 +16,13 @@ describe('reading comfort', () => {
     expect(JSON.parse(localStorage.getItem(COMFORT_KEY))).toEqual({ ...usual, text: 'large' })
   })
 
+  it('lights the whole page in the colour you choose', () => {
+    render(<ComfortControls />)
+    expect(page).toHaveAttribute('data-comfort-colour', 'aurora')
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Your light' })).getByRole('radio', { name: 'Ember' }))
+    expect(page).toHaveAttribute('data-comfort-colour', 'ember')
+  })
+
   it('keeps every place that shows the choices the same', () => {
     render(<><ComfortControls /><section aria-label="other"><ComfortControls /></section></>)
     fireEvent.click(screen.getAllByRole('radio', { name: 'Soft' })[0])
@@ -39,11 +46,11 @@ describe('reading comfort', () => {
     const behind = vi.fn()
     window.addEventListener('keydown', event => { if (!event.defaultPrevented) behind() })
     render(<ComfortMenu />)
-    const button = screen.getByRole('button', { name: 'Reading comfort' })
+    const button = screen.getByRole('button', { name: 'Make it yours' })
     fireEvent.click(button)
-    expect(screen.getByRole('group', { name: 'Reading comfort' })).toBeVisible()
+    expect(screen.getByRole('group', { name: 'Make it yours' })).toBeVisible()
     fireEvent.keyDown(document.body, { key: 'Escape' })
-    expect(screen.queryByRole('group', { name: 'Reading comfort' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Make it yours' })).toBeNull()
     expect(button).toHaveFocus()
     expect(behind).not.toHaveBeenCalled()
   })

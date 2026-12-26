@@ -11,6 +11,7 @@ import fnmatch
 import os
 import re
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 from typing import Any, Iterable, NamedTuple
@@ -36,6 +37,7 @@ EXAMPLE_ENDINGS = (".example", ".sample", ".template", ".dist")
 MAX_FILES = 20_000
 MAX_BYTES = 500 * 1024 * 1024
 MAX_SHOWN_PATCH = 200_000
+MAX_SHOWN_FILE = 300_000
 GIT_SECONDS = 120
 CLONE_SECONDS = 150  # the dashboard waits for three minutes
 PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,79}")
@@ -221,6 +223,19 @@ class Copy:
         patches = re.split(r"^(?=diff --git )", self._diff().decode("utf-8", "replace"), flags=re.MULTILINE)[1:]
         return [_change(path, status, patch) for (path, status), patch in zip(statuses, patches)]
 
+    def read(self, path: str) -> dict[str, Any]:
+        """One text file as it is now, also while a model works on it.
+
+        No link is followed on the way: a model could point one at any file of this server.
+        """
+        try:
+            data = _read_inside(self.work, path, MAX_SHOWN_FILE + 1)
+        except OSError as exc:
+            raise LookupError("This file is not in the copy now.") from exc
+        if b"\0" in data:
+            raise ProjectError("This file is not text, so it cannot be shown here.")
+        return {"path": path, "text": data[:MAX_SHOWN_FILE].decode("utf-8", "replace"), "cut": len(data) > MAX_SHOWN_FILE}
+
     def snapshot(self) -> str:
         """Remember how the files are now, for `restore`."""
         self._stage()
@@ -253,6 +268,33 @@ class Copy:
         """Every change, in the form that `add_to_project` takes."""
         self._stage()
         return self._diff("--binary", "--full-index")
+
+
+def _read_inside(folder: Path, path: str, most: int) -> bytes:
+    opened = _open_inside(folder, path)
+    try:
+        if not stat.S_ISREG(os.fstat(opened).st_mode):
+            raise FileNotFoundError(path)
+        with open(opened, "rb", closefd=False) as file:
+            return file.read(most)
+    finally:
+        os.close(opened)
+
+
+def _open_inside(folder: Path, path: str) -> int:
+    """Open a file below a folder, one step at a time, refusing links and anything that leads out."""
+    *folders, name = path.split("/")
+    if any(part in ("", ".", "..") for part in (*folders, name)):
+        raise FileNotFoundError(path)
+    here = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for part in folders:
+            inner = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=here)
+            os.close(here)
+            here = inner
+        return os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=here)  # a pipe would wait for ever
+    finally:
+        os.close(here)
 
 
 def _change(path: str, status: str, patch: str) -> Change:

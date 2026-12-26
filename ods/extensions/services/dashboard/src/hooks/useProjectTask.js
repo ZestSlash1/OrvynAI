@@ -20,7 +20,8 @@ export function useProjectTask(id) {
         if (left) return
         const from = next
         next = answer.next
-        setState(before => ({ id, task: answer.task, steps: from === 0 ? answer.steps : [...before.steps, ...answer.steps], error: '' }))
+        // The same list as long as nothing new was done, so that the conversation is not drawn again for nothing.
+        setState(before => ({ id, task: answer.task, steps: from === 0 ? answer.steps : answer.steps.length ? [...before.steps, ...answer.steps] : before.steps, error: '' }))
         again = isActive(answer.task)
       } catch (error) {
         if (left) return

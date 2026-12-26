@@ -8,3 +8,4 @@
 .panel-select-options [role=option].is-highlighted { background:rgb(var(--theme-surface-hover)); }
 .panel-select-options [aria-selected=true] { color:rgb(var(--theme-accent-light)); }
 .panel-select-group { padding:9px 9px 4px; font-size:10px; color:rgb(var(--theme-text-muted)); }
+.panel-select-options small { display:block; margin-top:1px; font-size:11px; color:rgb(var(--theme-text-muted)); }

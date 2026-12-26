@@ -92,6 +92,11 @@ async def get_changes(task_id: TaskId) -> dict[str, Any]:
     return await _host("GET", f"/{task_id}/changes")
 
 
+@router.get("/{task_id}/file")
+async def get_file(task_id: TaskId, path: Annotated[str, Query(min_length=1, max_length=1000)]) -> dict[str, Any]:
+    return await _host("GET", f"/{task_id}/file", params={"path": path})
+
+
 @router.post("/{task_id}/ask", status_code=202)
 async def ask_for_more(task_id: TaskId, body: Ask) -> dict[str, Any]:
     return await _host("POST", f"/{task_id}/ask", payload=await _named(body))

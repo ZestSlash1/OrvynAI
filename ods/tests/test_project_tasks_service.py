@@ -34,6 +34,8 @@ if "break" in prompt:
     say(type="error", error={"name": "APIError", "data": {"message": "the model gave up"}}); sys.exit(1)
 if "empty" in prompt:
     say(type="step_start", part={}); say(type="step_finish", part={"reason": "stop"}); sys.exit(0)
+if "only think" in prompt:
+    say(type="reasoning", part={"text": "Hm.", "time": {"start": 1000, "end": 4000}}); sys.exit(0)
 if "crash" in prompt:
     print("out of disk"); sys.exit(3)
 if "Make a plan" in prompt or "want" in prompt:
@@ -191,7 +193,8 @@ def test_the_owner_can_ask_for_more_in_the_same_conversation(rig):
 @pytest.mark.parametrize(
     ("prompt", "error"),
     [("break it", "the model gave up"), ("crash", "The sandbox stopped (code 3): out of disk"),
-     ("empty", "The model sent back an empty answer. Its server may be overloaded. Try again, or choose another model.")],
+     ("empty", "The model sent back an empty answer. Its server may be overloaded. Try again, or choose another model."),
+     ("only think", "The model sent back an empty answer. Its server may be overloaded. Try again, or choose another model.")],
 )
 def test_failures_are_explained_and_the_next_task_still_runs(rig, prompt, error):
     assert rig.until(rig.create(prompt), "failed")["error"] == error
@@ -349,7 +352,7 @@ def test_only_the_newest_added_tasks_are_kept(rig, monkeypatch):
 
 
 def test_routes(rig):
-    def ask(method, path, body=None, **query):
+    def ask(method, path, body=None, /, **query):
         return routes.answer(rig.tasks, method, f"/v1/project-tasks{path}", query, body or {})
 
     assert ask("GET", "/projects")[1]["projects"][0]["id"] == "server/site"
@@ -373,6 +376,9 @@ def test_routes(rig):
     assert len(ask("GET", f"/{task_id}", after="2")[1]["steps"]) == 2
     assert ask("GET", f"/{task_id}", after="x")[0] == 400
     assert ask("GET", f"/{task_id}/changes")[1]["files"][0]["path"] == "app.js"
+    assert ask("GET", f"/{task_id}/file", path="app.js")[1] == {"path": "app.js", "text": "change it", "cut": False}
+    assert ask("GET", f"/{task_id}/file")[0] == 400
+    assert ask("GET", f"/{task_id}/file", path="../task.json")[0] == ask("GET", "/nope/file", path="app.js")[0] == 404
     assert ask("POST", f"/{task_id}/add")[1]["task"]["state"] == "added"
     assert ask("POST", f"/{task_id}/ask", {"prompt": "x", "model": "m", "modelName": "M"})[0] == 409
     assert ask("POST", f"/{task_id}/undo")[1]["task"]["state"] == "review"
@@ -513,7 +519,7 @@ def test_the_sandbox_has_no_way_out_but_the_gateway(tmp_path):
     volumes = [command[index + 1] for index, part in enumerate(command) if part == "--volume"]
     assert volumes == [
         f"{tmp_path}/work:/work", f"{tmp_path}/home:/home/task", f"{tmp_path}/home/.config/opencode:/home/task/.config/opencode:ro"]
-    assert command[-2:] == ["--session", "ses_1"]
+    assert "--thinking" in command and command[-2:] == ["--session", "ses_1"]
     assert "--session" not in sandbox.container_command("20261223-0123abcd", tmp_path, "glimmer", "", sandbox.Limits())
 
 
@@ -554,12 +560,47 @@ def test_opencode_gets_the_model_and_no_key(tmp_path):
 
 @pytest.mark.parametrize(
     ("tool", "asked", "target"),
-    [("read", {"filePath": "/work/src/a.js"}, "src/a.js"), ("grep", {"pattern": "TODO", "path": ""}, "TODO"),
+    [("read", {"filePath": "/work/src/a.js"}, "src/a.js"), ("grep", {"pattern": "TODO", "path": "/work/src"}, "TODO"),
      ("todowrite", {"todos": [{"status": "completed"}, {"status": "pending"}]}, "1 of 2 done"), ("odd", {}, "")],
 )
 def test_steps_say_what_they_were_about(tool, asked, target):
     step = sandbox.read_step({"type": "tool_use", "part": {"tool": tool, "state": {"status": "completed", "input": asked}}})
     assert step["target"] == target and step["ok"]
+
+
+def _tool(tool, asked, output="", **about):
+    state = {"status": "completed", "input": asked, "output": output, "metadata": about}
+    return sandbox.read_step({"type": "tool_use", "part": {"tool": tool, "state": state}})
+
+
+def test_an_edit_is_kept_as_a_patch_with_its_counts():
+    header = "Index: /work/a.js\n======\n--- /work/a.js\n+++ /work/a.js\n"
+    step = _tool("edit", {"filePath": "/work/a.js"}, filediff={"patch": header + "@@ -1,2 +1,3 @@\n one\n-two\n+2\n+3\n"})
+    assert (step["patch"], step["additions"], step["deletions"]) == ("@@ -1,2 +1,3 @@\n one\n-two\n+2\n+3", 2, 1)
+    assert "patch" not in _tool("edit", {"filePath": "/work/a.js"})
+
+
+def test_a_written_file_is_kept_and_counted_only_when_it_is_new():
+    new = _tool("write", {"filePath": "/work/a.js", "content": "one\n\ntwo\n"}, exists=False)
+    assert (new["patch"], new["additions"], new["deletions"], new["new"]) == ("@@ -0,0 +1,3 @@\n+one\n+\n+two", 3, 0, True)
+    over = _tool("write", {"filePath": "/work/a.js", "content": "one\ntwo"}, exists=True)
+    assert over["patch"] == "@@ -1,2 +1,2 @@\n one\n two" and not {"additions", "new"} & set(over)
+    assert _tool("write", {"filePath": "/work/a.js", "content": ""}, exists=False)["additions"] == 0
+    long = _tool("write", {"filePath": "/work/a.js", "content": "a line\n" * 9000}, exists=False)
+    assert long["cut"] and len(long["patch"]) <= sandbox.KEPT_PATCH and long["patch"].endswith("+a line") and long["additions"] == 9000
+
+
+def test_what_was_found_and_the_to_do_list_are_kept():
+    assert _tool("grep", {"pattern": "x"}, "Found 1 matches\n/work/src/a.js:\n  Line 3: x")["output"] == "Found 1 matches\nsrc/a.js:\n  Line 3: x"
+    todos = [{"content": "Write it", "status": "completed"}, {"content": "Test it", "status": "pending"}]
+    assert _tool("todowrite", {"todos": todos})["items"] == [{"text": "Write it", "state": "completed"}, {"text": "Test it", "state": "pending"}]
+    assert "output" not in _tool("read", {"filePath": "/work/a.js"}, "the whole file")
+
+
+def test_thoughts_are_kept_apart_from_what_is_said():
+    thought = {"type": "reasoning", "part": {"text": f" {'x' * 5000} ", "time": {"start": 1000, "end": 3500}}}
+    assert sandbox.read_step(thought) == {"kind": "think", "text": "x" * sandbox.KEPT_THOUGHT, "seconds": 2.5}
+    assert sandbox.read_step({"type": "reasoning", "part": {"text": "  "}}) is None
 
 
 def test_a_failed_step_shows_its_error():

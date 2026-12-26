@@ -1,0 +1,38 @@
+/* Your chats, below the projects that they are about. The message box is the one of the tasks (tasks/project-tasks.css). */
+.hub { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; min-height: 0; color: var(--orvyn-text-primary); background: var(--orvyn-bg-surface); font-size: 14px; }
+.hub-head, .hub-dock, .hub-list > * { width: min(100% - 40px, 800px); margin-inline: auto; }
+.hub-head { display: flex; align-items: center; gap: 8px; padding: 18px 0 12px; }
+.hub-search { flex: 1 1 200px; display: flex; align-items: center; gap: 9px; min-width: 0; height: 36px; padding: 0 6px 0 14px; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; color: var(--orvyn-text-muted); transition: border-color .2s ease; }
+.hub-search:focus-within { border-color: color-mix(in srgb, var(--light-now) 55%, var(--orvyn-border-strong)); }
+.pixel-app .hub-search > input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; box-shadow: none; background: transparent; color: var(--orvyn-text-primary); font-size: 13.5px; }
+.hub-search > input::placeholder { color: var(--orvyn-text-muted); opacity: 1; } .hub-search > input::-webkit-search-cancel-button { display: none; }
+.hub-search > button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; } .hub-search > button:hover { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
+.hub-machine .panel-select-options { inset: calc(100% + 9px) 0 auto auto; }
+.hub-offline { padding: 2px 10px; border: 1px solid color-mix(in srgb, var(--orvyn-git-changed) 45%, transparent); border-radius: 999px; font-size: 12px; white-space: nowrap; color: var(--orvyn-git-changed); }
+.hub-tools { display: inline-flex; align-items: center; gap: 4px; }
+.hub .orvyn-icon-btn { width: 32px; height: 32px; border-radius: 9px; }
+.hub .orvyn-btn-ghost { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 450; }
+.hub .orvyn-btn-lime { height: 34px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+
+.hub-list { min-height: 0; padding: 6px 0 24px; overflow-y: auto; scrollbar-width: thin; }
+.hub-project + .hub-project { margin-top: 6px; }
+.hub-project > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 11px; }
+.hub-project > header > button:first-child { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 11px; text-align: left; color: var(--orvyn-text-muted); }
+.hub-project > header > button:first-child:not(:disabled):hover { background: var(--orvyn-bg-elevated); }
+.hub-project strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--orvyn-text-primary); }
+.hub-project small { font-size: 12px; } .hub-arrow { transition: transform .18s ease; } [aria-expanded="true"] > .hub-arrow { transform: rotate(90deg); }
+.hub-new { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 32px; padding: 0 11px; border-radius: 999px; font-size: 13px; color: var(--orvyn-text-secondary); } .hub-new:hover { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); }
+.hub-project > ul { margin: 0 0 12px 19px; padding-left: 12px; border-left: 1px solid var(--orvyn-border-strong); }
+.hub-chat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 12px 0 8px; border-radius: 10px; text-align: left; color: var(--orvyn-text-secondary); }
+.hub-chat:hover { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); }
+.hub-chat > span:not(.hub-mark) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hub-chat > time { flex-shrink: 0; font-size: 12px; color: var(--orvyn-text-muted); }
+.hub-mark { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; color: var(--orvyn-text-muted); } .hub-mark .orvyn-orb { width: 20px; height: 20px; }
+.hub-mark > i { width: 7px; height: 7px; border-radius: 50%; background: var(--orvyn-text-primary); } .hub-chat:has([data-status="unread"]) { color: var(--orvyn-text-primary); font-weight: 500; }
+.hub-empty { display: grid; justify-items: center; gap: 10px; padding: 12vh 0; text-align: center; color: var(--orvyn-text-secondary); } .hub-empty > strong { margin-top: 6px; font-size: 16px; font-weight: 500; color: var(--orvyn-text-primary); } .hub-empty > .orvyn-orb { width: 48px; height: 48px; }
+.hub-dock { padding: 4px 0 20px; }
+.hub-box .task-send:disabled { border: 1px solid var(--orvyn-border-strong); background: transparent; box-shadow: none; color: var(--orvyn-text-muted); }
+.hub-dialog { width: min(420px, 100vw - 32px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--orvyn-text-primary); box-shadow: 0 30px 80px -24px #000; } .hub-dialog[open] { animation: orvyn-pop .26s var(--orvyn-ease-out) both; } .hub-dialog::backdrop { background: rgb(6 8 11 / .66); }
+.hub-dialog > form { margin: 0; padding: 22px 24px; border-radius: 22px; } .hub-dialog h2 { margin-bottom: 8px; font-size: 17px; font-weight: 500; } .hub-dialog form > div { justify-content: flex-end; margin-top: 6px; }
+.hub :is(button, a):focus-visible { outline: 2px solid var(--orvyn-text-secondary); outline-offset: 1px; } .hub :is(textarea, input):focus-visible { outline: none; }
+@media (max-width: 767px) { .hub-head { flex-wrap: wrap; } .hub-search { flex-basis: 100%; } .hub-tools { margin-left: auto; } .hub-head, .hub-dock, .hub-list > * { width: calc(100% - 24px); } .hub-chat { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .hub-arrow { transition: none; } .hub-dialog[open] { animation: none; } }

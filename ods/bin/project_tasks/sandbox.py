@@ -25,6 +25,9 @@ PROXY = "http://gateway:3128"
 CONTEXT = 131072
 MAX_ANSWER = 32768
 KEPT_OUTPUT = 6000
+KEPT_PATCH = 40_000  # of what one edit changed. All of it is in the task's changes
+KEPT_THOUGHT = 4000
+FINDERS = frozenset({"grep", "glob", "list"})  # what these found is worth seeing. What `read` read is in the copy
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")  # colours, which mean nothing here
 
 INSTRUCTIONS = """\
@@ -91,7 +94,7 @@ def container_command(task_id: str, folder: Path, model: str, session: str, limi
     """Have a model work on the copy. Read-only when it should only look."""
     return [
         *_sandbox(task_id, folder, limits, read_only),
-        "opencode", "run", "--format", "json", "--auto", "--model", f"orvyn/{model}", "--title", "Project task",
+        "opencode", "run", "--format", "json", "--auto", "--thinking", "--model", f"orvyn/{model}", "--title", "Project task",
         *(["--session", session] if session else []),
     ]
 
@@ -130,24 +133,58 @@ def _sandbox(task_id: str, folder: Path, limits: Limits, read_only: bool) -> lis
 
 def read_step(event: dict[str, Any]) -> dict[str, Any] | None:
     """What to show for one event that OpenCode reports, or None."""
-    part = event.get("part") or {}
-    if event.get("type") == "text":
-        text = str(part.get("text") or "").strip()
-        return {"kind": "say", "text": text} if text else None
-    if event.get("type") == "error":
+    part, kind = event.get("part") or {}, event.get("type")
+    if kind == "tool_use":
+        return _tool_step(str(part.get("tool") or ""), part.get("state") or {})
+    if kind == "error":
         return {"kind": "problem", "text": error_text(event.get("error"))}
-    if event.get("type") != "tool_use":
-        return None
-    state = part.get("state") or {}
-    asked, tool = state.get("input") or {}, str(part.get("tool") or "")
-    failed = state.get("status") == "error"
-    step = {"kind": "tool", "tool": tool, "target": _target(tool, asked), "ok": not failed, "seconds": _seconds(state)}
+    text = str(part.get("text") or "").strip()
+    if kind == "text" and text:
+        return {"kind": "say", "text": text}
+    if kind == "reasoning" and text:
+        return {"kind": "think", "text": text[:KEPT_THOUGHT], "seconds": _seconds(part)}
+    return None
+
+
+def _tool_step(tool: str, state: dict[str, Any]) -> dict[str, Any]:
+    asked, about, output = state.get("input") or {}, state.get("metadata") or {}, str(state.get("output") or "")
+    step = {"kind": "tool", "tool": tool, "target": _target(tool, asked), "ok": True, "seconds": _seconds(state)}
+    if state.get("status") == "error":
+        return step | {"ok": False, "output": str(state.get("error") or "")[-KEPT_OUTPUT:]}
     if tool == "bash":
-        code = (state.get("metadata") or {}).get("exit")
-        step |= {"ok": not failed and code in (0, None), "output": str(state.get("output") or "")[-KEPT_OUTPUT:]}
-    if failed:
-        step["output"] = str(state.get("error") or "")[-KEPT_OUTPUT:]
-    return step
+        return step | {"ok": about.get("exit") in (0, None), "output": output[-KEPT_OUTPUT:]}
+    if tool in FINDERS:
+        return step | {"output": output.replace("/work/", "")[:KEPT_OUTPUT]}
+    if tool == "todowrite":
+        items = [item for item in asked.get("todos") or [] if isinstance(item, dict)]
+        return step | {"items": [{"text": str(item.get("content") or "")[:300], "state": str(item.get("status") or "")} for item in items]}
+    return step | (_written(asked, about) if tool == "write" else _edited(about))
+
+
+def _written(asked: dict[str, Any], about: dict[str, Any]) -> dict[str, Any]:
+    """A whole file, as a patch. What a file said before it was written over is not reported, so then nothing is counted."""
+    text, over = str(asked.get("content") or ""), bool(about.get("exists"))
+    lines = text.removesuffix("\n").split("\n") if text else []
+    mark, before = (" ", len(lines)) if over else ("+", 0)
+    patch = "\n".join([f"@@ -{min(1, before)},{before} +1,{len(lines)} @@", *(mark + line for line in lines)])
+    return _shortened(patch) | ({} if over else {"additions": len(lines), "deletions": 0, "new": True})
+
+
+def _edited(about: dict[str, Any]) -> dict[str, Any]:
+    """What an edit changed, as a patch that begins at its first place in the file."""
+    patch = str((about.get("filediff") or {}).get("patch") or about.get("diff") or "")
+    start = patch.find("@@")
+    if start < 0:
+        return {}
+    lines = patch[start:].rstrip("\n").split("\n")
+    counts = {name: sum(line.startswith(mark) for line in lines) for name, mark in (("additions", "+"), ("deletions", "-"))}
+    return _shortened("\n".join(lines)) | counts
+
+
+def _shortened(patch: str) -> dict[str, Any]:
+    if len(patch) <= KEPT_PATCH:
+        return {"patch": patch}
+    return {"patch": patch[:patch.rindex("\n", 0, KEPT_PATCH)], "cut": True}
 
 
 def _target(tool: str, asked: dict[str, Any]) -> str:
@@ -155,7 +192,8 @@ def _target(tool: str, asked: dict[str, Any]) -> str:
         items = asked.get("todos") or []
         done = sum(item.get("status") == "completed" for item in items if isinstance(item, dict))
         return f"{done} of {len(items)} done"
-    for name in ("command", "filePath", "path", "pattern", "url", "query", "description"):
+    first = ("pattern",) if tool in FINDERS else ()  # what was looked for says more than where
+    for name in (*first, "command", "filePath", "path", "pattern", "url", "query", "description"):
         if asked.get(name):
             return str(asked[name]).removeprefix("/work/")[:2000]
     return ""
@@ -208,7 +246,7 @@ class Run:
             session = event.get("sessionID") or session
             step = read_step(event)
             if step:
-                did_anything = True
+                did_anything = did_anything or step["kind"] != "think"  # thoughts alone are no answer
                 self._report(step)
                 summary = step["text"] if step["kind"] == "say" else summary
                 error = step["text"] if step["kind"] == "problem" else error

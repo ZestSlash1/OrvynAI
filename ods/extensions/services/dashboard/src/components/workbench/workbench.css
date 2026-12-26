@@ -60,7 +60,8 @@
 
 /* ---------- Pane layout ---------- */
 .orvyn-workbench { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: var(--orvyn-bg-editor); }
-.orvyn-pane { position: relative; min-width: 0; min-height: 0; display: flex; overflow: hidden; transition: flex-basis 440ms var(--orvyn-ease), flex-grow 440ms var(--orvyn-ease), opacity 300ms ease, filter 300ms ease; }
+/* Clipped, not hidden: a hidden pane still scrolls when something in it gets the cursor, as far as the light below it reaches. */
+.orvyn-pane { position: relative; min-width: 0; min-height: 0; display: flex; overflow: clip; transition: flex-basis 440ms var(--orvyn-ease), flex-grow 440ms var(--orvyn-ease), opacity 300ms ease, filter 300ms ease; }
 .orvyn-workbench[data-resizing] .orvyn-pane { transition: none; }
 .orvyn-workbench[data-resizing] { cursor: col-resize; user-select: none; }
 .orvyn-pane-inner { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-export default function PanelResizeHandle({ width, onResize, label = 'Resize workspace panel', container = '.portal-workspace', minimum = 320 }) {
+export default function PanelResizeHandle({ width, onResize, label = 'Resize workspace panel', container = '.portal-workspace', minimum = 320, usual = 440 }) {
   const drag = useRef(null)
   function endDrag(event) {
     if (drag.current?.pointerId !== event.pointerId) return
@@ -23,10 +23,10 @@ export default function PanelResizeHandle({ width, onResize, label = 'Resize wor
     onPointerUp={endDrag}
     onPointerCancel={endDrag}
     onLostPointerCapture={endDrag}
-    onDoubleClick={event => resize(event.currentTarget, 440)}
+    onDoubleClick={event => resize(event.currentTarget, usual)}
     onKeyDown={event => {
       if (!['ArrowLeft','ArrowRight','Home'].includes(event.key)) return
       event.preventDefault()
-      resize(event.currentTarget, event.key === 'Home' ? 440 : width + (event.key === 'ArrowLeft' ? 32 : -32))
+      resize(event.currentTarget, event.key === 'Home' ? usual : width + (event.key === 'ArrowLeft' ? 32 : -32))
     }} />
 }

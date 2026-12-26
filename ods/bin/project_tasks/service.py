@@ -84,6 +84,10 @@ class ProjectTasks:
         # While a turn runs, its own git commands use the copy. Two at once would get in each other's way.
         return [] if task.state in ACTIVE else self._changed(task)
 
+    def file(self, task_id: str, path: str) -> dict[str, Any]:
+        """One file of the copy, to read it."""
+        return Copy(self._task_folder(self._find(task_id))).read(path)
+
     def _changed(self, task: Task) -> list[dict[str, Any]]:
         if not self._path(task, "work").is_dir():
             return []

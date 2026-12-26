@@ -3,7 +3,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import './panel-select.css'
 
 // Inline (not portalled) so long labels can never expand into the chat pane.
-export default function PanelSelect({ label, value, onChange, options, disabled = false }) {
+export default function PanelSelect({ label, value, onChange, options, disabled = false, icon: Icon = null, className = '' }) {
   const id = useId(), root = useRef(null), trigger = useRef(null)
   const [open, setOpen] = useState(false)
   const [activeValue, setActiveValue] = useState(null)
@@ -41,12 +41,12 @@ export default function PanelSelect({ label, value, onChange, options, disabled 
       event.preventDefault(); choose(active)
     }
   }
-  return <div className="panel-select" ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
+  return <div className={`panel-select ${className}`.trim()} ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
     <button ref={trigger} type="button" role="combobox" aria-label={label} aria-expanded={expanded}
       aria-controls={`${id}-list`} aria-haspopup="listbox" aria-activedescendant={expanded ? `${id}-option-${active}` : undefined}
       disabled={disabled || !options.length} onKeyDown={keyDown}
       onClick={() => { setActiveValue(options[Math.max(0, selected)]?.value); setOpen(!expanded) }}>
-      <span>{options[selected]?.label || 'No matching categories'}</span><ChevronDown size={14} />
+      {Icon && <Icon size={14} aria-hidden="true" />}<span>{options[selected]?.label || 'No matching categories'}</span><ChevronDown size={14} />
     </button>
     {expanded && <div id={`${id}-list`} role="listbox" aria-label={label} className="panel-select-options">
       {options.map((option, index) => <div key={option.value}>
@@ -54,7 +54,7 @@ export default function PanelSelect({ label, value, onChange, options, disabled 
         <div id={`${id}-option-${index}`} role="option" aria-selected={option.value === value}
           className={active === index ? 'is-highlighted' : ''} onPointerDown={event => event.preventDefault()}
           onMouseEnter={() => setActiveValue(option.value)} onClick={() => choose(index)}>
-          <span>{option.label}</span>{option.value === value && <Check size={13} />}
+          <span>{option.label}{option.note && <small>{option.note}</small>}</span>{option.value === value && <Check size={13} />}
         </div>
       </div>)}
     </div>}

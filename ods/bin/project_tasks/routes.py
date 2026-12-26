@@ -34,6 +34,8 @@ def _read(tasks: ProjectTasks, parts: list[str], query: Mapping[str, str]) -> di
         return tasks.detail(parts[0], int(query.get("after") or 0))
     if len(parts) == 2 and parts[1] == "changes":
         return {"files": tasks.changes(parts[0])}
+    if len(parts) == 2 and parts[1] == "file":
+        return tasks.file(parts[0], _text(query, "path"))
     raise LookupError("Not found")
 
 

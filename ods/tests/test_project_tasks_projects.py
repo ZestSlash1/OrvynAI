@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -133,6 +134,28 @@ def test_undo_never_overwrites_later_work(project, copy):
     with pytest.raises(ProjectError, match="nothing was undone"):
         remove_from_project(project, patch)
     assert (project / "src/app.js").read_text() == "one\nlater\nthree\n"
+
+
+def test_one_file_can_be_read(copy, monkeypatch):
+    assert copy.read("src/app.js") == {"path": "src/app.js", "text": "one\ntwo\nthree\n", "cut": False}
+    monkeypatch.setattr(projects, "MAX_SHOWN_FILE", 5)
+    assert copy.read("src/app.js") == {"path": "src/app.js", "text": "one\nt", "cut": True}
+    (copy.work / "photo.png").write_bytes(b"\x89PNG\0")
+    with pytest.raises(ProjectError, match="not text"):
+        copy.read("photo.png")
+
+
+@pytest.mark.parametrize("path", [
+    "nope.js", "src", "", ".", "..", "../base.git/HEAD", "src/../package.json", "/etc/hostname", "src//app.js", "secret.txt", "away/HEAD", "pipe"])
+def test_reading_never_leaves_the_copy(copy, path):
+    """A model can put a link in its copy. What it points to stays out of reach."""
+    (copy.work / "secret.txt").symlink_to("/etc/hostname")
+    (copy.work / "away").symlink_to(copy.work.parent / "base.git")
+    os.mkfifo(copy.work / "pipe")
+    before = len(os.listdir("/dev/fd"))
+    with pytest.raises(LookupError):
+        copy.read(path)
+    assert len(os.listdir("/dev/fd")) == before  # nothing is left open in a program that runs for weeks
 
 
 def test_nothing_from_the_copy_is_executed_here(copy, tmp_path):

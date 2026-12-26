@@ -4,9 +4,10 @@ import { useSyncExternalStore } from 'react'
 // page as attributes on <html>; the values live in styles/orvyn-comfort.css.
 export const COMFORT_KEY = 'orvyn.comfort.v1'
 export const COMFORT_OPTIONS = {
+  colour: { label: 'Your light', usual: 'aurora', choices: [['aurora', 'Aurora'], ['ember', 'Ember'], ['lagoon', 'Lagoon'], ['orchid', 'Orchid'], ['moon', 'Moon']] },
   text: { label: 'Text size', usual: 'medium', choices: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['larger', 'Larger']] },
   width: { label: 'Line width', usual: 'medium', choices: [['narrow', 'Narrow'], ['medium', 'Medium'], ['wide', 'Wide']] },
-  light: { label: 'Light', usual: 'full', choices: [['full', 'Full'], ['soft', 'Soft'], ['off', 'Off']] },
+  light: { label: 'How bright', usual: 'full', choices: [['full', 'Full'], ['soft', 'Soft'], ['off', 'Off']] },
   replies: { label: 'While a reply is written', usual: 'still', choices: [['still', 'Hold still'], ['follow', 'Follow along']] },
 }
 const names = Object.keys(COMFORT_OPTIONS)

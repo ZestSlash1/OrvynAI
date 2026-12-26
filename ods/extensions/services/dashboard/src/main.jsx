@@ -18,6 +18,7 @@ import './orvyn-motion.css'
 import './styles/orvyn-workbench-motion.css'
 import './styles/orvyn-lumen.css'
 import './styles/orvyn-comfort.css'
+import './styles/orvyn-light.css'
 import { installPressFeedback } from './lib/orvynMotion'
 
 const RECOVERY_CLEAR_DELAY_MS = 30_000

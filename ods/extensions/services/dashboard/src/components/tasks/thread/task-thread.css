@@ -1,0 +1,94 @@
+/* The conversation about a task. It reads like the chat; the work in between is one quiet line that opens beside it. */
+.task-talk { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.task-scroll { flex: 1; min-height: 0; padding: 18px 24px 26px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-anchor: none; -webkit-mask: linear-gradient(#0000, #000 18px, #000 calc(100% - 22px), #0000); mask: linear-gradient(#0000, #000 18px, #000 calc(100% - 22px), #0000); }
+.thread, .plan-editor { width: min(100%, var(--chat-column) - 48px); margin-inline: auto; }
+.thread-turn + .thread-turn { margin-top: 40px; }
+
+/* ---------- What you asked ---------- */
+.thread-asked { display: flex; justify-content: flex-end; gap: 10px; }
+.thread-asked > .is-question.is-question { max-width: min(84%, 38rem); padding: 10px 17px; border: 1px solid var(--orvyn-border); border-radius: 20px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); white-space: normal; }
+.thread-asked p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread-asked p[data-folded] { max-height: 9.4em; overflow: hidden; -webkit-mask: linear-gradient(#000 62%, #0000); mask: linear-gradient(#000 62%, #0000); }
+.thread-asked .is-question > button { margin-top: 4px; font-size: 13px; color: var(--orvyn-text-secondary); text-decoration: underline; text-decoration-color: var(--orvyn-border-strong); text-underline-offset: 3px; }
+.thread-asked .is-question > button:hover { color: var(--orvyn-text-primary); }
+.thread-you { width: 30px; height: 30px; flex-basis: 30px; margin-top: 6px; }
+
+/* ---------- What Orvyn says ---------- */
+.thread-answer { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 15px; margin-top: 24px; }
+.thread-orb.orvyn-orb { width: 30px; height: 30px; flex-basis: 30px; }
+.thread-item + .thread-item { margin-top: 3px; }
+.thread-item[data-type="say"] { margin-block: 15px; } .thread-answer .thread-item:first-child { margin-top: 0; } .thread-answer .thread-item:last-child { margin-bottom: 0; }
+.orvyn-shell .thread-said.chat-message.is-reply, .thread-said { padding: 2px 0 0; overflow-wrap: anywhere; color: var(--stream-ink); }
+.thread-said > .portal-streaming-text > * { max-width: var(--chat-measure); }
+.thread-said .portal-streaming-text > .thread-chip { max-width: 100%; }
+.thread-said ul { list-style: disc; } .thread-said ol { list-style: decimal; }
+/* A plan is a list of steps, numbered in the order they are done. */
+.thread-said.is-plan .contains-task-list { padding-left: 0; list-style: none; counter-reset: step; }
+.thread-said.is-plan .task-list-item { position: relative; padding-left: 40px; counter-increment: step; } .thread-said.is-plan .task-list-item + .task-list-item { margin-top: 15px; }
+.thread-said.is-plan .task-list-item::before { content: counter(step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--orvyn-border-strong); border-radius: 50%; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--orvyn-text-secondary); }
+.thread-said.is-plan input[type="checkbox"] { display: none; }
+
+/* ---------- The work in between ---------- */
+.thread-line { display: inline-flex; align-items: center; gap: 9px; max-width: calc(100% + 9px); min-height: 30px; margin-left: -9px; padding: 3px 9px; border-radius: 9px; font-size: 13.5px; line-height: 1.45; text-align: left; color: var(--orvyn-text-muted); }
+.thread-line > svg { flex-shrink: 0; }
+.thread-line > span:not(.orvyn-review-counts) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread-line code { font: 12.5px var(--orvyn-font-code); color: var(--orvyn-text-secondary); }
+.thread-line > :is(small, time) { flex-shrink: 0; font-size: 12px; }
+.thread-line:hover { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-secondary); }
+.thread-line[data-on] { background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); box-shadow: inset 2px 0 0 var(--light-now); }
+.thread-line[data-bad] > small, .thread-item[data-type="check"] .thread-line[data-bad] { color: var(--orvyn-diff-remove-fg); }
+.thread-arrow { transition: transform .18s ease; } .thread-line[aria-expanded="true"] > .thread-arrow { transform: rotate(90deg); }
+.thread-unfolded { display: grid; justify-items: start; margin: 1px 0 6px 6px; padding-left: 16px; border-left: 1px solid var(--orvyn-border-strong); }
+.thread-files { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 5px; }
+.thread-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 33px; padding: 0 12px 0 10px; border: 1px solid var(--orvyn-border); border-radius: 11px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); font: 12.5px var(--orvyn-font-code); }
+.thread-chip > span:not(.orvyn-review-counts) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread-chip > :is(svg, small) { flex-shrink: 0; } .thread-chip > small { color: var(--orvyn-text-muted); }
+.thread-chip:hover { border-color: var(--orvyn-border-strong); background: var(--orvyn-bg-hover); }
+.thread-chip[data-on] { border-color: transparent; background: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated)) padding-box, var(--rim-pill) border-box; }
+.thread .thread-chip .orvyn-review-counts, .thread-line .orvyn-review-counts { font-size: 12px; }
+
+.thread-part { margin: 26px 0 8px; font-size: calc(var(--chat-size) * 1.06); font-weight: 500; line-height: 1.4; letter-spacing: -.01em; text-wrap: balance; }
+.thread-item:first-child > .thread-part { margin-top: 3px; }
+.thread-part > small { display: block; margin-bottom: 1px; font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--orvyn-text-muted); }
+.thread-note { display: flex; align-items: baseline; gap: 9px; margin-block: 10px; font-size: 13.5px; line-height: 1.55; color: var(--orvyn-text-secondary); overflow-wrap: anywhere; }
+.thread-note > svg { flex-shrink: 0; translate: 0 2px; } .thread-note[data-bad] { color: var(--orvyn-diff-remove-fg); }
+.thread-turn > .thread-note { margin: 14px 0 0 45px; color: var(--orvyn-text-muted); }
+.thread-turn .thread-approved { justify-content: center; margin: 0; font-size: 13px; color: var(--orvyn-text-muted); }
+.thread-waiting { padding-top: 3px; font-size: var(--chat-size); color: var(--orvyn-text-muted); }
+
+/* ---------- Everything, when you want it ---------- */
+.thread[data-view="verbose"] .thread-item[data-type="think"] .thread-line { min-height: 24px; }
+.thread-thought { max-width: 72ch; margin: 1px 0 9px 6px; padding: 2px 0 2px 16px; border-left: 1px solid var(--orvyn-border-strong); font-size: calc(var(--chat-size) * .9); line-height: 1.6; color: var(--orvyn-text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread-output { margin: 2px 0 9px 23px; padding: 10px 13px; border: 1px solid var(--orvyn-border); border-radius: 12px; background: var(--orvyn-bg-void); font: calc(var(--orvyn-code-size) - .5px)/1.55 var(--orvyn-font-code); }
+.thread-output pre { max-height: 300px; margin: 0; overflow: auto; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
+.thread-output pre > [data-sign] { color: var(--orvyn-text-muted); } .thread-output pre > [data-sign="+"] { color: var(--orvyn-diff-add-fg); } .thread-output pre > [data-sign="-"] { color: var(--orvyn-diff-remove-fg); }
+.thread-output > button { margin-top: 7px; font: 12.5px var(--orvyn-font-ui); color: var(--orvyn-text-secondary); text-decoration: underline; text-decoration-color: var(--orvyn-border-strong); text-underline-offset: 3px; } .thread-output > button:hover { color: var(--orvyn-text-primary); }
+.thread[data-view="focus"] .thread-turn + .thread-turn { margin-top: 52px; }
+.thread[data-view="focus"] .thread-item[data-type="say"] { margin-block: 10px 12px; }
+
+/* ---------- What arrives is lit first, then it cools ---------- */
+.thread-item[data-fresh] { animation: thread-arrive .5s var(--orvyn-ease-out) both; }
+.thread-item[data-fresh] .thread-line { animation: thread-cool 2s ease-out both; }
+.thread-item[data-fresh] .thread-chip { animation: thread-chip 1.6s ease-out both; }
+@keyframes thread-arrive { from { opacity: 0; translate: 0 7px; } }
+@keyframes thread-cool { from, 18% { color: var(--ignite); text-shadow: var(--ignite-glow); } }
+@keyframes thread-chip { from, 20% { border-color: var(--light-now); box-shadow: 0 0 18px -4px var(--light-now-glow); } }
+
+/* ---------- The plan as text ---------- */
+.plan-editor { display: grid; gap: 10px; margin-top: 26px; }
+.plan-editor > label { font-size: 13px; line-height: 1.55; color: var(--orvyn-text-secondary); } .plan-editor code { font-family: var(--orvyn-font-code); font-size: .94em; color: var(--orvyn-text-primary); }
+.plan-editor > textarea { min-height: 44vh; padding: 14px 17px; border-radius: 16px; font-size: 14.5px; line-height: 1.65; resize: vertical; }
+.plan-editor > .strip-actions { margin: 0; }
+
+.task-text { max-width: 74ch; line-height: 1.6; overflow-wrap: anywhere; color: var(--orvyn-text-secondary); }
+.task-text > * + * { margin-top: .7em; } .task-text :is(ul, ol) { padding-left: 1.4em; list-style: revert; } .task-text strong { font-weight: 500; color: var(--orvyn-text-primary); }
+.task-text code { padding: 1px 5px; border-radius: 5px; background: var(--orvyn-bg-elevated); font: .92em var(--orvyn-font-code); color: var(--orvyn-text-primary); }
+.task-text a { text-decoration: underline; text-underline-offset: 3px; }
+
+@container room (max-width: 620px) {
+  .task-scroll { padding-inline: 14px; }
+  .thread-answer { grid-template-columns: minmax(0, 1fr); gap: 10px; } .thread-turn > .thread-note { margin-left: 0; }
+  .thread-you { display: none; } .thread-asked > .is-question.is-question { max-width: 90%; } .thread-output { margin-left: 0; }
+}
+@media (pointer: coarse) { .thread-line { min-height: 38px; } .thread-chip { height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .thread-item[data-fresh], .thread-item[data-fresh] :is(.thread-line, .thread-chip) { animation: none; } .thread-arrow { transition: none; } }

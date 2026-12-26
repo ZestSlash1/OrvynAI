@@ -10,6 +10,7 @@ export const describeProject = async ({ project, notes, checks }) => (await requ
 export const createTask = async ({ project, prompt, model, planFirst }) => (await requestJson(URL, { project, prompt, model, planFirst })).task
 export const readTask = (id, after = 0) => requestJson(`${URL}/${id}?after=${after}`)
 export const readTaskChanges = async id => (await requestJson(`${URL}/${id}/changes`)).files || []
+export const readTaskFile = (id, path) => requestJson(`${URL}/${id}/file?path=${encodeURIComponent(path)}`)
 export const askForMore = async (id, { prompt, model }) => (await requestJson(`${URL}/${id}/ask`, { prompt, model })).task
 export const buildPlan = async (id, { plan, model }) => (await requestJson(`${URL}/${id}/build`, { plan, model })).task
 export const actOnTask = async (id, action) => (await requestJson(`${URL}/${id}/${action}`, {})).task
@@ -36,16 +37,30 @@ export function readablePlan(plan) {
   }).join('\n')
 }
 
+// A plan in parts: what it is for, its steps with how to do each one, and what else it says.
+export function planParts(plan) {
+  const before = [], steps = [], after = []
+  for (const line of plan.split('\n')) {
+    const title = line.match(STEP)?.[2]
+    if (title) steps.push({ title: title.replace(/\*\*|__|`/g, '').replace(/[:.]+$/, ''), how: [] })
+    else if (!steps.length) before.push(line)
+    else if (after.length || /^\S/.test(line)) after.push(line)
+    else steps.at(-1).how.push(line.trim())
+  }
+  const text = lines => lines.join('\n').trim()
+  return { before: text(before).replace(/\**Steps:?\**$/, '').trim(), steps: steps.map(step => ({ ...step, how: text(step.how) })), after: text(after) }
+}
+
 // The checks that a task broke, and what to say about all of them in a few words.
 export const isBroken = check => check.now === 'failed' && check.before !== 'failed'
 export function checksSummary(checks) {
   const ran = checks.filter(check => check.now)
   if (!ran.length) return null
   const broken = ran.filter(isBroken)
-  if (broken.length) return { ok: false, text: `${names(broken)} failed` }
+  if (broken.length) return { ok: false, text: `${names(broken)} failed`, short: `${names(broken)} failed` }
   const old = ran.filter(check => check.now === 'failed')
-  if (old.length) return { ok: true, text: `Nothing new is broken. ${names(old)} failed before this task too` }
-  return { ok: true, text: `${names(ran)} passed` }
+  if (old.length) return { ok: true, text: `Nothing new is broken. ${names(old)} failed before this task too`, short: 'Nothing new broken' }
+  return { ok: true, text: `${names(ran)} passed`, short: 'Checks passed' }
 }
 function names(checks) {
   const all = checks.map(check => check.name)
@@ -57,9 +72,11 @@ const STATES = {
   review: 'Ready to look at', answered: 'Answered', failed: 'Did not finish', stopped: 'Stopped', added: 'Added',
 }
 export const stateLabel = task => task.state === 'working' && task.turn === 'plan' ? 'Making a plan' : STATES[task.state] || task.state
+// What a task that is worked on does now. A plan of one step has nothing to count.
+export const noteOf = task => task.note.startsWith('Step 1 of 1: ') ? '' : task.note
 // What a task is doing or waiting for, in a few words.
 export function taskStatus(task) {
-  if (isActive(task)) return task.note || stateLabel(task)
+  if (isActive(task)) return noteOf(task) || stateLabel(task)
   return awaitsReview(task) && task.files > 0 ? `${stateLabel(task)}, ${changeSummary(task)}` : stateLabel(task)
 }
 
@@ -94,16 +111,4 @@ export function age(seconds, now = Date.now() / 1000) {
 export function clock(seconds) {
   const total = Math.max(0, Math.floor(seconds))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
-
-const VERBS = {
-  read: 'Read', edit: 'Edited', write: 'Wrote', patch: 'Edited', apply_patch: 'Edited', bash: 'Ran', grep: 'Searched for', glob: 'Looked for',
-  list: 'Listed', webfetch: 'Opened', todowrite: 'Plan', task: 'Asked a helper', skill: 'Used',
-}
-export const stepVerb = step => VERBS[step.tool] || step.tool
-
-// The turn that is going on, from the last thing you asked.
-export function currentTurn(steps) {
-  const start = steps.findLastIndex(step => step.kind === 'ask')
-  return start < 0 ? steps : steps.slice(start)
 }

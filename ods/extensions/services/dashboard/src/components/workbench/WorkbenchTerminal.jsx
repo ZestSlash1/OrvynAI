@@ -6,8 +6,10 @@ import { useTerminalSession } from './terminalSessions'
 import './workbench.css'
 
 const ASKED_LINES = 60
+const NO_FILES = []
 
-function Output({ text, files, project, onOpenFile, tone }) {
+/** What a command printed, with its colours, and with the project's files as links. */
+export function TerminalOutput({ text, files = NO_FILES, project, onOpenFile, tone }) {
   const parts = useMemo(() => ansiSegments(text)
     .flatMap(({ text: piece, ...style }) => linkFiles(piece, files, project).map(part => ({ part, style }))), [text, files, project])
   return <pre className={`orvyn-terminal-output ${tone || ''}`}>{parts.map(({ part, style }, index) => {
@@ -23,7 +25,6 @@ export function failureQuestion({ command, exitCode, output, error }) {
   return `\`${command}\` failed with exit code ${exitCode}. Find the cause and fix it.\n\n\`\`\`\n${lines.slice(-ASKED_LINES).join('\n')}\n\`\`\`\n`
 }
 
-const NO_FILES = []
 export default function WorkbenchTerminal({ machineId, projectId, files = NO_FILES, request, onOpenFile, onAsk, onClose }) {
   const { entries, history, running, stop, place, run, clear } = useTerminalSession(machineId, projectId)
   const [command, setCommand] = useState('')
@@ -94,7 +95,7 @@ export default function WorkbenchTerminal({ machineId, projectId, files = NO_FIL
           </p>
           {entry.cut && <p className="orvyn-terminal-note">Showing the end of a long output.</p>}
           {/* Many tools print notices on stderr: only a failed command makes them an error. */}
-          {entry.output.map((part, index) => <Output key={index} text={part.text} files={files} project={projectId} onOpenFile={onOpenFile} tone={part.stream === 'stdout' ? '' : failed ? 'is-error' : 'is-notice'} />)}
+          {entry.output.map((part, index) => <TerminalOutput key={index} text={part.text} files={files} project={projectId} onOpenFile={onOpenFile} tone={part.stream === 'stdout' ? '' : failed ? 'is-error' : 'is-notice'} />)}
           {entry.stopped && <p className="orvyn-terminal-note">Stopped</p>}
           {entry.error && <p className="orvyn-terminal-output is-error">{entry.error}</p>}
           {failed && onAsk && <button type="button" className="orvyn-btn-ghost" onClick={() => onAsk(failureQuestion(entry))}><MessageSquarePlus size={13} aria-hidden="true" />Ask Orvyn to fix this</button>}

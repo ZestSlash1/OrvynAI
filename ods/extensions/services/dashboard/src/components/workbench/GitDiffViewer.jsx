@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, ChevronRight, GitCompareArrows, Loader2, MessageSquarePlus, RefreshCw, SquareArrowOutUpRight, X } from 'lucide-react'
+import { AlertCircle, ChevronRight, ChevronsDownUp, ChevronsUpDown, GitCompareArrows, Loader2, MessageSquarePlus, RefreshCw, SquareArrowOutUpRight, X } from 'lucide-react'
 import { parsePatchLines } from '../../lib/diffFiles'
 import { markChangedWords, markHtml } from '../../lib/diffMarks'
 import { languageForPath } from '../../lib/orvynWorkbench'
@@ -32,17 +32,18 @@ function CodeLine({ row, highlight, language }) {
   return <code>{row.text.slice(0, start)}<mark>{row.text.slice(start, end)}</mark>{row.text.slice(end)}</code>
 }
 
-function FileRows({ file, highlight, onOpenFile }) {
+// `arriving` gives each line its place in the order, for code that shows up line by line.
+export function DiffRows({ file, highlight, onOpenFile, arriving = false, without = 'This change is too large to show here. Open the file to read it.' }) {
   const language = languageForPath(file.path)
   const rows = useMemo(() => markChangedWords(parsePatchLines(file.patch)), [file.patch])
-  if (!rows.length) return <p className="orvyn-review-note">This change is too large to show here. Open the file to read it.</p>
+  if (!rows.length) return <p className="orvyn-review-note">{without}</p>
   return <div className="orvyn-diff-rows">
     {rows.map((row, index) => {
       if (row.type === 'hunk') {
         const { line, context } = hunkLabel(row.text)
         return <div key={index} className="orvyn-diff-row is-meta">{line && <span className="tabular-nums">Line {line}</span>}<code>{context}</code></div>
       }
-      return <div key={index} className={`orvyn-diff-row is-${row.type}`}>
+      return <div key={index} className={`orvyn-diff-row is-${row.type}`} style={arriving ? { '--line': index } : undefined}>
         <span className="tabular-nums">{row.oldLine ?? ''}</span>
         {row.newLine && onOpenFile
           ? <button type="button" className="tabular-nums" tabIndex={-1} title="Open the file at this line" onClick={() => onOpenFile(file.path, { line: row.newLine })}>{row.newLine}</button>
@@ -59,7 +60,7 @@ function firstChangedLine(patch) {
   return row ? { line: row.newLine || row.oldLine } : undefined
 }
 
-function FileChanges({ file, open, onToggle, highlight, onOpenFile, onAsk, sectionRef }) {
+function FileChanges({ file, open, onToggle, highlight, onOpenFile, onAsk, without, sectionRef }) {
   const status = STATUS[file.status] || STATUS.M
   const cut = file.path.lastIndexOf('/') + 1
   return <li ref={sectionRef} className="orvyn-review-file" data-open={open || undefined}>
@@ -68,12 +69,12 @@ function FileChanges({ file, open, onToggle, highlight, onOpenFile, onAsk, secti
         <ChevronRight size={13} aria-hidden="true" />
         <span className={`orvyn-review-status ${status.className}`} title={status.title}>{file.status}</span>
         <span className="orvyn-review-path"><small>{file.path.slice(0, cut)}</small>{file.path.slice(cut)}</span>
-        <span className="orvyn-review-counts tabular-nums"><b className="is-add">+{file.additions}</b> <b className="is-remove">−{file.deletions}</b></span>
+        {file.additions != null && <span className="orvyn-review-counts tabular-nums"><b className="is-add">+{file.additions}</b> <b className="is-remove">−{file.deletions}</b></span>}
       </button>
       {onAsk && <button type="button" className="orvyn-icon-btn" aria-label={`Ask Orvyn about ${file.path}`} title="Ask Orvyn about this change" onClick={() => onAsk(file)}><MessageSquarePlus size={14} /></button>}
       {onOpenFile && file.status !== 'D' && <button type="button" className="orvyn-icon-btn" aria-label={`Open ${file.path}`} title="Open this file" onClick={() => onOpenFile(file.path, firstChangedLine(file.patch))}><SquareArrowOutUpRight size={14} /></button>}
     </div>
-    {open && <FileRows file={file} highlight={highlight} onOpenFile={file.status === 'D' ? null : onOpenFile} />}
+    {open && <DiffRows file={file} highlight={highlight} onOpenFile={file.status === 'D' ? null : onOpenFile} without={without} />}
   </li>
 }
 
@@ -92,12 +93,14 @@ function Message({ icon: Icon, title, children, spin }) {
 }
 
 // Every changed file on one page, newest state first, read top to bottom.
-export default function GitDiffViewer({ files, isGit = true, loading = false, error = '', focus = null, onRefresh, onOpenFile, onAsk, onReview, onClose }) {
+export default function GitDiffViewer({ files, isGit = true, loading = false, error = '', focus = null, startFolded = false, without, onRefresh, onOpenFile, onAsk, onReview, onClose }) {
   const highlight = useHighlighter()
   // Only the owner's own choices are kept; new files follow the default.
   const [chosen, setChosen] = useState(() => new Map())
-  const defaults = useMemo(() => initiallyOpen(files), [files])
+  const defaults = useMemo(() => startFolded ? new Set() : initiallyOpen(files), [files, startFolded])
   const isOpen = path => chosen.has(path) ? chosen.get(path) : defaults.has(path)
+  const someOpen = files.some(file => isOpen(file.path))
+  const foldAll = () => setChosen(new Map(files.map(file => [file.path, !someOpen])))
   const sections = useRef(new Map())
   const totals = files.reduce((sum, file) => ({ additions: sum.additions + file.additions, deletions: sum.deletions + file.deletions }), { additions: 0, deletions: 0 })
 
@@ -110,15 +113,16 @@ export default function GitDiffViewer({ files, isGit = true, loading = false, er
   return <div className="orvyn-review">
     <div className="orvyn-review-summary">
       <span>{files.length ? `${files.length} ${files.length === 1 ? 'file' : 'files'} changed` : 'Changes'}</span>
-      {files.length > 0 && <span className="orvyn-review-counts tabular-nums"><b className="is-add">+{totals.additions}</b> <b className="is-remove">−{totals.deletions}</b></span>}
+      {files.some(file => file.additions != null) && <span className="orvyn-review-counts tabular-nums"><b className="is-add">+{totals.additions}</b> <b className="is-remove">−{totals.deletions}</b></span>}
       <span className="orvyn-review-actions">
         {onReview && files.length > 0 && <button type="button" className="orvyn-btn-ghost" onClick={() => onReview(files)}>Ask Orvyn to review</button>}
-        <button type="button" className="orvyn-icon-btn" aria-label="Refresh changes" title="Refresh" disabled={loading} onClick={onRefresh}><RefreshCw size={13} className={loading ? 'orvyn-spin-slow' : ''} /></button>
+        {files.length > 1 && <button type="button" className="orvyn-icon-btn" aria-label={someOpen ? 'Fold all files' : 'Open all files'} title={someOpen ? 'Fold all' : 'Open all'} onClick={foldAll}>{someOpen ? <ChevronsDownUp size={14} /> : <ChevronsUpDown size={14} />}</button>}
+        {onRefresh && <button type="button" className="orvyn-icon-btn" aria-label="Refresh changes" title="Refresh" disabled={loading} onClick={onRefresh}><RefreshCw size={13} className={loading ? 'orvyn-spin-slow' : ''} /></button>}
         {onClose && <button type="button" className="orvyn-icon-btn" aria-label="Close changes" title="Close" onClick={onClose}><X size={14} /></button>}
       </span>
     </div>
     {files.length > 0 && <ul className="orvyn-review-files" aria-label="Changed files">
-      {files.map(file => <FileChanges key={file.path} file={file} open={isOpen(file.path)} highlight={highlight} onOpenFile={onOpenFile} onAsk={onAsk}
+      {files.map(file => <FileChanges key={file.path} file={file} open={isOpen(file.path)} highlight={highlight} onOpenFile={onOpenFile} onAsk={onAsk} without={without}
         sectionRef={node => { if (node) sections.current.set(file.path, node); else sections.current.delete(file.path) }}
         onToggle={() => setChosen(current => new Map(current).set(file.path, !isOpen(file.path)))} />)}
     </ul>}

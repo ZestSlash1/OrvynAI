@@ -1,0 +1,106 @@
+/* Beside the conversation: a darker surface, like a screen, on which the work shows up as light and cools into its colours. */
+.bench { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; width: clamp(380px, var(--bench-w, 46cqw), 100cqw - 420px); margin: 0 10px 10px 0; border: 1px solid var(--orvyn-border); border-radius: 16px; background: var(--orvyn-bg-void); animation: bench-in .4s var(--orvyn-ease-out) both; }
+@keyframes bench-in { from { opacity: 0; translate: 30px 0; } }
+.bench > .portal-panel-resizer { left: -9px; border-radius: 4px; } .bench > .portal-panel-resizer:is(:hover, :focus-visible) { background: linear-gradient(#0000, var(--orvyn-border-strong) 12%, var(--orvyn-border-strong) 88%, #0000) center / 2px 100% no-repeat; }
+.bench-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; padding: 3px 7px 0 6px; border-bottom: 1px solid var(--orvyn-border); }
+.bench-head > .light-tabs { overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; padding-bottom: 1px; }
+.bench-body { flex: 1; display: flex; flex-direction: column; min-height: 0; border-radius: 0 0 15px 15px; overflow: clip; animation: orvyn-fade-in .24s ease both; }
+.bench .orvyn-review, .bench .orvyn-review-head { background: transparent; } .bench .orvyn-review-head { background: var(--orvyn-bg-void); }
+.bench .orvyn-review-summary { min-height: 44px; } .bench .orvyn-review-toggle { height: 42px; } .bench .orvyn-review-toggle:hover { background: color-mix(in srgb, var(--orvyn-bg-elevated) 50%, transparent); }
+.bench-note { flex-shrink: 0; padding: 11px 16px 0; }
+
+/* ---------- The screen ---------- */
+.screen, .screen-view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.screen-caption { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-height: 44px; padding: 0 8px 0 16px; font-size: 13px; color: var(--orvyn-text-muted); }
+.screen-caption > svg { flex-shrink: 0; }
+.screen-what { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; }
+.screen-what > code { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 13px var(--orvyn-font-code); color: var(--orvyn-text-primary); } .screen-what > code > small { font-size: inherit; color: var(--orvyn-text-muted); }
+.screen-what > :is(small, .orvyn-review-counts) { flex-shrink: 0; font-size: 12px; }
+.screen-tag { padding: 1px 8px; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; color: var(--orvyn-text-secondary); } .screen-tag[data-bad] { border-color: currentColor; color: var(--orvyn-diff-remove-fg); }
+.screen-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.bench .screen-body:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.screen-body.orvyn-review { display: block; height: auto; }
+.screen-note { padding: 10px 18px; font-size: 12.5px; line-height: 1.55; color: var(--orvyn-text-muted); } .screen-note > button { color: var(--orvyn-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.screen-quiet { flex: 1; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; font-size: 13.5px; line-height: 1.55; color: var(--orvyn-text-secondary); text-wrap: balance; }
+.screen-quiet > strong { font-size: 16px; font-weight: 500; color: var(--orvyn-text-primary); } .screen-quiet > p { max-width: 42ch; } .screen-quiet > a { max-width: 100%; overflow-wrap: anywhere; color: var(--orvyn-link); text-decoration: underline; text-underline-offset: 3px; }
+.screen-play { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 6px; border: 1.5px solid transparent; border-radius: 50%; color: var(--orvyn-text-primary); background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box; box-shadow: -7px 4px 26px -8px var(--light-a), 8px -3px 28px -8px var(--light-c); }
+.screen-play > svg { translate: 2px 0; } .screen-play:hover { filter: brightness(1.16); }
+
+/* A new file reads like in an editor: there is nothing to compare it with. */
+.bench .screen-body[data-new] .orvyn-diff-row { background: none; }
+.bench .screen-body[data-new] .orvyn-diff-row:not(.is-meta) { grid-template-columns: 0 52px 0 minmax(0, 1fr); } .bench .screen-body[data-new] .orvyn-diff-row > span:nth-child(3) { visibility: hidden; } .bench .screen-body[data-new] .orvyn-diff-row > span:nth-child(2) { padding-right: 16px; }
+.bench .screen-body[data-new] .orvyn-diff-row.is-meta { display: none; }
+
+/* Code arrives line by line: as light, then in its own colours. */
+.screen-body[data-arriving] .orvyn-diff-row.is-add { animation: line-in .42s ease-out both; animation-delay: calc(min(var(--line), 80) * 28ms); }
+.screen-body[data-arriving] .orvyn-diff-row.is-add > code { animation: line-cool 1.25s ease-out backwards; animation-delay: calc(min(var(--line), 80) * 28ms); }
+@keyframes line-in { from { opacity: 0; background-color: color-mix(in srgb, var(--light-now) 22%, transparent); } }
+/* Not kept after its end: words take their fill from the line, and would lose their own colours. */
+@keyframes line-cool { from, 30% { -webkit-text-fill-color: var(--ignite); text-shadow: var(--ignite-glow); } 96% { -webkit-text-fill-color: var(--orvyn-syn-property); } }
+
+.code-text { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: max-content; padding: 4px 0 30px; font: var(--orvyn-code-size, 13px)/1.62 var(--orvyn-font-code); }
+.code-text > pre { margin: 0; font: inherit; white-space: pre; tab-size: 2; color: var(--orvyn-syn-property); } .code-text > pre:last-child { padding: 0 28px 0 4px; } .code-text code { font: inherit; }
+.code-text > .code-text-numbers { position: sticky; left: 0; z-index: 1; min-width: 52px; padding: 0 14px 0 12px; text-align: right; color: var(--orvyn-text-muted); background: var(--orvyn-bg-void); user-select: none; font-variant-numeric: tabular-nums; opacity: .8; }
+/* Orvyn reads: a light goes down over the page once. */
+.code-text[data-reading]::after { content: ''; position: absolute; left: 0; right: 0; top: -90px; height: 90px; pointer-events: none; background: linear-gradient(#0000, color-mix(in srgb, var(--light-now) 13%, transparent) 86%, color-mix(in srgb, var(--light-now) 40%, transparent) 99%, #0000); animation: read-down 1.7s .1s cubic-bezier(.4, 0, .5, 1) both; }
+@keyframes read-down { to { transform: translateY(min(100cqh, 900px)); opacity: 0; } 85% { opacity: 1; } }
+
+.screen-terminal { padding: 2px 18px 24px; font: var(--orvyn-code-size, 13px)/1.6 var(--orvyn-font-code); }
+.screen-command { display: flex; gap: 10px; padding-bottom: 8px; } .screen-command > span { color: var(--light-now); } .screen-command > code { font: inherit; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen-terminal .screen-note { padding-inline: 0; font-family: var(--orvyn-font-ui); }
+.screen-thought { padding: 12px 26px 30px; font-size: var(--chat-size); line-height: 1.7; color: var(--orvyn-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen-todo { display: grid; align-content: start; gap: 11px; padding: 10px 20px 24px; font-size: 14px; line-height: 1.5; }
+.screen-todo > li { display: flex; gap: 11px; } .screen-todo > li > span[aria-hidden] { display: grid; place-items: center; flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; border: 1px solid var(--orvyn-border-strong); border-radius: 50%; }
+.screen-todo > li[data-state="completed"] { color: var(--orvyn-text-muted); } .screen-todo > li[data-state="completed"] > span[aria-hidden] { border-color: transparent; background: var(--orvyn-bg-hover); color: var(--orvyn-diff-add-fg); } .screen-todo > li[data-state="in_progress"] > span[aria-hidden] { border-color: var(--light-now); }
+
+/* ---------- All the work on one line ---------- */
+.work-bar { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 58px; padding: 0 16px 0 11px; border-top: 1px solid var(--orvyn-border); }
+.work-line { position: relative; flex: 1; display: flex; align-items: stretch; min-width: 0; height: 42px; cursor: pointer; touch-action: none; user-select: none; border-radius: 8px; }
+.work-line > i { position: relative; flex: 1 1 0; min-width: 0; }
+.work-line > i::after { content: ''; position: absolute; top: 50%; right: calc((100% - var(--room) * 100%) / 2); width: clamp(1px, (100% - var(--room) * 100%) * .58, 4px); height: calc(var(--h) * 30px); border-radius: 3px; background: var(--orvyn-border-strong); transform: translate(50%, -50%); transition: background-color .18s ease, height .22s var(--orvyn-ease-out); }
+.work-line > i[data-past]::after { background: color-mix(in srgb, var(--orvyn-text-secondary) 74%, transparent); }
+.work-line > i[data-type="think"]::after { opacity: .7; }
+.work-line > i[data-bad]::after { background: var(--orvyn-diff-remove-fg); }
+.work-line > i[data-on]::after { height: 36px; background: var(--light-now); box-shadow: 0 0 12px 1px var(--light-now-glow); }
+.work-line[data-live] > i[data-on]::after { animation: orvyn-breathe 1.6s ease-in-out infinite; }
+.work-line-tip { position: absolute; z-index: 5; left: clamp(70px, var(--x), 100% - 70px); bottom: calc(100% + 2px); max-width: 260px; padding: 5px 10px; border: 1px solid var(--orvyn-border-strong); border-radius: 9px; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-primary); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; translate: -50% 0; pointer-events: none; box-shadow: 0 12px 30px -12px rgb(0 0 0 / .8); }
+.work-count { min-width: 58px; text-align: right; font-size: 12px; white-space: nowrap; color: var(--orvyn-text-muted); }
+.work-live { display: inline-flex; align-items: center; gap: 8px; padding: 0 5px 0 7px; font-size: 13px; font-weight: 500; } .work-live > i { width: 8px; height: 8px; border-radius: 50%; background: var(--light-now); box-shadow: 0 0 10px 1px var(--light-now-glow); animation: orvyn-breathe 1.6s ease-in-out infinite; }
+.work-now { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; font-size: 13px; } .work-now:hover { background: var(--orvyn-bg-elevated); }
+
+/* ---------- Checks and plan ---------- */
+.bench-page { flex: 1; min-height: 0; padding: 18px 20px 30px; overflow-y: auto; scrollbar-width: thin; font-size: 14px; } .bench-page > * + * { margin-top: 16px; }
+.bench-page > .screen-note { padding-inline: 0; }
+.check-summary { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1.5; } .check-summary[data-ok="false"] { color: var(--orvyn-diff-remove-fg); }
+.check-old { display: flex; align-items: baseline; gap: 9px; padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--orvyn-git-changed) 40%, transparent); border-radius: 12px; font-size: 13.5px; line-height: 1.5; color: var(--orvyn-git-changed); } .check-old > svg { flex-shrink: 0; translate: 0 2px; }
+.check-rows > li + li { border-top: 1px solid var(--orvyn-border); }
+.check-row { display: flex; align-items: center; gap: 13px; min-height: 54px; } summary.check-row { cursor: pointer; list-style: none; } summary.check-row::-webkit-details-marker { display: none; }
+.check-arrow { flex-shrink: 0; color: var(--orvyn-text-muted); transition: transform .18s ease; } details[open] > .check-row > .check-arrow { transform: rotate(90deg); }
+.check-mark { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--orvyn-bg-elevated); color: var(--orvyn-text-muted); }
+.check-row[data-state="passed"] > .check-mark { color: var(--orvyn-diff-add-fg); } .check-row[data-state="failed"] > .check-mark, .check-row[data-state="failed"] > small { color: var(--orvyn-diff-remove-fg); }
+.check-name { flex: 1; min-width: 0; } .check-name > strong { display: block; font-weight: 500; } .check-name > code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--orvyn-font-code); color: var(--orvyn-text-muted); }
+.check-row > small { flex-shrink: 0; font-size: 12.5px; color: var(--orvyn-text-muted); }
+.check-rows .screen-terminal { max-height: 420px; margin: 0 0 14px 37px; padding: 11px 14px; border-radius: 12px; background: var(--orvyn-bg-surface); overflow: auto; }
+/* The steps of a plan are on one thread, lit as far as the work is. */
+.plan-steps { display: grid; }
+.plan-steps > li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; color: var(--orvyn-text-secondary); }
+.plan-steps > li:not(:last-child)::before { content: ''; position: absolute; left: 12.5px; top: 30px; bottom: 4px; width: 1px; background: var(--orvyn-border-strong); }
+.plan-steps > li[data-state="done"]:not(:last-child)::before { background: linear-gradient(var(--light-c), var(--light-a)); opacity: .75; }
+.plan-mark { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--orvyn-border-strong); border-radius: 50%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.plan-steps > li[data-state="done"] > .plan-mark { border-color: transparent; background: var(--orvyn-bg-elevated); color: var(--orvyn-diff-add-fg); }
+.plan-steps > li[data-now] > .plan-mark { border-color: var(--light-now); color: var(--orvyn-text-primary); box-shadow: 0 0 16px -2px var(--light-now-glow); animation: orvyn-breathe 1.8s ease-in-out infinite; }
+.plan-steps > li > div > strong { display: block; font-weight: 500; line-height: 26px; color: var(--orvyn-text-primary); } .plan-steps > li[data-state="waiting"] > div > strong { color: var(--orvyn-text-secondary); }
+.plan-steps .task-text { margin-top: 2px; font-size: 13.5px; }
+
+.bench.is-sheet { flex: 1; width: 100%; margin: 0; border: 0; border-radius: 0; animation: none; }
+/* In a small window it is a drawer from the right. Only on a phone it covers everything. */
+@media (min-width: 768px) {
+  .orvyn-sheet:has(> .bench) { inset: 8px 8px 8px auto; width: min(660px, 100vw - 90px); height: auto; padding: 0; border: 1px solid var(--orvyn-border-strong); border-radius: 16px; background: var(--orvyn-bg-void); overflow: hidden; box-shadow: -30px 0 90px -30px #000; }
+  .orvyn-sheet[open]:has(> .bench) { animation: bench-in .34s var(--orvyn-ease-out) both; } .orvyn-sheet:has(> .bench)::backdrop { background: rgb(6 8 11 / .5); }
+}
+@media (pointer: coarse) { .light-tabs > button { height: 46px; } .work-line { height: 52px; } .work-bar { height: 68px; } }
+@media (prefers-reduced-motion: reduce) {
+  .orvyn-sheet[open]:has(> .bench), .bench, .bench-body, .screen-body[data-arriving] .orvyn-diff-row.is-add, .screen-body[data-arriving] .orvyn-diff-row.is-add > code, .code-text[data-reading]::after, .work-live > i, .work-line[data-live] > i[data-on]::after, .plan-steps > li[data-now] > .plan-mark { animation: none; }
+  .code-text[data-reading]::after { display: none; } .work-line > i::after { transition: none; }
+}
+@media (forced-colors: active) { .work-line > i::after { background: CanvasText; } .work-line > i[data-on]::after { background: Highlight; } }

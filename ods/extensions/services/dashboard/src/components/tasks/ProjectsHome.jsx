@@ -1,12 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import ProjectsHub from '../workbench/ProjectsHub'
 import ProjectTasks from './ProjectTasks'
+import Tabs from './Tabs'
 import { useChatModels } from '../../hooks/useChatModels'
 import { useProjectTasks } from '../../hooks/useProjectTasks'
 import { awaitsReview, isActive } from '../../lib/projectTasks'
 import { useTaskSelection } from '../../lib/taskSelection'
-
-const TABS = [{ id: 'tasks', label: 'Tasks' }, { id: 'chats', label: 'Chats and files' }]
 
 /** The Projects page: tasks where they are set up, and always the projects' chats and files. */
 export default function ProjectsHome() {
@@ -21,18 +20,9 @@ export default function ProjectsHome() {
   if (!offered || !view?.models.length) return <ProjectsHub />
 
   const waiting = tasks.filter(awaitsReview).length
-  const moveWithArrows = event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    const other = TABS.find(item => item.id !== tab)
-    setTab(other.id)
-    event.currentTarget.querySelector(`[data-tab="${other.id}"]`)?.focus()
-  }
+  const tabs = [{ id: 'tasks', label: 'Tasks', count: waiting, countTitle: `${waiting} to look at` }, { id: 'chats', label: 'Chats and files' }]
   return <div className="projects-home">
-    <div className="projects-tabs" role="tablist" aria-label="Projects" onKeyDown={moveWithArrows}>
-      {TABS.map(item => <button key={item.id} type="button" role="tab" id={`${id}-${item.id}`} data-tab={item.id} aria-selected={tab === item.id} aria-controls={`${id}-panel`} tabIndex={tab === item.id ? 0 : -1} onClick={() => setTab(item.id)}>
-        {item.label}{item.id === 'tasks' && waiting > 0 && <span className="orvyn-count tabular-nums" title={`${waiting} to look at`}>{waiting}</span>}
-      </button>)}
-    </div>
+    <Tabs className="projects-tabs" label="Projects" tabs={tabs} value={tab} onChange={setTab} panelId={`${id}-panel`} idOf={item => `${id}-${item}`} />
     <div className="projects-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`}>
       {tab === 'tasks' ? <ProjectTasks tasks={tasks} projects={projects} models={view.models} defaultModel={view.active || view.chosen} error={error} replace={replace} describe={describe} addProject={addProject} /> : <ProjectsHub />}
     </div>
