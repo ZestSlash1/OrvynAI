@@ -8,6 +8,8 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { DependencyBadges, DependencyConfirmDialog, DisableDependentWarning } from '../components/DependencyBadges'
 import { TemplatePicker } from '../components/TemplatePicker'
+import LitRow from '../components/motion/LitRow'
+import Working from '../components/motion/Working'
 import { getTemplateStatus } from '../lib/templates'
 import { serviceUrl } from '../lib/serviceUrls'
 import { openWithFreshSession, opensWithOdsSession } from '../lib/odsSession'
@@ -620,7 +622,7 @@ export default function Extensions({ compact = false }) {
   if (loading && !catalog) {
     return (
       <div className="p-8 flex items-center justify-center h-64">
-        <Loader2 className="animate-spin text-theme-accent" size={32} />
+        <Working>Opening your library…</Working>
       </div>
     )
   }
@@ -1007,7 +1009,7 @@ function ExtensionCard({ ext, hermesProxy, gpuBackend, agentAvailable, onDetails
   const launchPort = launchService.external_port ?? launchService.external_port_default ?? launchService.port
 
   return (
-    <article className="extension-entry">
+    <LitRow className="extension-entry" status={status}>
       {/* Card body */}
       <div className="extension-body">
         <div className="extension-heading flex items-start justify-between mb-2">
@@ -1277,7 +1279,7 @@ function ExtensionCard({ ext, hermesProxy, gpuBackend, agentAvailable, onDetails
           </button>
         </div>
       </div>
-    </article>
+    </LitRow>
   )
 }
 

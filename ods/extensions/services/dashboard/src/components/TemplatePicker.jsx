@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import MetalMetricIcon from './MetalMetricIcon'
+import LitRow from './motion/LitRow'
+import Working from './motion/Working'
 import {
   MessageSquare, Image, Code, Shield, Layers, Package,
   Loader2, X, Check, AlertTriangle, HardDrive, ChevronRight,
@@ -50,11 +52,11 @@ export function TemplatePicker({ templates, onApplied, compact = false, variant 
           const isApplied = status === 'applied'
           const disabled = inProgress || isApplied
 
-          if (variant === 'library') return <button key={tmpl.id} className="collection-entry" disabled={disabled} aria-disabled={disabled} onClick={() => setPreview(tmpl)}>
+          if (variant === 'library') return <LitRow as="button" key={tmpl.id} status={status} className="collection-entry" disabled={disabled} aria-disabled={disabled} onClick={() => setPreview(tmpl)}>
             <MetalMetricIcon icon={inProgress ? Loader2 : hasErrors ? AlertTriangle : isApplied ? Check : Icon} size={19}/>
             <span className="collection-copy"><strong>{tmpl.name}</strong><span>{tmpl.description}</span><small>{tmpl.services?.length || 0} services{tmpl.estimated_disk_gb ? ` · ~${tmpl.estimated_disk_gb} GB` : ''}{inProgress ? ' · Installing…' : hasErrors ? ' · Has errors' : isApplied ? ' · Applied' : ''}</small></span>
             <ChevronRight size={14} aria-hidden="true"/>
-          </button>
+          </LitRow>
 
           const cardBase = 'text-left rounded-xl p-4 transition-all group border'
           const cardByStatus = inProgress
@@ -230,7 +232,7 @@ export function TemplatePreview({ template, onClose, onApplied }) {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="animate-spin text-theme-accent" size={24} />
+            <Working>Checking what this adds…</Working>
           </div>
         )}
 

@@ -25,6 +25,8 @@ import { Link } from 'react-router-dom'
 import HelpLink from '../components/HelpLink'
 import PixelAdvice from '../components/PixelAdvice.jsx'
 import IgniteText from '../components/IgniteText'
+import ScrollEdge from '../components/motion/ScrollEdge'
+import Working from '../components/motion/Working'
 import PixelMascot from '../components/PixelMascot.jsx'
 import MorphingComposer from '../components/composer/MorphingComposer'
 import { deriveProcessStage } from '../components/composer/processStage'
@@ -2634,6 +2636,7 @@ export default function Pixel({ systemStatus = null }) {
           </>}
         </p>
       )}
+      <div className="chat-top-edge"><ScrollEdge of=".pixel-chat-region" at="top" /></div>
       <div role="region" aria-label="Conversation messages" tabIndex={-1} onScroll={chatScroll.onScroll} className="pixel-chat-region min-h-0 flex-1 overflow-y-auto px-4 pt-5 sm:px-6">
         {conversationDeleted && <div role="status" className="mx-auto mb-4 w-full max-w-5xl rounded-xl border border-theme-border px-4 py-3 text-sm">
           This conversation is being deleted or was deleted. No task was started. Your draft and saved history are preserved.
@@ -2643,8 +2646,7 @@ export default function Pixel({ systemStatus = null }) {
         </div>}
         {status === 'loading' && messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-theme-text-muted">
-            <Loader2 className="mb-3 h-8 w-8 animate-spin" />
-            <p>Connecting to {displayName}...</p>
+            <Working>{`Connecting to ${displayName}…`}</Working>
           </div>
         )}
         {status === 'unavailable' && messages.length === 0 && (

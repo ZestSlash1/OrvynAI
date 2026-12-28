@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, Suspense, useMemo, useCallback, lazy } fro
 import Sidebar from './components/Sidebar'
 import ODSLogo from './components/ODSLogo'
 import IgniteText from './components/IgniteText'
+import ScrollEdge from './components/motion/ScrollEdge'
+import Working from './components/motion/Working'
 import { SELECT_EVENT } from './lib/pixelConversations'
 import WallpaperVideo from './components/WallpaperVideo'
 import PanelResizeHandle from './components/PanelResizeHandle'
@@ -240,7 +242,7 @@ function App() {
         <OrvynWorkbench chat={<div className="portal-chat">
           {showUpdate && <PortalUpdateNotice version={version} onDismiss={dismissUpdate} onReview={() => navigate('/settings?section=updates')} />}
           {status?.bootstrap?.active && <BootstrapBanner bootstrap={status.bootstrap} />}
-          <Suspense fallback={<p className="p-6 text-theme-text-muted">Opening Portal…</p>}><Pixel systemStatus={status} /></Suspense>
+          <Suspense fallback={<div className="p-6"><Working>Opening Portal…</Working></div>}><Pixel systemStatus={status} /></Suspense>
         </div>} />
         {panelOpen && <aside ref={panelRef} style={{'--portal-panel-width':`${panelWidth}px`}} className={`portal-side-panel ${panelCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace panel">
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
@@ -273,6 +275,7 @@ function App() {
           </Routes>
         </Suspense>
           </div>
+          <ScrollEdge key={`edge:${panelLocation.pathname}`} of=".portal-panel-content" />
         </aside>}
       </main>
 

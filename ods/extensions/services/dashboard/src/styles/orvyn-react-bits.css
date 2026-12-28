@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Orvyn's look for the pieces taken from React Bits (components/react-bits).
+   They bring the movement; the colour, the "How bright" setting and the hairlines stay Orvyn's own.
+   ========================================================================== */
+
+/* ---------- Rows: the line below a row lights where you point ---------- */
+.lit-row.spotlight-card { overflow: visible; border-radius: 0; background: transparent; box-shadow: none; }
+.lit-row > .spotlight-card__border, .lit-row > .spotlight-card__grain { display: none; }
+.lit-row > .spotlight-card__light {
+  -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000), linear-gradient(#0000, #000 45%); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000), linear-gradient(#0000, #000 45%); mask-composite: intersect;
+}
+.lit-row > .spotlight-card__edge { bottom: -1px; padding: 0; -webkit-mask: linear-gradient(#000 0 0) bottom / 100% 1px no-repeat; mask: linear-gradient(#000 0 0) bottom / 100% 1px no-repeat; }
+/* A tooltip or menu of this row lies over the next one. */
+.lit-row:is(:hover, :focus-within) { z-index: 1; }
+[data-comfort-light="soft"] .lit-row > :is(.spotlight-card__light, .spotlight-card__edge) { filter: opacity(.5); }
+[data-comfort-light="off"] .lit-row > :is(.spotlight-card__light, .spotlight-card__edge) { display: none; }
+
+/* ---------- Edges of what scrolls ---------- */
+.chat-top-edge { position: relative; z-index: 2; height: 0; }
+/* Its save bar stays at the foot of the panel and has to stay sharp. */
+.portal-side-panel:has(.portal-integrations) > .scroll-edge, .portal-side-panel.is-collapsed > .scroll-edge { display: none; }
+
+/* ---------- Waiting for a page ---------- */
+.working { color: var(--orvyn-text-secondary); }
+.working .lattice-loader__label { font-weight: 450; letter-spacing: 0; }
+
+@media (prefers-reduced-transparency: reduce) { .scroll-edge { display: none; } }
+@media (forced-colors: active) {
+  .lit-row > :is(.spotlight-card__light, .spotlight-card__edge), .scroll-edge { display: none; }
+  .working .lattice-loader__cell { background: CanvasText; }
+}

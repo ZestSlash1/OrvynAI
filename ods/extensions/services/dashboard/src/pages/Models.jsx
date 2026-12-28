@@ -26,6 +26,7 @@ import HuggingFaceModelBrowser from '../components/model-library/HuggingFaceMode
 import ModelProfileSummary from '../components/model-library/ModelProfileSummary'
 import MetalMetricIcon from '../components/MetalMetricIcon'
 import FittedLibraryPage from '../components/FittedLibraryPage'
+import LitRow from '../components/motion/LitRow'
 import odsMark from '../assets/ods-mark.png'
 import './models-refined.css'
 
@@ -943,7 +944,7 @@ function ModelTableRow({
   const hideFit = apiMode && compatibility.label === 'Fit unknown'
   const visiblePerformanceBadge = performanceBadge && !(hideSpeed && performanceBadge.label === 'Speed unavailable') ? performanceBadge : null
 
-  if (compact) return <article className="model-entry" aria-label={model.name}>
+  if (compact) return <LitRow className="model-entry" status={isLoaded ? 'enabled' : model.status} aria-label={model.name}>
     <header><span className="model-entry-symbol"><ModelPublisherIcon model={model} tone={iconTone}/></span><div><h3 title={model.name}>{model.name}</h3><span>{model.quantization || 'Quantization unspecified'}{model.size ? ` · ${model.size}` : ''}</span></div><span className={isLoaded && !isLoadedLocally ? 'models-live model-state' : 'model-state'}>{isLoadedLocally ? 'Loaded locally' : isLoaded ? 'Active' : isDownloaded ? 'Installed' : 'Available'}</span></header>
     <dl className="model-entry-metrics"><div><dt>Context</dt><dd>{formatContext(model.contextLength)}</dd></div><div><dt>VRAM estimate</dt><dd>{memory.value}</dd></div>{!hideSpeed && <div className="model-speed-reading"><dt>Speed</dt><dd>{speed.label}</dd></div>}</dl>
     {!hideFit && <div className="model-fit"><span>{compatibility.label}</span><span>{compatibility.detail}</span></div>}
@@ -952,7 +953,7 @@ function ModelTableRow({
       {isLoaded && !isRuntimeManaged && <button aria-label={`Configure context for ${model.name}`} title={activationModeError || `Configure context for ${model.name}`} disabled={activationBusy || !canActivateModels} onClick={onLoad}><MetalMetricIcon icon={SlidersHorizontal} size={14}/></button>}
       <DeleteAction model={model} isLoaded={isLoaded} isDownloaded={isDownloaded} isLoading={isLoading} activationBusy={activationBusy} onDelete={onDelete}/>
     </div><details className="model-entry-details"><summary>Details <ChevronRight size={12}/></summary><div><p>{model.description || 'No description available.'}</p><p>{tags.join(' · ')}</p>{visiblePerformanceBadge && <p>{visiblePerformanceBadge.label}</p>}{!hideFit && <p>{compatibility.label}: {compatibility.detail}</p>}{compatibilityNotes.map(note => <p key={note}>{note}</p>)}{runNote && <p>{runNote}</p>}</div></details></footer>
-  </article>
+  </LitRow>
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4 px-3 py-4 transition-colors hover:bg-theme-surface-hover/70 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(250px,1.7fr)_184px_70px_110px_120px_90px_130px] lg:gap-5 lg:px-5 lg:py-3.5">

@@ -25,6 +25,9 @@
   Retain those notices with Pixel-derived material. The older notices in
   `../../../docs/pixel/upstream/` are a historical snapshot, not the current
   distribution grant. This contribution does not relicense upstream material.
+- `src/components/react-bits/` holds components from React Bits (© 2026 David Haz),
+  under MIT + Commons Clause, not Apache-2.0. The license and the changes made are
+  in that folder. They may not be sold or redistributed on their own.
 - Third-party JavaScript packages retain their own licenses. Dependency versions
   and integrity hashes are recorded in `package-lock.json`.
 
