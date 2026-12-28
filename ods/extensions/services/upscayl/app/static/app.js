@@ -194,6 +194,7 @@ function renderControls() {
     }
   }
   renderCreate();
+  fillButton(job?.tool ?? null, progress);
 }
 
 function render() {
@@ -743,7 +744,11 @@ function parseTools(data) {
 
 /* ---------- jobs ---------- */
 
+let progress = null; // of the running job, in percent; null while unknown
+
 function setProgress(phase, pct = null) {
+  progress = pct;
+  fillButton(job?.tool ?? null, pct);
   if (batch && batch.total > 1) phase = `${batch.index + 1} of ${batch.total}. ${phase}`;
   if (byId("progress-phase").textContent !== phase) byId("progress-phase").textContent = phase;
   const fill = byId("progress-fill");
@@ -809,7 +814,8 @@ const upload = (url, body, contentType, next) => sendWithProgress(url, body, con
 // Runs one job from click to result. `work` returns { blob, width, height, gpu, notes }.
 async function runJob({ source = null, filename, gpu, work }) {
   if (!batch) clearError();
-  job = { source, startedAt: Date.now() };
+  job = { source, tool: activeTool, startedAt: Date.now() };
+  let isNew = false;
   byId("batch-stop").disabled = Boolean(batch?.stopped);
   if (!batch?.stopped) byId("batch-stop").textContent = "Stop after this one";
   setProgress("Starting…");
@@ -836,6 +842,7 @@ async function runJob({ source = null, filename, gpu, work }) {
     for (const old of results.splice(MAX_RESULTS)) [old.url, old.source?.url].forEach(releaseUrl);
     showSource = false;
     setComparePosition(50);
+    isNew = true;
     return "";
   } catch (err) {
     const message = cleanErrorText(err.message, 500);
@@ -845,6 +852,7 @@ async function runJob({ source = null, filename, gpu, work }) {
     clearInterval(clock);
     job = null;
     render();
+    if (isNew) void formFromGrains();
     void refreshSrStatus();
   }
 }

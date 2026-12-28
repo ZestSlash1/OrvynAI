@@ -258,24 +258,24 @@
     /* ---- Lumen ---- */
     @property --rim-open { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
     :root {
-      --table: #000; --panel: #000; --raised: #141417; --line: #484848; --text: #fff; --muted: #a9adb5;
+      --table: #0f1116; --panel: #181b22; --raised: #21252e; --line: #434a58; --text: #f3f5f8; --muted: #a9b1be; --edge: rgb(255 255 255 / .08);
       --rim-pill: conic-gradient(from 0deg, #F2D5FF 0deg, #FFFFFF 26deg, #CFE2FF 52deg, #4C9BEA 84deg, #2F86E0 140deg, #17407E 176deg, #0000 204deg, #0000 230deg, #6A1D5A 250deg, #C94BD0 282deg, #F08CC0 318deg, #F2D5FF 360deg);
     }
-    body { background: #000; }
+    body { background: var(--table); }
     .tabs button.active { background: linear-gradient(90deg, #0000, #2f6bff 22%, #fff 50%, #d873ff 78%, #0000) bottom / 100% 1px no-repeat, radial-gradient(50% 100% at 50% 100%, rgb(24 60 230 / .42), #0000) bottom / 100% 22px no-repeat; border-radius: 0; }
     .button { background: transparent; border: 1px solid var(--line); border-radius: 999px; }
-    .button.primary, .button.primary:hover:not(:disabled) { border: 1.5px solid transparent; color: #fff; font-weight: 500; background: linear-gradient(#000, #000) padding-box, var(--rim-pill) border-box; box-shadow: -7px 4px 24px -8px rgb(201 75 208 / .9), 8px -3px 26px -8px rgb(47 134 224 / 1); }
+    .button.primary, .button.primary:hover:not(:disabled) { border: 1.5px solid transparent; color: #fff; font-weight: 500; background: linear-gradient(var(--panel), var(--panel)) padding-box, var(--rim-pill) border-box; box-shadow: -7px 4px 24px -8px rgb(201 75 208 / .9), 8px -3px 26px -8px rgb(47 134 224 / 1); }
     .button.primary:disabled { background: transparent; border: 1px solid var(--line); box-shadow: none; }
-    .controls { border: 1px solid #242427; border-radius: 26px; padding: 18px 22px; }
+    .controls { border: 1px solid var(--edge); border-radius: 26px; padding: 18px 22px; }
     .segments { border: 1px solid var(--line); border-radius: 999px; } .segments button { border-radius: 999px; }
     input:not([type="range"], [type="file"]), select, textarea { border-color: var(--line); border-radius: 14px; }
-    .meter { height: 2px; overflow: visible; background: #232327; } .meter div { background: linear-gradient(90deg, #14148c, #2f6bff 55%, #bfe0ff 88%, #fff); box-shadow: 0 3px 14px rgb(47 107 255 / .85); }
-    input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, #2f6bff, #fff var(--fill, 50%), #333338 var(--fill, 50%)); }
+    .meter { height: 2px; overflow: visible; background: var(--line); } .meter div { background: linear-gradient(90deg, #14148c, #2f6bff 55%, #bfe0ff 88%, #fff); box-shadow: 0 3px 14px rgb(47 107 255 / .85); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, #2f6bff, #fff var(--fill, 50%), var(--line) var(--fill, 50%)); }
     input[type="range"]::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -6px; box-shadow: 0 0 12px rgb(110 170 255 / .9); }
-    .gpu-panel { box-shadow: 0 0 0 1px #242427, 0 24px 60px #000; }
+    .gpu-panel { box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / .6); }
     .empty h2 { font-weight: 400; }
     .table::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .8s ease;
-      background: radial-gradient(34% 44% at 36% 44%, rgb(4 62 125 / .62), rgb(4 62 125 / .18) 52%, #0000), radial-gradient(34% 44% at 66% 62%, rgb(6 20 150 / .56), rgb(6 20 150 / .16) 52%, #0000); }
+      background: radial-gradient(34% 44% at 36% 44%, rgb(18 84 150 / .34), rgb(18 84 150 / .1) 52%, #0000), radial-gradient(34% 44% at 66% 62%, rgb(52 48 170 / .3), rgb(52 48 170 / .08) 52%, #0000); }
     /* ---- Generate: which GPU, the prompt and who writes it ---- */
     .full { flex: 1 1 100%; } .full .segments { justify-self: start; } .third { flex: 1 1 130px; min-width: 0; }
     .group { display: flex; flex: 1 1 340px; flex-wrap: wrap; align-items: end; gap: 16px 28px; min-width: 0; }
@@ -284,7 +284,7 @@
     .strip { flex: 1 1 100%; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--raised); }
     .strip-words { display: grid; } .strip-words strong { font-weight: 500; }
     .strip-controls { display: flex; gap: 8px; } .strip-controls select { width: auto; min-width: 128px; background: transparent; border-radius: 999px; }
-    .strip-units { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; } .strip-units .meter { flex: 1; background: #34343a; } .strip-units span:empty { display: none; }
+    .strip-units { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; } .strip-units .meter { flex: 1; } .strip-units span:empty { display: none; }
     .progress .meter { clip-path: inset(-12px 0); } /* the light must not glide past the card */
     .writer .chips { flex: 1 1 100%; }
     .strip .meter div { transition: width .5s ease; }
@@ -298,7 +298,7 @@
     .chip { height: 34px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 13px; white-space: nowrap; }
     .chip:hover:not(:disabled) { background: var(--raised); border-color: #7d8088; } .chip:disabled { color: var(--muted); opacity: .55; cursor: not-allowed; }
     .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .ideas:empty { display: none; }
-    .ideas button { padding: 12px 14px; border: 0; border-radius: 14px; background: var(--raised); text-align: left; font-size: 13.5px; line-height: 1.5; } .ideas button:hover { background: #222227; }
+    .ideas button { padding: 12px 14px; border: 0; border-radius: 14px; background: var(--raised); text-align: left; font-size: 13.5px; line-height: 1.5; } .ideas button:hover { background: #2c313c; }
     @media (max-width: 760px) {
       .strip { grid-template-columns: 8px minmax(0, 1fr); }
       .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
@@ -320,12 +320,43 @@
       .beside .button.primary { flex: 1; }
       .beside .strip-units { flex-wrap: wrap; }
     }
+    /* ---- What moves (alive.js) ---- */
+    .segments, .tabs { position: relative; isolation: isolate; }
+    .slide-mark { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); opacity: 0; pointer-events: none; }
+    .slide-mark.ready { opacity: 1; transition: translate .44s cubic-bezier(.3, 1.28, .42, 1), width .36s cubic-bezier(.22, 1, .36, 1), height .36s cubic-bezier(.22, 1, .36, 1); }
+    .strip .segments .slide-mark, .segments .slide-mark { background: #2c313c; }
+    .slides > button.active, .tabs.slides > button.active { background: none; }
+    .tabs > .slide-mark { border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #0000, #2f6bff 22%, #fff 50%, #d873ff 78%, #0000) bottom / 100% 1px no-repeat, radial-gradient(50% 100% at 50% 100%, rgb(24 60 230 / .42), #0000) bottom / 100% 22px no-repeat; }
+    /* The button fills while it works, so you see how far it is where you pressed. */
+    .button.primary.working:disabled { position: relative; isolation: isolate; overflow: hidden; border-color: #5d6779; color: var(--text); }
+    .button.primary.working::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--done, 0%); border-right: 1.5px solid #bfe0ff; background: linear-gradient(90deg, rgb(47 107 255 / .16), rgb(47 107 255 / .46)); transition: width .7s cubic-bezier(.22, 1, .36, 1); }
+    .button.primary.working.unsure::before { width: 38%; border: 0; background: linear-gradient(90deg, #0000, rgb(47 107 255 / .42), #0000); animation: unsure 1.7s ease-in-out infinite; }
+    @keyframes unsure { from { translate: -100% 0; } to { translate: 270% 0; } }
+    /* Units left, on a ruler. */
+    .strip-units .meter, #cu-balance .meter {
+      --ticks: repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 25px) bottom / 100% 100% no-repeat, repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 5px) bottom / 100% 55% no-repeat;
+      position: relative; height: 11px; background: none; }
+    :is(.strip-units, #cu-balance) .meter::before { content: ""; position: absolute; inset: 0; background: #626b7b; -webkit-mask: var(--ticks); mask: var(--ticks); }
+    :is(.strip-units, #cu-balance) .meter div { position: relative; min-width: 2px; background: none; box-shadow: none; }
+    :is(.strip-units, #cu-balance) .meter div::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #5b8def, #f4ffff); -webkit-mask: var(--ticks); mask: var(--ticks); }
+    :is(.strip-units, #cu-balance) .meter div::after { content: ""; position: absolute; right: 0; top: -3px; bottom: -1px; width: 2px; border-radius: 2px; background: #7df3ff; box-shadow: 0 0 10px rgb(125 243 255 / .5); }
+    :is(.strip-units, #cu-balance) .meter div.low::before, :is(.strip-units, #cu-balance) .meter div.low::after { background: var(--wait); }
+    .grains { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+    .ideas button { animation: settle .55s cubic-bezier(.22, 1, .36, 1) backwards; } .ideas button:nth-child(2) { animation-delay: 60ms; } .ideas button:nth-child(3) { animation-delay: 120ms; }
+    .history button { animation: settle .45s cubic-bezier(.22, 1, .36, 1) backwards; }
+    .history button:not(:first-child) { animation: none; } /* only the newest one is new */
+    @keyframes settle { from { opacity: 0; translate: 0 14px; scale: .985; } }
+    @media (prefers-reduced-motion: reduce) { .slide-mark.ready, .button.primary.working::before { transition: none; } .button.primary.working.unsure::before, .ideas button, .history button { animation: none; } }
     /* A picture on the table turns every coloured light off, so its own colours read true. */
+    body:has(#viewer:not(.hidden)) { --table: #131415; --panel: #1c1d1f; --raised: #27282b; --line: #4a4c50; }
+    body:has(#viewer:not(.hidden)) :is(.strip-units, #cu-balance) .meter div:not(.low)::before, body:has(#viewer:not(.hidden)) :is(.strip-units, #cu-balance) .meter div:not(.low)::after { background: #fff; box-shadow: none; }
+    body:has(#viewer:not(.hidden)) .segments .slide-mark { background: var(--raised); } body:has(#viewer:not(.hidden)) .tabs > .slide-mark { background: linear-gradient(#fff, #fff) bottom / 100% 1px no-repeat; }
+    body:has(#viewer:not(.hidden)) .button.primary.working::before { border-color: #fff; background: rgb(255 255 255 / .16); }
     body:has(#viewer:not(.hidden)) .table::before { opacity: 0; }
     body:has(#viewer:not(.hidden)) .button.primary:not(:disabled) { background: transparent; border: 1px solid #fff; box-shadow: none; }
-    body:has(#viewer:not(.hidden)) .tabs button.active { background: linear-gradient(#fff, #fff) bottom / 100% 1px no-repeat; }
-    body:has(#viewer:not(.hidden)) .meter div { background: #fff; box-shadow: none; }
-    body:has(#viewer:not(.hidden)) input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, #fff var(--fill, 50%), #333338 var(--fill, 50%)); }
+    body:has(#viewer:not(.hidden)) .tabs:not(.slides) button.active { background: linear-gradient(#fff, #fff) bottom / 100% 1px no-repeat; }
+    body:has(#viewer:not(.hidden)) .progress .meter div { background: #fff; box-shadow: none; }
+    body:has(#viewer:not(.hidden)) input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, #fff var(--fill, 50%), var(--line) var(--fill, 50%)); }
     body:has(#viewer:not(.hidden)) input[type="range"]::-webkit-slider-thumb { box-shadow: none; }
   </style>
 </head>
@@ -604,7 +635,8 @@
     </form>
   </section>
 
-  <script src="app.js?v=13"></script>
-  <script src="create.js?v=1"></script>
+  <script src="app.js?v=14"></script>
+  <script src="alive.js?v=1"></script>
+  <script src="create.js?v=2"></script>
 </body>
 </html>

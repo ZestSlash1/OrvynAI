@@ -206,3 +206,15 @@ def test_asks_the_chosen_model_and_words_a_failure(monkeypatch):
     assert b'"model":"qwen-at-home"' in seen[0].content and seen[0].headers["authorization"] == "Bearer key"
     with pytest.raises(WriterError, match="503"):
         asyncio.run(pen.write("qwen", "improve", "make", "cat", "", []))
+
+
+def test_every_script_the_page_asks_for_is_served():
+    import re
+
+    client = TestClient(main.app)
+    scripts = re.findall(r'<script src="([^"]+)"', client.get("/").text)
+    assert len(scripts) == 3
+    for script in scripts:
+        answer = client.get(f"/{script}")
+        assert answer.status_code == 200, script
+        assert answer.headers["content-type"].startswith("text/javascript")

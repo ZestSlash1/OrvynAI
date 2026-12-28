@@ -132,6 +132,11 @@ async def create_js() -> FileResponse:
     return FileResponse(STATIC_DIR / "create.js", media_type="text/javascript", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/alive.js")
+async def alive_js() -> FileResponse:
+    return FileResponse(STATIC_DIR / "alive.js", media_type="text/javascript", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
