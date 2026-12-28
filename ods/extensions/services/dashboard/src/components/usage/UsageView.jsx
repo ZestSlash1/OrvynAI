@@ -2,6 +2,8 @@ import {useEffect, useMemo, useState} from 'react'
 import {ChevronLeft, ChevronRight, RefreshCw, Search, Download, Activity, Cpu, Layers, Wallet} from 'lucide-react'
 import MetalMetricIcon from '../MetalMetricIcon'
 import DailyUsageExport from './DailyUsageExport'
+import RollingNumber from '../motion/RollingNumber'
+import SlideMark from '../motion/SlideMark'
 import './usage-refined.css'
 
 export const integer = value => Number(value || 0).toLocaleString('en-US')
@@ -64,8 +66,8 @@ export default function UsageView({compact=false,report,readiness,loading,error,
     {actionState?.message && <p role="status" className="usage-notice">{actionState.message}</p>}
     {error && <p role="alert" className="usage-notice">Could not load usage. Refresh to try again.</p>}
     {!error && !loading && report.source?.status!=='ok' && <p className="usage-note">{report.source?.detail || 'No reliable telemetry source is available for this period.'}</p>}
-    <dl className="usage-metrics">{stats.map(([label,value,note])=><div key={label}><dt>{label}</dt><dd title={available && value!=null ? integer(value) : undefined}>{loading ? '…' : !available || value==null ? '—' : compactNumber(value)}</dd><small>{note}</small></div>)}</dl>
-    <nav className="usage-tabs" aria-label="Usage views">{tabs.map(([id,label,Icon])=><button key={id} aria-pressed={view===id} onClick={()=>setView(id)}><MetalMetricIcon icon={Icon} size={14}/>{label}</button>)}</nav>
+    <dl className="usage-metrics">{stats.map(([label,value,note])=><div key={label}><dt>{label}</dt><dd title={available && value!=null ? integer(value) : undefined}><RollingNumber value={loading ? '…' : !available || value==null ? '—' : compactNumber(value)}/></dd><small>{note}</small></div>)}</dl>
+    <nav className="usage-tabs" aria-label="Usage views">{tabs.map(([id,label,Icon])=><button key={id} aria-pressed={view===id} onClick={()=>setView(id)}><MetalMetricIcon icon={Icon} size={14}/>{label}</button>)}<SlideMark className="is-line"/></nav>
     <div className="usage-view">
       {view==='activity' && <ActivityView report={report} available={available}/>}
       {view==='models' && <ModelView rows={available ? report.models || [] : []} telemetrySource={report.source}/>}
@@ -83,7 +85,7 @@ function ActivityView({report,available}) {
   const keys=series==='all' ? ['input','output','cache'] : [series]
   return <>
     <header className="usage-section-title"><div><h2>Token activity</h2><p>Daily volume · UTC</p></div><DailyUsageExport daily={daily} available={available} source={report.source}/></header>
-    <div className="usage-series" role="group" aria-label="Token series">{['all','input','output','cache'].map(key=><button key={key} aria-pressed={series===key} onClick={()=>setSeries(key)}>{key==='all' ? 'All' : seriesInfo[key].label}</button>)}</div>
+    <div className="usage-series" role="group" aria-label="Token series">{['all','input','output','cache'].map(key=><button key={key} aria-pressed={series===key} onClick={()=>setSeries(key)}>{key==='all' ? 'All' : seriesInfo[key].label}</button>)}<SlideMark/></div>
     <div className="usage-charts">
       <Trend label="Tokens per day" data={data} keys={keys} available={available}/>
       <Trend label="Requests per day" data={data} keys={['requests']} available={available && data.some(day=>requestCountAvailable(day,report.source))}/>
@@ -168,7 +170,7 @@ function CostsView({report,available}) {
   return <>
     <header className="usage-section-title"><div><h2>Cost Estimate</h2><p>Directional, not a bill</p></div><strong className="usage-cost-value">{available ? money(summary.spend_usd) : '—'}<small>USD</small></strong></header>
     <p className="usage-note">{localOnly ? 'Local inference · no external API charges. Hardware and electricity are not priced by ODS.' : 'Only verified billing or configured provider prices contribute to this total. Unknown costs are excluded.'}</p>
-    {!localOnly && <><div className="usage-series" role="group" aria-label="Cost grouping">{['daily','weekly','cumulative'].map(value=><button key={value} aria-pressed={mode===value} onClick={()=>setMode(value)}>{value}</button>)}</div><Trend label="Recorded cost" data={values} keys={['cost']} available={available} currency gapDays={mode==='weekly' ? 7 : 1}/></>}
+    {!localOnly && <><div className="usage-series" role="group" aria-label="Cost grouping">{['daily','weekly','cumulative'].map(value=><button key={value} aria-pressed={mode===value} onClick={()=>setMode(value)}>{value}</button>)}<SlideMark/></div><Trend label="Recorded cost" data={values} keys={['cost']} available={available} currency gapDays={mode==='weekly' ? 7 : 1}/></>}
     <section className="usage-breakdown"><h2>Tracking coverage</h2><dl>{[['Tracked Providers',summary.tracked_providers],['Billing sources',summary.billing_providers],['Local providers',summary.local_providers],['Unknown cost',summary.untracked_providers]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{available ? integer(value) : '—'}</dd></div>)}</dl></section>
     <details className="usage-details"><summary>Tracking Source Guide</summary><dl className="usage-source-guide">{Object.entries(sourceDescription).map(([key,description])=><div key={key}><dt>{sourceNames[key]}</dt><dd>{description}</dd></div>)}</dl></details>
   </>

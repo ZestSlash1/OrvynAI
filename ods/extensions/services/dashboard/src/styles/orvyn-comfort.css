@@ -133,8 +133,6 @@
 .composer-upload > div > button { min-height: 28px; padding: 0 10px; border-radius: 8px; color: var(--orvyn-text-secondary); }
 .composer-upload > div > button:hover { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
 .composer-upload > div > button.is-main { background: var(--orvyn-bg-hover); color: var(--orvyn-text-primary); }
-.composer-upload > .composer-upload-bar { grid-column: 1 / -1; height: 3px; margin-top: 7px; margin-right: 4px; border-radius: 2px; background: var(--orvyn-border-strong); overflow: hidden; }
-.composer-upload-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--meter); transition: width .5s ease; }
 .composer-upload[role="alert"] > svg { color: var(--orvyn-diff-remove-fg); }
 @container pixel-chat-column (max-width: 500px) { .composer-upload[role="group"] { grid-template-columns: auto minmax(0, 1fr); } .composer-upload[role="group"] > div { grid-column: 1 / -1; } }
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { WALLPAPERS } from '../lib/wallpapers'
 import { readCustomWallpapers, addCustomWallpaper, deleteCustomWallpaper, isCustomWallpaper, CUSTOM_WALLPAPER_EVENT } from '../lib/customWallpapers'
+import { sweepTheme } from '../lib/themeSweep'
 
 const STORAGE_KEY = 'ods-theme'
 const COLOR_MODE_STORAGE_KEY = 'orvyn-color-mode'
@@ -106,7 +107,7 @@ export function ThemeProvider({ children }) {
   }, [])
 
   const toggleColorMode = useCallback(() => {
-    setColorModeState(prev => (prev === 'alabaster' ? 'obsidian' : 'alabaster'))
+    sweepTheme(() => setColorModeState(prev => (prev === 'alabaster' ? 'obsidian' : 'alabaster')))
   }, [])
 
   const setWallpaperMotion = useCallback(enabled => {

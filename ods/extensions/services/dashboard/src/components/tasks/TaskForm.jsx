@@ -3,6 +3,8 @@ import { ArrowUp, Folder, Loader2 } from 'lucide-react'
 import ModelSelect, { knownModel } from './ModelSelect'
 import PanelSelect from '../PanelSelect'
 import RimLight from '../RimLight'
+import CaretLight from '../motion/CaretLight'
+import SlideMark from '../motion/SlideMark'
 import { keepDraft, readDraft } from '../../lib/taskDrafts'
 import { shouldSendMessage, usePixelSendKey } from '../../lib/usePixelSendKey'
 
@@ -31,6 +33,7 @@ function Ways({ name, planFirst, onChange }) {
     {WAYS.map(way => <label key={way.label} title={way.hint}>
       <input type="radio" name={name} checked={planFirst === way.planFirst} onChange={() => onChange(way.planFirst)} /><span>{way.label}</span>
     </label>)}
+    <SlideMark />
   </span>
 }
 
@@ -81,6 +84,7 @@ export default function TaskForm({ projects, project, onProject, onNewProject, m
   return <>
     <form className="orvyn-composer-card portal-glass-composer task-box" data-new={projects ? '' : undefined} onSubmit={submit}>
       <RimLight />
+      <CaretLight />
       <label htmlFor={`${id}-prompt`} className="sr-only">{label}</label>
       <textarea ref={textarea} id={`${id}-prompt`} value={prompt} rows={projects ? 3 : 1} placeholder={placeholder} onChange={event => write(event.target.value)} onKeyDown={sendWithKeyboard} />
       <div className="task-box-row">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronUp, Circle, Loader2, X } from 'lucide-react';
 import PixelMascot from '../PixelMascot';
 import RimLight from '../RimLight';
+import CaretLight from '../motion/CaretLight';
 import { KIND_DEFAULT_LABEL } from './processStage';
 import './morphing-composer.css';
 
@@ -153,10 +154,10 @@ export default function MorphingComposer({
                   <motion.span
                     key={label}
                     className="orvyn-pill-label"
-                    initial={prefersReduced ? false : { opacity: 0, y: 3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
-                    transition={prefersReduced ? { duration: 0 } : { duration: 0.14 }}
+                    initial={prefersReduced ? false : { opacity: 0, y: 4, filter: 'blur(5px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -4, filter: 'blur(5px)' }}
+                    transition={prefersReduced ? { duration: 0 } : { duration: 0.18 }}
                   >
                     {label}
                   </motion.span>
@@ -206,6 +207,7 @@ export default function MorphingComposer({
             className={`orvyn-composer-card portal-glass-composer ${className}`.trim()}
           >
             <RimLight />
+            <CaretLight />
             {children}
           </motion.div>
           </div>

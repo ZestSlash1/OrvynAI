@@ -81,3 +81,17 @@ test('appends only newly finalized results', () => {
   act(() => instance.onresult({resultIndex:1,results:[first,second]}))
   expect(insert.mock.calls).toEqual([['First '],['Second ']])
 })
+
+test('shows the words it understood for a moment, then steps aside', () => {
+  vi.useFakeTimers()
+  const instance = speech()
+  const view = render(<PixelDictation onInsert={vi.fn()} conversationId="one"/>)
+  fireEvent.click(screen.getByRole('button',{name:'Dictate message'}))
+  act(() => instance.onspeechstart())
+  act(() => instance.onresult({results:[Object.assign([{transcript:'Call Maya'}],{isFinal:true})]}))
+  act(() => instance.onend())
+  expect(view.container.querySelector('.dictation-live')).toHaveTextContent('Call Maya')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(view.container.querySelector('.dictation-live')).toBeNull()
+  vi.useRealTimers()
+})

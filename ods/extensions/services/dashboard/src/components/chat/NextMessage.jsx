@@ -1,4 +1,5 @@
 import { Clock3, CornerDownLeft, Pencil, SendHorizontal, X } from 'lucide-react'
+import CaretLight from '../motion/CaretLight'
 
 // What you write while Orvyn works. It waits here and goes out by itself when
 // the reply is done. `children` is the page's own message field.
@@ -11,6 +12,7 @@ export default function NextMessage({ children, text, queued, sendKey, blocked, 
     <button type="button" aria-label="Do not send next message" title="Remove" onClick={onRemove}><X size={14} aria-hidden="true" /></button>
   </div>
   return <div className="next-message" data-has-text={text.trim() ? '' : undefined}>
+    <CaretLight />
     {children}
     {text.trim() && <button type="button" className="next-message-queue" disabled={blocked} title={`Send when the reply is done (${sendKey === 'mod-enter' ? 'Ctrl+Enter' : 'Enter'})`} onClick={onQueue}><CornerDownLeft size={13} aria-hidden="true" /><span>Send when done</span></button>}
   </div>

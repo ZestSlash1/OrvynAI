@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Activity, ChevronRight } from 'lucide-react'
 import DashboardTokens from './DashboardTokens'
 import MetalMetricIcon from './MetalMetricIcon'
+import RollingNumber from './motion/RollingNumber'
+import SlideMark from './motion/SlideMark'
 
 function StatusDot({ tone }) {
   const colors = {green:'bg-emerald-400',red:'bg-red-400',orange:'bg-theme-text-secondary',neutral:'bg-theme-text-muted/45'}
@@ -64,13 +66,13 @@ export default function CompactDashboard({ metrics, services, health }) {
   const online = scoped.filter(service => service.status === 'healthy').length
   const percent = scoped.length ? Math.round(online / scoped.length * 100) : null
   return <section className="compact-dashboard" aria-label="Dashboard readings">
-    <nav className="dashboard-view-tabs" aria-label="Dashboard views">{['overview','tokens'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name === 'overview' ? 'Overview' : 'Tokens'}</button>)}</nav>
+    <nav className="dashboard-view-tabs" aria-label="Dashboard views">{['overview','tokens'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name === 'overview' ? 'Overview' : 'Tokens'}</button>)}<SlideMark className="is-round" /></nav>
     {tab === 'tokens' ? <DashboardTokens /> : <>
-    <div className="dashboard-health-strip"><span><StatusDot tone={percent === 100 ? 'green' : percent === 0 ? 'red' : percent === null ? 'neutral' : 'orange'}/>{health.text}</span>{percent !== null && <div><strong>{percent}%</strong><Meter value={percent} label="Services online"/></div>}</div>
+    <div className="dashboard-health-strip"><span><StatusDot tone={percent === 100 ? 'green' : percent === 0 ? 'red' : percent === null ? 'neutral' : 'orange'}/>{health.text}</span>{percent !== null && <div><strong><RollingNumber value={`${percent}%`} /></strong><Meter value={percent} label="Services online"/></div>}</div>
     <header><h2>System Overview</h2><p>System metrics and model state</p></header>
     <dl className="dashboard-metric-list">{metrics.map(({icon:Icon,label,value,subvalue,percent:usage,alert}) => <div className={`dashboard-metric-row ${label === 'Model' ? 'is-model' : ''}`} key={label}>
       <dt><MetalMetricIcon icon={Icon}/><span>{label}<small>{subvalue}</small></span></dt>
-      <dd><span title={String(value)}>{alert && <StatusDot tone="orange"/>}{value}</span>{Number.isFinite(usage) && <Meter value={usage} label={`${label} utilization`}/>}</dd>
+      <dd><span title={String(value)}>{alert && <StatusDot tone="orange"/>}<RollingNumber value={value} /></span>{Number.isFinite(usage) && <Meter value={usage} label={`${label} utilization`}/>}</dd>
     </div>)}</dl>
     <header className="dashboard-services-heading"><div><h2>Services</h2><p>Current service health</p></div><span>{`${deployed.length} running · ${notDeployed.length} not deployed`}</span></header>
     <div ref={list} className="dashboard-service-list">{deployed.slice((currentPage - 1) * pageSize,currentPage * pageSize).map((service,index) => <details key={service.id || service.name || index}>

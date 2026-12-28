@@ -15,7 +15,7 @@ function Clock({ since }) {
 }
 
 const DOT = { done: 'is-done', working: 'is-active' }
-const WORDS = { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: 0.16 } }
+const WORDS = { initial: { opacity: 0, y: 4, filter: 'blur(5px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' }, exit: { opacity: 0, y: -4, filter: 'blur(5px)' }, transition: { duration: 0.18 } }
 
 /** What Orvyn is doing now. The message box becomes this pill while it works, as in the chat. */
 export default function TaskPill({ task, since, busy, onStop }) {

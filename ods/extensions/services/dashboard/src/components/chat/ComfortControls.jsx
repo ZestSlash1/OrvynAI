@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { COMFORT_OPTIONS, setComfort, useComfort } from '../../lib/comfort'
+import SlideMark from '../motion/SlideMark'
 
 // The colours of your light are shown, not only named.
 function Choice({ name, id, text, checked }) {
@@ -18,6 +19,7 @@ export function ComfortControls() {
       <span aria-hidden="true">{label}</span>
       <span className={name === 'colour' ? 'light-choices' : 'comfort-choices'}>
         {choices.map(([id, text]) => <Choice key={id} name={name} id={id} text={text} checked={comfort[name] === id} />)}
+        <SlideMark />
       </span>
     </div>)}
   </div>

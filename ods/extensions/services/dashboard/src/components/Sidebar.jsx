@@ -16,6 +16,7 @@ import UserAvatar from './UserAvatar'
 import { useNewTaskBlocked } from '../lib/portalTaskState'
 import { useOptionalWorkbench } from './workbench/WorkbenchContext'
 import SidebarTasks from './tasks/SidebarTasks'
+import SlideMark from './motion/SlideMark'
 
 function SidebarLink({ item: { path, label, icon: Icon }, onClick }) {
   return <NavLink to={path} end title={label} aria-label={label} onClick={event => onClick(event, path)} className={({ isActive }) => `pixel-nav-item ${isActive ? 'is-active' : ''}`}><Icon size={16} /><span>{label}</span></NavLink>
@@ -177,6 +178,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
         <PixelConversationNavigation collapsed={railCollapsed} />
         {pixelMode && !railCollapsed && <div className="pixel-sidebar-sections"><PixelHandoffApproval label="Approvals" /></div>}
         {!railCollapsed && <a className="pixel-nav-item pixel-help" href={ODS_HELP_DISCORD_URL} target="_blank" rel="noopener noreferrer" title="Get help on Discord" aria-label="Get help on Discord"><LifeBuoy size={16} /><span>Get help</span></a>}
+        <SlideMark className="is-page" of=".pixel-nav-item.is-active" />
       </nav>
       <footer className="pixel-sidebar-footer">
         <div className="orvyn-footer-row">

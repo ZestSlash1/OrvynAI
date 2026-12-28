@@ -42,7 +42,6 @@
 .task-row[data-state="active"] small > span { background: linear-gradient(100deg, var(--orvyn-text-muted) 20%, var(--light-now) 50%, var(--orvyn-text-muted) 80%) 0 0 / 250% 100% text; -webkit-background-clip: text; color: transparent; animation: task-shimmer 3.4s linear infinite; }
 @keyframes task-shimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
 .task-list > .colab-usage { flex-shrink: 0; margin: 0 -10px; padding: 13px 20px 15px; border-top: 1px solid var(--orvyn-border); }
-.task-list .colab-usage[data-level="good"] .colab-usage-bar > span { background: var(--meter); }
 .task-aside { padding: 14px 10px; font-size: 12.5px; line-height: 1.6; color: var(--orvyn-text-muted); }
 .task-problem { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--orvyn-diff-remove-fg); overflow-wrap: anywhere; }
 .task-problem > svg { flex-shrink: 0; align-self: flex-start; margin-top: 3px; }

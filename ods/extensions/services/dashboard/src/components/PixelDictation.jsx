@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
 import {appendComposerText} from '../lib/pixelComposerText'
+import DotPile from './motion/DotPile'
+
+const HEARD_MS = 1500 // long enough to see what was understood
 
 export default function PixelDictation({ disabled, conversationId, onInsert, input = '', limit = 16384 }) {
   const recognition = useRef(null)
@@ -12,13 +15,22 @@ export default function PixelDictation({ disabled, conversationId, onInsert, inp
   const [finishing, setFinishing] = useState(false)
   const [notice, setNotice] = useState('')
   const [retained, setRetained] = useState('')
+  const [speaking, setSpeaking] = useState(false)
+  const [heard, setHeard] = useState({words:'', count:0})
   const stop = () => {
     const active = recognition.current
     recognition.current = null
     active?.abort()
     setListening(false)
     setFinishing(false)
+    setSpeaking(false)
+    setHeard(value => value.words ? {...value, words:''} : value)
   }
+  useEffect(() => {
+    if (!heard.words) return undefined
+    const timer = setTimeout(() => setHeard(value => ({...value, words:''})), HEARD_MS)
+    return () => clearTimeout(timer)
+  }, [heard.words, heard.count])
   useEffect(() => () => {
     const active = recognition.current
     recognition.current = null
@@ -40,11 +52,15 @@ export default function PixelDictation({ disabled, conversationId, onInsert, inp
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) { setNotice('Dictation is not supported by this browser. You can still type your message.'); return }
     setNotice('')
+    setSpeaking(false)
     const active = new SpeechRecognition()
     recognition.current = active
     active.lang = navigator.language || 'en-US'
     active.interimResults = false
     active.continuous = false
+    // The pile rises only while the browser really hears someone.
+    active.onspeechstart = () => { if (recognition.current === active) setSpeaking(true) }
+    active.onspeechend = () => { if (recognition.current === active) setSpeaking(false) }
     active.onresult = event => {
       if (recognition.current !== active) return
       const text = Array.from(event.results).slice(event.resultIndex ?? 0).filter(result => result.isFinal !== false).map(result => result[0]?.transcript || '').join(' ').trim()
@@ -52,9 +68,9 @@ export default function PixelDictation({ disabled, conversationId, onInsert, inp
         stop()
         setNotice('Dictation would exceed the draft limit. Shorten your draft to insert the retained words, or copy them manually.')
         setRetained(`${text} `)
-      }
+      } else if (text) setHeard(value => ({words:text, count:value.count + 1}))
     }
-    active.onend = () => { if (recognition.current === active) { recognition.current = null; setListening(false); setFinishing(false) } }
+    active.onend = () => { if (recognition.current === active) { recognition.current = null; setListening(false); setFinishing(false); setSpeaking(false) } }
     active.onerror = event => {
       if (recognition.current !== active) return
       setNotice(event.error === 'not-allowed' ? 'Microphone access was not granted. Nothing was added to your message.' : 'Dictation could not finish. Your existing draft is unchanged.')
@@ -64,7 +80,11 @@ export default function PixelDictation({ disabled, conversationId, onInsert, inp
   }
   return <div className="pixel-dictation">
     <button type="button" disabled={disabled || Boolean(retained)} aria-label={finishing ? 'Cancel dictation' : listening ? 'Stop dictation' : 'Dictate message'} aria-pressed={listening} title="Browser dictation may use your browser provider’s online speech service. Audio is not sent to the ODS model." onClick={start}>{listening ? <Square size={15}/> : <Mic size={16}/>}</button>
-    {listening && <span role="status">{finishing ? 'Finishing dictation…' : 'Listening…'}</span>}
+    {(listening || heard.words) && <div className="dictation-live">
+      {listening && <span role="status" className={heard.words ? 'sr-only' : undefined}>{finishing ? 'Finishing dictation…' : 'Listening…'}</span>}
+      {heard.words && <p key={heard.count} aria-hidden="true">{heard.words}</p>}
+      <DotPile energy={!listening ? 0.12 : speaking ? 1 : 0.42} burst={heard.count}/>
+    </div>}
     {notice && <div className="pixel-dictation-notice"><p role="status">{notice}</p>{retained && <>
       <textarea aria-label="Retained dictation" readOnly value={retained} rows={3} className="my-2 w-full rounded border border-theme-border bg-theme-bg p-2" onFocus={event => event.target.select()}/>
       <button type="button" disabled={disabled || appendComposerText(input, retained).length > limit} onClick={() => {if (insertWithinLimit(retained)) {setRetained(''); setNotice('Retained dictation added.')}}}>Insert retained dictation</button>
