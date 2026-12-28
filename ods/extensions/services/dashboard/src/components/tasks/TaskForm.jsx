@@ -5,6 +5,7 @@ import PanelSelect from '../PanelSelect'
 import RimLight from '../RimLight'
 import CaretLight from '../motion/CaretLight'
 import SlideMark from '../motion/SlideMark'
+import { useComposerGlow } from '../../hooks/useComposerGlow'
 import { keepDraft, readDraft } from '../../lib/taskDrafts'
 import { shouldSendMessage, usePixelSendKey } from '../../lib/usePixelSendKey'
 
@@ -79,10 +80,11 @@ export default function TaskForm({ projects, project, onProject, onNewProject, m
       setSending(false)
     }
   }
+  const glow = useComposerGlow()
   const sendWithKeyboard = event => { if (shouldSendMessage(event, sendKey.mode)) void submit(event) }
 
   return <>
-    <form className="orvyn-composer-card portal-glass-composer task-box" data-new={projects ? '' : undefined} onSubmit={submit}>
+    <form ref={glow} className="orvyn-composer-card portal-glass-composer task-box" data-new={projects ? '' : undefined} onSubmit={submit}>
       <RimLight />
       <CaretLight />
       <label htmlFor={`${id}-prompt`} className="sr-only">{label}</label>

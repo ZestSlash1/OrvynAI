@@ -3,6 +3,8 @@ import { ArrowUp, ChevronRight, Folder, ImagePlus, Loader2, MessageSquare, Plus,
 import PanelSelect from '../PanelSelect'
 import PixelMascot from '../PixelMascot'
 import RimLight from '../RimLight'
+import CaretLight from '../motion/CaretLight'
+import { useComposerGlow } from '../../hooks/useComposerGlow'
 import {
   createMachineProject, isMachineOfflineError, listMachineProjects, listMachines,
 } from '../../lib/machinesApi'
@@ -66,10 +68,12 @@ function HubBox({ projects, project, onProject, onStart }) {
   const [prompt, setPrompt] = useState('')
   const image = useRef(null)
   const sendKey = usePixelSendKey()
+  const glow = useComposerGlow()
   const start = (text, file) => { setPrompt(''); onStart(text, file) }
   const submit = event => { event.preventDefault(); if (prompt.trim()) start(prompt.trim()) }
-  return <form className="orvyn-composer-card portal-glass-composer task-box hub-box" onSubmit={submit}>
+  return <form ref={glow} className="orvyn-composer-card portal-glass-composer task-box hub-box" onSubmit={submit}>
     <RimLight />
+    <CaretLight />
     <textarea rows={1} value={prompt} placeholder="Ask about a project, or begin something new…" aria-label="Ask about a project, or begin something new" onChange={event => setPrompt(event.target.value)} onKeyDown={event => { if (shouldSendMessage(event, sendKey.mode)) submit(event) }} />
     <input ref={image} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose image" onChange={event => {
       const file = event.target.files?.[0]

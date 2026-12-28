@@ -1,0 +1,104 @@
+/* ==========================================================================
+   The box you write in, in the chat and on the project pages: calm at rest, awake while you type.
+   The light still lives on the edge only, and nothing that you read, write or point at moves.
+   ========================================================================== */
+
+/* ---------- Colours ----------
+   Aurora in this box: two arcs, violet to rose and blue to ice, that fade out in their own colour. The other lights are drawn in orvyn-light.css. */
+:root:is(:not([data-comfort-colour]), [data-comfort-colour="aurora"]) .orvyn-composer-card {
+  --rim-card: conic-gradient(from 0deg,
+    #C765FA 0deg, #DB80FF 38deg, #C08CFF 72deg, #E9D8FF 94deg, #F0A6DE 116deg, #B04FA8 136deg, #B04FA800 172deg,
+    #2F5BEA00 198deg, #2F5BEA 228deg, #7DBBFF 248deg, #F0FBFF 266deg, #8CE4FF 284deg, #2E93D6 300deg, #2E93D600 322deg,
+    #8A48D800 326deg, #A456EA 342deg, #C765FA 360deg);
+  --rim-card-glow: conic-gradient(from 0deg,
+    #8E38E4 0deg, #A344EE 40deg, #7D45E4 76deg, #7D58D0 98deg, #9A3F92 124deg, #9A3F9200 170deg,
+    #1E48C400 198deg, #1E48C4 230deg, #2F78D6 256deg, #2F93C4 280deg, #1F6FA6 298deg, #1F6FA600 322deg,
+    #6C2AB800 326deg, #7C32CE 344deg, #8E38E4 360deg);
+}
+:root[data-theme="alabaster"]:is(:not([data-comfort-colour]), [data-comfort-colour="aurora"]) .orvyn-composer-card {
+  --rim-card: conic-gradient(from 0deg,
+    #A63CF0 0deg, #BC5CFA 44deg, #8B6CF6 78deg, #C084F5 104deg, #E879C8 126deg, #E879C800 170deg,
+    #2563EB00 198deg, #2563EB 228deg, #3B9CF6 256deg, #22BFE6 284deg, #22BFE600 322deg,
+    #A63CF000 326deg, #A63CF0 360deg);
+  --rim-card-glow: var(--rim-card);
+}
+
+/* ---------- The box ---------- */
+.orvyn-shell .orvyn-composer-card.portal-glass-composer { box-shadow: 0 18px 44px -28px rgb(0 0 0 / .75); transition: border-color .3s ease; }
+.orvyn-shell .orvyn-composer-card.portal-glass-composer:focus-within { border-color: var(--orvyn-border); }
+[data-theme="alabaster"] .orvyn-shell .orvyn-composer-card.portal-glass-composer { box-shadow: 0 16px 40px -26px rgb(15 23 42 / .38); }
+/* Lit from above, a little. */
+.orvyn-composer-card > .rim > .rim-face { background: linear-gradient(color-mix(in srgb, var(--orvyn-text-primary) 3%, var(--orvyn-bg-elevated)), var(--orvyn-bg-elevated) 58%); }
+[data-theme="alabaster"] .orvyn-composer-card > .rim > .rim-face { background: var(--orvyn-bg-surface); }
+/* The pill becomes the box again: what is in it comes in after the shape. Opacity only. */
+.orvyn-composer-card > :not(.rim, .caret-light, [hidden]) { animation: composer-content .34s .07s ease-out backwards; }
+@keyframes composer-content { from { opacity: 0; } }
+
+/* ---------- The ring ----------
+   A round disc turns behind a wide, low box, so its light crawled along the middle of the long sides and shot round the corners.
+   Stretched sideways after it is turned, it goes round at a more even pace. Still only a transform. */
+:is(.orvyn-composer-card, .orvyn-process-pill) > .rim { --rim-stretch: 2.1; }
+.orvyn-composer-card > .rim { --rim-turn: 15s; }
+.orvyn-process-pill > .rim[data-shape="pill"] { --rim-turn: 4.2s; }
+:is(.orvyn-composer-card, .orvyn-process-pill) > .rim > :is(.rim-glow, .rim-edge)::before { transform: scaleX(var(--rim-stretch)); animation-name: rim-glide; }
+@keyframes rim-glide {
+  from { transform: scaleX(var(--rim-stretch)) rotate(0deg); }
+  to { transform: scaleX(var(--rim-stretch)) rotate(360deg); }
+}
+@media (max-width: 767px) { .orvyn-composer-card > .rim { --rim-stretch: 1.5; } }
+
+/* It wakes while you type and settles slowly when you stop to think. */
+/* How far apart resting and typing are: 0 is no glow, 1 is all of it. */
+.orvyn-composer-card { --aura-rest: .44; --aura-typing: .84; }
+[data-theme="alabaster"] .orvyn-composer-card { --aura-rest: .3; --aura-typing: .52; }
+.orvyn-composer-card > .rim > .rim-glow { --rim-glow-strength: var(--aura-rest); transition: opacity .7s ease; }
+.orvyn-composer-card:focus-within:not([data-glow=working]) > .rim > .rim-glow { animation: none; transition: opacity 1.8s cubic-bezier(.3, 0, .3, 1); }
+.orvyn-composer-card[data-typing]:not([data-glow=working]) > .rim > .rim-glow { --rim-glow-strength: var(--aura-typing); transition: opacity .28s ease-out; }
+
+/* Before you write, the hairline answers the pointer (hooks/useComposerGlow.js says where it is). */
+.orvyn-composer-card > .rim::after {
+  content: ''; position: absolute; inset: -1px; padding: 1px; border-radius: calc(var(--rim-radius, 22px) + 1px); opacity: 0; transition: opacity .45s ease;
+  background: radial-gradient(190px circle at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--light-now) 78%, transparent), color-mix(in srgb, var(--light-c) 34%, transparent) 46%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.orvyn-composer-card[data-hover]:not(:focus-within, [data-glow=error]) > .rim::after { opacity: 1; }
+
+/* ---------- The lamp under your words ---------- */
+.caret-light { --lamp: color-mix(in oklab, var(--light-now) 52%, var(--light-c)); }
+.caret-light > i::before {
+  left: -190px; top: -86px; width: 380px; height: 148px;
+  background: radial-gradient(50% 50%, color-mix(in srgb, var(--lamp) 17%, transparent), color-mix(in srgb, var(--lamp) 9%, transparent) 34%, color-mix(in srgb, var(--lamp) 3%, transparent) 66%, transparent);
+}
+.caret-light > i::after { left: -12px; width: 25px; background: linear-gradient(90deg, transparent, var(--light-now) 42%, var(--light-now) 58%, transparent); box-shadow: 0 0 10px -1px var(--light-now-glow); }
+/* It comes on with your first letter. */
+:is(.orvyn-composer-card, .next-message):has(textarea:placeholder-shown) .caret-light { opacity: 0; transition-duration: .25s; }
+
+/* ---------- Send ---------- */
+.orvyn-shell .pixel-composer-actions button[title="Send"] {
+  border-radius: 50%;
+  box-shadow: -5px 3px 16px -7px color-mix(in srgb, var(--light-a) 80%, transparent), 6px -2px 18px -7px color-mix(in srgb, var(--light-c) 90%, transparent) !important;
+}
+.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled) { box-shadow: -7px 4px 24px -6px var(--light-a), 8px -3px 26px -6px var(--light-c) !important; }
+.orvyn-shell .pixel-composer-actions button[title="Send"]:disabled { background: transparent !important; box-shadow: none !important; }
+/* There is something to send now. */
+.orvyn-shell :is(.pixel-composer-actions button[title="Send"], .hub-box .task-send):not(:disabled) { animation: send-ready .52s var(--ease-land) backwards; }
+@keyframes send-ready { from { scale: .84; filter: brightness(.55); box-shadow: 0 0 0 0 transparent; } }
+
+/* ---------- While it works ---------- */
+.orvyn-process-pill .orvyn-pill-dot.is-done { background: var(--light-c); }
+.orvyn-process-pill .orvyn-pill-dot.is-active { background: var(--light-now); box-shadow: 0 0 8px var(--light-now-glow); }
+.orvyn-pill-body:focus-visible { border-radius: 8px; outline: 2px solid var(--orvyn-text-secondary); outline-offset: -5px; }
+.orvyn-shell .next-message:focus-within { border-color: color-mix(in srgb, var(--light-now) 42%, var(--orvyn-border-strong)); }
+.next-message.is-queued > svg { color: var(--light-now); }
+
+/* ---------- Comfort ---------- */
+[data-comfort-light="soft"] .orvyn-composer-card > .rim::after { filter: opacity(.5); }
+[data-comfort-light="off"] .orvyn-composer-card > .rim::after { display: none; }
+[data-comfort-light="off"] .orvyn-shell .orvyn-composer-card.portal-glass-composer:focus-within { border-color: #8a8a8a; }
+[data-comfort-light="off"] .orvyn-shell :is(.pixel-composer-actions button[title="Send"], .task-send) { box-shadow: none !important; }
+[data-comfort-light="off"] .orvyn-shell .next-message:focus-within { border-color: var(--orvyn-text-secondary); }
+@media (prefers-reduced-motion: reduce) {
+  .orvyn-composer-card > *, .orvyn-shell :is(.pixel-composer-actions button[title="Send"], .hub-box .task-send):not(:disabled) { animation: none; }
+  .orvyn-composer-card > .rim > .rim-glow.rim-glow, .orvyn-composer-card > .rim::after { transition: none !important; }
+}

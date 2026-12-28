@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useInstantLayoutTransition, useReducedMotion } from 'framer-motion';
 import { Check, ChevronUp, Circle, Loader2, X } from 'lucide-react';
 import PixelMascot from '../PixelMascot';
 import RimLight from '../RimLight';
@@ -25,6 +25,7 @@ export default function MorphingComposer({
   const prefersReduced = useReducedMotion();
   const [traceOpen, setTraceOpen] = useState(false);
   const [glintActive, setGlintActive] = useState(false);
+  const growAtOnce = useInstantLayoutTransition();
   const prevRunningRef = useRef(isRunning);
 
   useEffect(() => {
@@ -200,6 +201,8 @@ export default function MorphingComposer({
             layoutId={prefersReduced ? undefined : 'orvyn-composer-shell'}
             layout
             transition={springTransition}
+            // The spring is for the change from and to the pill. With every new line it would squeeze your words for a moment.
+            onInputCapture={() => growAtOnce()}
             initial={prefersReduced ? false : { opacity: 0.94, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             data-glow={glowState}
