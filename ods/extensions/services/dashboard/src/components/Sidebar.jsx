@@ -64,6 +64,12 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
   ] : getSidebarNavItems({ status }).map(item => item.id === 'pixel' ? { ...item, label: displayName } : item)
   const matches = item => item.label.toLowerCase().includes(query.toLowerCase())
 
+  // A panel beside the projects is the page you are on, so only one entry is lit.
+  const projectsShown = pathname === '/' && Boolean(workbench) && (workbench.mobile
+    ? workbench.mobilePane === 'code' && workbench.codeView !== 'files'
+    : workbench.codePane === 'hub')
+  const projectsItem = { className: `pixel-nav-item ${projectsShown ? 'is-active' : ''}`, 'aria-current': projectsShown ? 'page' : undefined }
+
   function closeSearch() { setSearchOpen(false); setQuery('') }
   function navigatePanel(event, path) {
     closeSearch()
@@ -117,7 +123,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
         {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>}
         {!railCollapsed && <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>}
         {!railCollapsed && searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
-        {!railCollapsed && workbench && <button type="button" className="pixel-nav-item" title="Projects and tasks" aria-label="Projects" onClick={openProjects}><FolderGit2 size={16} /><span>Projects</span></button>}
+        {!railCollapsed && workbench && <button type="button" {...projectsItem} title="Projects and tasks" aria-label="Projects" onClick={openProjects}><FolderGit2 size={16} /><span>Projects</span></button>}
         {railCollapsed && (
           <div className="orvyn-rail-actions">
             <button
@@ -136,7 +142,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
             </button>
             <button
               type="button"
-              className="pixel-nav-item"
+              {...projectsItem}
               title="Projects"
               aria-label="Projects"
               onClick={openProjects}
