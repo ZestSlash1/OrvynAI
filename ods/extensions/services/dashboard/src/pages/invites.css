@@ -6,7 +6,7 @@
 .owner-access-summary dt { font-size:11px; color:rgb(var(--theme-text-muted)); margin-bottom:7px; }
 .owner-access-summary dd { font-size:24px; font-weight:550; font-variant-numeric:tabular-nums; }
 .owner-access-summary dd span { font-size:11px; font-weight:400; color:rgb(var(--theme-text-muted)); }
-.owner-access-section { border-top:1px solid rgb(var(--theme-border)); padding:24px 0; }
+.owner-access-section { border-top:1px solid var(--orvyn-border); padding:24px 0; }
 .owner-access-section-heading { display:flex; flex-wrap:wrap; align-items:start; gap:14px 20px; }
 .owner-access-section-heading > div { flex:1 1 240px; min-width:0; }
 .pixel-app .owner-access-section h2 { font-size:14px; font-weight:550; }
@@ -19,9 +19,9 @@
 .owner-access-empty { padding-top:20px; font-size:12px; color:rgb(var(--theme-text-muted)); line-height:1.8; }
 .owner-access-empty p { color:rgb(var(--theme-text-secondary)); margin-bottom:3px; }
 .owner-access-empty span { font-size:11px; }
-.owner-access-token { padding:15px 0; border-bottom:1px solid rgb(var(--theme-border)); font-size:12px; }
+.owner-access-token { padding:15px 0; border-bottom:1px solid var(--orvyn-border); font-size:12px; }
 .owner-access-token:last-child { border-bottom:0; }
-.owner-access-help { padding-top:18px; border-top:1px solid rgb(var(--theme-border)); color:rgb(var(--theme-text-muted)); font-size:12px; line-height:1.7; }
+.owner-access-help { padding-top:18px; border-top:1px solid var(--orvyn-border); color:rgb(var(--theme-text-muted)); font-size:12px; line-height:1.7; }
 .owner-access-help summary { cursor:pointer; }
 .owner-access-help > p { margin-top:14px; }
 .owner-access-voice { display:flex; gap:10px; margin-top:18px; }
