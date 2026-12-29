@@ -43,7 +43,16 @@
   box-shadow: inset 0 1px 6px color-mix(in srgb, var(--l3) 30%, transparent), inset 0 -3px 8px color-mix(in srgb, var(--l1) 32%, transparent);
 }
 :root[data-theme="alabaster"][data-comfort-colour]:not([data-comfort-colour="aurora"]) .orvyn-orb:not([data-state="error"], [data-state="blocked"]) .orvyn-orb-core { background: radial-gradient(circle at 35% 32%, color-mix(in srgb, var(--l3) 75%, #fff) 0%, var(--l2) 48%, var(--l1) 78%, color-mix(in srgb, var(--l1) 55%, #0f172a) 100%); }
-[data-comfort-light="off"] { --light-now-glow: transparent; }
+/* The glow of a primary action and of the field you write in. "How bright" turns them down with everything else. */
+:root {
+  --glow-strength: 85%;
+  --action-glow: -5px 3px 16px -7px color-mix(in srgb, var(--light-a) var(--glow-strength), transparent), 6px -2px 18px -7px color-mix(in srgb, var(--light-c) var(--glow-strength), transparent);
+  --action-glow-hover: -7px 4px 24px -5px color-mix(in srgb, var(--light-a) var(--glow-strength), transparent), 8px -3px 26px -5px color-mix(in srgb, var(--light-c) var(--glow-strength), transparent);
+  --field-lit: color-mix(in srgb, var(--light-now) 55%, var(--orvyn-border-strong));
+  --field-glow: 0 8px 26px -12px color-mix(in srgb, var(--light-c) var(--glow-strength), transparent);
+}
+[data-comfort-light="soft"] { --glow-strength: 38%; }
+[data-comfort-light="off"] { --light-now-glow: transparent; --action-glow: none; --action-glow-hover: none; --field-glow: none; --field-lit: var(--orvyn-text-muted); }
 
 /* What was drawn in Aurora's own colours elsewhere follows your light too. */
 .orvyn-shell .portal-glass-composer .pixel-composer-input, .next-message textarea { caret-color: var(--light-now); }

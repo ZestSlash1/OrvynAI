@@ -51,10 +51,12 @@
 .task-home { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; }
 /* The same light behind the page as in the chat, while you write. */
 .task-home::before, .task-talk::before {
+  --pool-left: 46% 46% at 36% 88%; --pool-right: 46% 44% at 66% 98%;
   content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: min(620px, 100%); pointer-events: none; opacity: 0; transition: opacity 1.4s ease;
-  background: radial-gradient(40% 54% at 30% 72%, var(--pool-azure), color-mix(in srgb, var(--pool-azure) 62%, transparent) 26%, color-mix(in srgb, var(--pool-azure) 28%, transparent) 52%, color-mix(in srgb, var(--pool-azure) 8%, transparent) 78%, transparent),
-    radial-gradient(42% 50% at 74% 94%, var(--pool-indigo), color-mix(in srgb, var(--pool-indigo) 62%, transparent) 26%, color-mix(in srgb, var(--pool-indigo) 28%, transparent) 52%, color-mix(in srgb, var(--pool-indigo) 8%, transparent) 78%, transparent);
+  background: radial-gradient(var(--pool-left), var(--pool-azure), color-mix(in srgb, var(--pool-azure) 62%, transparent) 26%, color-mix(in srgb, var(--pool-azure) 28%, transparent) 52%, color-mix(in srgb, var(--pool-azure) 8%, transparent) 78%, transparent),
+    radial-gradient(var(--pool-right), var(--pool-indigo), color-mix(in srgb, var(--pool-indigo) 62%, transparent) 26%, color-mix(in srgb, var(--pool-indigo) 28%, transparent) 52%, color-mix(in srgb, var(--pool-indigo) 8%, transparent) 78%, transparent);
 }
+.task-home::before { --pool-left: 46% 34% at 38% 56%; --pool-right: 46% 32% at 63% 63%; height: 100%; }
 :is(.task-home, .task-talk):has(.orvyn-composer-card:focus-within)::before { opacity: 1; transition-delay: .4s; }
 [data-comfort-light="soft"] :is(.task-home, .task-talk)::before { filter: opacity(.4); } [data-comfort-light="off"] :is(.task-home, .task-talk)::before { display: none; }
 .home-tools { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; padding: 10px 12px 0; }
@@ -86,9 +88,10 @@
 .task-pick .panel-select-options { inset: auto auto calc(100% + 9px) 0; width: 280px; max-width: calc(100cqw - 48px); padding: 6px; border-color: var(--orvyn-border-strong); border-radius: 14px; background: var(--orvyn-bg-elevated); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .65); font-size: 13px; animation: jump-in .2s var(--orvyn-ease-out) both; }
 .task-pick.is-model .panel-select-options { inset: auto 0 calc(100% + 9px) auto; width: 300px; }
 .task-pick .panel-select-options [role=option] { padding: 8px 10px; border-radius: 9px; }
-.task-send { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1.5px solid transparent; border-radius: 50%; color: var(--orvyn-text-primary); background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box; box-shadow: -5px 3px 16px -7px color-mix(in srgb, var(--light-a) 85%, transparent), 6px -2px 18px -7px color-mix(in srgb, var(--light-c) 95%, transparent); transition: box-shadow .25s ease, filter .25s ease; }
-.task-send:hover:not(:disabled) { filter: brightness(1.14); box-shadow: -7px 4px 24px -5px var(--light-a), 8px -3px 26px -5px var(--light-c); }
-.tasks .orvyn-btn-lime { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: -5px 3px 16px -7px color-mix(in srgb, var(--light-a) 85%, transparent), 6px -2px 18px -7px color-mix(in srgb, var(--light-c) 95%, transparent) !important; }
+.task-send { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1.5px solid transparent; border-radius: 50%; color: var(--orvyn-text-primary); background: linear-gradient(var(--orvyn-bg-surface), var(--orvyn-bg-surface)) padding-box, var(--rim-pill) border-box; box-shadow: var(--action-glow); transition: box-shadow .25s ease, filter .25s ease; }
+.task-box:has(> textarea:placeholder-shown) .task-send:not(:hover, :focus-visible) { border: 1px solid var(--orvyn-border-strong); background: transparent; box-shadow: none; color: var(--orvyn-text-secondary); }
+.task-send:hover:not(:disabled) { filter: brightness(1.14); box-shadow: var(--action-glow-hover); }
+.tasks .orvyn-btn-lime { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: var(--action-glow) !important; }
 .tasks .orvyn-btn-lime:hover:not(:disabled) { filter: brightness(1.14); }
 .tasks .orvyn-btn-lime:disabled { box-shadow: none !important; }
 .tasks .orvyn-btn-ghost { height: 32px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 450; }

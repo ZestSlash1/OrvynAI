@@ -275,8 +275,6 @@ body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; -moz-os
 /* Sign-in */
 .ods-signin-card { background: var(--orvyn-bg-elevated); border: 1px solid var(--orvyn-border-strong); border-radius: 18px; box-shadow: 0 32px 96px -30px rgba(0,0,0,0.75); }
 .ods-signin-field:focus-within { border-color: var(--orvyn-border-strong); box-shadow: none; }
-.ods-signin-submit { background: var(--orvyn-action-primary-bg) !important; color: var(--orvyn-action-primary-fg) !important; box-shadow: none; }
-.ods-signin-submit:not(:disabled):hover { background: var(--orvyn-action-primary-hover) !important; }
 
 /* Logo used in the mobile bar and sidebar */
 .orvyn-wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--orvyn-text-primary); line-height: 1; }

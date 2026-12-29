@@ -456,7 +456,7 @@
 .orvyn-exit:not([class*="F43F5E"]) { border-color: var(--orvyn-border-strong); color: var(--orvyn-text-secondary); }
 .orvyn-terminal-log { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 10px; line-height: 1.55; }
 .orvyn-terminal-entry + .orvyn-terminal-entry { margin-top: 10px; }
-.orvyn-terminal-command { display: flex; align-items: center; gap: 8px; } .orvyn-terminal-command > span { color: #7DB9FF; } .orvyn-terminal-command b { font-weight: 600; overflow-wrap: anywhere; } .orvyn-terminal-command small { color: var(--orvyn-text-muted); font-size: 11px; }
+.orvyn-terminal-command { display: flex; align-items: center; gap: 8px; } .orvyn-terminal-command > span { color: var(--orvyn-link); } .orvyn-terminal-command b { font-weight: 600; overflow-wrap: anywhere; } .orvyn-terminal-command small { color: var(--orvyn-text-muted); font-size: 11px; }
 .orvyn-terminal-output { margin: 2px 0 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--orvyn-text-secondary); }
 .orvyn-terminal-output.is-notice { color: var(--orvyn-text-muted); } .orvyn-terminal-output.is-error { color: var(--orvyn-diff-remove-fg); }
 .orvyn-terminal-note { font-size: 12px; color: var(--orvyn-text-muted); }
@@ -466,7 +466,7 @@
 .orvyn-terminal-output :is(.is-blue, .is-cyan) { color: var(--orvyn-syn-function); } .orvyn-terminal-output .is-magenta { color: var(--orvyn-syn-number); } .orvyn-terminal-output :is(.is-white, .is-black) { color: var(--orvyn-text-primary); }
 .orvyn-terminal .orvyn-btn-ghost { margin-top: 8px; }
 .orvyn-terminal > form { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 14px; flex-shrink: 0; border-top: 1px solid var(--orvyn-border); }
-.orvyn-terminal > form > span { color: #7DB9FF; white-space: nowrap; }
+.orvyn-terminal > form > span { color: var(--orvyn-link); white-space: nowrap; }
 .pixel-app .orvyn-terminal > form > input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; box-shadow: none; font: inherit; color: var(--orvyn-text-primary); } .orvyn-terminal > form > input::placeholder { color: var(--orvyn-text-muted); }
 .orvyn-terminal > form:focus-within { border-top-color: var(--orvyn-border-strong); }
 .orvyn-terminal > form > button { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border: 1px solid var(--orvyn-border-strong); border-radius: 999px; font-size: 11.5px; } .orvyn-terminal > form > button:disabled { opacity: .4; }

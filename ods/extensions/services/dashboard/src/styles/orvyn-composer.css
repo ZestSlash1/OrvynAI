@@ -47,11 +47,7 @@
 :is(.orvyn-composer-card, .next-message):has(textarea:placeholder-shown) .caret-light { opacity: 0; transition-duration: .25s; }
 
 /* ---------- Send ---------- */
-.orvyn-shell .pixel-composer-actions button[title="Send"] {
-  border-radius: 50%;
-  box-shadow: -5px 3px 16px -7px color-mix(in srgb, var(--light-a) 80%, transparent), 6px -2px 18px -7px color-mix(in srgb, var(--light-c) 90%, transparent) !important;
-}
-.orvyn-shell .pixel-composer-actions button[title="Send"]:hover:not(:disabled) { box-shadow: -7px 4px 24px -6px var(--light-a), 8px -3px 26px -6px var(--light-c) !important; }
+.orvyn-shell .pixel-composer-actions button[title="Send"] { border-radius: 50%; }
 .orvyn-shell .pixel-composer-actions button[title="Send"]:disabled { background: transparent !important; box-shadow: none !important; }
 /* There is something to send now. */
 .orvyn-shell :is(.pixel-composer-actions button[title="Send"], .hub-box .task-send):not(:disabled) { animation: send-ready .52s var(--ease-land) backwards; }
@@ -67,8 +63,7 @@
 /* ---------- Comfort ---------- */
 [data-comfort-light="soft"] .orvyn-composer-card > .rim::after { filter: opacity(.5); }
 [data-comfort-light="off"] .orvyn-composer-card > .rim::after { display: none; }
-[data-comfort-light="off"] .orvyn-shell .orvyn-composer-card.portal-glass-composer:focus-within { border-color: #8a8a8a; }
-[data-comfort-light="off"] .orvyn-shell :is(.pixel-composer-actions button[title="Send"], .task-send) { box-shadow: none !important; }
+[data-comfort-light="off"] .orvyn-shell .orvyn-composer-card.portal-glass-composer:focus-within { border-color: var(--orvyn-text-muted); }
 [data-comfort-light="off"] .orvyn-shell .next-message:focus-within { border-color: var(--orvyn-text-secondary); }
 @media (prefers-reduced-motion: reduce) {
   .orvyn-composer-card > *, .orvyn-shell :is(.pixel-composer-actions button[title="Send"], .hub-box .task-send):not(:disabled) { animation: none; }
