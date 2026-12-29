@@ -330,6 +330,7 @@
 /* --- What folds open -------------------------------------------------------
    One arrow for every fold that had the browser's own black triangle. */
 :is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+.ods-signin .ods-signin-help > summary { justify-content: center; }
 :is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary::-webkit-details-marker { display: none; }
 :is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary::before {
   content: ''; flex: none; width: 5px; height: 5px; margin: 0 2px 0 1px; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
