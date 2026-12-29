@@ -51,7 +51,6 @@
   color: var(--orvyn-text-primary);
   background: var(--orvyn-bg-elevated);
 }
-.orvyn-command-pill:focus-visible { outline: none; }
 
 .orvyn-mode-switch { position: relative; }
 .orvyn-mode-switch button { transition: color .2s ease; }

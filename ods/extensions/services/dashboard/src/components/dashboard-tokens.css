@@ -40,7 +40,7 @@
 .token-distribution-track i { display:block; height:100%; background:#a5aaad; }
 .dashboard-token-data { margin-top:18px; padding-top:14px; border-top:1px solid var(--orvyn-border); color:var(--orvyn-text-secondary); font-size:11px; }
 .dashboard-token-data summary { cursor:pointer; }
-.dashboard-tokens :is(button,summary,[tabindex]):focus-visible { outline:1px solid var(--orvyn-text-secondary); outline-offset:3px; }
+.dashboard-tokens :is(button,summary,[tabindex]):focus-visible { outline:2px solid var(--orvyn-text-secondary); outline-offset:3px; }
 @container (min-width:600px) {
   .dashboard-token-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .dashboard-token-layout { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:24px; }

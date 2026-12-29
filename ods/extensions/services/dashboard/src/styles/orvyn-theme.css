@@ -163,7 +163,8 @@ body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; -moz-os
 ::selection { background: var(--orvyn-border-strong); color: var(--orvyn-text-primary); }
 .pixel-app h1, .pixel-app h2, .pixel-app h3 { letter-spacing: -0.015em; }
 .tabular-nums, .pixel-app time, .pixel-app [class*="tabular"] { font-variant-numeric: tabular-nums; }
-.pixel-app :focus-visible { outline: 2px solid var(--orvyn-border-strong); outline-offset: 2px; }
+/* One ring for the keyboard on every page. The border colours are too faint to find it by. */
+.pixel-app :focus-visible { outline: 2px solid var(--orvyn-text-secondary); outline-offset: 2px; }
 
 /* Thin, quiet scrollbars */
 * { scrollbar-width: thin; scrollbar-color: var(--theme-scrollbar-thumb) transparent; }

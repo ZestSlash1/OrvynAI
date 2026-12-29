@@ -10,7 +10,7 @@
 .usage-refined button:disabled { cursor:default; opacity:.35; }
 .usage-period button,.usage-pagination button { width:30px; height:30px; display:grid; place-items:center; border:0; background:transparent; color:var(--pixel-muted); border-radius:6px; }
 .usage-refined button:hover:not(:disabled) { color:var(--pixel-text); background:#ffffff08; }
-.usage-refined :is(button,select,input,summary):focus-visible { outline:1px solid var(--orvyn-text-secondary); outline-offset:3px; }
+.usage-refined :is(button,select,input,summary):focus-visible { outline:2px solid var(--orvyn-text-secondary); outline-offset:3px; }
 .usage-period .usage-refresh { margin-left:10px; }
 .usage-source-state { display:flex; align-items:center; gap:7px; color:var(--pixel-muted); font-size:10px; margin-top:12px; }
 .usage-status-dot { width:5px; height:5px; border-radius:50%; background:#777d87; }

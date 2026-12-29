@@ -48,7 +48,7 @@
 :root .pixel-sidebar :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select):focus,
 :root .portal-side-panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select):focus {
   outline: none;
-  border-color: var(--orvyn-border-strong);
+  border-color: var(--field-lit);
   box-shadow: none;
 }
 .portal-side-panel :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color: var(--orvyn-action-primary-bg); }
@@ -100,7 +100,7 @@
   transition: color .2s ease, background-color .2s ease;
 }
 .pixel-sidebar .pixel-nav-item:hover { color: var(--orvyn-text-primary); background: var(--orvyn-bg-hover); }
-.pixel-sidebar .pixel-nav-item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--orvyn-border-strong); }
+.pixel-sidebar .pixel-nav-item:focus-visible { outline: 2px solid var(--orvyn-text-secondary); outline-offset: -2px; }
 .pixel-sidebar .pixel-nav-item.is-active {
   color: var(--orvyn-text-primary);
   background: var(--orvyn-bg-elevated);
