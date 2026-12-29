@@ -41,6 +41,7 @@ import {
   saveSettingsFollowUp,
   settleSettingsApplyPlan,
 } from '../utils/settingsApplyPlan'
+import WorkingPage from '../components/motion/WorkingPage'
 
 const fetchJson = async (url, ms = 8000, options = {}) => {
   const c = new AbortController()
@@ -425,7 +426,7 @@ export default function Settings({ activeSection = 'all' }) {
   }, [services])
 
   // A system refresh must not unmount the independently edited provider form.
-  if (loading && !initialized) return <SettingsSkeleton />
+  if (loading && !initialized) return <WorkingPage>Opening Settings…</WorkingPage>
 
   return (
     <div className={`settings-refined min-h-full ${activeSection === 'all' ? 'px-3 py-6 sm:px-4 lg:px-5 xl:px-6' : 'settings-single-section'}`}>
@@ -957,25 +958,6 @@ function Banner({ tone = 'info', children, onClose }) {
     <div className={`mb-6 flex w-full items-center justify-between rounded-lg border p-4 text-sm ${cls}`}>
       <span>{children}</span>
       {onClose ? <button type="button" aria-label="Dismiss" onClick={onClose} className="ml-4 grid h-7 w-7 shrink-0 place-items-center rounded-lg opacity-70 hover:opacity-100"><X size={15} aria-hidden="true" /></button> : null}
-    </div>
-  )
-}
-
-function SettingsSkeleton() {
-  return (
-    <div className="px-5 py-7 sm:px-8 xl:px-12">
-      <div className="mx-auto max-w-[1760px] animate-pulse">
-        <div className="mb-8 flex items-start justify-between">
-          <div>
-            <div className="mb-3 h-10 w-56 rounded-xl bg-theme-card" />
-            <div className="h-4 w-80 rounded-lg bg-theme-card" />
-          </div>
-          <div className="h-11 w-72 rounded-xl bg-theme-card" />
-        </div>
-        <div className="space-y-5">
-          {[...Array(4)].map((_, index) => <div key={index} className="h-32 rounded-lg bg-theme-card" />)}
-        </div>
-      </div>
     </div>
   )
 }

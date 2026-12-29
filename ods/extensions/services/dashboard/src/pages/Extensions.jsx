@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom'
 import { DependencyBadges, DependencyConfirmDialog, DisableDependentWarning } from '../components/DependencyBadges'
 import { TemplatePicker } from '../components/TemplatePicker'
 import LitRow from '../components/motion/LitRow'
-import Working from '../components/motion/Working'
+import WorkingPage from '../components/motion/WorkingPage'
 import { getTemplateStatus } from '../lib/templates'
 import { serviceUrl } from '../lib/serviceUrls'
 import { openWithFreshSession, opensWithOdsSession } from '../lib/odsSession'
@@ -620,11 +620,7 @@ export default function Extensions({ compact = false }) {
   }
 
   if (loading && !catalog) {
-    return (
-      <div className="p-8 flex items-center justify-center h-64">
-        <Working>Opening your library…</Working>
-      </div>
-    )
+    return <WorkingPage>Opening your library…</WorkingPage>
   }
 
   if (!catalog && error) {

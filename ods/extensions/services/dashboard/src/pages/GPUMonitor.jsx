@@ -7,6 +7,7 @@ import { GPUCard } from '../components/GPUCard'
 import { GPUChart } from '../components/GPUChart'
 import { TopologyView } from '../components/TopologyView'
 import { AssignmentTable } from '../components/AssignmentTable'
+import WorkingPage from '../components/motion/WorkingPage'
 
 // Aggregate bar shared between aggregate section
 const AggBar = memo(function AggBar({ label, value, percent }) {
@@ -28,11 +29,7 @@ export default function GPUMonitor({ status, loading }) {
   // Do not mount the local GPU polling hook until system status has loaded.
   // This prevents /api/gpu requests during initial load and before we know
   // whether inference is remote/cloud.
-  if (loading) {
-    return (
-      <div className="p-6 text-sm text-slate-400">Loading GPU status…</div>
-    )
-  }
+  if (loading) return <WorkingPage>Loading GPU status…</WorkingPage>
   // Remote/cloud inference has no local GPU to monitor. Redirect before
   // mounting the GPU polling hook so no /api/gpu requests are issued.
   if (isRemoteInference(status)) {
@@ -45,16 +42,7 @@ function GPUMonitorLocal() {
   const { detailed, history, topology, loading, error } = useGPUDetailed()
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'history'
 
-  if (loading) {
-    return (
-      <div className="p-8 animate-pulse">
-        <div className="h-8 bg-zinc-800 rounded w-1/4 mb-6" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-48 bg-zinc-800 rounded-xl" />)}
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <WorkingPage>Loading GPU status…</WorkingPage>
 
   if (error || !detailed) {
     return (

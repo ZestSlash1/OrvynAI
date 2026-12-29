@@ -33,7 +33,7 @@ describe('GPUMonitor cloud/loading gate', () => {
   it('does not mount local hook while status is loading', () => {
     renderRoute(undefined, true)
     expect(useGPUDetailed).not.toHaveBeenCalled()
-    expect(screen.getByText(/Loading GPU status/)).toBeInTheDocument()
+    expect(screen.getByText('Loading GPU status…')).toBeInTheDocument()
   })
 
   it('does not mount local hook for cloud inference and redirects', async () => {

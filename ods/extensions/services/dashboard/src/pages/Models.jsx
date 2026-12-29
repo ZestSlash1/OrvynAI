@@ -28,6 +28,7 @@ import MetalMetricIcon from '../components/MetalMetricIcon'
 import FittedLibraryPage from '../components/FittedLibraryPage'
 import LitRow from '../components/motion/LitRow'
 import odsMark from '../assets/ods-mark.png'
+import WorkingPage from '../components/motion/WorkingPage'
 import './models-refined.css'
 
 const PAGE_SIZE = 10
@@ -304,23 +305,7 @@ export default function Models({ compact = false }) {
     onDownload={() => handleDownload(model.id)} onLoad={() => { if (canActivateModels && !activationBusy) setActivationConfigModel(model) }}
     onBenchmark={() => benchmarkModel(model.id)} onDelete={() => setDeleteConfirmModel(model)}/>
 
-  if (loading) {
-    return (
-      <div className="p-3 sm:p-6 lg:p-8">
-        <div className="animate-pulse">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <div className="mb-3 h-7 w-36 rounded bg-theme-card" />
-              <div className="h-4 w-72 rounded bg-theme-card" />
-            </div>
-            <div className="h-9 w-36 rounded-lg bg-theme-card" />
-          </div>
-          <div className="mb-4 h-24 rounded-xl bg-theme-card" />
-          <div className="h-[520px] rounded-xl bg-theme-card" />
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <WorkingPage>Opening Models…</WorkingPage>
 
   return (
     <div className={compact ? 'models-refined' : 'p-3 sm:p-6 lg:p-8'}>

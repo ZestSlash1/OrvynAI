@@ -5,6 +5,7 @@ import ODSLogo from './components/ODSLogo'
 import IgniteText from './components/IgniteText'
 import ScrollEdge from './components/motion/ScrollEdge'
 import Working from './components/motion/Working'
+import WorkingPage from './components/motion/WorkingPage'
 import { SELECT_EVENT } from './lib/pixelConversations'
 import WallpaperVideo from './components/WallpaperVideo'
 import PanelResizeHandle from './components/PanelResizeHandle'
@@ -248,14 +249,7 @@ function App() {
           {!panelCollapsed && <PanelResizeHandle width={panelWidth} onResize={setPanelWidth} />}
           <header><strong key={panelLocation.pathname}><IgniteText>{routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}</IgniteText></strong><button className="pixel-metal-control" aria-label={panelCollapsed ? 'Expand workspace panel' : 'Collapse workspace panel'} onClick={() => setPanelCollapsed(value => !value)}><MetalMetricIcon icon={panelCollapsed ? PanelRightOpen : PanelRightClose}/></button><button className="pixel-metal-control" aria-label="Close workspace panel" onClick={closePanel}><MetalMetricIcon icon={X}/></button></header>
           <div key={panelLocation.pathname} className="portal-panel-content" hidden={panelCollapsed}>
-        <Suspense fallback={
-          <div className="p-8 animate-pulse">
-            <div className="h-8 bg-theme-card rounded w-1/3 mb-4" />
-            <div className="grid grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => <div key={i} className="h-40 bg-theme-card rounded-xl" />)}
-            </div>
-          </div>
-        }>
+        <Suspense fallback={<WorkingPage>Opening {routes.find(route => route.path === panelLocation.pathname)?.label || 'Workspace'}…</WorkingPage>}>
           <Routes location={panelLocation}>
             <Route path="/settings" element={<SettingsModal />} />
             <Route path="/pixel/settings" element={<PixelSettings />} />

@@ -29,6 +29,7 @@ import CompactDashboard from '../components/CompactDashboard'
 import { serviceUrl } from '../lib/serviceUrls'
 import { openWithFreshSession, opensWithOdsSession } from '../lib/odsSession'
 import { getInferenceMode } from '../lib/inferenceMode'
+import WorkingPage from '../components/motion/WorkingPage'
 
 // Compute overall health from services (excludes not_deployed from counts)
 function computeHealth(services) {
@@ -780,19 +781,7 @@ export default function Dashboard({ status, loading, compact = false }) {
     [status?.services, serviceResources?.services]
   )
 
-  if (loading) {
-    return (
-      <div className="p-8 animate-pulse">
-        <div className="h-8 bg-theme-card rounded w-1/3 mb-4" />
-        <p className="text-sm text-theme-text-muted mb-8">Linking modules... reading telemetry...</p>
-        <div className="grid grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-40 bg-theme-card rounded-xl" />
-          ))}
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <WorkingPage>Opening Dashboard…</WorkingPage>
 
   const health = computeHealth(status?.services)
   const systemMetrics = []

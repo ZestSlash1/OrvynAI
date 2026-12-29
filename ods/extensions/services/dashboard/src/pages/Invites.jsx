@@ -5,6 +5,7 @@ import {
   Loader2, AlertCircle, Clock, KeyRound, Mic2,
   Printer, MessageSquare,
 } from 'lucide-react'
+import WorkingPage from '../components/motion/WorkingPage'
 
 // Auth: nginx injects "Authorization: Bearer ${DASHBOARD_API_KEY}" via
 // proxy_set_header for all /api/ requests (see nginx.conf). All fetches
@@ -154,19 +155,7 @@ export default function Invites() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="p-8">
-        <div className="animate-pulse">
-          <div className="h-8 bg-theme-card rounded w-1/3 mb-8" />
-          <div className="h-40 bg-theme-card rounded-xl mb-4" />
-          <div className="space-y-3">
-            {[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-theme-card rounded-xl" />)}
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <WorkingPage>Opening Owner access…</WorkingPage>
 
   const ownerTokens = tokens.filter(isOwnerToken)
   const guestTokens = tokens.filter(t => !isOwnerToken(t))
