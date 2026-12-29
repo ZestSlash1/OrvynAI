@@ -326,3 +326,14 @@
 .ods-talk .talk-composer button[type=submit]:disabled { background: transparent; border: 1px solid var(--orvyn-border-strong); color: var(--orvyn-text-muted); }
 /* Cards follow the theme instead of a fixed dark grey, which made their text unreadable in light mode. */
 .pixel-app.pixel-app { --tech-tile-fill: var(--orvyn-bg-elevated); --tech-tile-border: var(--orvyn-border); --liquid-card-fill: linear-gradient(var(--orvyn-bg-elevated), var(--orvyn-bg-elevated)); --liquid-soft-fill: var(--liquid-card-fill); }
+
+/* --- What folds open -------------------------------------------------------
+   One arrow for every fold that had the browser's own black triangle. */
+:is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+:is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary::-webkit-details-marker { display: none; }
+:is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary::before {
+  content: ''; flex: none; width: 5px; height: 5px; margin: 0 2px 0 1px; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+  opacity: .7; transform: rotate(45deg); transition: transform .2s var(--orvyn-ease);
+}
+:is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure)[open] > summary::before { transform: rotate(135deg); }
+@media (prefers-reduced-motion: reduce) { :is(.ods-signin-help, .settings-routing-options, .settings-agent-behavior, .settings-worker-setup, .remote-settings-content details, .dashboard-token-data, .usage-details, .usage-filter-details, .owner-access-help, .models-refined .model-filter-disclosure) > summary::before { transition: none; } }
