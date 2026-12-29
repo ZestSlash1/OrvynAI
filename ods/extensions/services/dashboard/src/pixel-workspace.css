@@ -352,7 +352,7 @@ select option, select optgroup { background-color:rgb(var(--theme-card)); color:
 .ods-settings-content .env-status-strip p { font-size:12px; }
 .ods-settings-content .env-category-nav { position:static; }
 .ods-settings-content .env-category-nav > div { max-height:200px; }
-.ods-settings-content .settings-meta-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; border:0; border-bottom:1px solid var(--orvyn-border-strong); }
+.ods-settings-content .settings-meta-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; border:0; border-bottom:1px solid var(--orvyn-border); }
 .ods-settings-content .settings-meta-row > div { margin:0; }
 .ods-settings-content .settings-meta-row > div:last-child { flex-wrap:wrap; justify-content:flex-end; }
 .ods-settings-content .settings-meta-row .text-base { font-size:13px; font-weight:400; white-space:normal; overflow-wrap:anywhere; }
