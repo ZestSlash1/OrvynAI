@@ -86,7 +86,7 @@ const isGatewayAnswer = (status, body) => GATEWAY_STATUSES.has(status) && body?.
 const STATUS_STYLES = {
   enabled:       'bg-green-500/20 text-green-400',
   cli_installed: 'bg-green-500/20 text-green-400',
-  stopped:       'bg-red-500/20 text-red-400',
+  stopped:       'bg-theme-text-secondary/20 text-theme-text-secondary',
   unhealthy:     'bg-theme-text-secondary/20 text-theme-text-secondary',
   disabled:      'bg-theme-border text-theme-text-muted',
   not_installed: 'border border-theme-border text-theme-text-muted',
@@ -1039,8 +1039,7 @@ function ExtensionCard({ ext, hermesProxy, gpuBackend, agentAvailable, onDetails
                 onClick={() => onAction(ext, status === 'disabled' ? 'enable' : 'disable')}
                 className={`relative inline-flex h-[18px] w-[32px] shrink-0 rounded-full transition-colors disabled:opacity-50 ${
                   status === 'error' ? 'bg-red-500' :
-                  status === 'stopped' ? 'bg-theme-text-secondary' :
-                  status === 'unhealthy' ? 'bg-theme-text-secondary' :
+                  status === 'stopped' || status === 'unhealthy' ? 'bg-theme-text-secondary/40' :
                   (status === 'enabled' || isCliInstalled) ? 'bg-green-500' : 'bg-theme-border'
                 }`}
               >

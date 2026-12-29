@@ -186,7 +186,7 @@ export default function PixelProviderSettings({ showHeading = true }) {
           setImportReset(value => value + 1)
           setDraft(copy(snapshot)); setSecrets({}); setRemovals({}); setDirty(false); setError(''); setNotice('')
         }}>Cancel provider edits</button>
-        <button className={buttonStyle + ' bg-blue-600 text-white'} disabled={!dirty || stale || saving || loading || runtimeBusy || connectionBusy} onClick={save}>{saving ? 'Saving providers…' : 'Save providers'}</button>
+        <button className={buttonStyle + ' bg-theme-accent text-white'} disabled={!dirty || stale || saving || loading || runtimeBusy || connectionBusy} onClick={save}>{saving ? 'Saving providers…' : 'Save providers'}</button>
       </div>
     </div>
     {!showHeading && <nav className="settings-view-tabs" aria-label="Connection views">
