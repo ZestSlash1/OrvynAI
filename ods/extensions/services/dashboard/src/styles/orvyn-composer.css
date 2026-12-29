@@ -3,26 +3,6 @@
    The light still lives on the edge only, and nothing that you read, write or point at moves.
    ========================================================================== */
 
-/* ---------- Colours ----------
-   Aurora in this box: two arcs, violet to rose and blue to ice, that fade out in their own colour. The other lights are drawn in orvyn-light.css. */
-:root:is(:not([data-comfort-colour]), [data-comfort-colour="aurora"]) .orvyn-composer-card {
-  --rim-card: conic-gradient(from 0deg,
-    #C765FA 0deg, #DB80FF 38deg, #C08CFF 72deg, #E9D8FF 94deg, #F0A6DE 116deg, #B04FA8 136deg, #B04FA800 172deg,
-    #2F5BEA00 198deg, #2F5BEA 228deg, #7DBBFF 248deg, #F0FBFF 266deg, #8CE4FF 284deg, #2E93D6 300deg, #2E93D600 322deg,
-    #8A48D800 326deg, #A456EA 342deg, #C765FA 360deg);
-  --rim-card-glow: conic-gradient(from 0deg,
-    #8E38E4 0deg, #A344EE 40deg, #7D45E4 76deg, #7D58D0 98deg, #9A3F92 124deg, #9A3F9200 170deg,
-    #1E48C400 198deg, #1E48C4 230deg, #2F78D6 256deg, #2F93C4 280deg, #1F6FA6 298deg, #1F6FA600 322deg,
-    #6C2AB800 326deg, #7C32CE 344deg, #8E38E4 360deg);
-}
-:root[data-theme="alabaster"]:is(:not([data-comfort-colour]), [data-comfort-colour="aurora"]) .orvyn-composer-card {
-  --rim-card: conic-gradient(from 0deg,
-    #A63CF0 0deg, #BC5CFA 44deg, #8B6CF6 78deg, #C084F5 104deg, #E879C8 126deg, #E879C800 170deg,
-    #2563EB00 198deg, #2563EB 228deg, #3B9CF6 256deg, #22BFE6 284deg, #22BFE600 322deg,
-    #A63CF000 326deg, #A63CF0 360deg);
-  --rim-card-glow: var(--rim-card);
-}
-
 /* ---------- The box ---------- */
 .orvyn-shell .orvyn-composer-card.portal-glass-composer { box-shadow: 0 18px 44px -28px rgb(0 0 0 / .75); transition: border-color .3s ease; }
 .orvyn-shell .orvyn-composer-card.portal-glass-composer:focus-within { border-color: var(--orvyn-border); }
@@ -35,16 +15,8 @@
 @keyframes composer-content { from { opacity: 0; } }
 
 /* ---------- The ring ----------
-   A round disc turns behind a wide, low box, so its light crawled along the middle of the long sides and shot round the corners.
-   Stretched sideways after it is turned, it goes round at a more even pace. Still only a transform. */
-:is(.orvyn-composer-card, .orvyn-process-pill) > .rim { --rim-stretch: 2.1; }
-.orvyn-composer-card > .rim { --rim-turn: 15s; }
-.orvyn-process-pill > .rim[data-shape="pill"] { --rim-turn: 4.2s; }
-:is(.orvyn-composer-card, .orvyn-process-pill) > .rim > :is(.rim-glow, .rim-edge)::before { transform: scaleX(var(--rim-stretch)); animation-name: rim-glide; }
-@keyframes rim-glide {
-  from { transform: scaleX(var(--rim-stretch)) rotate(0deg); }
-  to { transform: scaleX(var(--rim-stretch)) rotate(360deg); }
-}
+   Drawn in orvyn-lumen.css. This box is wider than the others, so its light is stretched further. */
+.orvyn-composer-card > .rim { --rim-stretch: 2.1; }
 @media (max-width: 767px) { .orvyn-composer-card > .rim { --rim-stretch: 1.5; } }
 
 /* It wakes while you type and settles slowly when you stop to think. */

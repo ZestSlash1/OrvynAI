@@ -33,15 +33,15 @@
   --theme-accent: 255 255 255;
   --pixel-row: #21252E;
 
-  /* Sampled from the reference, clockwise from 12 o'clock: two arcs, two dark gaps. */
+  /* Aurora, clockwise from 12 o'clock: two arcs, violet to rose and blue to ice. Each end fades out in its own colour, not through black. */
   --rim-card: conic-gradient(from 0deg,
-    #C65CF7 0deg, #D873FF 42deg, #CF70FF 60deg, #8C74F0 73deg, #CDB9F7 88deg, #DCC0F2 106deg, #E08AA6 120deg, #5A2C4A 132deg, #0A0C4A 146deg, #0000 166deg,
-    #0000 208deg, #0A1C6A 222deg, #2450D8 236deg, #DDF2FF 249deg, #F4FFFF 264deg, #F5FFCB 279deg, #C4DC78 290deg, #0000 304deg,
-    #0000 312deg, #4A2A86 324deg, #9440B4 338deg, #C65CF7 360deg);
+    #C765FA 0deg, #DB80FF 38deg, #C08CFF 72deg, #E9D8FF 94deg, #F0A6DE 116deg, #B04FA8 136deg, #B04FA800 172deg,
+    #2F5BEA00 198deg, #2F5BEA 228deg, #7DBBFF 248deg, #F0FBFF 266deg, #8CE4FF 284deg, #2E93D6 300deg, #2E93D600 322deg,
+    #8A48D800 326deg, #A456EA 342deg, #C765FA 360deg);
   --rim-card-glow: conic-gradient(from 0deg,
-    #8B2FE0 0deg, #A63BEE 42deg, #8A35E6 60deg, #4A36D8 76deg, #4B43CE 92deg, #6A4AB4 108deg, #96405F 121deg, #3A1C38 134deg, #06083A 148deg, #0000 168deg,
-    #0000 206deg, #071A6E 222deg, #0F3FB4 238deg, #2F7FC0 254deg, #3A86A8 268deg, #6E8450 281deg, #55602E 291deg, #0000 306deg,
-    #0000 312deg, #35206A 324deg, #6C2AA0 340deg, #8B2FE0 360deg);
+    #8E38E4 0deg, #A344EE 40deg, #7D45E4 76deg, #7D58D0 98deg, #9A3F92 124deg, #9A3F9200 170deg,
+    #1E48C400 198deg, #1E48C4 230deg, #2F78D6 256deg, #2F93C4 280deg, #1F6FA6 298deg, #1F6FA600 322deg,
+    #6C2AB800 326deg, #7C32CE 344deg, #8E38E4 360deg);
   --rim-pill-glow: conic-gradient(from 0deg,
     #7A5FC0 0deg, #8C93E8 26deg, #5C8FE6 52deg, #2B7BE0 84deg, #1C62C4 140deg, #0E2C62 176deg, #0000 206deg,
     #0000 228deg, #55154A 250deg, #A42FB0 282deg, #B4508E 318deg, #7A5FC0 360deg);
@@ -64,9 +64,9 @@
   --orvyn-text-muted: #556274;
   --theme-text-muted: 85 98 116;
   --rim-card: conic-gradient(from 0deg,
-    #B63CF0 0deg, #C74DFF 50deg, #7C5CF0 73deg, #A98BF5 96deg, #F0789C 120deg, #F0789C00 158deg,
-    #2450D800 208deg, #2450D8 236deg, #38BDF8 262deg, #F5C542 284deg, #F5C54200 306deg,
-    #B63CF000 312deg, #B63CF0 345deg, #B63CF0 360deg);
+    #A63CF0 0deg, #BC5CFA 44deg, #8B6CF6 78deg, #C084F5 104deg, #E879C8 126deg, #E879C800 170deg,
+    #2563EB00 198deg, #2563EB 228deg, #3B9CF6 256deg, #22BFE6 284deg, #22BFE600 322deg,
+    #A63CF000 326deg, #A63CF0 360deg);
   --rim-pill: conic-gradient(from 0deg, #A98BF5 0deg, #60A5FA 60deg, #2563EB 130deg, #2563EB00 200deg, #D946EF00 230deg, #D946EF 285deg, #F472B6 325deg, #A98BF5 360deg);
   --rim-card-glow: var(--rim-card);
   --rim-pill-glow: var(--rim-pill);
@@ -82,11 +82,11 @@
 
 /* ---------- The rim ---------- */
 .rim {
-  --rim-light: var(--rim-card); --rim-glow: var(--rim-card-glow); --rim-spill: 46px; --rim-turn: 13s;
+  --rim-light: var(--rim-card); --rim-glow: var(--rim-card-glow); --rim-spill: 46px; --rim-turn: 15s; --rim-stretch: 1.25;
   position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   transition: --rim-open .6s cubic-bezier(.4, 0, .2, 1), --rim-veil .1s;
 }
-.rim[data-shape="pill"] { --rim-light: var(--rim-pill); --rim-glow: var(--rim-pill-glow); --rim-spill: 40px; --rim-turn: 3.6s; }
+.rim[data-shape="pill"] { --rim-light: var(--rim-pill); --rim-glow: var(--rim-pill-glow); --rim-spill: 40px; --rim-turn: 4.2s; --rim-stretch: 2.1; }
 .rim > i { position: absolute; display: block; opacity: 0; transition: opacity .5s ease; }
 .rim > .rim-face { inset: 0; border-radius: inherit; background: var(--orvyn-bg-elevated); opacity: 1; }
 [data-theme="alabaster"] .rim > .rim-face { background: var(--orvyn-bg-surface); }
@@ -116,13 +116,18 @@
 }
 .rim > :is(.rim-glow, .rim-edge)::before {
   content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%;
-  border-radius: 50%; background: var(--rim-light); animation: rim-turn var(--rim-turn) linear infinite paused;
+  border-radius: 50%; background: var(--rim-light); transform: scaleX(var(--rim-stretch)); animation: rim-turn var(--rim-turn) linear infinite paused;
 }
 .rim > .rim-glow::before { background: var(--rim-glow); }
 .orvyn-composer-card > .rim > .rim-glow { --rim-glow-strength: .62; }
 @keyframes rim-rest { to { opacity: .42; } }
 .orvyn-composer-card:focus-within:not([data-glow=working]) > .rim > .rim-glow { animation: rim-rest 2.4s 3.5s ease-in-out forwards; }
-@keyframes rim-turn { to { transform: rotate(360deg); } }
+/* A round disc behind a wide box lights the long sides slowly and shoots round the corners.
+   Stretched sideways after it is turned, it goes round at a more even pace. Still only a transform. */
+@keyframes rim-turn {
+  from { transform: scaleX(var(--rim-stretch)) rotate(0deg); }
+  to { transform: scaleX(var(--rim-stretch)) rotate(360deg); }
+}
 @keyframes rim-sweep { from { --rim-open: 0deg; --rim-veil: 0; } 38% { --rim-veil: 0; } 66% { --rim-veil: 1; } }
 
 /* Lit: the light draws itself round from the left, closes, then keeps turning. */
@@ -131,6 +136,8 @@
 }
 .rim[data-lit] { animation: rim-sweep 1.25s cubic-bezier(.35, 0, .15, 1) both; }
 .rim[data-shape="pill"][data-lit] { animation-duration: .8s; }
+:is(.pixel-command-dialog, .ods-signin-card, .talk-composer) > .rim > .rim-glow { --rim-glow-strength: .56; }
+[data-theme="alabaster"] :is(.pixel-command-dialog, .ods-signin-card, .talk-composer) > .rim > .rim-glow { --rim-glow-strength: .4; }
 .rim[data-lit] > i, .orvyn-composer-card:is(:focus-within, [data-typing], [data-glow=working], [data-glow=active], [data-glow=streaming], [data-glow=error]) > .rim > i { opacity: var(--rim-glow-strength, 1); }
 .rim[data-lit] > i::before, .orvyn-composer-card:is(:focus-within, [data-typing], [data-glow=working], [data-glow=active], [data-glow=streaming], [data-glow=error]) > .rim > i::before { animation-play-state: running; }
 .orvyn-composer-card[data-glow=error] > .rim, .orvyn-process-pill[data-state=error] > .rim { --rim-light: var(--rim-error); --rim-glow: var(--rim-error-glow); }
@@ -289,7 +296,7 @@
   .orvyn-shell .portal-side-panel > header > strong::before, .orvyn-shell .portal-side-panel > header > strong::after, .orvyn-shell .pixel-nav-item.is-active::before { animation: none !important; transition: none !important; }
   .rim[data-lit], .orvyn-composer-card:focus-within > .rim { --rim-open: 230deg; }
 }
-@media (forced-colors: active) { .rim { display: none; } }
+@media (forced-colors: active) { .rim { display: none; } :is(.orvyn-composer-card, .talk-composer):focus-within { outline: 2px solid Highlight; } }
 .orvyn-shell .portal-model-trigger { border: 1px solid var(--orvyn-border-strong); border-radius: 999px; padding: 4px 12px; color: var(--orvyn-text-secondary); }
 .orvyn-shell .portal-model-trigger:is(:hover, [aria-expanded=true]) { background: transparent; border-color: #8a8a8a; }
 .orvyn-shell .pixel-welcome h2 { font-weight: 400; letter-spacing: -.02em; color: var(--orvyn-text-primary); }
@@ -299,9 +306,12 @@
 /* The sidebar's own toggle sits underneath New Chat (the top bar has the visible one); keep it out of sight until focused. */
 @media (min-width: 768px) { .orvyn-shell .pixel-sidebar:not(.is-collapsed) .sidebar-desktop-toggle:not(:focus-visible) { opacity: 0; } }
 /* ---------- ODS Talk ---------- */
+.talk-composer > .rim { --rim-stretch: 2.4; }
+.talk-composer textarea { caret-color: var(--light-now); }
+.talk-composer textarea:focus-visible { outline: none; } /* the ring around the box says it */
 .talk-composer { --rim-radius: 28px; position: relative; isolation: isolate; border-color: var(--orvyn-border) !important; background: transparent !important; }
 .talk-composer:focus-within > .rim { --rim-open: 230deg; --rim-veil: 1; transition: --rim-open 1.25s cubic-bezier(.35, 0, .15, 1), --rim-veil .35s .5s; }
-.talk-composer:focus-within > .rim > i { opacity: 1; } .talk-composer:focus-within > .rim > i::before { animation-play-state: running; }
+.talk-composer:focus-within > .rim > i { opacity: var(--rim-glow-strength, 1); } .talk-composer:focus-within > .rim > i::before { animation-play-state: running; }
 /* ---------- Light mode: status colours picked for black are too pale on white ---------- */
 [data-theme="alabaster"] :is(.text-green-400, .text-emerald-400) { color: #15803D; }
 [data-theme="alabaster"] .text-blue-400 { color: #1D4ED8; }
