@@ -1,6 +1,6 @@
 # Privacy Shield
 
-API PII Protection for OrvynAI
+API PII Protection for ODS
 
 ## Overview
 
@@ -100,7 +100,7 @@ response = requests.post(
 
 ## Dashboard Integration
 
-Privacy Shield status is displayed in the OrvynAI dashboard:
+Privacy Shield status is displayed in the ODS dashboard:
 
 - Service health indicator
 - Enable/disable toggle
@@ -145,4 +145,4 @@ docker compose logs privacy-shield
 
 ## License
 
-Part of OrvynAI — Local AI Infrastructure
+Part of ODS — Local AI Infrastructure

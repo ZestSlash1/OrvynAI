@@ -116,7 +116,7 @@ _MODEL_SUPPORT_REASONS = {
         "Chat still works."
     ),
     "not-profiled": (
-        "ODS has not checked this model yet, so Portal tasks may not work. To check it, choose "
+        "OrvynAI has not checked this model yet, so Portal tasks may not work. To check it, choose "
         "Check again on the running model in Models."
     ),
     "thinking-always-on": (

@@ -139,7 +139,7 @@ With this service enabled and `BRAVE_SEARCH_SEARXNG_COMPAT=1`, set in `.env`:
 PERPLEXICA_SEARXNG_API_URL=http://brave-search:8585
 ```
 
-and run `ods restart perplexica`. OrvynAI validates this explicit endpoint and reconciles
+and run `ods restart perplexica`. ODS validates this explicit endpoint and reconciles
 Perplexica's persisted setting after startup, so it also works on upgrades
 where Perplexica already saved the old SearXNG URL. Web-focus research then
 uses Brave's index.
