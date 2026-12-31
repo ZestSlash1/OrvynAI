@@ -85,6 +85,8 @@ Underneath sits a complete self-hosted AI stack: one-command install, GPU detect
 
 You need Docker with Compose. On supported Linux distributions the installer can install missing prerequisites for you.
 
+> These commands install the `main` branch, which changes as fixes land and is not a signed release. To check or pin what you install, see [Installer Trust](ods/docs/INSTALLER_TRUST.md) and the [verified installer preview](ods/docs/VERIFIED_INSTALL_PREVIEW.md).
+
 ### Linux or macOS
 
 ```bash
@@ -128,6 +130,13 @@ Every port and binding default is listed in [`ods/.env.example`](ods/.env.exampl
 ```bash
 cd ~/ods
 ./ods-uninstall.sh --force
+```
+
+For a legacy native Windows installation, run this in PowerShell instead:
+
+```powershell
+cd $env:USERPROFILE\ods
+.\ods.ps1 uninstall --force
 ```
 
 </details>
