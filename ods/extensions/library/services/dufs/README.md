@@ -1,4 +1,4 @@
-# Dufs for ODS
+# Dufs for OrvynAI
 
 An authenticated file server with browser uploads/downloads, search, folder
 archives and WebDAV. Its dedicated file volume is not the Portal workspace.
@@ -12,7 +12,7 @@ Changing this setting changes the access password at the next restart.
 
 `DUFS_HTTP_PORT` changes the loopback host port. WebDAV clients use the same URL
 and credentials; clients requiring HTTPS need a separately configured secure
-proxy. Other ODS containers can use `http://dufs:5000` after explicit connection.
+proxy. Other OrvynAI containers can use `http://dufs:5000` after explicit connection.
 No client, share, Portal project or operating-system drive mapping is created.
 
 Files live in `dufs-data` at `/data`, owned by UID 65532. Upload, deletion, search

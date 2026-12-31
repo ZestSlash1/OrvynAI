@@ -35,9 +35,9 @@ it('verifies an idle Sandbox with a fresh revision, exactly as Portal permission
   const settled = vi.fn()
   await renderHint({onSettled: settled})
   // An out-of-date check is not a restart (laptop, 2026-10-31: shown after hours
-  // of uptime), and ODS usually clears it by itself, so the line says when to act.
+  // of uptime), and OrvynAI usually clears it by itself, so the line says when to act.
   expect(banner().getByRole('status')).toHaveTextContent(
-    'Portal’s sandbox check is out of date. ODS usually re-checks it on its own; if this message stays, you can check it now.')
+    'Portal’s sandbox check is out of date. OrvynAI usually re-checks it on its own; if this message stays, you can check it now.')
   expect(banner().getByRole('status')).not.toHaveTextContent('restarted')
   // Nothing is sent before the owner chooses it.
   expect(fetch).not.toHaveBeenCalled()
@@ -83,15 +83,15 @@ it.each([
   ['busy runtime', {'GET /api/pixel/access-mode': reply({...stale, busy:true})},
     'Portal is still finishing earlier work, so nothing was changed. Try again when that work stops.', false],
   ['busy model lifecycle', {'GET /api/pixel/access-mode': reply(stale), 'POST /api/pixel/access-mode':
-    reply({detail:{code:'model_lifecycle_busy', message:'ODS is busy'}}, 409)},
-    'ODS is busy with a model or Portal change, so nothing was changed. Try again in a moment.', false],
+    reply({detail:{code:'model_lifecycle_busy', message:'OrvynAI is busy'}}, 409)},
+    'OrvynAI is busy with a model or Portal change, so nothing was changed. Try again in a moment.', false],
   ['unconfirmed change', {'GET /api/pixel/access-mode': reply(stale), 'POST /api/pixel/access-mode':
     reply({detail:'The access change was not verified. Refresh status before retrying or restoring safer mode.'}, 409)},
     'Portal could not confirm its sandbox, so messages stay held. Try again. If it fails again, open Portal permissions in Settings to see what is unfinished.', true],
   ['unreadable permissions', {'GET /api/pixel/access-mode': reply({detail:'Portal access service is unavailable'}, 503)},
-    'ODS could not read Portal’s permissions, so nothing was changed. Wait a moment and try again.', true],
+    'OrvynAI could not read Portal’s permissions, so nothing was changed. Wait a moment and try again.', true],
   ['no answer', {'GET /api/pixel/access-mode': () => { throw new TypeError('Failed to fetch') }},
-    'ODS did not answer, so the result is not confirmed. Portal keeps checking. If this notice stays, choose the button again.', true],
+    'OrvynAI did not answer, so the result is not confirmed. Portal keeps checking. If this notice stays, choose the button again.', true],
 ])('explains a %s with its cause and next step', async (_name, routes, text, help) => {
   host(routes)
   const settled = vi.fn()
@@ -125,7 +125,7 @@ it('draws the Verify hint for an available Portal only once it has stayed, and h
   view.rerender(<PortalRecovery status="available" action="verify-sandbox" update={4}/>)
   await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
   expect(banner().getByRole('button', {name:'Verify now'})).toBeEnabled()
-  // Once ODS re-checks it, the notice goes at once.
+  // Once OrvynAI re-checks it, the notice goes at once.
   view.rerender(<PortalRecovery status="available" update={5}/>)
   expect(region()).toBeNull()
   // A held chat waits for the owner, so its Verify shows at once; so does

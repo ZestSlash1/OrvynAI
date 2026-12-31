@@ -2,7 +2,7 @@
 
 [Development index](README.md) · [Documentation index](../README.md)
 
-ODS keeps both **core runtime** (installer, `ods/` compose, CLI, shipped extensions under `ods/extensions/services/`) and the optional **extensions library** under `ods/extensions/library/`.
+OrvynAI keeps both **core runtime** (installer, `ods/` compose, CLI, shipped extensions under `ods/extensions/services/`) and the optional **extensions library** under `ods/extensions/library/`.
 
 Use this guide when coordinating PRs that touch extensions or integrations.
 

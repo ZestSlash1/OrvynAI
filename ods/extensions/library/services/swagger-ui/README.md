@@ -1,7 +1,7 @@
-# Swagger UI for ODS
+# Swagger UI for OrvynAI
 
 Interactive OpenAPI documentation using the actual Swagger UI distribution.
-The ODS entry page opens a user-selected document rather than an example API.
+The OrvynAI entry page opens a user-selected document rather than an example API.
 
 ## Opening project specifications
 

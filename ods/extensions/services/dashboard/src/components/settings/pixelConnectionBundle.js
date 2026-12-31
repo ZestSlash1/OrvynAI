@@ -25,7 +25,7 @@ function _exact(value, keys) {
  */
 export function parseBundle(raw) {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > 32768 || new TextEncoder().encode(raw).length > 32768) {
-    throw new Error('Paste a valid ODS connection bundle (up to 32 KB).')
+    throw new Error('Paste a valid OrvynAI connection bundle (up to 32 KB).')
   }
   let parsed
   try { parsed = JSON.parse(raw) } catch {
@@ -47,7 +47,7 @@ export function parseBundle(raw) {
     || !_exact(parsed.credential, ['apiKey'])
     || !(typeof parsed.credential.apiKey === 'string')
     || !apiKeyPattern.test(parsed.credential.apiKey)) {
-    throw new Error('Bundle schema does not match the expected ODS connection format.')
+    throw new Error('Bundle schema does not match the expected OrvynAI connection format.')
   }
 
   const endpoint = connectionEndpoint(parsed.baseUrl)

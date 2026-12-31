@@ -1,8 +1,8 @@
 # Paperless GPT
 
-Generate document titles and tags in Paperless-ngx using the current ODS model, with local Docling OCR.
+Generate document titles and tags in Paperless-ngx using the current OrvynAI model, with local Docling OCR.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/icereed/paperless-gpt
 - Code license: MIT

@@ -1,6 +1,6 @@
 # M1 Offline Mode — Fully Air-Gapped Operation
 
-*ODS can keep running after you disconnect it from the network.*
+*OrvynAI can keep running after you disconnect it from the network.*
 
 ## Overview
 
@@ -88,8 +88,8 @@ curl http://localhost:11434/v1/chat/completions \
 ### Reconnecting (Optional)
 
 Images and models are pinned, so pulling them again does not update anything.
-To move to a newer ODS, reconnect, follow
-[How do I update ODS?](../FAQ.md#how-do-i-update-ods), then disconnect.
+To move to a newer OrvynAI, reconnect, follow
+[How do I update OrvynAI?](../FAQ.md#how-do-i-update-ods), then disconnect.
 
 ## Pre-Downloaded Models
 
@@ -126,7 +126,7 @@ ls -la models/embeddings/
 ### Services Won't Start Without Internet
 
 All images should be pulled during installation. If one is missing, pull the
-saved stack again while connected, from the install directory (ODS does not
+saved stack again while connected, from the install directory (OrvynAI does not
 use a top-level `docker-compose.yml`):
 ```bash
 cd ~/ods
@@ -165,4 +165,4 @@ ods/
 
 ---
 
-*Part of M5: Clonable ODS Setup Server*
+*Part of M5: Clonable OrvynAI Setup Server*

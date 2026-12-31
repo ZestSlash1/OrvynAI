@@ -1,10 +1,10 @@
 # OpenCode
 
-Browser-based AI coding assistant connected to the active ODS model.
+Browser-based AI coding assistant connected to the active OrvynAI model.
 
 ## Overview
 
-OpenCode runs directly on the host rather than in Docker. ODS installs it,
+OpenCode runs directly on the host rather than in Docker. OrvynAI installs it,
 configures its local model route, and starts its web interface on loopback.
 On Linux it is an opt-in extension; the macOS and Windows installers always set
 it up.
@@ -15,12 +15,12 @@ The host agent reports OpenCode's real lifecycle to the dashboard:
 |-------|---------|-----------|
 | Running | `GET /global/health` answers on the OpenCode port | **Applications -> OpenCode** opens it in a new tab |
 | Starting | The service manager is starting it | Entry shows *Starting* |
-| Stopped | ODS set it up, but it is not running | Entry shows *Stopped*; the OpenCode page has **Start OpenCode** |
+| Stopped | OrvynAI set it up, but it is not running | Entry shows *Stopped*; the OpenCode page has **Start OpenCode** |
 | Not set up | No ODS-managed OpenCode service exists | No Applications entry; set it up from **Extensions** or the OpenCode page (Linux) |
 
 ## Deployment
 
-ODS manages the host process with the native user service for each platform:
+OrvynAI manages the host process with the native user service for each platform:
 
 | Platform | Service manager | Service |
 |----------|-----------------|---------|
@@ -43,7 +43,7 @@ http://localhost:3003
 
 ODS-managed OpenCode binds only to `127.0.0.1` and opens without a separate
 login on Linux, macOS, and Windows. It is not exposed through the LAN proxy.
-Because OpenCode can read and change files and run commands as your user, ODS
+Because OpenCode can read and change files and run commands as your user, OrvynAI
 never publishes it to the network. When the dashboard is opened from another
 device, the OpenCode page shows an SSH port-forward instead of a dead link:
 
@@ -66,7 +66,7 @@ If you run your own authenticated reverse proxy in front of it, set
 - **Stopped:** the OpenCode page -> **Start OpenCode** (systemd user unit,
   LaunchAgent, or the `ODSOpenCodeWeb` scheduled task).
 
-In a terminal on the ODS machine you can attach to the same sessions:
+In a terminal on the OrvynAI machine you can attach to the same sessions:
 
 ```bash
 ~/.opencode/bin/opencode attach http://localhost:3003
@@ -77,16 +77,16 @@ In a terminal on the ODS machine you can attach to the same sessions:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `OPENCODE_PORT` | `3003` | Dashboard metadata for the managed OpenCode web interface; host launchers currently use port 3003 |
-| `OPENCODE_SERVER_PASSWORD` | generated | Optional password for a separately managed, network-exposed OpenCode server; ignored by the ODS loopback launcher |
+| `OPENCODE_SERVER_PASSWORD` | generated | Optional password for a separately managed, network-exposed OpenCode server; ignored by the OrvynAI loopback launcher |
 
-ODS regenerates the managed OpenCode provider/model route during install,
+OrvynAI regenerates the managed OpenCode provider/model route during install,
 upgrade, and model activation. The route follows `ods/current` when the model
 switchboard is enabled.
 
 ## Requirements
 
-- A supported ODS host on Linux, macOS, or Windows
-- An active ODS local or remote model route for inference
+- A supported OrvynAI host on Linux, macOS, or Windows
+- An active OrvynAI local or remote model route for inference
 - Enough memory for the selected model; OpenCode itself does not require 8 GB
   of VRAM
 
@@ -113,7 +113,7 @@ Get-ScheduledTask -TaskName ODSOpenCodeWeb
 .\ods.ps1 restart opencode
 ```
 
-If the service is absent, rerun the ODS installer. If port 3003 is occupied by
+If the service is absent, rerun the OrvynAI installer. If port 3003 is occupied by
 another process, stop that process before reinstalling.
 
 ## Files

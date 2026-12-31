@@ -177,7 +177,7 @@ if command -v python3 >/dev/null 2>&1; then
     [[ "$(field "$out" MAX_CONTEXT)" == "32768" ]] || fail "a Dashboard model must not be raised past its fit: $out"
     [[ "$(field "$out" LLM_MODEL)" == "qwen3.5-27b" ]] || fail "a Dashboard model must not be replaced: $out"
     [[ "$(field "$out" HERMES_CONTEXT_BELOW_FLOOR)" == "true" ]] || fail "below-floor state must be exported: $out"
-    [[ "$(field "$out" WARNINGS)" == *"ODS Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable: $out"
+    [[ "$(field "$out" WARNINGS)" == *"OrvynAI Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable: $out"
     pass "Linux Hermes floor keeps a Dashboard model at the context that fits and says so"
 
     # (d) Nothing installable fits at 64K (NVIDIA 2 GB): keep the pick, say so.
@@ -202,7 +202,7 @@ if command -v python3 >/dev/null 2>&1; then
     [[ "$(field "$out" LLM_MODEL)" == "phi-4" ]] || fail "a preserved older pick must not be replaced: $out"
     [[ "$(field "$out" MAX_CONTEXT)" == "16384" ]] || fail "a preserved older pick keeps its context: $out"
     [[ "$(field "$out" HERMES_CONTEXT_BELOW_FLOOR)" == "true" ]] || fail "below-floor state must be exported: $out"
-    [[ "$(field "$out" WARNINGS)" == *"ODS Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable: $out"
+    [[ "$(field "$out" WARNINGS)" == *"OrvynAI Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable: $out"
     [[ "$(field "$out" INSTALLER_RECOMMENDED_MODEL)" == "qwen3.5-9b" ]] || fail "the recommendation must not change: $out"
     [[ "$(field "$out" INSTALLER_RECOMMENDED_CONTEXT)" == "65536" ]]         || fail "a preserved model's context must not be recorded as the recommendation's: $out"
     pass "Linux Hermes floor keeps a preserved older pick and the recommendation's own context"
@@ -222,7 +222,7 @@ if command -v python3 >/dev/null 2>&1; then
         [[ "$(field "$out" LLM_MODEL)" == "qwen3.6-35b-a3b" ]] || fail "the host-native model must not be re-picked ($vram MB): $out"
         [[ "$(field "$out" MAX_CONTEXT)" == "32768" ]] || fail "the host-native context must not be raised ($vram MB): $out"
         [[ "$(field "$out" HERMES_CONTEXT_BELOW_FLOOR)" == "true" ]] || fail "below-floor state must be exported ($vram MB): $out"
-        [[ "$(field "$out" WARNINGS)" == *"ODS Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable ($vram MB): $out"
+        [[ "$(field "$out" WARNINGS)" == *"OrvynAI Talk stays unavailable"* ]] || fail "the cap must say Talk is unavailable ($vram MB): $out"
     done
     pass "Linux Hermes floor keeps a host-native model at the context Windows loaded"
 
@@ -234,7 +234,7 @@ if command -v python3 >/dev/null 2>&1; then
         [[ "$(field "$out" LLM_MODEL)" == "hf-smollm2" ]] || fail "an unknown retained import must not be replaced: $out"
         [[ "$(field "$out" HERMES_CONTEXT_BELOW_FLOOR)" == "true" ]] || fail "unknown retained fit must report below-floor state: $out"
         [[ "$(field "$out" INSTALLER_RECOMMENDED_CONTEXT)" == "65536" ]] || fail "an import must not overwrite the recommendation context: $out"
-        [[ "$(field "$out" WARNINGS)" == *"ODS Talk stays unavailable"* ]] || fail "unknown retained fit must explain Talk availability: $out"
+        [[ "$(field "$out" WARNINGS)" == *"OrvynAI Talk stays unavailable"* ]] || fail "unknown retained fit must explain Talk availability: $out"
     done
     pass "Linux Hermes floor preserves imported context when the real selector has no fit record"
 

@@ -1,10 +1,10 @@
-# Presidio for ODS
+# Presidio for OrvynAI
 
-This extension runs the official Presidio analyzer and anonymizer as one installable unit. It provides local entity detection and text redaction for document pipelines. It does not replace or automatically intercept the Portal chat. ODS's existing Privacy Shield currently uses regex detection; this is the separate NLP analysis service, not another copy of that proxy.
+This extension runs the official Presidio analyzer and anonymizer as one installable unit. It provides local entity detection and text redaction for document pipelines. It does not replace or automatically intercept the Portal chat. OrvynAI's existing Privacy Shield currently uses regex detection; this is the separate NLP analysis service, not another copy of that proxy.
 
 ## Use the APIs
 
-Enable Presidio in Extensions. The analyzer listens at `http://localhost:11020`, and the anonymizer at `http://localhost:11021`. Applications on the ODS Docker network use `http://presidio:3000` and `http://presidio-anonymizer:3000`. Host ports are configurable with `PRESIDIO_PORT` and `PRESIDIO_ANONYMIZER_PORT`.
+Enable Presidio in Extensions. The analyzer listens at `http://localhost:11020`, and the anonymizer at `http://localhost:11021`. Applications on the OrvynAI Docker network use `http://presidio:3000` and `http://presidio-anonymizer:3000`. Host ports are configurable with `PRESIDIO_PORT` and `PRESIDIO_ANONYMIZER_PORT`.
 
 POST JSON to `/analyze` on the analyzer:
 
@@ -28,7 +28,7 @@ No LLM, GPU or Ollama server is required by this recipe. Both official images su
 
 ## Persistence and lifecycle
 
-These are stateless APIs. They have no input database or document volume. Keep source and result files in your project; the recipe does not automatically retain them. Docker logs are rotated. Disable stops both namespaced containers with the updated ODS host agent. Endpoints are loopback-bound by default and have no built-in API authentication; intentional remote exposure requires an authenticated reverse proxy.
+These are stateless APIs. They have no input database or document volume. Keep source and result files in your project; the recipe does not automatically retain them. Docker logs are rotated. Disable stops both namespaced containers with the updated OrvynAI host agent. Endpoints are loopback-bound by default and have no built-in API authentication; intentional remote exposure requires an authenticated reverse proxy.
 
 Registry/schema/staging validation is separate from runtime validation, which remains pending. Verify health for both APIs, supported language, a known synthetic detection/redaction example and behavior on representative documents before relying on results.
 

@@ -1,23 +1,23 @@
-# ODS V3
+# OrvynAI V3
 
 > **Release channel:** the install commands on this page fetch development `main`, which is not signed. A signed-source path is staged in [Verified Install Preview](docs/VERIFIED_INSTALL_PREVIEW.md); it is not active until the first eligible immutable release is published, and historical `v3.0.0` is not eligible.
 
-**Osmantic Deployment System**
+**OrvynAI**
 
 Try it, share feedback, and help us improve the experience. See the
 [V3 release notes](docs/history/records/RELEASE_NOTES_3.0.0.md) for the historical snapshot and
 [Release Channels](docs/RELEASE_CHANNELS.md) for current channel guidance.
 
-[![License: ODS: Apache-2.0 · Portal: ODS-only](https://img.shields.io/badge/License-ODS%3A%20Apache--2.0%20%C2%B7%20Portal%3A%20ODS--only-blue.svg)](LICENSING.md)
+[![License: Apache-2.0 · Portal: ODS-only](https://img.shields.io/badge/License-Apache--2.0%20%C2%B7%20Portal%3A%20ODS--only-C4F82A.svg)](LICENSING.md)
 [![Docker](https://img.shields.io/badge/Docker-Required-2496ED?logo=docker)](https://docs.docker.com/get-docker/)
 [![NVIDIA](https://img.shields.io/badge/NVIDIA-GPU%20Accelerated-76B900?logo=nvidia)](https://developer.nvidia.com/cuda-toolkit)
 [![AMD](https://img.shields.io/badge/AMD-Strix%20Halo%20Vulkan-ED1C24?logo=amd)](docs/SUPPORT-MATRIX.md)
 [![n8n](https://img.shields.io/badge/n8n-Workflows-FF6D5A?logo=n8n)](https://n8n.io)
 
-**Your local AI stack.** ODS installs and manages models, a browser interface and optional services on supported hardware.
+**Your local AI stack.** OrvynAI installs and manages models, a browser interface and optional services on supported hardware.
 
-Pixel source ships inside ODS with an ODS-only use and distribution grant;
-other ODS code remains Apache-2.0. See [Licensing](LICENSING.md) for the
+Pixel source ships inside OrvynAI with an ODS-only use and distribution grant;
+other OrvynAI code remains Apache-2.0. See [Licensing](LICENSING.md) for the
 boundary and third-party notices.
 
 ---
@@ -68,7 +68,7 @@ Windows PowerShell installer below.
 Or manually:
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git ~/src/ODS
+git clone https://github.com/ZestSlash1/OrvynAI.git ~/src/ODS
 cd ~/src/ODS
 ./install.sh
 ```
@@ -81,13 +81,13 @@ Claude Code, and Codex CLI install. Use `./install.sh --with-devtools` to add
 those host tools; `--no-devtools` skips future installs without removing any
 existing binaries. The Custom menu offers the same separate choice.
 
-The installer auto-detects your GPU, picks the right model, generates secure passwords, and starts everything. Open the address it prints when it finishes: **http://localhost:3001** for the ODS Dashboard and Portal, or **http://localhost:3000** for Open WebUI on hosts that use it.
+The installer auto-detects your GPU, picks the right model, generates secure passwords, and starts everything. Open the address it prints when it finishes: **http://localhost:3001** for the OrvynAI Dashboard and Portal, or **http://localhost:3000** for Open WebUI on hosts that use it.
 
-On Linux Docker installs using llama.cpp, llama-server is exposed to the host on **http://localhost:11434** (`OLLAMA_PORT`) and runs on `8080` inside Docker. Use `llama-server:8080` only from other containers on the ODS network. macOS native Metal and the Windows AMD `llama-server.exe` use **http://localhost:8080** unless overridden; the Windows server requires its API key. Managed vLLM has no host inference port; apps use the configured ODS gateway. See [vLLM setup](docs/setup/VLLM-SETUP.md).
+On Linux Docker installs using llama.cpp, llama-server is exposed to the host on **http://localhost:11434** (`OLLAMA_PORT`) and runs on `8080` inside Docker. Use `llama-server:8080` only from other containers on the OrvynAI network. macOS native Metal and the Windows AMD `llama-server.exe` use **http://localhost:8080** unless overridden; the Windows server requires its API key. Managed vLLM has no host inference port; apps use the configured OrvynAI gateway. See [vLLM setup](docs/setup/VLLM-SETUP.md).
 
 To use a model server you already run, such as Ollama, LM Studio or Lemonade
 Server, install with `--external-llm-url` and the related options; see
-[Can ODS reuse a model already running in Ollama or LM Studio?](docs/FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio).
+[Can OrvynAI reuse a model already running in Ollama or LM Studio?](docs/FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio).
 Installs made with the retired `--use-existing-lemonade` option move to that
 route when the installer runs again; see
 [AMD GPUs now run on llama.cpp](docs/operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
@@ -98,7 +98,7 @@ Eligible llama.cpp installs use **bootstrap mode** to start before a larger mode
 
 1. It starts Qwen3.5 2B (about 1.3 GB) as soon as the core services are up
 2. You can chat while the full model for your hardware downloads in the background
-3. Once that download is verified, ODS restarts the model server on the full model
+3. Once that download is verified, OrvynAI restarts the model server on the full model
 4. Use the Dashboard **Models** page to download and load other catalog models
 
 Hermes-enabled installs keep this fast-start path: the bootstrap model runs at a
@@ -139,7 +139,7 @@ See [`docs/WINDOWS-QUICKSTART.md`](docs/WINDOWS-QUICKSTART.md) for details.
 ### Fresh reinstall with cached models
 
 On Linux, WSL, or native macOS, `get-ods.sh --force --keep-models` replaces an
-existing ODS installation while retaining `data/models` and the Hugging Face
+existing OrvynAI installation while retaining `data/models` and the Hugging Face
 import records that describe those files (`data/model-imports.json`). All other
 installation data, configuration, and runtime files are replaced. Without `--keep-models`,
 `--force` keeps its normal full cleanup behavior. The option requires an
@@ -231,7 +231,7 @@ On a fresh Linux host qualified for Pixel, the standard installer with default f
 
 The installer **automatically detects your GPU**, assigns a hardware tier, then uses the versioned catalog selector to choose the best installable GGUF for the detected memory envelope. Linux and macOS call `scripts/select-model.py`; Windows uses the PowerShell selector in `installers/windows/lib/tier-map.ps1`. Both read `config/model-library.json`, and the final choice is written to `.env` as `LLM_MODEL`, `GGUF_FILE`, `MAX_CONTEXT`, and `MODEL_RECOMMENDATION_*`.
 
-`MODEL_PROFILE=qwen` is the default non-Gemma catalog profile. The selector ranks installable models by a curated priority for the memory class (discrete GPU, unified memory or CPU), prefers a model that fits at the 64K context Hermes needs, and checks fit with a memory estimate built from each model's attention layout; file size only breaks ties. `MODEL_PROFILE=gemma4` and `MODEL_PROFILE=auto` are also supported where the tier map has Gemma 4 GGUFs available. When Hermes is enabled and the pick is below 64K, the installers re-check the fit at 64K before raising it, pick a model that fits at 64K when the installer chose the model, and otherwise keep the context that fits and report that ODS Talk is unavailable. A Dashboard model switch uses the same rule.
+`MODEL_PROFILE=qwen` is the default non-Gemma catalog profile. The selector ranks installable models by a curated priority for the memory class (discrete GPU, unified memory or CPU), prefers a model that fits at the 64K context Hermes needs, and checks fit with a memory estimate built from each model's attention layout; file size only breaks ties. `MODEL_PROFILE=gemma4` and `MODEL_PROFILE=auto` are also supported where the tier map has Gemma 4 GGUFs available. When Hermes is enabled and the pick is below 64K, the installers re-check the fit at 64K before raising it, pick a model that fits at 64K when the installer chose the model, and otherwise keep the context that fits and report that OrvynAI Talk is unavailable. A Dashboard model switch uses the same rule.
 
 Large-context tiers still use 128K where the selected tier/model supports it.
 
@@ -409,16 +409,16 @@ ods mode                               # Show current mode
 
 ## Comparison
 
-ODS supplies hardware-aware model selection, verified downloads, service
+OrvynAI supplies hardware-aware model selection, verified downloads, service
 configuration, lifecycle commands and an extension catalog around the underlying
-model servers and applications. See [Why ODS?](../README.md#why-ods) for the
+model servers and applications. See [Why OrvynAI?](../README.md#why-ods) for the
 practical overview.
 
 ## Troubleshooting FAQ
 
 **llama-server won't start / OOM errors**
 - Inspect fit and lower the model or context through Dashboard → Models.
-- Hermes needs 64K; a smaller safe context may leave ODS Talk unavailable.
+- Hermes needs 64K; a smaller safe context may leave OrvynAI Talk unavailable.
 - For managed vLLM, use [vLLM setup](docs/setup/VLLM-SETUP.md) instead of GGUF tuning.
 
 **Model not ready on first boot**
@@ -473,11 +473,11 @@ practical overview.
 
 ## Acknowledgments
 
-ODS exists because of the incredible people, projects, and communities that make open-source AI possible. We are grateful to every contributor, maintainer, and tinkerer whose work powers this stack.
+OrvynAI exists because of the incredible people, projects, and communities that make open-source AI possible. We are grateful to every contributor, maintainer, and tinkerer whose work powers this stack.
 
 Thanks to [lhl](https://github.com/lhl) for [strix-halo-testing](https://github.com/lhl/strix-halo-testing) — the foundational Strix Halo AI research and rocWMMA performance work that the broader community builds on.
 
-### Projects that make ODS possible
+### Projects that make OrvynAI possible
 
 *   [llama.cpp (ggerganov)](https://github.com/ggml-org/llama.cpp) — LLM inference engine
 *   [Qwen (Alibaba Cloud)](https://github.com/QwenLM/Qwen) — Default language models
@@ -499,13 +499,13 @@ Thanks to [lhl](https://github.com/lhl) for [strix-halo-testing](https://github.
 
 For the full contributor list with detailed credits, see the [Wall of Heroes](../README.md#wall-of-heroes) in the root README.
 
-If we missed anyone, [open an issue](https://github.com/Osmantic/ODS/issues). We want to get this right.
+If we missed anyone, [open an issue](https://github.com/ZestSlash1/OrvynAI/issues). We want to get this right.
 
 ---
 
 ## License
 
-ODS code is Apache-2.0 except the bundled Pixel source, which has a separate
+OrvynAI code is Apache-2.0 except the bundled Pixel source, which has a separate
 ODS-only use and distribution grant. See [Licensing](LICENSING.md),
 [LICENSE](LICENSE), and [Pixel's license](vendor/pixel/LICENSE.md).
 

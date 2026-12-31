@@ -1,6 +1,6 @@
 # Node-RED
 
-Visual event-driven programming for project HTTP APIs, MQTT events, timers and transformations. This integration runs the official Apache-2.0 Node-RED 5.0.7 application, not a substitute ODS workflow screen.
+Visual event-driven programming for project HTTP APIs, MQTT events, timers and transformations. This integration runs the official Apache-2.0 Node-RED 5.0.7 application, not a substitute OrvynAI workflow screen.
 
 ## Setup
 
@@ -12,7 +12,7 @@ Open `http://localhost:11088` and sign in as **ods**. Editor access requires aut
 
 For MQTT flows, add/configure the built-in MQTT nodes explicitly. If Mosquitto is installed, use `mosquitto:1883` from this container and its separately configured credentials, with topics such as `ods/my-project/status`. Mosquitto is optional: installing Node-RED does not install or publish to a broker. HTTP nodes can call a chosen service on `ods-network`; localhost inside a flow refers to Node-RED's container, not the host.
 
-Save credentials in node credential fields so Node-RED encrypts them with the stable credential key. Do not paste keys into flow source or exported JSON. Installing this extension does not modify Playground files or synchronize Portal goals. Node-RED's separate Git Projects feature is disabled; do not confuse flow storage with an ODS project directory.
+Save credentials in node credential fields so Node-RED encrypts them with the stable credential key. Do not paste keys into flow source or exported JSON. Installing this extension does not modify Playground files or synchronize Portal goals. Node-RED's separate Git Projects feature is disabled; do not confuse flow storage with an OrvynAI project directory.
 
 ## Storage and execution
 

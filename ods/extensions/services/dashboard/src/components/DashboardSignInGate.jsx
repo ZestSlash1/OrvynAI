@@ -7,12 +7,12 @@ import './dashboard-sign-in.css'
 /**
  * Dashboard sign-in for access from another device.
  *
- * nginx lets a browser on the ODS machine itself (http://localhost) use the
- * dashboard without signing in. Any other route - LAN mode, ODS proxy, a
+ * nginx lets a browser on the OrvynAI machine itself (http://localhost) use the
+ * dashboard without signing in. Any other route - LAN mode, OrvynAI proxy, a
  * reverse proxy or Tailscale Serve - is answered with
  * `401` + `X-ODS-Sign-In: required` until this browser holds a dashboard
  * session. This gate shows the sign-in screen only in that case, so local
- * use is unchanged. ODS Talk has its own session and is never gated here.
+ * use is unchanged. OrvynAI Talk has its own session and is never gated here.
  */
 
 const DashboardSessionContext = createContext({ session: false, signOut: async () => {}, changePassword: () => {} })
@@ -53,7 +53,7 @@ export default function DashboardSignInGate({ children }) {
         body: JSON.stringify(credential),
       })
     } catch {
-      setMessage('Could not reach ODS. Check the connection and try again.')
+      setMessage('Could not reach OrvynAI. Check the connection and try again.')
       setState('sign-in')
       return
     }
@@ -165,7 +165,7 @@ export default function DashboardSignInGate({ children }) {
       setSession(true)
       setMessage('')
       setState('ready')
-    } catch { setMessage('Could not reach ODS. Check the connection and try again.') }
+    } catch { setMessage('Could not reach OrvynAI. Check the connection and try again.') }
   }
   const changePassword = () => { setMessage(''); setSetupOptional(true); setState('password') }
   const skipSetup = () => {
@@ -220,7 +220,7 @@ function SignInScreen({ message, onSubmit, setup = false, onCancel = null }) {
       <div className="ods-signin-veil">
         <form className="ods-signin-card" onSubmit={submit} aria-labelledby="ods-signin-title">
           <ODSLogo />
-          <h1 id="ods-signin-title">{setup ? 'Choose your password' : 'Sign in to ODS'}</h1>
+          <h1 id="ods-signin-title">{setup ? 'Choose your password' : 'Sign in to OrvynAI'}</h1>
           <p className="ods-signin-lede">{setup ? 'Choose a password to sign in on your devices.' : 'Welcome back. Enter your password to continue.'}</p>
           <div className="ods-signin-field">
             <input
@@ -252,7 +252,7 @@ function SignInScreen({ message, onSubmit, setup = false, onCancel = null }) {
           <details className="ods-signin-help">
             <summary>{setup ? 'About your password' : 'Forgot password?'}</summary>
             <p className="ods-signin-hint">
-              {setup ? 'Your password stays on this ODS machine. Saving a new password signs out your other devices.' : <>
+              {setup ? 'Your password stays on this OrvynAI machine. Saving a new password signs out your other devices.' : <>
                 On the Orvyn host, open Your profile, then choose Change dashboard password.
                 If you cannot sign in there, run <code>ods dashboard-login</code> on that computer
                 and open the one-time link. No old password is needed.

@@ -8,7 +8,7 @@ Open http://localhost:11134, choose the CSS selector, XPath, feed merge, feed re
 
 The bridge fetches source pages when clients request feeds, subject to its file cache. Poll at an interval appropriate to the source. Website layout changes, authentication requirements and upstream availability may break individual feeds even when the service is healthy. Source login credentials, proxies and external browser services are not configured.
 
-For a FreshRSS container on ods-network, replace the localhost origin with http://rss-bridge and retain the generated query. For a host reader use localhost:11134. This is an explicit integration step; ODS does not create a reader account or subscribe a project automatically.
+For a FreshRSS container on ods-network, replace the localhost origin with http://rss-bridge and retain the generated query. For a host reader use localhost:11134. This is an explicit integration step; OrvynAI does not create a reader account or subscribe a project automatically.
 
 ## Configuration and storage
 

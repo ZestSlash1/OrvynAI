@@ -1,15 +1,15 @@
 # FreshRSS — research subscriptions
 
-Install and enable in ODS Extensions, then open `http://localhost:11029`. Complete the upstream setup wizard, choose **SQLite**, and create a personal administrator account with a strong password. There is no pre-created account or shared default password. Keep authentication enabled.
+Install and enable in OrvynAI Extensions, then open `http://localhost:11029`. Complete the upstream setup wizard, choose **SQLite**, and create a personal administrator account with a strong password. There is no pre-created account or shared default password. Keep authentication enabled.
 
 Use categories to separate project sources, import existing subscriptions as OPML, and add the actual RSS/Atom URLs from the sources you follow. Export OPML to keep a portable subscription list. Articles, read/starred state and configuration remain in the data volume; OPML alone is not a complete backup. This is a distinct project from the catalog's Miniflux integration, with its own PHP extension/theme ecosystem and independent data.
 
-## ODS configuration
+## OrvynAI configuration
 
 - `FRESHRSS_PORT` defaults to host port 11029, bound to loopback. Internal Apache remains on port 80. No GPU or loaded model is involved.
 - `FRESHRSS_TIMEZONE` defaults to `UTC`; use an IANA name appropriate for the owner, such as `America/Sao_Paulo`.
 - `FRESHRSS_CRON_MIN` defaults to `7,37`, refreshing subscribed feeds twice hourly. An explicitly empty value disables the built-in schedule; manual refresh remains available. Choose a reasonable interval for the source servers and number of feeds.
-- `freshrss-data` contains application settings, SQLite and article state. `freshrss-extensions` retains installed FreshRSS add-ons. These add-ons are not separate ODS catalog entries.
+- `freshrss-data` contains application settings, SQLite and article state. `freshrss-extensions` retains installed FreshRSS add-ons. These add-ons are not separate OrvynAI catalog entries.
 - Initialization follows the official image: its parent process configures cron, Apache and volume ownership; web request workers use `www-data`. Do not force an arbitrary container UID and break that initialization. No privileged mode, host socket or host-directory mount is used.
 
 The official image supports amd64, arm64 and ARMv7. Windows/macOS use Linux containers through Docker Desktop; Linux uses Docker Engine. Named volumes keep the same storage layout across those hosts. Allow more memory and disk for large subscription lists and long retention; the recipe sets a 512 MB container limit rather than promising unlimited capacity.

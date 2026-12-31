@@ -3,7 +3,7 @@
 Jan is a native desktop application for Windows, macOS and Linux. Its optional
 local API on port 1337 is not a browser UI. The historical, unverified Compose
 template has been removed: its image is not anonymously retrievable, and it
-was never a supported ODS installer. No installed data is removed or migrated.
+was never a supported OrvynAI installer. No installed data is removed or migrated.
 
 ## Integration status
 

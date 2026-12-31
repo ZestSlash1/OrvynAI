@@ -18,7 +18,7 @@ Only `syncthing-data` is mounted; personal folders, Docker sockets and Playgroun
 
 ## Persistence and recovery
 
-The volume contains the device identity keys, configuration, index database and explicitly populated files. Back it up with the service stopped. Keep identity keys private and do not run cloned identities simultaneously. Preserve `.ods-initialized` when restoring this recipe's complete volume. An imported configuration without the ODS initialization marker is refused rather than silently resetting its folders or GUI password; migrate such data explicitly.
+The volume contains the device identity keys, configuration, index database and explicitly populated files. Back it up with the service stopped. Keep identity keys private and do not run cloned identities simultaneously. Preserve `.ods-initialized` when restoring this recipe's complete volume. An imported configuration without the OrvynAI initialization marker is refused rather than silently resetting its folders or GUI password; migrate such data explicitly.
 
 Runs as UID/GID 1000 with a read-only base, writable named volume/tmp, 1 GiB RAM and two CPUs. Data size and hashing workload can require higher limits. No GPU or model settings change. Native GUI health establishes server availability, not synchronization completion or backup integrity.
 

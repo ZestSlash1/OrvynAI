@@ -1,4 +1,4 @@
-# ChartDB for ODS
+# ChartDB for OrvynAI
 
 Design database schemas visually or import metadata from an existing database.
 This integration provides the upstream diagram editor; it does not open database
@@ -30,19 +30,19 @@ or replace a backup of browser data.
 
 The recipe disables analytics and hides the ChartDB Cloud promotion using its
 supported public runtime configuration. AI credentials and endpoints are empty.
-It deliberately does not embed the private ODS gateway key in `/config.js`, which
+It deliberately does not embed the private OrvynAI gateway key in `/config.js`, which
 is readable by every browser opening the app. AI-assisted features need a separate
 authenticated integration; ordinary diagram editing and deterministic exports do
 not require them. No selected model or context setting is changed.
 
 There is no separate login for the static editor. Do not treat it as a shared
 multi-user diagram repository or assume browser diagrams synchronize to other
-ODS users. Automatic Portal project association remains separate work.
+OrvynAI users. Automatic Portal project association remains separate work.
 
 ## Verification status
 
 Image provenance/platforms and the upstream storage/runtime configuration were
-inspected. Schema, Compose resolution and ODS staging are separate checks.
+inspected. Schema, Compose resolution and OrvynAI staging are separate checks.
 **Image build and browser workflows remain runtime-pending.** The HTTP readiness
 probe only checks delivery of the UI. Local acceptance should create/import a
 diagram, export it, reload the same origin and reimport into a separate browser

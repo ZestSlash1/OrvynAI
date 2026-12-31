@@ -110,7 +110,7 @@ replay a request just because its observer failed. The CLI continues to create
 fresh chats. This option verifies a continuation; it does not grade history
 fidelity unless the frozen task's answer oracle tests that behavior.
 
-A model-level text stop can precede an internal assistant continuation when ODS
+A model-level text stop can precede an internal assistant continuation when OrvynAI
 repairs a missing tool call. Such a stop is recorded in `interim_stops` with its
 hash, length, and model-call index. It is accepted only when it has nonempty text,
 no calls or pending results, and the next message is an assistant. A second user

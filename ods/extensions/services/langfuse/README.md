@@ -1,6 +1,6 @@
 # Langfuse
 
-LLM observability and tracing platform for ODS
+LLM observability and tracing platform for OrvynAI
 
 ## Overview
 
@@ -18,7 +18,7 @@ ods enable langfuse
 - **Evaluations**: Score traces manually or programmatically to track quality over time
 - **Prompt management**: Version and A/B test prompt templates from the UI
 - **LiteLLM integration**: Traces appear automatically — no SDK changes required
-- **Dashboard integration**: Observability feature managed from the ODS dashboard
+- **Dashboard integration**: Observability feature managed from the OrvynAI dashboard
 - **Isolated storage**: Dedicated PostgreSQL, ClickHouse, Redis, and MinIO services — no shared state with other extensions
 
 ## Configuration
@@ -113,4 +113,4 @@ All six services must be healthy before the web UI starts. ClickHouse has a 90-s
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure

@@ -1,6 +1,6 @@
 # Flowise Workflows
 
-This directory contains n8n workflow templates for integrating Flowise with ODS.
+This directory contains n8n workflow templates for integrating Flowise with OrvynAI.
 
 ## Available Workflows
 
@@ -62,9 +62,9 @@ curl -X POST http://localhost:5678/webhook/flowise-chat \
 4. Copy the chatflow ID from the URL
 5. Test via webhook
 
-## Integration with ODS
+## Integration with OrvynAI
 
-Connect Flowise to ODS's LLM:
+Connect Flowise to OrvynAI's LLM:
 1. In Flowise, add an "Ollama" or "ChatLocalAI" node
 2. Set Base URL: `http://llama-server:8000/v1`
 3. Use local models already downloaded

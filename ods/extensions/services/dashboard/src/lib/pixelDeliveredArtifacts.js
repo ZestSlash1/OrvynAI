@@ -44,7 +44,7 @@ export function deliveredArtifactMetadata(message) {
 
 // Model-authored hosts never authorize a download. A canonical snapshot/file
 // path may select exactly one verified receipt from this completed response;
-// the download control still fetches and checks the ODS snapshot's bytes.
+// the download control still fetches and checks the OrvynAI snapshot's bytes.
 function authoredArtifactPath(href) {
   if (typeof href !== 'string' || !/^https?:\/\//i.test(href)
     || /[\s\\]/.test(href)) return null

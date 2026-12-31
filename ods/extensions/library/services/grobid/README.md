@@ -2,7 +2,7 @@
 
 Extract citations, authors and structured TEI content from scientific PDF papers.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/grobidOrg/grobid
 - Code license: Apache-2.0

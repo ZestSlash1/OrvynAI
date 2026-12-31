@@ -1,4 +1,4 @@
-# DokuWiki for ODS
+# DokuWiki for OrvynAI
 
 A file-based wiki for documentation, page revision history and shared knowledge.
 The GPL-2.0 application uses its native storage layout rather than a database
@@ -9,7 +9,7 @@ companion or a generated documentation placeholder.
 Install and enable `dokuwiki`. Open `http://localhost:11065/install.php` on the
 first run, choose the wiki name and administrator credentials, enable ACLs and
 select the access policy appropriate for your documents. No account or preset
-password is installed by ODS. The normal launch action opens the wiki root after
+password is installed by OrvynAI. The normal launch action opens the wiki root after
 setup. `DOKUWIKI_PORT` changes the loopback host port.
 
 Finish installation before making the endpoint available to others. This recipe

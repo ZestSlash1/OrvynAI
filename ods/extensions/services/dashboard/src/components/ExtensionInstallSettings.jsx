@@ -2,7 +2,7 @@
 //
 // Uses the same backend as the Portal's extension setup: the install plan
 // reports which declared settings are missing (presence only, never values)
-// and POST /api/extensions/{id}/configure writes them to the host's ODS
+// and POST /api/extensions/{id}/configure writes them to the host's OrvynAI
 // settings through the host agent. The install/enable endpoints refuse with
 // the same field list, so a refusal can be answered in the same dialog.
 //
@@ -142,7 +142,7 @@ export function installPlanSettings(plan, serviceId) {
 }
 
 // Saved settings whose value does not match the declared format (names only,
-// never values). A warning, not a refusal: ODS never changes saved settings,
+// never values). A warning, not a refusal: OrvynAI never changes saved settings,
 // and an uninstall keeps them and the extension's data volumes.
 export function installPlanWarnings(plan, serviceId) {
   if (plan?.schemaVersion !== 1 || plan.extensionId !== serviceId || !Array.isArray(plan.steps)) return []
@@ -155,7 +155,7 @@ export function savedSettingsWarning(name, keys) {
   if (!keys.length) return ''
   const several = keys.length > 1
   return `The saved ${several ? 'settings' : 'setting'} ${keys.join(', ')} ${several ? 'do' : 'does'} not have the ` +
-    `format ${name} requires. ODS keeps saved settings unchanged, and an earlier installation's data volumes ` +
+    `format ${name} requires. OrvynAI keeps saved settings unchanged, and an earlier installation's data volumes ` +
     'are kept too and may still expect the saved value, so the installation may not start; if it fails, ' +
     'its error shows the service’s own reason.'
 }
@@ -172,7 +172,7 @@ export function missingSettingsRefusal(detail) {
   }
 }
 
-// Write-only: values go to ODS settings and are never read back or logged.
+// Write-only: values go to OrvynAI settings and are never read back or logged.
 export async function saveExtensionSettings(serviceId, values, signal) {
   const keys = Object.keys(values).sort()
   const response = await fetch(`/api/extensions/${serviceId}/configure`, {
@@ -210,7 +210,7 @@ export function ExtensionSettingsFields({ fields, values, onChange, disabled }) 
         )}
       </legend>
       <p className="text-[11px] leading-relaxed text-theme-text-muted/70">
-        Saved to this machine&apos;s ODS settings (.env). Secret values are not shown again; record any
+        Saved to this machine&apos;s OrvynAI settings (.env). Secret values are not shown again; record any
         password you will need to sign in. Details &rarr; Configured Credentials shows how to read them later.
         {generatable.length > 0 && ' Generate fills a random value in the required format; use Show to copy it first.'}
       </p>

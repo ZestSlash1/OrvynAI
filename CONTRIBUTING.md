@@ -1,6 +1,6 @@
-# Contributing to ODS
+# Contributing to OrvynAI
 
-Thanks for wanting to contribute. ODS is open source and we welcome help from everyone — whether you're fixing a bug, adding a service integration, or tackling a full feature.
+Thanks for wanting to contribute. OrvynAI is open source and we welcome help from everyone — whether you're fixing a bug, adding a service integration, or tackling a full feature.
 
 ## Quick Start
 
@@ -12,12 +12,12 @@ Thanks for wanting to contribute. ODS is open source and we welcome help from ev
 3. Make your changes, test them locally, and commit.
 4. Open a **pull request** against `main`.
 
-Original Apache-licensed ODS contributions do not require a CLA. Contributions
+Original Apache-licensed OrvynAI contributions do not require a CLA. Contributions
 to separately licensed components must follow the [component terms](#license).
 
 ## Forks and Custom Editions
 
-Building on ODS for a hardware appliance, lab image, vertical bundle,
+Building on OrvynAI for a hardware appliance, lab image, vertical bundle,
 or downstream distribution? Start with
 **[ods/docs/FORKABILITY.md](ods/docs/development/FORKABILITY.md)** and
 **[ods/docs/BUILD-ON-ODS-SERVER.md](ods/docs/development/BUILD-ON-ODS-SERVER.md)**.
@@ -87,7 +87,7 @@ for the repository automation policy and the rules for AI-assisted PRs.
   `.github/mypy-baseline.json`; lower it with `.github/scripts/mypy-ratchet.py
   --update` when you fix some.
 - Report security issues privately through
-  [Security → Report a vulnerability](https://github.com/Osmantic/ODS/security/advisories/new),
+  [Security → Report a vulnerability](https://github.com/ZestSlash1/OrvynAI/security/advisories/new),
   not in PRs or issues.
 
 ## Full Contributor Guide
@@ -100,11 +100,11 @@ That's where we document what we need most, what gets merged fast, and what will
 
 ## Where to Ask Questions
 
-Not sure about something? Open a thread in [GitHub Discussions](https://github.com/Osmantic/ODS/discussions) or an issue. We're happy to help you figure out the right approach before you write code.
+Not sure about something? Open a thread in [GitHub Discussions](https://github.com/ZestSlash1/OrvynAI/issues) or an issue. We're happy to help you figure out the right approach before you write code.
 
 ## License
 
-ODS is mixed-license. Contributions to original ODS code are offered under the
+OrvynAI is mixed-license. Contributions to original OrvynAI code are offered under the
 [Apache License 2.0](LICENSE), except where a file or component has a separate
 notice. Pixel source in `ods/vendor/pixel/` has an
 [ODS-specific source-available license](ods/vendor/pixel/LICENSE.md); the Apache

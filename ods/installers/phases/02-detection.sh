@@ -55,9 +55,9 @@ LLM_BACKEND=llama-server
 # why.
 _phase02_vllm_refused() {
     if [[ "${LLM_BACKEND_REQUESTED:-}" == "vllm" ]]; then
-        error "--llm-backend vllm cannot be used here: $1. Rerun without --llm-backend to let ODS choose, or with --llm-backend llama-server. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+        error "--llm-backend vllm cannot be used here: $1. Rerun without --llm-backend to let OrvynAI choose, or with --llm-backend llama-server. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
     else
-        error "This installation runs its model on the vLLM engine, which this run cannot use: $1. ODS stopped before changing anything. To run it without the vLLM engine, rerun with --llm-backend llama-server, or with --reselect-model to choose the model again. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+        error "This installation runs its model on the vLLM engine, which this run cannot use: $1. OrvynAI stopped before changing anything. To run it without the vLLM engine, rerun with --llm-backend llama-server, or with --reselect-model to choose the model again. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
     fi
     exit 1
 }
@@ -106,9 +106,9 @@ if [[ "$RAM_IS_WSL" == true ]]; then
     _wsl_headroom_gb=$((RAM_GB - MODEL_TIER_RAM_GB))
     if [[ -n "$WINDOWS_HOST_RAM_KB" ]]; then
         _host_ram_display="$(ods_format_memory_kib "$WINDOWS_HOST_RAM_KB")"
-        log "WSL2 detected — Windows host RAM: ${_host_ram_display}; WSL RAM: ${_ram_display}; tier budget: ${MODEL_TIER_RAM_GB} GiB (${_wsl_headroom_gb} GiB reserved for ODS services)"
+        log "WSL2 detected — Windows host RAM: ${_host_ram_display}; WSL RAM: ${_ram_display}; tier budget: ${MODEL_TIER_RAM_GB} GiB (${_wsl_headroom_gb} GiB reserved for OrvynAI services)"
     else
-        log "WSL2 detected — could not query Windows host RAM; WSL RAM: ${_ram_display}; tier budget: ${MODEL_TIER_RAM_GB} GiB (${_wsl_headroom_gb} GiB reserved for ODS services)"
+        log "WSL2 detected — could not query Windows host RAM; WSL RAM: ${_ram_display}; tier budget: ${MODEL_TIER_RAM_GB} GiB (${_wsl_headroom_gb} GiB reserved for OrvynAI services)"
     fi
 else
     log "RAM: ${_ram_display}"
@@ -297,7 +297,7 @@ if [[ $GPU_COUNT -gt 0 && "$GPU_BACKEND" == "nvidia" ]]; then
             ai "Attempting to install a compatible driver..."
             if ! $DRY_RUN; then
                 if ! ods_sudo_available; then
-                    error "NVIDIA driver ${DRIVER_VERSION} is below ${MIN_DRIVER_VERSION}, but privileged driver installation is unavailable. Upgrade the driver manually, then re-run ODS."
+                    error "NVIDIA driver ${DRIVER_VERSION} is below ${MIN_DRIVER_VERSION}, but privileged driver installation is unavailable. Upgrade the driver manually, then re-run OrvynAI."
                 fi
                 if command -v ubuntu-drivers &> /dev/null; then
                     ods_sudo ubuntu-drivers install "nvidia:${MIN_DRIVER_VERSION}-server" </dev/null 2>>"$LOG_FILE" || \
@@ -635,7 +635,7 @@ _phase02_choose_llm_backend() {
     fi
     if [[ "$required" != true ]] \
         && ! ods_vllm_auto_considered "$existing" "$retained" "${ODS_RESELECT_MODEL:-false}"; then
-        log "Model server: llama.cpp, which this installation runs (--llm-backend vllm or --reselect-model lets ODS choose vLLM)"
+        log "Model server: llama.cpp, which this installation runs (--llm-backend vllm or --reselect-model lets OrvynAI choose vLLM)"
         return 0
     fi
     python="$(ods_model_selector_python)"
@@ -671,12 +671,12 @@ _phase02_choose_llm_backend() {
             ;;
         4)
             [[ "$required" != true ]] || _phase02_vllm_refused "${error_text#error: }"
-            ai_warn "ODS uses llama.cpp, not the vLLM engine: ${error_text#error: }."
+            ai_warn "OrvynAI uses llama.cpp, not the vLLM engine: ${error_text#error: }."
             ai "  Once that memory is free, rerun the installer with --llm-backend vllm to use the vLLM engine."
             log "Model server: llama.cpp (${error_text#error: })"
             ;;
         *)
-            error "The vLLM model selector stopped (exit $status): ${error_text:-no details}. The ODS files may be incomplete: download ODS again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+            error "The vLLM model selector stopped (exit $status): ${error_text:-no details}. The OrvynAI files may be incomplete: download OrvynAI again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
             exit 1
             ;;
     esac
@@ -685,7 +685,7 @@ _phase02_choose_llm_backend
 if [[ "$LLM_BACKEND" == "vllm" ]]; then
     # docker-compose.vllm.yml defaults to the same pin; .env records it.
     if ! VLLM_IMAGE="$(ods_vllm_image_from_lock "$SCRIPT_DIR/config/dependency-lock.json")"; then
-        error "$SCRIPT_DIR/config/dependency-lock.json names no digest-pinned vLLM image (entry vllm.vllm-server), so ODS stopped before changing anything. The ODS files may be incomplete: download ODS again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+        error "$SCRIPT_DIR/config/dependency-lock.json names no digest-pinned vLLM image (entry vllm.vllm-server), so OrvynAI stopped before changing anything. The OrvynAI files may be incomplete: download OrvynAI again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
         exit 1
     fi
     export VLLM_IMAGE
@@ -831,7 +831,7 @@ if ods_native_llm_requested && [[ "${TIER:-}" != "CLOUD" ]]; then
     [[ -z "${NATIVE_LLM_CONTEXT_SIZE:-}" ]] || _native_args+=(--context "$NATIVE_LLM_CONTEXT_SIZE")
     if ! _native_model_env="$("$_native_python" "$SCRIPT_DIR/scripts/preserve-active-model.py" \
             "${_native_args[@]}" 2>>"$LOG_FILE")"; then
-        error "llama-server on Windows serves ${NATIVE_LLM_MODEL:-${NATIVE_LLM_LEGACY_MODEL_ID:-an unnamed model}}, which is not in the ODS model catalog, so ODS cannot record it or verify it on updates. Choose a catalog model in the ODS Portal and rerun."
+        error "llama-server on Windows serves ${NATIVE_LLM_MODEL:-${NATIVE_LLM_LEGACY_MODEL_ID:-an unnamed model}}, which is not in the OrvynAI model catalog, so OrvynAI cannot record it or verify it on updates. Choose a catalog model in the OrvynAI Portal and rerun."
         exit 1
     fi
     # Drop the CPU pick's runtime settings before loading the served model's
@@ -863,9 +863,9 @@ _phase02_vllm_keep_refused() {
     model="$(external_llm_env_value "$INSTALL_DIR/.env" LLM_MODEL)"
     folder="$(external_llm_env_value "$INSTALL_DIR/.env" VLLM_MODEL_DIR)"
     if [[ "$status" == "2" ]]; then
-        error "This installation runs ${model:-its model} on the vLLM engine, but its saved vLLM model is incomplete or is no longer this release's catalog model (details in ${LOG_FILE}). ODS stopped before changing anything. To download the catalog's vLLM model, rerun the installer with --reselect-model. If the model folder data/models/${folder:-<VLLM_MODEL_DIR>} was moved or deleted, restore it and run the same command again. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+        error "This installation runs ${model:-its model} on the vLLM engine, but its saved vLLM model is incomplete or is no longer this release's catalog model (details in ${LOG_FILE}). OrvynAI stopped before changing anything. To download the catalog's vLLM model, rerun the installer with --reselect-model. If the model folder data/models/${folder:-<VLLM_MODEL_DIR>} was moved or deleted, restore it and run the same command again. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
     else
-        error "This installation runs ${model:-its model} on the vLLM engine, but ODS could not read its saved vLLM model (scripts/preserve-active-model.py exit ${status}; details in ${LOG_FILE}). ODS stopped before changing anything. The ODS files may be incomplete: download ODS again and run the same command. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+        error "This installation runs ${model:-its model} on the vLLM engine, but OrvynAI could not read its saved vLLM model (scripts/preserve-active-model.py exit ${status}; details in ${LOG_FILE}). OrvynAI stopped before changing anything. The OrvynAI files may be incomplete: download OrvynAI again and run the same command. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
     fi
     exit 1
 }
@@ -969,7 +969,7 @@ elif [[ -f "$INSTALL_DIR/.env" && "${ODS_RESELECT_MODEL:-false}" != "true" && "$
             _native_status=3
             if ! _native_model_env="$("$_native_python" "$_preserve_script" "${_native_args[@]}" \
                     --repair-native-llm "$GGUF_FILE" 2>>"$LOG_FILE")"; then
-                error "The saved model selection differs from the model llama-server serves on Windows (${GGUF_FILE}) and was not written by the installer. Activate the model again in the Dashboard, rerun setup from the ODS Portal, or use --reselect-model."
+                error "The saved model selection differs from the model llama-server serves on Windows (${GGUF_FILE}) and was not written by the installer. Activate the model again in the Dashboard, rerun setup from the OrvynAI Portal, or use --reselect-model."
                 exit 1
             fi
             ai_warn "Corrected the saved model details to describe the model llama-server serves on Windows; the served model did not change (details in the install log)."

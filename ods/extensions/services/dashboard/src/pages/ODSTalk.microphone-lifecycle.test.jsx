@@ -104,7 +104,7 @@ describe('Talk microphone ownership', () => {
     const view = await mount()
     fireEvent.click(screen.getByRole('button', { name: 'Record voice' }))
     if (phase === 'recording') await waitFor(() => expect(instances).toHaveLength(1))
-    const composer = screen.getByPlaceholderText('Message ODS')
+    const composer = screen.getByPlaceholderText('Message OrvynAI')
     fireEvent.change(composer, { target: { value: 'Draft while recording' } })
     expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Stop recording' })).toBeEnabled()

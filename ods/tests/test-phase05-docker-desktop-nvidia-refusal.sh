@@ -102,7 +102,7 @@ assert_refused() {
     local out
     out="$(output_of "$name")"
     if [[ "$(status_of "$name")" != 0 ]]; then pass "$label: setup stops"; else fail "$label: setup continued"; fi
-    if grep -qF 'ERROR: ' <<< "$out" && grep -qF 'ODS never installs' <<< "$out"; then
+    if grep -qF 'ERROR: ' <<< "$out" && grep -qF 'OrvynAI never installs' <<< "$out"; then
         pass "$label: says why"
     else
         fail "$label: no refusal cause"; echo "$out"
@@ -128,7 +128,7 @@ echo "=== Docker Desktop without an NVIDIA runtime refuses ==="
 run_phase05 wsl-arm wsl 'Docker Desktop (containerized)' '{"io.containerd.runc.v2":{},"runc":{}}' no false
 assert_refused wsl-arm "WSL, Docker Desktop on Windows on Arm" 'Use the WSL 2 based engine'
 run_phase05 wsl-x64 wsl 'Docker Desktop' '{"runc":{}}' no false
-assert_refused wsl-x64 "WSL, Docker Desktop" 'restart Docker Desktop, then rerun the ODS installer'
+assert_refused wsl-x64 "WSL, Docker Desktop" 'restart Docker Desktop, then rerun the OrvynAI installer'
 run_phase05 linux-desktop linux 'Docker Desktop' '{"runc":{}}' no false
 assert_refused linux-desktop "Linux, Docker Desktop" 'docker context use default'
 # A dry run reports the same stop instead of "Would install".

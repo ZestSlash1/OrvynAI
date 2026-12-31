@@ -31,7 +31,7 @@ it('fits the map initially, offers actual size, and opens details by keyboard', 
   expect(screen.queryByRole('button', { name: 'Close service details' })).toBeNull()
 })
 
-it('re-checks the ODS session before opening Hermes from its details', async () => {
+it('re-checks the OrvynAI session before opening Hermes from its details', async () => {
   vi.stubGlobal('fetch', vi.fn(async url => url === '/api/auth/verify-session'
     ? {ok:false,status:401}
     : {ok:true,json:async () => ({services:[{id:'hermes-proxy',name:'Hermes Auth Proxy',status:'healthy',port:9120,ui_path:'/auth/ods'}]})}))

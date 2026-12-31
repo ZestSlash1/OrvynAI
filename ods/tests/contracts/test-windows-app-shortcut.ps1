@@ -30,7 +30,7 @@ try {
     $programs = Join-Path $fixture 'Programs'
     $null = New-Item -ItemType Directory -Path $desktop, $programs
     $portal = 'http://localhost:3001/pixel'
-    $iconSource = Join-Path $root 'extensions/services/dashboard/public/osmantic-os.ico'
+    $iconSource = Join-Path $root 'extensions/services/dashboard/public/orvyn.ico'
     function Reset-Folders {
         foreach ($folder in @($desktop, $programs)) { Get-ChildItem -LiteralPath $folder -Force | Remove-Item -Force }
         $script:output.Clear()
@@ -324,7 +324,7 @@ try {
     $installer = [IO.File]::ReadAllText((Join-Path $root 'installers/windows.ps1'))
     Check ($installer.Contains(". (Join-Path `$PSScriptRoot 'windows/lib/app-shortcut.ps1')") -and
         $installer.Contains('Publish-ODSPortalShortcut -PortalUrl $portalUrl[0] -IconSource $appIcon') -and
-        $installer.Contains("'extensions/services/dashboard/public/osmantic-os.ico'") -and
+        $installer.Contains("'extensions/services/dashboard/public/orvyn.ico'") -and
         -not $installer.Contains("'ODS Portal.url'")) 'windows.ps1 publishes the Portal shortcut through the helper'
     Check ($installer.Contains("Write-ODSWslJson (Join-Path `$lifetimeIdentity.directory 'shortcuts.json') @{ shortcuts = @(Get-ODSPortalShortcutRecord `$shortcuts) }")) 'windows.ps1 records the shortcuts it made in the installation''s private lifecycle folder'
 

@@ -14,7 +14,7 @@ secret in project configuration; do not put it in published client-side code.
 Generated links use `http://localhost:11121`, suitable only for the same computer.
 For a public deployment, explicitly configure the actual domain, HTTPS reverse proxy
 and ingress, then review existing links. Changing the default domain does not rewrite
-previously created domains. Within the ODS network, management clients can connect
+previously created domains. Within the OrvynAI network, management clients can connect
 to `http://shlink:8080`; returned localhost links still refer to the browser's host.
 
 Shlink is an API/CLI server. No graphical client is bundled and the root URL is not

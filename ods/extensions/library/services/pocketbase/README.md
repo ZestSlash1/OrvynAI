@@ -1,4 +1,4 @@
-# PocketBase for ODS
+# PocketBase for OrvynAI
 
 An MIT application backend with collection APIs, authentication and file storage
 backed by SQLite. This recipe packages the official v0.40.4 release binary; it
@@ -11,11 +11,11 @@ Install `pocketbase` and open `http://localhost:11068/_/`. Follow upstream's ini
 superuser setup flow. If it requires the one-time installer link, retrieve that
 link from this container's startup log (`docker logs ods-pocketbase`) and open it
 using the local published port 11068. Treat the installer token as a credential.
-No admin/password, demo collection or application user is created by ODS.
+No admin/password, demo collection or application user is created by OrvynAI.
 
 Create collections and define access rules before connecting a frontend. Use
 `http://localhost:11068` from the host browser or `http://pocketbase:8090` from an
-explicitly configured ODS consumer on `ods-network`. `POCKETBASE_PORT` changes the
+explicitly configured OrvynAI consumer on `ods-network`. `POCKETBASE_PORT` changes the
 host port. The service does not connect itself to Portal, change model settings,
 or copy project data. Its admin interface and API are only published on loopback.
 

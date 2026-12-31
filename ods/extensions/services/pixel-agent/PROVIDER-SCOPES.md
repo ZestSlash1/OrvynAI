@@ -3,7 +3,7 @@
 The Handoff scope panel, owner dashboard/host API and private POSIX store select
 the configured compatible handoff recipient for task, conversation or newly
 begun-task defaults. They do not activate routing, send a model request, approve
-a checkpoint, change tool host/permissions, or change global ODS provider roles.
+a checkpoint, change tool host/permissions, or change global OrvynAI provider roles.
 
 ## Task and return semantics
 
@@ -48,14 +48,14 @@ lease. No client header/body can choose worker commands, paths or scope flags.
 Direct handoffProviderId and scopeSessionKey are mutually exclusive requests.
 
 Missing/noncanonical identity fails closed in this opt-in mode. Cron, other
-agents, direct API users bypassing ODS ingress and native alternative channels
+agents, direct API users bypassing OrvynAI ingress and native alternative channels
 are not qualified by this adapter. Do not enable it globally until shared
 admission and all applicable entry points are reviewed. Keep production default
 off; this source does not change `index.js`, installers or installed config.
 `PROVIDER-BOOTSTRAP.md` now defines the standalone composition factory and minimal
 parent registration contract; it remains dormant until parent-owned integration.
 
-Provider changes remain Pixel-only. Normal saved leader/backups and other ODS
+Provider changes remain Pixel-only. Normal saved leader/backups and other OrvynAI
 consumers are unchanged. Per-run approval previews carry `selectionScope` and
 `owner-scope-return-or-end`, so they do not falsely promise automatic next-run
 return when a persistent owner preference remains in effect.
@@ -86,14 +86,14 @@ opt-in real pinned gateway fixture runs with `ODS_HANDOFF_OWNER_API=1` and
 multiple runs, independent approval/denial, retained tool history and explicit
 return. Its model responses are synthetic, not physical model acceptance.
 
-First coordinated live target: parent worker's isolated ODS qualification guest
+First coordinated live target: parent worker's isolated OrvynAI qualification guest
 on Tower1. Parent retains exclusive ownership of native gateway, access bridge,
 edge/native gates, installation and deployment. Feature lane owns scope/API/UI
 source and private inference workers. Do not activate before the parent supplies
 an exact installed runtime manifest, reviewed backup/rollback paths and an idle
 single-writer handoff. Preserve current physical model pins and fleet services.
 
-Joint acceptance: actual ODS browser Begin task -> choose authorized local model
+Joint acceptance: actual OrvynAI browser Begin task -> choose authorized local model
 -> ordinary Pixel message -> independently review checkpoint -> useful new tool
 work using real local inference -> next message retains scope/history -> explicit
 return -> configured leader continues. Inspect actual tool artifacts and model

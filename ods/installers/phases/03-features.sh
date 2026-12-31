@@ -146,7 +146,7 @@ if [[ "$PIXEL_AGENT_MODE" == "pixel" ]]; then
     _pixel_model_route_class="$(ods_pixel_model_route_class \
         "${ODS_MODE:-local}" "${EXTERNAL_LLM_URL:-}" \
         "$(ods_native_llm_requested && echo true || echo false)")" || {
-        ai_bad "Pixel received an unsupported ODS model route."
+        ai_bad "Pixel received an unsupported OrvynAI model route."
         return 1 2>/dev/null || exit 1
     }
     if [[ "${PIXEL_AGENT_MODEL_READY:-unknown}" == "false" \
@@ -157,11 +157,11 @@ if [[ "$PIXEL_AGENT_MODE" == "pixel" ]]; then
         log "Pixel selected in adaptive mode on an untested local model; Hermes remains available as rollback when enabled"
     else
         ENABLE_PIXEL_RUNTIME=true
-        log "Pixel enabled as the core conversational experience alongside existing ODS tools on the managed ODS model route; Hermes remains available as rollback when enabled"
+        log "Pixel enabled as the core conversational experience alongside existing OrvynAI tools on the managed OrvynAI model route; Hermes remains available as rollback when enabled"
     fi
     unset _pixel_model_route_class
 else
-    log "Pixel is unavailable or disabled; existing ODS tools remain available"
+    log "Pixel is unavailable or disabled; existing OrvynAI tools remain available"
 fi
 export PIXEL_AGENT_MODE ENABLE_PIXEL_RUNTIME ENABLE_PIXEL
 
@@ -302,7 +302,7 @@ if [[ "${ENABLE_HERMES:-false}" == "true" && "${ODS_MODE:-local}" != "cloud" ]];
             cap)
                 HERMES_CONTEXT_BELOW_FLOOR=true
                 ai_warn "Hermes needs at least 64K context, but ${LLM_MODEL:-this model} keeps its ${MAX_CONTEXT} context (a safe 64K runtime was not established)."
-                ai_warn "ODS Talk stays unavailable (the Dashboard says why) until you choose a model that fits 64K in Models."
+                ai_warn "OrvynAI Talk stays unavailable (the Dashboard says why) until you choose a model that fits 64K in Models."
                 log "Hermes floor: kept ${LLM_MODEL:-model} at ${MAX_CONTEXT}; no safe 64K runtime was established and the retained model was not replaced."
                 MODEL_RECOMMENDATION_REASON="${MODEL_RECOMMENDATION_REASON:-} Hermes requires 64K context, but a safe 64K runtime was not established; ODS Talk is unavailable with this model."
                 ;;
@@ -982,7 +982,7 @@ else
     echo -e "  You have ${BGRN}${GPU_COUNT}${NC} GPUs available. How would you like to use them?"
     echo ""
     echo -e "  ${BGRN}[1]${NC} Automatic ${AMB}(Recommended)${NC}"
-    echo -e "      ${DIM}Let ODS pick the best topology-aware assignment${NC}"
+    echo -e "      ${DIM}Let OrvynAI pick the best topology-aware assignment${NC}"
     echo ""
     echo -e "  ${WHT}[2]${NC} Custom Configuration"
     echo -e "      ${DIM}Assign GPUs to services manually${NC}"

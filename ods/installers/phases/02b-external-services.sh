@@ -76,7 +76,7 @@ if [[ -z "$_external_url" && "${ODS_MODE:-local}" == "local" && "${LLM_BACKEND:-
     if [[ -n "$_detected_model" ]]; then
         if [[ "${INTERACTIVE:-false}" == "true" && "${DRY_RUN:-false}" != "true" ]]; then
             ai_ok "Found ${_detected_model} in the running ${_detected_provider} service"
-            ai "ODS can reuse it and skip the duplicate GGUF download."
+            ai "OrvynAI can reuse it and skip the duplicate GGUF download."
             read -r -p "  Reuse this external model service? [Y/n] " _external_reply < /dev/tty
             if [[ ! "$_external_reply" =~ ^[Nn] ]]; then
                 _external_url="$_detected_url"

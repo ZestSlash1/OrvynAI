@@ -145,7 +145,7 @@ elif command -v podman &> /dev/null; then
         log "[DRY RUN] Would install podman-docker (Podman present, docker CLI missing)"
     else
         if ! ods_sudo_available; then
-            error "Podman is installed but its docker-compatible CLI is missing, and privileged package installation is unavailable. Install the podman-docker package, then re-run ODS."
+            error "Podman is installed but its docker-compatible CLI is missing, and privileged package installation is unavailable. Install the podman-docker package, then re-run OrvynAI."
         fi
         pkg_update
         # shellcheck disable=SC2046
@@ -154,7 +154,7 @@ elif command -v podman &> /dev/null; then
         if command -v docker &> /dev/null; then
             ai_ok "Podman docker-compatible CLI installed: $(docker --version 2>/dev/null | head -1)"
         else
-            error "Could not install the podman-docker shim. Install the podman-docker package manually, then re-run ODS."
+            error "Could not install the podman-docker shim. Install the podman-docker package manually, then re-run OrvynAI."
         fi
     fi
 else
@@ -165,7 +165,7 @@ else
         log "[DRY RUN] Would install Docker via official script"
     else
         if ! ods_sudo_available; then
-            error "No container runtime is installed and privileged package installation is unavailable. Install Docker or Podman first, then re-run ODS."
+            error "No container runtime is installed and privileged package installation is unavailable. Install Docker or Podman first, then re-run OrvynAI."
         fi
         case "$PKG_MANAGER" in
             apt)
@@ -485,9 +485,9 @@ _docker_is_desktop_engine() {
 _docker_desktop_nvidia_refusal() {
     local help="Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
     if _docker_is_wsl_host; then
-        printf '%s' "Docker Desktop is not giving this Ubuntu its NVIDIA runtime, and ODS never installs a second NVIDIA container toolkit under Docker Desktop (it would rewrite Docker's settings and restart a Docker service that Docker Desktop does not use). Setup stopped here; it installed no NVIDIA software and did not restart Docker. Update Docker Desktop, keep \"Use the WSL 2 based engine\" turned on in its settings, restart Docker Desktop, then rerun the ODS installer. To install now without the GPU (slower), rerun it with GPU_BACKEND=cpu set. ${help}"
+        printf '%s' "Docker Desktop is not giving this Ubuntu its NVIDIA runtime, and OrvynAI never installs a second NVIDIA container toolkit under Docker Desktop (it would rewrite Docker's settings and restart a Docker service that Docker Desktop does not use). Setup stopped here; it installed no NVIDIA software and did not restart Docker. Update Docker Desktop, keep \"Use the WSL 2 based engine\" turned on in its settings, restart Docker Desktop, then rerun the OrvynAI installer. To install now without the GPU (slower), rerun it with GPU_BACKEND=cpu set. ${help}"
     else
-        printf '%s' "Docker here is Docker Desktop, whose engine runs in its own virtual machine without an NVIDIA runtime, and ODS never installs an NVIDIA container toolkit under Docker Desktop. Setup stopped here; it installed no NVIDIA software and did not restart Docker. To use the GPU, install Docker Engine and switch to it (docker context use default), then rerun the ODS installer. To install now without the GPU (slower), rerun it with GPU_BACKEND=cpu set. ${help}"
+        printf '%s' "Docker here is Docker Desktop, whose engine runs in its own virtual machine without an NVIDIA runtime, and OrvynAI never installs an NVIDIA container toolkit under Docker Desktop. Setup stopped here; it installed no NVIDIA software and did not restart Docker. To use the GPU, install Docker Engine and switch to it (docker context use default), then rerun the OrvynAI installer. To install now without the GPU (slower), rerun it with GPU_BACKEND=cpu set. ${help}"
     fi
 }
 
@@ -569,7 +569,7 @@ if [[ $GPU_COUNT -gt 0 && "$GPU_BACKEND" == "nvidia" ]]; then
         ai "Installing NVIDIA Container Toolkit..."
         if ! $DRY_RUN; then
             if ! ods_sudo_available; then
-                error "NVIDIA Container Toolkit is missing and privileged package installation is unavailable. Install the toolkit first, then re-run ODS."
+                error "NVIDIA Container Toolkit is missing and privileged package installation is unavailable. Install the toolkit first, then re-run OrvynAI."
             fi
             # Distro-aware repo setup + install
             case "$PKG_MANAGER" in

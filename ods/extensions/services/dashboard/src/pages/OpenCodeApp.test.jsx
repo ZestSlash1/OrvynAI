@@ -50,7 +50,7 @@ describe('OpenCodeApp', () => {
     vi.unstubAllGlobals()
   })
 
-  test('opens a running OpenCode directly on the ODS machine', async () => {
+  test('opens a running OpenCode directly on the OrvynAI machine', async () => {
     routes['GET /api/apps/opencode'] = () => response(200, app('running', { version: '1.18.32' }))
     render(<OpenCodeApp />)
 
@@ -148,7 +148,7 @@ describe('OpenCodeApp', () => {
     }
     render(<OpenCodeApp />)
 
-    expect(await screen.findByText(/isn’t set up on this ODS machine/)).toBeInTheDocument()
+    expect(await screen.findByText(/isn’t set up on this OrvynAI machine/)).toBeInTheDocument()
     expect(screen.getByText(/checks its SHA-256 checksum/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Set up OpenCode/ }))
 
@@ -159,11 +159,11 @@ describe('OpenCodeApp', () => {
   test('shows why setup is unavailable instead of a button', async () => {
     routes['GET /api/apps/opencode'] = () => response(200, app('not_installed', {
       installed: false, startSupported: false, platform: 'darwin',
-      setupIssue: 'OpenCode is set up by the ODS installer on this platform. Re-run the installer to repair it.',
+      setupIssue: 'OpenCode is set up by the OrvynAI installer on this platform. Re-run the installer to repair it.',
     }))
     render(<OpenCodeApp />)
 
-    expect(await screen.findByText(/set up by the ODS installer/)).toBeInTheDocument()
+    expect(await screen.findByText(/set up by the OrvynAI installer/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Set up OpenCode/ })).not.toBeInTheDocument()
   })
 
@@ -187,7 +187,7 @@ describe('OpenCodeApp', () => {
   })
 
   test('surfaces an unreachable host agent with a retry', async () => {
-    routes['GET /api/apps/opencode'] = () => response(503, { detail: 'The ODS host agent is not reachable, so OpenCode cannot be managed right now.' })
+    routes['GET /api/apps/opencode'] = () => response(503, { detail: 'The OrvynAI host agent is not reachable, so OpenCode cannot be managed right now.' })
     render(<OpenCodeApp />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('host agent is not reachable')

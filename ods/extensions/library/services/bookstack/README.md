@@ -6,7 +6,7 @@ GPL-2.0. The container packaging is maintained by LinuxServer, not BookStack.
 
 ## Before installation
 
-Set the three declared fields in ODS configuration:
+Set the three declared fields in OrvynAI configuration:
 
 - `BOOKSTACK_APP_KEY`: `base64:` followed by the base64 encoding of 32 random
   bytes. Example generation: `openssl rand -base64 32` (add the `base64:` prefix).
@@ -16,7 +16,7 @@ Set the three declared fields in ODS configuration:
 - `BOOKSTACK_URL`: the exact browser origin, normally `http://localhost:11148`.
   If you change `BOOKSTACK_PORT`, update the origin too before initialization.
 
-Install through ODS, wait for migrations and open the service link. The upstream
+Install through OrvynAI, wait for migrations and open the service link. The upstream
 initial login is `admin@admin.com` / `password`; change both immediately in the
 account settings. This recipe binds to loopback by default and does not expose
 the database. HTTP health is not proof that onboarding or password changes are

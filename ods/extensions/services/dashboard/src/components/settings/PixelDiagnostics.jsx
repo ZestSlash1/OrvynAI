@@ -6,7 +6,7 @@ import { pixelReadinessView } from '../../lib/pixelReadiness'
 
 const checks = [
   { id: 'agent', label: 'Agent connection', path: '/api/pixel/status', icon: Activity },
-  { id: 'model', label: 'ODS model', path: '/api/status', icon: Cpu },
+  { id: 'model', label: 'OrvynAI model', path: '/api/status', icon: Cpu },
   { id: 'access', label: 'Access verification', path: '/api/pixel/access-mode', icon: ShieldCheck },
 ]
 const text = value => typeof value === 'string' && value.length <= 512 ? value : null
@@ -30,7 +30,7 @@ export function summarizeCheck(id, data) {
     // Modern status separates loaded runtime telemetry from configured metadata.
     const runtime = 'inference' in data
     const name = text(runtime ? data.inference?.loadedModel : data.model?.name)
-    return { state: name ? 'Reported by ODS' : 'Not loaded', ok: Boolean(name),
+    return { state: name ? 'Reported by OrvynAI' : 'Not loaded', ok: Boolean(name),
       detail: 'Local model telemetry. A remote Portal route may use a different model.',
       rows: [['Local model', name || 'Not reported'], ['Context window', context(runtime ? data.inference?.contextSize : data.model?.contextLength)]],
     }

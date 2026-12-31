@@ -2,7 +2,7 @@
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
-ODS can be prepared as a local AI appliance: install it on hardware,
+OrvynAI can be prepared as a local AI appliance: install it on hardware,
 ship or hand over the machine without a monitor, and let the recipient finish
 setup from a phone, laptop, tablet, or TV browser.
 
@@ -33,16 +33,16 @@ Wi-Fi chipsets, AP-mode behavior, and client devices vary. In particular:
 
 ## User Journey
 
-1. The device is pre-installed with ODS and given a friendly
+1. The device is pre-installed with OrvynAI and given a friendly
    `ODS_DEVICE_NAME` such as `ods`, `studio`, or `kitchen-ai`.
 2. The operator prints or ships a setup card with:
    - QR #1: a Wi-Fi QR code for the device setup AP, if AP mode is used;
    - QR #2: either the setup URL for first-run provisioning, or a permanent
-     owner-card magic link that lands the new owner in ODS Talk.
+     owner-card magic link that lands the new owner in OrvynAI Talk.
 3. The recipient scans the setup QR, opens the first-boot wizard, and joins the
    device to their home network when needed.
-4. ODS generates an owner-card magic link and QR code for the first user.
-5. After redemption, the user lands in ODS Talk, a mobile-first local chat
+4. OrvynAI generates an owner-card magic link and QR code for the first user.
+5. After redemption, the user lands in OrvynAI Talk, a mobile-first local chat
    portal backed by Hermes. Power users can still open the dashboard and the
    advanced Hermes surface for model, service, and diagnostics controls.
 
@@ -50,7 +50,7 @@ Wi-Fi chipsets, AP-mode behavior, and client devices vary. In particular:
 
 | Component | Code | Tests / Docs | Purpose |
 |---|---|---|---|
-| Setup card generator | [`scripts/generate-setup-card.py`](../../scripts/generate-setup-card.py) | [`tests/test_setup_card.py`](../../tests/test_setup_card.py), [`SETUP-CARD.md`](SETUP-CARD.md) | Produces printable cards with Wi-Fi + setup QR codes or Wi-Fi + owner ODS Talk QR codes. |
+| Setup card generator | [`scripts/generate-setup-card.py`](../../scripts/generate-setup-card.py) | [`tests/test_setup_card.py`](../../tests/test_setup_card.py), [`SETUP-CARD.md`](SETUP-CARD.md) | Produces printable cards with Wi-Fi + setup QR codes or Wi-Fi + owner OrvynAI Talk QR codes. |
 | First-run state | [`extensions/services/dashboard-api/routers/setup.py`](../../extensions/services/dashboard-api/routers/setup.py), [`extensions/services/dashboard/src/hooks/useFirstRun.js`](../../extensions/services/dashboard/src/hooks/useFirstRun.js) | [`tests/test_setup.py`](../../extensions/services/dashboard-api/tests/test_setup.py), [`App.test.jsx`](../../extensions/services/dashboard/src/App.test.jsx) | Server-side setup sentinel that decides whether the wizard should appear. |
 | Phone-first wizard | [`extensions/services/dashboard/src/pages/FirstBoot.jsx`](../../extensions/services/dashboard/src/pages/FirstBoot.jsx) | [`FirstBoot.test.jsx`](../../extensions/services/dashboard/src/pages/FirstBoot.test.jsx) | Guides first setup and shows the owner-card QR. |
 | Magic-link auth and QR | [`extensions/services/dashboard-api/routers/magic_link.py`](../../extensions/services/dashboard-api/routers/magic_link.py), [`extensions/services/dashboard/src/pages/Invites.jsx`](../../extensions/services/dashboard/src/pages/Invites.jsx) | [`test_magic_link.py`](../../extensions/services/dashboard-api/tests/test_magic_link.py), [`Invites.test.jsx`](../../extensions/services/dashboard/src/pages/Invites.test.jsx), [`HERMES-SSO.md`](../HERMES-SSO.md) | Creates revoke-only owner cards and temporary guest links, renders QR codes, redeems tokens, and issues signed session cookies. |
@@ -58,13 +58,13 @@ Wi-Fi chipsets, AP-mode behavior, and client devices vary. In particular:
 | First-boot AP mode | [`scripts/ap-mode.sh`](../../scripts/ap-mode.sh), [`scripts/systemd/ods-ap-mode.service`](../../scripts/systemd/ods-ap-mode.service), [`scripts/ap-mode.conf.example`](../../scripts/ap-mode.conf.example) | [`test-ap-mode.sh`](../../tests/test-ap-mode.sh), [`AP-MODE.md`](../AP-MODE.md) | Optional setup access point for devices that are not yet on the user's network. |
 | LAN discovery | [`bin/ods-mdns.py`](../../bin/ods-mdns.py), [`scripts/systemd/ods-mdns.service`](../../scripts/systemd/ods-mdns.service) | [`MDNS.md`](../MDNS.md) | Publishes `<device>.local` and service subdomains on the local network. |
 | LAN reverse proxy | [`extensions/services/ods-proxy/Caddyfile`](../../extensions/services/ods-proxy/Caddyfile), [`extensions/services/ods-proxy/compose.yaml`](../../extensions/services/ods-proxy/compose.yaml) | [`ODS-PROXY.md`](../ODS-PROXY.md) | Routes `chat.<device>.local`, `dashboard.<device>.local`, `talk.<device>.local`, `auth.<device>.local`, `api.<device>.local`, and `hermes.<device>.local`. |
-| Agent surface | [`extensions/services/hermes-proxy/Caddyfile`](../../extensions/services/hermes-proxy/Caddyfile) | [`HERMES.md`](../HERMES.md), [`HERMES-SSO.md`](../HERMES-SSO.md) | Gates Hermes behind ODS magic-link session auth. |
+| Agent surface | [`extensions/services/hermes-proxy/Caddyfile`](../../extensions/services/hermes-proxy/Caddyfile) | [`HERMES.md`](../HERMES.md), [`HERMES-SSO.md`](../HERMES-SSO.md) | Gates Hermes behind OrvynAI magic-link session auth. |
 
 ## Operator Prep Checklist
 
 For a hardware image or pre-installed unit:
 
-1. Install ODS normally for the target platform.
+1. Install OrvynAI normally for the target platform.
 2. Set a unique `ODS_DEVICE_NAME` in `.env`.
 3. Set `ODS_SESSION_SECRET` so magic-link redemption can issue signed
    `ods-session` cookies.
@@ -94,7 +94,7 @@ Use this checklist for each target hardware profile:
   target. Hermes invites set the signed cookie; chat-only invites do not
   (Open WebUI has its own sign-in).
 - `dashboard.<device>.local` asks for dashboard sign-in once per browser; the
-  user-chosen password completes it. Run `ods dashboard-login` on the ODS
+  user-chosen password completes it. Run `ods dashboard-login` on the OrvynAI
   machine to set up or recover that password through a one-time link.
 - Hermes is reachable through `hermes.<device>.local` when enabled.
 - Mobile voice is validated from HTTPS/Tailscale HTTPS when the packaged Hermes

@@ -1,10 +1,10 @@
 ---
-description: Review and update all ODS documentation based on recent git changes
+description: Review and update all OrvynAI documentation based on recent git changes
 allowed-tools: AskUserQuestion, Bash, Read, Glob, Grep, Edit, Write
 argument-hint: [commits=20] [--dry-run] [--scope=all|readme|claude|extensions|dashboard-api]
 ---
 
-# ODS Documentation Review and Update
+# OrvynAI Documentation Review and Update
 
 Review all project documentation against recent git changes with full project context. This command understands the installer architecture, extension system, GPU tier mapping, Docker compose layering, dashboard API, and dashboard UI.
 

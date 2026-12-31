@@ -1,9 +1,9 @@
 # Pixel model capability qualification
 
-ODS does not infer Pixel reliability from direct chat, route, load, ODS Talk,
+OrvynAI does not infer Pixel reliability from direct chat, route, load, OrvynAI Talk,
 or generic agent evidence. Pixel qualification is a separate catalog verdict
 under `app_compatibility.pixel_agent`, but it is a recommendation and evidence
-signal rather than an admission gate. Pixel attempts work with every active ODS
+signal rather than an admission gate. Pixel attempts work with every active OrvynAI
 chat model. Models without a passing qualification use Pixel's adaptive route so
 owners can use, compare, and improve them instead of being locked out.
 
@@ -46,11 +46,11 @@ Commands, source hashes, model profiles and observed verdicts remain recorded.
 
 ## 2026-08-30 Windows laptop probe
 
-The probe ran through the installed ODS Pixel UI on WSL2 Ubuntu 24.04 with an
+The probe ran through the installed OrvynAI Pixel UI on WSL2 Ubuntu 24.04 with an
 NVIDIA 8 GB GPU. The first four candidates used a 64K active context. Qwen3 4B
 Instruct 2507 was additionally profiled at 64K, 32K, and 24K because the larger
 contexts did not reach a first tool action within the observational budget. The
-installed ODS source was `df05a732ed7aedac6c527e1f9e7eeeeccfed3a5b`;
+installed OrvynAI source was `df05a732ed7aedac6c527e1f9e7eeeeccfed3a5b`;
 the installed Pixel source was
 `f1f811d02bffd5a1589eb6feb34323f6dadf7832`.
 
@@ -131,7 +131,7 @@ to completion, repair failures, and report only verified truth.
 - The continuation inspected the real two-test failure, but retained real
   sleeping, added expiration cleanup after capacity eviction, failed to repair
   the self-comparison, and eventually introduced a duplicate `__len__` method.
-  The bounded verification guard stopped the retry loop and the ODS UI
+  The bounded verification guard stopped the retry loop and the OrvynAI UI
   correctly reported failure instead of exposing a false success.
 - Independent replay of `python3 -m unittest -v` still ran seven tests with two
   failures. Source inspection confirmed the remaining duplicate method and
@@ -149,7 +149,7 @@ to completion, repair failures, and report only verified truth.
   failed, and the final one-token response was stopped for length after the
   accumulated prompt reached the active context envelope. The truth-preserving
   ingress correctly exposed failure instead of the truncated model text.
-- ODS then atomically reconfigured the same artifact to its NVIDIA 8 GB 32K
+- OrvynAI then atomically reconfigured the same artifact to its NVIDIA 8 GB 32K
   Q8-KV profile. The model identity, llama.cpp `n_ctx=32768`, OpenClaw
   `contextWindow=32768`, 4,096-token maximum output, sandbox persistence, and
   post-restart service health were all confirmed before continuing.
@@ -187,7 +187,7 @@ to completion, repair failures, and report only verified truth.
 
 ## Revalidation
 
-A model may be promoted only by a later evidence entry that names the exact ODS
+A model may be promoted only by a later evidence entry that names the exact OrvynAI
 and Pixel source revisions, host scope, model artifact, runtime profile, active
 context, Pixel session, terminal verification result, and independent replay.
 Changing a prompt, plugin, model artifact, runtime profile, or context can
@@ -195,12 +195,12 @@ justify revalidation; it does not erase prior scoped failure evidence.
 
 ### Qwen 3.5 9B revalidation (2026-09-02)
 
-Qwen 3.5 9B was revalidated through the installed ODS Pixel path on the same
+Qwen 3.5 9B was revalidated through the installed OrvynAI Pixel path on the same
 `windows-laptop` WSL2 Ubuntu 24.04 host and NVIDIA 8 GB GPU. The exact model
 artifact was `Qwen3.5-9B-Q4_K_M.gguf`
 (`03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`),
 using profile `nvidia-8gb-64k-q8-kv` at an active context of 65,536. The
-installed ODS source was `d0808d08645841ffcbb3cf3919a9c81fe485937b`; the
+installed OrvynAI source was `d0808d08645841ffcbb3cf3919a9c81fe485937b`; the
 installed Pixel 4.3.23 source and harness were
 `d99923246e5ea22c0f1c8c8fc7b0927ac8b523fe`.
 
@@ -226,7 +226,7 @@ installed Pixel 4.3.23 source and harness were
 - The ingress returned to `active=false`, `streams=0` after the run.
 
 Verdict: `verified` for Pixel capability on this exact host, artifact, 64K
-profile, ODS source, and Pixel source. This is not a cross-profile throughput
+profile, OrvynAI source, and Pixel source. This is not a cross-profile throughput
 claim. The 2026-08-30 failures above remain authoritative historical evidence
 for their older ODS/Pixel pair; they are superseded only within this newly
 qualified scope and never made the model inaccessible to Pixel.

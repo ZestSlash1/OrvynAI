@@ -1,4 +1,4 @@
-# Apache Solr for ODS
+# Apache Solr for OrvynAI
 
 Apache-2.0 Solr 10.0.0, official image pinned by digest for amd64/arm64. This
 recipe explicitly selects `--user-managed`: Solr 10 otherwise defaults to
@@ -29,7 +29,7 @@ schema, embeddings or model dependencies are provisioned automatically.
 Initial credentials use Solr's salted double-SHA256 format. Existing security
 policy is preserved on restart. A mismatched configured administrator password
 fails startup rather than silently resetting an existing deployment. Rotate via
-Solr's native security API and update ODS configuration to match before restart.
+Solr's native security API and update OrvynAI configuration to match before restart.
 
 Do not clear the volume to resolve an authentication problem. Back up indexes
 with native backup tooling or stop the service before a consistent volume copy;

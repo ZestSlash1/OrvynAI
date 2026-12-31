@@ -1,6 +1,6 @@
-# Open WebUI — ODS branding
+# Open WebUI — OrvynAI branding
 
-How ODS brands the Open WebUI chat surface that users see daily.
+How OrvynAI brands the Open WebUI chat surface that users see daily.
 
 ## What's branded today
 
@@ -8,11 +8,11 @@ Set via env vars in `docker-compose.base.yml`. These flow into Open WebUI's runt
 
 | Variable | Default | What it controls |
 |---|---|---|
-| `WEBUI_NAME` | `ODS` | The display name. Appears as the browser tab title, the header inside the chat UI, and — critically — the label next to the ODS icon when the user adds the chat to their phone's home screen. |
+| `WEBUI_NAME` | `ODS` | The display name. Appears as the browser tab title, the header inside the chat UI, and — critically — the label next to the OrvynAI icon when the user adds the chat to their phone's home screen. |
 | `WEBUI_URL` | empty | Optional public URL Open WebUI uses for share links, OAuth callbacks, and PWA install metadata. Leave empty for traditional localhost usage. Headless/proxy installs should set it to `http://chat.${ODS_DEVICE_NAME}.local` after ods-proxy + mDNS are enabled; tunnels should use their public URL. |
 | `ODS_DEVICE_NAME` | `ods` | The mDNS hostname segment. Drives `${...}.local` and is reused by future remote-access integrations. |
 
-ODS passes `WEBUI_NAME=ODS` to the pinned Open WebUI v0.11.4 image. That
+OrvynAI passes `WEBUI_NAME=ODS` to the pinned Open WebUI v0.11.4 image. That
 version's [name handling](https://github.com/open-webui/open-webui/blob/v0.11.4/backend/open_webui/env.py#L951-L953)
 appends ` (Open WebUI)` to a custom name, so the expected default is
 `ODS (Open WebUI)`. Verify the actual page and PWA on the installed version;
@@ -24,7 +24,7 @@ The pinned [Open WebUI license](https://github.com/open-webui/open-webui/blob/v0
 contains a branding restriction and specific exceptions: deployments or
 distributions with no more than 50 end users within a rolling 30-day period,
 specific prior written permission from the copyright holder, or a duly executed
-enterprise license. ODS does not grant an exception. Retain upstream branding
+enterprise license. OrvynAI does not grant an exception. Retain upstream branding
 unless the applicable exception or written permission has been established.
 This is especially relevant when redistributing an appliance or making a
 service available to others.
@@ -49,7 +49,7 @@ technical work could include:
    - `pwa-512.png` — 512x512 (PWA splash + larger displays)
    - `pwa-maskable-512.png` — 512x512 with safe-zone padding for adaptive icons
    - `splash.png` — 1024x1024 brand splash for iOS PWA launch
-3. **Set `theme_color`** to a ODS brand color (currently Open WebUI defaults to its own dark gray). This may require a custom `manifest.json` override served via the same volume-mount approach if Open WebUI doesn't expose a theme-color env var.
+3. **Set `theme_color`** to a OrvynAI brand color (currently Open WebUI defaults to its own dark gray). This may require a custom `manifest.json` override served via the same volume-mount approach if Open WebUI doesn't expose a theme-color env var.
 
 ## Where future assets should live
 
@@ -67,11 +67,11 @@ extensions/services/open-webui/
     └── splash.png
 ```
 
-Asset production needs design input (ODS logo, brand palette) before this directory should be populated. Placeholder assets risk shipping in a release if not caught.
+Asset production needs design input (OrvynAI logo, brand palette) before this directory should be populated. Placeholder assets risk shipping in a release if not caught.
 
 ## Testing the current PR
 
-After this PR merges, on a running ODS:
+After this PR merges, on a running OrvynAI:
 
 1. Browse to the reachable chat URL: `http://localhost:3000` for traditional local usage, or `http://chat.ods.local` after enabling ods-proxy + mDNS.
 2. The default custom browser-tab name should retain the upstream suffix: `ODS (Open WebUI)`.

@@ -34,7 +34,7 @@ Your data is preserved when disabling. To re-enable later: `ods enable weaviate`
 
 ## Local telemetry policy
 
-ODS disables Weaviate's vendor telemetry in the container definition. The
+OrvynAI disables Weaviate's vendor telemetry in the container definition. The
 shipped 1.36.24 runtime otherwise sends startup, periodic and shutdown reports
 containing installation/runtime metadata, collection/object counts and client
 usage. These reports are separate from document contents and vector queries.

@@ -1,6 +1,6 @@
 # n8n Workflow Templates
 
-This directory contains import-ready n8n workflow JSON files for ODS.
+This directory contains import-ready n8n workflow JSON files for OrvynAI.
 
 ## Setup
 
@@ -21,7 +21,7 @@ This directory contains import-ready n8n workflow JSON files for ODS.
 ## Requirements
 
 - n8n v1.0+
-- ODS running (for service discovery via `host.docker.internal`)
+- OrvynAI running (for service discovery via `host.docker.internal`)
 
 ## Customization
 

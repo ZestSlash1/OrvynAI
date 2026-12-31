@@ -30,7 +30,7 @@ If the Makefile doesn't exist, inform the user and stop.
 
 Display to user before running:
 
-> **Running 8 ODS checks:**
+> **Running 8 OrvynAI checks:**
 > 1. **Shell lint** - `bash -n` syntax check on all `.sh` files
 > 2. **Python compile** - `py_compile` check on dashboard-api modules
 > 3. **Tier map + contract tests** - Unit and contract test suite

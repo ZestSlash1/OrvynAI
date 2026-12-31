@@ -2,9 +2,9 @@
 
 Configure a strong `CLICKHOUSE_PASSWORD`, install and enable. The initial database and user are both named `ods`. The official entrypoint removes the default user when creating this configured user; no passwordless network account is enabled. The `ods` account can manage database users, so use it for initial setup and create restricted accounts for applications/reporting.
 
-HTTP SQL is available on `http://localhost:11036`. ODS treats this as an API/database extension, not as a general-purpose browser application. A host-side check can use `curl --user ods --data-binary "SELECT version()" http://localhost:11036/`; curl prompts for the password rather than embedding it in the URL. In older PowerShell use `curl.exe`. No query is run by installation on behalf of the owner.
+HTTP SQL is available on `http://localhost:11036`. OrvynAI treats this as an API/database extension, not as a general-purpose browser application. A host-side check can use `curl --user ods --data-binary "SELECT version()" http://localhost:11036/`; curl prompts for the password rather than embedding it in the URL. In older PowerShell use `curl.exe`. No query is run by installation on behalf of the owner.
 
-Other ODS containers use `clickhouse:8123` for HTTP or `clickhouse:9000` for the native protocol. Port 9000 is not published to the host. Metabase can be configured explicitly with the HTTP hostname/port, a dedicated read-only account and your selected database; neither extension is automatically given credentials or attached to the other.
+Other OrvynAI containers use `clickhouse:8123` for HTTP or `clickhouse:9000` for the native protocol. Port 9000 is not published to the host. Metabase can be configured explicitly with the HTTP hostname/port, a dedicated read-only account and your selected database; neither extension is automatically given credentials or attached to the other.
 
 ## CPU and host prerequisites
 
@@ -29,7 +29,7 @@ The HTTP password is local configuration, not a secret to put in a query string,
 
 The `/ping` health probe checks the HTTP listener and intentionally does not use a database password. It does not establish that an authenticated query or disk recovery works. Verify `SELECT version()`, a temporary project table, insertion/query and restart persistence before relying on real datasets. Record those results separately from recipe validation.
 
-The release/license, official image architectures, entrypoint account setup and health utility availability were inspected. Schema/Compose and ODS staging checks do not prove CPU compatibility, query correctness or runtime persistence. Those checks remain pending; no database workload was started during preparation.
+The release/license, official image architectures, entrypoint account setup and health utility availability were inspected. Schema/Compose and OrvynAI staging checks do not prove CPU compatibility, query correctness or runtime persistence. Those checks remain pending; no database workload was started during preparation.
 
 - [Release source and license](https://github.com/ClickHouse/ClickHouse/tree/v26.8.9.10-lts)
 - [Official image compatibility and configuration](https://github.com/ClickHouse/ClickHouse/blob/master/docker/server/README.md)

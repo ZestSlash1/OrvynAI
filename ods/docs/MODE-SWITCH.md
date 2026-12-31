@@ -1,4 +1,4 @@
-# ODS Mode Switch
+# OrvynAI Mode Switch
 
 Switch the configured model route between local, cloud and hybrid modes.
 Managed vLLM supports local mode only; external routes are installer-managed.
@@ -109,14 +109,14 @@ ods mode hybrid
 AMD GPUs run in local mode on llama.cpp's `llama-server`, like every other GPU:
 the Vulkan container image on Linux (ROCm is optional) and `llama-server.exe`
 on Windows. The former `lemonade` mode is retired. An installer rerun moves an
-install that used it to local mode; until then ODS reads it as `local`. See
+install that used it to local mode; until then OrvynAI reads it as `local`. See
 [AMD GPUs now run on llama.cpp](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
 
 For AMD Strix Halo performance tuning (GRUB, kernel module, sysctl settings), see [`config/system-tuning/README.md`](../config/system-tuning/README.md).
 
 A Lemonade Server you run yourself connects like any other OpenAI-compatible
 server; see
-[Can ODS reuse a model already running in Ollama or LM Studio?](FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio).
+[Can OrvynAI reuse a model already running in Ollama or LM Studio?](FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio).
 
 ---
 
@@ -175,7 +175,7 @@ For Dashboard downloads, loading catalog models, and manual GGUF swaps, see
 <a id="local-mode"></a>
 <a id="cloud-mode-1"></a>
 <a id="hybrid-mode-1"></a>
-Portal and other enabled apps use their configured authenticated ODS route.
+Portal and other enabled apps use their configured authenticated OrvynAI route.
 Local mode reaches the selected model server, cloud mode reaches remote APIs,
 and hybrid mode configures local inference with remote fallback. Provider
 ownership and the model switchboard determine the intermediate gateway.

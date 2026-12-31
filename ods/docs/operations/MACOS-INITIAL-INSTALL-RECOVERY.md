@@ -17,8 +17,8 @@ values. These diagnostics are also written to the install log.
 For an initial attempt with `activation.json` reporting `status: error`,
 `requiresRecovery: true`, and `phase: final-health` (or `webui-routing`), the
 maintainer recovery helper can finish the **Pixel stage** once the underlying
-services are healthy. Use a reviewed ODS source tree containing the helper,
-and run as the same signed-in Mac user who installed ODS:
+services are healthy. Use a reviewed OrvynAI source tree containing the helper,
+and run as the same signed-in Mac user who installed OrvynAI:
 
 ```bash
 python3 /path/to/reviewed-ODS/ods/installers/macos/lib/pixel-native-recover.py \
@@ -66,7 +66,7 @@ on the protected install helper checks eligibility without completing anything.
 The original installer may also have stopped before the host-agent setup,
 optional OpenCode setup, background full-model download, and final readiness
 summary. Those remaining steps need a separate maintainer-reviewed continuation
-before declaring ODS fully installed. In particular, model and extension
+before declaring OrvynAI fully installed. In particular, model and extension
 management need a working host agent; do not infer that they work from Pixel
 health alone. Older failed installs may retain only the starter model because
 the selected full-model download arguments had not yet been persisted.

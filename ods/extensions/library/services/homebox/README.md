@@ -8,7 +8,7 @@ Set `HOMEBOX_API_KEY_PEPPER` to a random secret of at least 32 bytes. Upstream r
 
 Open `http://localhost:11089`, register the initial owner account, then set `HOMEBOX_ALLOW_REGISTRATION=false` and restart the extension to close ordinary self-registration. The initial default is `true`, explicitly to permit setup. Upstream group-invitation tokens can still authorize registrations. Do not expose the registration screen to an untrusted network. Host publishing is loopback-only, although other containers on `ods-network` can reach `homebox:7745`.
 
-No demo account, sample inventory, API key, mail delivery, notification destination or device-discovery job is created. Analytics and OpenTelemetry export are disabled. Item information is supplied by the owner; installing this extension does not scan the host or change ODS hardware/model configuration.
+No demo account, sample inventory, API key, mail delivery, notification destination or device-discovery job is created. Analytics and OpenTelemetry export are disabled. Item information is supplied by the owner; installing this extension does not scan the host or change OrvynAI hardware/model configuration.
 
 ## Persistence and projects
 

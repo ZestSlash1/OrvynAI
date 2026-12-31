@@ -52,7 +52,7 @@ export default function PixelConnectionImport({ providers, disabled, onBusyChang
       const value = parseBundle(raw)
       setReview(value); setLabel(value.label)
       setId(suggestProviderId(value.label, new Set(providers.map(p => p.id))))
-    } catch { setError('Paste a valid, unexpired ODS connection bundle with an HTTPS or loopback endpoint.') }
+    } catch { setError('Paste a valid, unexpired OrvynAI connection bundle with an HTTPS or loopback endpoint.') }
   }
 
   async function probe() {
@@ -103,9 +103,9 @@ export default function PixelConnectionImport({ providers, disabled, onBusyChang
     } catch { setError('Choose a unique valid provider ID and label; at most 32 providers are allowed.') }
   }
 
-  return <section aria-label="Import ODS connection" className="rounded border border-theme-border p-4 space-y-3">
-    <h3 className="font-medium">Import an ODS connection</h3>
-    <p className="text-sm text-theme-text-muted">Paste a scoped connection copied from another ODS host. Review before sending its key. Nothing is saved or activated by this check.</p>
+  return <section aria-label="Import OrvynAI connection" className="rounded border border-theme-border p-4 space-y-3">
+    <h3 className="font-medium">Import an OrvynAI connection</h3>
+    <p className="text-sm text-theme-text-muted">Paste a scoped connection copied from another OrvynAI host. Review before sending its key. Nothing is saved or activated by this check.</p>
     {error && <p role="alert">{error}</p>}
     <label className="block text-sm">Connection bundle (private)
       <input className={input} type="password" autoComplete="new-password" spellCheck={false} maxLength={32768}
@@ -119,7 +119,7 @@ export default function PixelConnectionImport({ providers, disabled, onBusyChang
       <p>Endpoint: <code>{review.endpoint}</code></p>
       <p>Expected model: {review.expected.runtimeModelId} · Device: {review.deviceId}</p>
       <p>Expires: {new Date(review.expiresAt * 1000).toLocaleString()}</p>
-      <p>Loopback means the ODS host, not this browser. Any trusted SSH tunnel must already exist; this page does not create one.</p>
+      <p>Loopback means the OrvynAI host, not this browser. Any trusted SSH tunnel must already exist; this page does not create one.</p>
       {raw && <label className="flex gap-2"><input type="checkbox" checked={confirmed} disabled={disabled || busy}
         onChange={e => setConfirmed(e.target.checked)} />Send this connection key only to {review.endpoint} to check model metadata.</label>}
       <button className={button} disabled={disabled || busy || !confirmed || !raw} onClick={probe}>{busy ? 'Checking metadata…' : 'Check connection metadata'}</button>

@@ -83,11 +83,11 @@ class ValidateChatTest(unittest.TestCase):
                 worker.join(3)
         if success:
             self.assertEqual(result.returncode, 0, result.stdout)
-            self.assertIn("ODS is ready!", result.stdout)
+            self.assertIn("OrvynAI is ready!", result.stdout)
         else:
             self.assertNotEqual(result.returncode, 0, result.stdout)
             self.assertIn("1 test(s) failed", result.stdout)
-            self.assertNotIn("ODS is ready!", result.stdout)
+            self.assertNotIn("OrvynAI is ready!", result.stdout)
         self.assertEqual(len(received), 1, result.stdout)
         self.assertEqual(received[0]["model"], model)
         self.assertEqual(received[0]["messages"], [{"role": "user", "content": "Say OK"}])

@@ -1,9 +1,9 @@
-# PairDrop for ODS
+# PairDrop for OrvynAI
 
 Send selected files or text between paired browser sessions using WebRTC.
 This is a transfer application, not a file manager, sync service or Portal upload
 endpoint. It does not read project files automatically or save received files
-inside the ODS workspace.
+inside the OrvynAI workspace.
 
 ## Local use
 

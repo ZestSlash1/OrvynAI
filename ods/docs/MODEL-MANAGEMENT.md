@@ -15,8 +15,8 @@ Open the Dashboard and go to **Models**.
 
 From there you can:
 
-- Separate models already installed from the curated ODS catalog.
-- Search compatible GGUF repositories on Hugging Face without leaving ODS.
+- Separate models already installed from the curated OrvynAI catalog.
+- Search compatible GGUF repositories on Hugging Face without leaving OrvynAI.
 - Check approximate model size, VRAM requirement, context length, and specialty.
 - Download a catalog model into the installation's model store.
 - Import an integrity-qualified Hugging Face GGUF into that store.
@@ -43,17 +43,17 @@ cannot look ready while an enabled app is known to be incompatible.
 ### Windows AMD with Portal in WSL
 
 The Windows installer binds its `ODSLlamaServerRuntime-<Windows SID>` task,
-which runs llama.cpp's `llama-server.exe`, to one WSL distribution and ODS
+which runs llama.cpp's `llama-server.exe`, to one WSL distribution and OrvynAI
 runtime directory. With verified task ownership and model store registration,
 **Models** supports catalog and Hugging Face downloads, activation and context
-changes using the existing ODS transaction. Downloads go to
+changes using the existing OrvynAI transaction. Downloads go to
 `%LOCALAPPDATA%\ODS\lemonade\models`, which WSL accesses as a registered
-Windows store. The import registry and download progress remain in the ODS
+Windows store. The import registry and download progress remain in the OrvynAI
 runtime's `data/` directory.
 
 Wait for verification after download, choose **Run**, then choose the context.
 Activation updates the owned Windows launcher selection as well as Portal and
-ODS routes, and restarts llama-server with the new model. **Configure context**
+OrvynAI routes, and restarts llama-server with the new model. **Configure context**
 uses the same transaction. The current Windows controller accepts
 4,096–262,144 tokens; the model, available memory
 and enabled apps must still support the requested value. A Hub listing or a
@@ -82,20 +82,20 @@ NVIDIA and macOS retain their existing model-management paths.
 ### Hugging Face imports
 
 The **Hugging Face** source searches the live Hub and only offers complete GGUF
-artifacts with exact byte-size and SHA-256 metadata. Before download, ODS
+artifacts with exact byte-size and SHA-256 metadata. Before download, OrvynAI
 re-reads the selected repository, pins its immutable revision, rejects
 adapters, incomplete split files, and repositories intended for a different
 runtime, then asks the host agent to download and verify every file.
 Community imports are labelled as unvalidated until they have been benchmarked
-on the local machine; they are not added to the ODS recommended catalog.
+on the local machine; they are not added to the OrvynAI recommended catalog.
 
 #### Checks before download
 
-When you open a repository, ODS reads the GGUF metadata header of one of its
+When you open a repository, OrvynAI reads the GGUF metadata header of one of its
 files with HTTP range requests (usually 1–16 MB, never the model weights) and
 reports, before anything is downloaded:
 
-- **Runtime support.** Each llama.cpp build ODS pins can load a fixed set of
+- **Runtime support.** Each llama.cpp build OrvynAI pins can load a fixed set of
   model architectures (`config/llama-cpp-architectures.json`, generated from
   llama.cpp's own source). A model whose architecture the build on this machine
   does not list is refused: loading it would fail after the download. If you
@@ -103,11 +103,11 @@ reports, before anything is downloaded:
   switch then proves whether it loads and returns to your current model if it
   does not.
 - **Model kind.** Embedding, reranking, speech and image models, and vision
-  projector files on their own, are not chat models. ODS refuses them as the
+  projector files on their own, are not chat models. OrvynAI refuses them as the
   chat model and names the service that runs that kind of model instead.
 - **Memory fit.** The header's attention layout feeds the same estimate the
-  installer uses, per quantization: fits at the context ODS would serve, fits
-  below the 64K that ODS Talk needs, or too large. Layouts ODS cannot size
+  installer uses, per quantization: fits at the context OrvynAI would serve, fits
+  below the 64K that OrvynAI Talk needs, or too large. Layouts OrvynAI cannot size
   precisely are labelled as a rough estimate.
 - **Template signals.** Whether the file's own chat template describes tool
   calls and thinking. These are hints from the file; how the model behaves
@@ -118,13 +118,13 @@ reports, before anything is downloaded:
 These checks never block on missing information: when Hugging Face does not
 answer (for example a rate limit), the dialog says which checks could not run
 and the import stays available. Each header read counts as one download in
-the repository's Hugging Face statistics, so ODS reads one file per repository
+the repository's Hugging Face statistics, so OrvynAI reads one file per repository
 you open and nothing for search results.
 
 #### Vision models
 
 A repository that ships a vision projector (an `mmproj` GGUF) beside its
-weights offers **Include vision**. ODS then downloads the projector with the
+weights offers **Include vision**. OrvynAI then downloads the projector with the
 chosen weights (F16 first, then BF16, F32 or Q8_0, or the repository's only
 one), verifies it like the weights, and loads it with the model so the model
 can read images; the memory and disk checks include it. Unticking it imports
@@ -138,26 +138,26 @@ dialog and imports the weights alone until Windows setup is run again. Docker
 Desktop installations whose llama.cpp runs on Windows itself import the weights
 alone.
 
-When the switch to a model finishes, ODS reads llama.cpp's own report of
+When the switch to a model finishes, OrvynAI reads llama.cpp's own report of
 whether a projector is loaded (`/props` `modalities.vision`). If it is, Portal
 treats the model as able to read images: images you attach are sent without
 the image-test confirmation, and Portal's preview check shows the model a
 screenshot of the page it built. A model that runs without a projector keeps
 the earlier setting, so Portal asks before sending it an image. An
 installation already running a vision model picks this up on its next switch.
-Updating ODS (rerunning the installer) keeps the model and its projector, as
+Updating OrvynAI (rerunning the installer) keeps the model and its projector, as
 long as the projector file is still beside the weights, but it clears this
 setting: Portal asks before sending images again until your next switch on
 the Models page reads the projector back.
 
 #### Context metadata and Hub credentials
 
-ODS requests the Hub's parsed GGUF metadata together with the repository and
+OrvynAI requests the Hub's parsed GGUF metadata together with the repository and
 uses its declared context window when available. The selected file's own
 header, read before download, takes precedence over the Hub summary, and after
 download the context stored in the local GGUF header takes precedence over Hub
 and catalog values.
-Some community repositories do not publish parseable context metadata. ODS
+Some community repositories do not publish parseable context metadata. OrvynAI
 labels that limit as unknown instead of presenting a guessed maximum, starts
 from a conservative 8K runtime default, and still permits an explicit context
 choice through the normal verified activation transaction.
@@ -182,7 +182,7 @@ cancelled transfer is never eligible for activation.
 
 The import dialog can be closed while its request is pending. If the request
 times out, use **Check download status** to reconcile the selected artifact
-with the catalog and download record. ODS does not automatically resubmit an
+with the catalog and download record. OrvynAI does not automatically resubmit an
 uncertain import; a timeout alone does not mean the download failed.
 
 Imported metadata is stored separately in `data/model-imports.json`, so a
@@ -204,7 +204,7 @@ incomplete, non-local, or catalog-mismatched state is never adopted.
 
 ### Activation and recovery
 
-When a catalog model is loaded, ODS updates the active GGUF settings
+When a catalog model is loaded, OrvynAI updates the active GGUF settings
 and restarts the local inference service so OpenAI-compatible clients use the
 new model. After the switch settles, verify it from the host:
 
@@ -257,7 +257,7 @@ An ODS-managed Pixel route supports OpenClaw's 4096-token minimum. Below 16K it
 uses a deliberately constrained adaptive prompt, so complex-task reliability
 still depends on the selected model and available context, but the route is not
 blocked. A requested context below 4K is rejected before activation writes
-files or restarts services. ODS gives Pixel an output ceiling of one quarter
+files or restarts services. OrvynAI gives Pixel an output ceiling of one quarter
 of the committed context, capped at 8192 tokens. Compaction keeps a
 context-scaled recent tail and reserves room for that output ceiling. At 8K
 that leaves about 4.9K tokens for Portal's prompt and tools, which many tasks
@@ -266,11 +266,11 @@ more where it supports it.
 
 ### What a model can do (model profiles)
 
-The first time a model runs on this machine, ODS checks what it can actually
+The first time a model runs on this machine, OrvynAI checks what it can actually
 do before Portal and the other apps switch to it. The Models page shows
 **Checking what this model can do (first time only)** while it runs. The check
 takes up to two minutes and happens once per model file, llama.cpp build and
-machine. ODS:
+machine. OrvynAI:
 
 - asks for a plain answer;
 - asks the model to call a tool, hands back the tool's result, and repeats the
@@ -301,7 +301,7 @@ from the next switch:
 - Portal shows one advisory above the conversation when the model is served
   below 16K tokens of context, failed the tool check, has not been checked yet,
   or always thinks before it answers. Chat always stays available.
-- ODS Talk notes when the model failed the tool check; Talk stays available.
+- OrvynAI Talk notes when the model failed the tool check; Talk stays available.
 - Portal's agent is told whether the model reasons and reads images from the
   check, instead of from the model's name and the catalog. Where Pixel is
   managed without the Portal coordinator, its rendered config also follows
@@ -314,16 +314,16 @@ follow on the next switch.
 #### Fixed chat templates
 
 A few models carry a chat template that does not work well with llama.cpp,
-for example one that loses tool calls. ODS ships fixed templates from
+for example one that loses tool calls. OrvynAI ships fixed templates from
 llama.cpp for templates it knows to be broken (`config/chat-templates/`,
 reviewed like code and checked by SHA-256). When the check shows that the
 running model's own template is exactly one of them, the Models page offers
-**Try a fixed template**: ODS restarts the model with the fixed template and
+**Try a fixed template**: OrvynAI restarts the model with the fixed template and
 checks it again. A later switch clears it. With `ODS_MODEL_PROFILES=enabled`,
-ODS tries the fixed template by itself when the model does not answer the
+OrvynAI tries the fixed template by itself when the model does not answer the
 first check: it keeps the fixed template if the model then answers, and
 otherwise returns to the model's own template, all within the same two-minute
-check. Templates are never downloaded while ODS runs. The Windows model
+check. Templates are never downloaded while OrvynAI runs. The Windows model
 runtimes cannot use a fixed template yet.
 
 ### Choosing the runtime context
@@ -336,7 +336,7 @@ hard block for advanced operators.
 
 A custom value above the declared model context is allowed with a warning.
 This does not claim that the model, runtime, available VRAM, or enabled apps can
-serve that value. ODS writes the requested context through the same activation
+serve that value. OrvynAI writes the requested context through the same activation
 transaction, starts the platform-specific runtime, and requires runtime
 identity and context proof before committing the swap. If the Compose
 llama-server, macOS Metal or Windows `llama-server.exe` cannot establish the
@@ -359,7 +359,7 @@ inventing one; the operator may still choose an explicit context and let the
 runtime verification decide whether it can be served.
 
 This selector applies to local inference in `local` and `hybrid` modes. In
-`cloud` mode, the remote provider owns its context policy, so ODS does not
+`cloud` mode, the remote provider owns its context policy, so OrvynAI does not
 rewrite local runtime or application context from the Models page.
 
 ### Activating a remote provider for agents
@@ -378,7 +378,7 @@ reaches it, the cut-off tool call does not run: Portal names the limit and the
 file, and the chat's next turn writes that file in smaller parts.
 
 For a direct HTTPS provider, **Configure** first performs a bounded provider
-probe. ODS then writes the private egress credential, renders the cloud
+probe. OrvynAI then writes the private egress credential, renders the cloud
 LiteLLM route, recreates and health-checks LiteLLM, serves a real completion
 through `ods/current`, and reconciles the ODS-managed Pixel gateway. For an SSH
 provider, Configure stages the route; **Test route** completes the same
@@ -388,7 +388,7 @@ actual consumer route are both active and proven.
 
 Each of these proofs, and each connection check of the active route, also
 shows the provider's model one small test image through `ods/current`: two
-squares in colours ODS picks for that check. When the model names both
+squares in colours OrvynAI picks for that check. When the model names both
 colours, left first, Portal treats it as able to read images: images you
 attach are sent without the image-test confirmation, and Portal's preview
 check shows the model a screenshot of the page it built. When the provider
@@ -413,22 +413,22 @@ for consumer activation. Direct HTTPS providers can be replaced synchronously,
 including providers that use the same model name at different endpoints.
 
 The status page rechecks the current host-owned Pixel runtime instead of
-trusting an older activation receipt. If the provider is reachable but ODS or
+trusting an older activation receipt. If the provider is reachable but OrvynAI or
 Pixel has moved to a different model contract, the page reports **Consumer
 drift**, marks inference unavailable, and offers **Reconcile route** in the
 header. Reconcile runs the same fresh proof and transactional activation as
 `ods remote-provider enable`; it reuses the owner-custodied secret and does not
 ask the browser to recover or resubmit it.
 
-The operation is transactional. ODS retains the exact prior mode, LiteLLM
+The operation is transactional. OrvynAI retains the exact prior mode, LiteLLM
 config, and Pixel model contract in a private recovery record. A failed render,
 container health check, or completion restores that state only while the same
 transaction still owns maintenance and the previous route can be proved. An
 unconfirmed apply or finish retains its recovery record and blocks new work
-until recovery proves the outcome; ODS does not replay the mutation or claim a
+until recovery proves the outcome; OrvynAI does not replay the mutation or claim a
 successful rollback from an ambiguous response.
 **Disable** and **Remove** likewise restore and prove the pre-provider route
-before reporting success. Disable is a reversible pause: ODS retains the
+before reporting success. Disable is a reversible pause: OrvynAI retains the
 non-secret route metadata in an owner-only, fingerprint-bound profile and keeps
 the existing secret custody, so `ods remote-provider enable` can freshly prove
 and reactivate either a direct or SSH route without asking for the endpoint,
@@ -453,7 +453,7 @@ ods remote-provider remove        # delete route profile and secret custody
 On Linux NVIDIA and managed Linux AMD installations with more than one GPU,
 the same transaction also checks the target model's declared or
 size-derived VRAM envelope against the persisted llama-server assignment. If
-the existing subset is too small, ODS reruns the topology planner, expands
+the existing subset is too small, OrvynAI reruns the topology planner, expands
 llama-server to a sufficient GPU subset, and updates
 `GPU_ASSIGNMENT_JSON_B64`, `LLAMA_SERVER_GPU_UUIDS`,
 `LLAMA_SERVER_GPU_INDICES`, `LLAMA_ARG_SPLIT_MODE`, and
@@ -463,13 +463,13 @@ free memory of heterogeneous cards. If activation fails, the previous model
 and GPU assignment are both restored and health-proven before rollback is
 reported as successful.
 
-For AMD, ODS also updates `ROCR_VISIBLE_DEVICES`. The AMD multi-GPU overlay
+For AMD, OrvynAI also updates `ROCR_VISIBLE_DEVICES`. The AMD multi-GPU overlay
 passes the assigned GPUs to llama.cpp as `GGML_VK_VISIBLE_DEVICES` (Vulkan)
 and `ROCR_VISIBLE_DEVICES` (ROCm). The runtime accepts the expanded assignment
-only when every selected GPU has a detected `gfx` architecture, and ODS refuses
+only when every selected GPU has a detected `gfx` architecture, and OrvynAI refuses
 to combine `gfx1151` with another architecture in one llama-server process.
 Custom operator-provided HSA values are preserved; only the exact values
-managed by ODS are removed when they no longer match the selected GPU
+managed by OrvynAI are removed when they no longer match the selected GPU
 architecture.
 Single-GPU, Apple, Windows AMD (`llama-server.exe`), externally managed
 inference, and unpersisted all-GPU fallback configurations keep their existing
@@ -492,7 +492,7 @@ Leaving an auxiliary prompt blank preserves its current placement; on a legacy
 install without prior placement, an enabled service defaults to the first live
 GPU while a disabled service remains omitted. Applying the change recreates
 the affected stack without first tearing it down. If Compose rejects the new
-contract, ODS restores the previous `.env` and recreates the previous stack;
+contract, OrvynAI restores the previous `.env` and recreates the previous stack;
 declining the prompt leaves the validated plan saved until the next
 `ods restart`. Model activation never expands an assignment marked as manual;
 if that set is too small for a target model, choose a larger set with
@@ -500,11 +500,11 @@ if that set is too small for a target model, choose a larger set with
 `all`, `none`, and `void` are also left unchanged.
 
 Open WebUI, Token Spy, Privacy Shield, and OpenAI-compatible SDK clients follow
-the stable ODS endpoint and do not persist a separate model route. Optional
+the stable OrvynAI endpoint and do not persist a separate model route. Optional
 apps that are not installed are skipped. Optional services that were stopped
 remain stopped: persisted Hermes/OpenCode state and Compose environment are
 updated without starting them, and Perplexica reconciles its app-owned state
-from that environment the next time ODS starts it.
+from that environment the next time OrvynAI starts it.
 
 Direct edits to `.env`, `models.ini`, or app-owned settings bypass this
 transaction. The Dashboard Settings editor therefore treats active model,
@@ -549,7 +549,7 @@ The active model is recorded in `.env`:
 grep -E "^(LLM_MODEL|GGUF_FILE|CTX_SIZE|MAX_CONTEXT)=" ~/ods/.env
 ```
 
-`GGUF_FILE` is the filename ODS should load from its selected model store.
+`GGUF_FILE` is the filename OrvynAI should load from its selected model store.
 `LLM_MODEL` is the friendly logical model name used by scripts and config.
 `CTX_SIZE` and `MAX_CONTEXT` control context length.
 
@@ -557,7 +557,7 @@ Hermes requires at least a 64K context window. Installer bootstrap mode uses
 `65536` for the fast-start model, then switches `.env`, llama-server, and
 Hermes config to the model selector's chosen full-model context when the
 background download completes. Larger tiers may use `131072`; constrained tiers
-can remain at a smaller selected context, with ODS Talk unavailable when the
+can remain at a smaller selected context, with OrvynAI Talk unavailable when the
 Hermes floor cannot fit. The installer does not raise context beyond the fit
 check merely because Hermes is selected.
 
@@ -592,7 +592,7 @@ For a single local `.gguf`, the normal flow is:
 The Dashboard updates `.env`, `config/llama-server/models.ini`, and the active
 runtime routing before restarting the inference service.
 
-With an external OpenAI-compatible server, ODS does not load models: make the
+With an external OpenAI-compatible server, OrvynAI does not load models: make the
 model available in that server, then rerun the installer with
 `--external-llm-model <id>`.
 
@@ -744,10 +744,10 @@ docker restart ods-hermes
 
 ## Current Limitations
 
-- Dashboard download and load support the ODS catalog and integrity-qualified
+- Dashboard download and load support the OrvynAI catalog and integrity-qualified
   GGUF artifacts discovered through the Hugging Face source.
 - Import from an arbitrary URL is not a first-class Dashboard workflow. Local
   single-file GGUFs are discovered after they are copied into `data/models/`.
-- `ods model swap` switches ODS tiers, not arbitrary GGUF files.
+- `ods model swap` switches OrvynAI tiers, not arbitrary GGUF files.
 - `scripts/upgrade-model.sh` is a legacy helper for model-directory layouts and
   should not be used as the primary GGUF switch path on current installs.

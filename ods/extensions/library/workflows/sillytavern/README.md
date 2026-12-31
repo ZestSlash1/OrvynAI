@@ -33,7 +33,7 @@ SillyTavern is accessed directly via web browser:
 
 ## Integration Notes
 
-- SillyTavern connects to ODS's LLM endpoint automatically via `LLM_API_URL`
+- SillyTavern connects to OrvynAI's LLM endpoint automatically via `LLM_API_URL`
 - No GPU required (CPU-only service)
 - Data persists in `./data/sillytavern/`
 - Configuration stored in `./config/sillytavern/`

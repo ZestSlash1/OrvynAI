@@ -2,7 +2,7 @@
 # `health-check.sh --json` must write only the JSON document to stdout.
 #
 # The human banner and per-check lines go through log(), which was gated on
-# --quiet alone, so `--json` printed "ODS Health Check", the check table and
+# --quiet alone, so `--json` printed "OrvynAI Health Check", the check table and
 # then the JSON -- and any consumer parsing stdout failed on line 1.
 #
 # Run from repo root:  bash ods/tests/test-health-check-json-output.sh
@@ -72,7 +72,7 @@ echo "Test 3: default (human) mode still prints the banner"
 set +e
 human="$(INSTALL_DIR="$TMP/install" TIMEOUT=1 PATH="$TMP/bin:$PATH" "$BASH" "$HC" 2>&1)"
 set -e
-if [[ "$human" == *"ODS Health Check"* ]]; then
+if [[ "$human" == *"OrvynAI Health Check"* ]]; then
     pass "human mode unchanged"
 else
     fail "human mode lost its banner"

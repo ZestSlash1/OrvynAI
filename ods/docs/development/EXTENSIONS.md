@@ -1,4 +1,4 @@
-# ODS Extensions
+# OrvynAI Extensions
 
 [Development index](README.md) · [Documentation index](../README.md)
 
@@ -164,7 +164,7 @@ See [Portal Updates and Rollback](../PROFILES.md#portal-updates-and-rollback).
 
 ## Audit Extensions Before You Ship
 
-ODS now includes an extension audit workflow so new services can be
+OrvynAI now includes an extension audit workflow so new services can be
 validated like core components instead of relying on ad hoc manual checks.
 
 Run the full audit:
@@ -210,8 +210,8 @@ Required root field:
 
 Optional root field:
 - `compatibility` — version compatibility hints:
-  - `ods_min`: minimum ODS version this extension supports (e.g. `"2.0.0"`)
-  - `ods_max`: maximum ODS version this extension was tested against (optional)
+  - `ods_min`: minimum OrvynAI version this extension supports (e.g. `"2.0.0"`)
+  - `ods_max`: maximum OrvynAI version this extension was tested against (optional)
 
 Service section:
 - required: `id`, `name`, `port`, `health`
@@ -449,7 +449,7 @@ Compose resolves them, and anything the file alone cannot decide is refused:
   false; Compose casts the strings `true`/`yes`/`y`/`on` to true.
 - **Interpolation:** a guarded value may not use `${VAR}` / `$VAR` (Compose
   fills it from the owner's environment or the default). The exceptions are
-  the shapes ODS core uses: the `${VIDEO_GID:-44}` / `${RENDER_GID:-992}` GPU
+  the shapes OrvynAI core uses: the `${VIDEO_GID:-44}` / `${RENDER_GID:-992}` GPU
   groups, `${ODS_UID:-N}:${ODS_GID:-N}` users, `${VAR:-127.0.0.1}` port hosts
   and NVIDIA `device_ids`.
 - **Other files and containers:** no top-level `include`, `name`, `secrets`,
@@ -465,7 +465,7 @@ Compose resolves them, and anything the file alone cannot decide is refused:
 - **Users and groups:** no root user (`root`, `0`, `00`, `+0`); `group_add`
   only the GPU groups, only in a curated recipe's `compose.amd.yaml`.
 - **Volumes:** no absolute, `~`, Windows or `..` host paths, no Docker socket or
-  named pipe. Relative binds resolve against the ODS install directory (the
+  named pipe. Relative binds resolve against the OrvynAI install directory (the
   first `-f` file), so `.`, `./.env` and the whole `./data` / `./config` are
   refused, and an imported (GitHub) recipe may bind only its own
   `./data/<id>` and `./config/<id>`. Named volumes and networks may not set a
@@ -577,7 +577,7 @@ Container restrictions still apply. Open-source license evidence is required.
 For a project without an upstream Dockerfile, the model can research its build
 inputs and propose `dockerfile_inline` instead of `dockerfile` (Compose 2.17+).
 Those bytes are part of the recipe digest and have a separate SHA-256 receipt;
-ODS does not present them as an upstream file. Inline content is limited to
+OrvynAI does not present them as an upstream file. Inline content is limited to
 24 KiB and must escape dollar signs as `$$` to avoid host interpolation.
 Custom installation hooks, build secrets/SSH, additional contexts and unknown licenses require further work;
 they are not silently executed or represented as installed extensions.

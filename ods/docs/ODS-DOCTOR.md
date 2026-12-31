@@ -1,6 +1,6 @@
-# ODS Doctor
+# OrvynAI Doctor
 
-Diagnostics command for ODS installation and runtime health checks.
+Diagnostics command for OrvynAI installation and runtime health checks.
 
 ## Usage
 
@@ -108,7 +108,7 @@ ods doctor --json > report.json
   `litellm`), key LLM URLs, resolved compose files, and stable mismatch IDs.
 - **runtime.amd_runtime**: Explicit AMD inference runtime diagnostics from
   installer-written env state. Reports runtime (`llama-server`),
-  host/container location, selected backend, supported backends, ODS
+  host/container location, selected backend, supported backends, OrvynAI
   management state, and health endpoint reachability. An `.env` that still
   names the retired `lemonade` runtime is reported as retired.
 - **runtime.dgx_spark_cuda_arch_check**: Warns when a GPU of compute
@@ -121,7 +121,7 @@ ods doctor --json > report.json
 
 ## Evidence-Based Install Diagnoses
 
-ODS Doctor intentionally distinguishes a failing symptom from the evidence
+OrvynAI Doctor intentionally distinguishes a failing symptom from the evidence
 that supports a root cause. For example, a generic `docker compose up` failure
 can mean a missing image, wrong working directory, missing `.env`, or a resolver
 dependency problem. The `diagnoses` array records the specific cause only when
@@ -135,7 +135,7 @@ Current install diagnoses include:
   from a different directory than the Doctor root.
 - `ODS-DOCKER-IMAGE-UNRESOLVED`: saved install logs show an image tag that Docker
   could not resolve.
-- `ODS-COMPOSE-ZERO-CONTAINERS`: compose completed but no managed ODS
+- `ODS-COMPOSE-ZERO-CONTAINERS`: compose completed but no managed OrvynAI
   containers were created.
 - `ODS-PYTHON-PYYAML-MISSING`: the selected installer Python could not import
   PyYAML.
@@ -149,14 +149,14 @@ JSON.
 
 ## Inference Contract Diagnoses
 
-ODS supports several deployment shapes, but support cases often fail
+OrvynAI supports several deployment shapes, but support cases often fail
 when the install metadata and runtime routing disagree. For example, cloud mode
-should not start or target ODS's managed `llama-server`, and the Windows
-Portal's host-native `llama-server.exe` should stay outside the stack while ODS
+should not start or target OrvynAI's managed `llama-server`, and the Windows
+Portal's host-native `llama-server.exe` should stay outside the stack while OrvynAI
 keeps LiteLLM and model-router available for clients, Pixel, and model
 switching.
 
-ODS Doctor records those expectations under `runtime.inference_contract` and
+OrvynAI Doctor records those expectations under `runtime.inference_contract` and
 adds diagnoses when the evidence contradicts the selected mode:
 
 - `ODS-RUNTIME-LEMONADE-RETIRED`: `.env` still selects the retired Lemonade
@@ -171,7 +171,7 @@ adds diagnoses when the evidence contradicts the selected mode:
   pointing at local `llama-server`.
 - `ODS-RUNTIME-CLOUD-HERMES-LOCAL-ROUTE`: cloud mode still has Hermes pointing
   at local `llama-server`.
-- `ODS-RUNTIME-CLOUD-GATEWAY-BYPASS`: cloud mode points ODS services somewhere
+- `ODS-RUNTIME-CLOUD-GATEWAY-BYPASS`: cloud mode points OrvynAI services somewhere
   other than the LiteLLM gateway.
 - `ODS-RUNTIME-HOST-NATIVE-CLOUD-OVERLAY-CONFLICT`: a host-native llama-server
   (`NATIVE_LLM_BASE_URL`) is configured while cached `.compose-flags` includes

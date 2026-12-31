@@ -1,4 +1,4 @@
-# ODS documentation
+# OrvynAI documentation
 
 [Project overview](../../README.md) · [Quick Start](../QUICKSTART.md) · [Installation FAQ](../FAQ.md)
 
@@ -8,7 +8,7 @@ owned guides, including documents that retain a fixed path for compatibility.
 | Task | Start here | Scope |
 |---|---|---|
 | Install and choose hardware | [Setup](setup/README.md) | Prerequisites, platform paths, model fit and first-install checks |
-| Run, connect or recover ODS | [Operations](operations/README.md) | Models, network, updates, diagnostics and recovery |
+| Run, connect or recover OrvynAI | [Operations](operations/README.md) | Models, network, updates, diagnostics and recovery |
 | Understand system behavior | [Architecture](architecture/README.md) | Installer phases, Compose layering, runtime and API contracts |
 | Contribute or add services | [Development](development/README.md) | Extension authoring, dashboard work and change-review rules |
 | Use or maintain agents | [Portal and agents](portal/README.md) | Eligibility, context, model transitions, tools and provider integration |

@@ -6,7 +6,7 @@ Explore data sources and save queries, charts and dashboards. This recipe uses t
 
 Configure `METABASE_DATABASE_PASSWORD` for the private application database and a separate persistent `METABASE_ENCRYPTION_KEY` (generate 32 random bytes). Install and enable, open `http://localhost:11033`, and complete the initial owner-account wizard. There is no default application password. Retain both configured secrets with your backup.
 
-The included PostgreSQL database stores Metabase accounts, saved questions, dashboards and connection configuration. **It is not your analytics dataset.** Add an actual data source deliberately through the application. Prefer a read-only database account for queries. Do not reuse ODS service-administration credentials or automatically attach private service databases merely because they share a Docker network.
+The included PostgreSQL database stores Metabase accounts, saved questions, dashboards and connection configuration. **It is not your analytics dataset.** Add an actual data source deliberately through the application. Prefer a read-only database account for queries. Do not reuse OrvynAI service-administration credentials or automatically attach private service databases merely because they share a Docker network.
 
 For container data sources, use their real Docker service hostname and internal port. `localhost` inside Metabase refers to its own container. Host-native databases require a reachable host address appropriate to that installation; this recipe does not assume a Windows-specific address on Linux or macOS. Importing CSV requires an explicitly configured writable destination supported by Metabase; it does not automatically write into the private application database.
 
@@ -29,7 +29,7 @@ The application database does not contain backups of your connected analytics da
 
 `/api/health` verifies application initialization, not a saved query or source connection. A useful runtime check is to finish owner setup, attach a test dataset with minimal permissions, save a question/dashboard, restart, and confirm that both configuration and query still work.
 
-Official registry architecture data, startup script and binary license were inspected. ODS schema/Compose/staging checks do not prove browser setup, migration, query execution or recovery; those runtime checks remain pending.
+Official registry architecture data, startup script and binary license were inspected. OrvynAI schema/Compose/staging checks do not prove browser setup, migration, query execution or recovery; those runtime checks remain pending.
 
 - [Binary license distinction](https://github.com/metabase/metabase/blob/v0.63.18/LICENSE.txt)
 - [Official Docker installation](https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker)

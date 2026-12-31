@@ -42,7 +42,7 @@ UID/GID 1000, read-only container root, 1 GB memory limit and two named volumes 
 host directory assumptions. Storage capacity is not capped by the memory limit;
 monitor disk usage and set bucket quotas as required. S3 binds only to host loopback,
 while RPC/admin bind to the container's loopback and have no host port mappings.
-Other containers on the ODS network can reach S3 and still need a permitted key.
+Other containers on the OrvynAI network can reach S3 and still need a permitted key.
 Remote access requires an explicit TLS/network design.
 
 ## Verification

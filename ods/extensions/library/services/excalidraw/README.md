@@ -2,7 +2,7 @@
 
 Sketch diagrams and ideas on a local browser-based whiteboard.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/excalidraw/excalidraw
 - Code license: MIT

@@ -22,7 +22,7 @@ credit count.
 | Gabriel Madureira | 358 | [fcc1f5f8](https://github.com/Osmantic/ODS/commit/fcc1f5f80b8057bec73a9d3f22f8d006a74eac7a) |
 | gabsprogrammer | 263 | [7ccc3911](https://github.com/Osmantic/ODS/commit/7ccc3911c84395f7c55e82e84ab62891a737339c) |
 | 0xacee | 186 | [64607288](https://github.com/Osmantic/ODS/commit/64607288891d573d90e862db4732c3640169f7c4) |
-| Codex ODS Maintainer | 160 | [bef2245a](https://github.com/Osmantic/ODS/commit/bef2245ad05ca4d4ea457b841f7773a994258d9b) |
+| Codex OrvynAI Maintainer | 160 | [bef2245a](https://github.com/Osmantic/ODS/commit/bef2245ad05ca4d4ea457b841f7773a994258d9b) |
 | Tang Vu | 147 | [f2024d2e](https://github.com/Osmantic/ODS/commit/f2024d2e61cbf2216d9e471f25f01c4f0c83eede) |
 | Roshan Kumar Gupta | 53 | [47a6e12b](https://github.com/Osmantic/ODS/commit/47a6e12b8b803751ee5011afbc3aec7484fadda9) |
 | Gabriel Santana | 48 | [bdafd15e](https://github.com/Osmantic/ODS/commit/bdafd15ec11b76de1b488a047908c5c47b8d8f93) |

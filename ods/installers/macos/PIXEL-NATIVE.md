@@ -5,17 +5,17 @@
 The pinned OpenClaw runtime already runs natively on macOS. Its bundled
 `docs/platforms/macos.md` describes a per-user LaunchAgent; the native launchd
 renderer uses `ProcessType=Interactive`, `/dev/null` for stdin and umask `077`.
-The ODS gateway renderer now follows these three defaults. This is a candidate
+The OrvynAI gateway renderer now follows these three defaults. This is a candidate
 definition change, not a performance measurement or an update of live services.
 
-ODS deliberately retains its protected LaunchDaemon definition, running the
+OrvynAI deliberately retains its protected LaunchDaemon definition, running the
 gateway as the installation owner, and its controlled stop/restart contract.
 Running `openclaw gateway install` alongside it would create a second supervisor
 without the Pixel access controller's binding. Do not install that second job.
 The macOS companion app and its desktop permissions are not required for the
 base Portal workflow. Reuse the pinned runtime, official config validator,
 plugin loader and Pixel renderer; keep only ODS-specific lifecycle and policy
-integration here. Do not copy bundled private OpenClaw JS modules into ODS.
+integration here. Do not copy bundled private OpenClaw JS modules into OrvynAI.
 
 Reference: https://docs.openclaw.ai/platforms/macos
 
@@ -105,7 +105,7 @@ qualification or a claim of support for every Mac.
 
 The general macOS installer now offers an initial native Pixel path through
 `install-macos.sh --pixel` (see "Initial main-installer entry point" below).
-It uses the public ODS Pixel grant and does not migrate, update, or
+It uses the public OrvynAI Pixel grant and does not migrate, update, or
 resume an existing native Pixel installation. Installed-fleet qualification
 remains a separate gate; the preparation checks below do not prove it.
 `lib/pixel-native-bootstrap.py` now stages an owner-run OpenClaw runtime from
@@ -155,7 +155,7 @@ ODS_TEST_PIXEL_NODE=/absolute/path/to/node \
 python3 -m pytest -q ../../tests/test_macos_pixel_native_config_live.py
 ```
 
-It exercises the official renderer, shared ODS overlay, OpenClaw validator and
+It exercises the official renderer, shared OrvynAI overlay, OpenClaw validator and
 plugin loader, including a home path with spaces. Its synthetic image identity
 is for rendering only, not evidence of Docker sandbox availability.
 
@@ -206,7 +206,7 @@ The pinned upstream broker suite passed on macOS with canonical temporary paths:
 failed. The candidate generator's canonicalized policy also passed a real
 temporary, owner-run broker hostname request. These results do not qualify a
 dedicated broker identity, launchd/Seatbelt isolation, gateway directory access,
-or the complete ODS Operations action catalog on macOS.
+or the complete OrvynAI Operations action catalog on macOS.
 
 `pixel-native-ops-state.py` now provisions a new Operations spool under a
 verified root-owned, ACL-free parent. It refuses existing state (including
@@ -262,7 +262,7 @@ SIGTERM, launchd restarted the broker and processed another request. That action
 was denied a write outside its Seatbelt roots even though the same identity
 could write that file without confinement. The fixture job/state were removed;
 no broker processes remained. Service tests: 8 passed; related owner-run tests:
-68 passed, 2 opt-in skips. Production publication, the complete ODS action
+68 passed, 2 opt-in skips. Production publication, the complete OrvynAI action
 catalog and general installation/update integration remain unqualified.
 
 The service module's `publish` function now uses the protected installer's
@@ -330,7 +330,7 @@ existing protected exact-write API. It verifies all three approved hashes, sourc
 the nonroot workspace account and Python root custody; all destinations are
 preflighted before any write, and the plist is last. Identical publication may
 be replayed, while conflicting bytes/modes/owners fail. The caller must hold
-the deployment lock and bind hashes to its selected ODS source revision.
+the deployment lock and bind hashes to its selected OrvynAI source revision.
 The real root fixture now uses this publisher twice instead of manual source/
 profile writes, then repeats owner RPC, exact-byte delivery and confinement
 probes. The native listener now recreates its fixed runtime directory through
@@ -346,9 +346,9 @@ daemon activation/readiness/recovery and general installer orchestration remain
 incomplete; this is not a complete machine-reboot qualification.
 
 The extension manager now has a native daemon/profile renderer in
-`pixel-native-manager-service.py`. It runs as the ODS owner with the normal
+`pixel-native-manager-service.py`. It runs as the OrvynAI owner with the normal
 primary group, not the broker's private group; only the configured loopback
-dashboard port and manager Unix socket are allowed. The ODS env file and broker
+dashboard port and manager Unix socket are allowed. The OrvynAI env file and broker
 results are read-only, runtime/log writes are scoped, and child creation is
 denied. Darwin requires `localhost:PORT`, not a numeric host literal, in this
 Seatbelt network filter; the unchanged client still connects to 127.0.0.1.
@@ -450,9 +450,9 @@ macOS installer requires Apple Silicon; Intel support is not established.
 installer entry point or a declaration that macOS host-access parity is ready.
 It does not start a gateway, accept a license, or grant host access.
 
-Compose ordering is the ODS base stack, the shared
+Compose ordering is the OrvynAI base stack, the shared
 `extensions/services/pixel-edge/compose.yaml.disabled`, then this native
-fragment. Resolve paths relative to the ODS installation directory. Compose
+fragment. Resolve paths relative to the OrvynAI installation directory. Compose
 must support `!override`; validate the merged configuration before changing
 running services. The shared Edge fragment retains Portal routing, preview
 authentication, transition persistence, and Open WebUI defaults.
@@ -629,7 +629,7 @@ requires a fully qualified runtime replacement plus root custody. The normal
 upgrade command remains a dry run; `--install` is reserved for initial
 deployment and cannot activate an existing runtime. Before using the commit
 flag, make sure the recovery command below is available and keep a backup of
-the ODS data. Dry-run success or unit tests do not prove reboot recovery,
+the OrvynAI data. Dry-run success or unit tests do not prove reboot recovery,
 immutable runtime custody, full access-mode equivalence or complete descendant
 teardown. Do not treat this migration prototype as the general macOS installer
 yet.
@@ -705,7 +705,7 @@ runtime immutability and the fact that an old process retains its old profile.
 Atomic storage tests use disposable user-owned fixtures with mocked root custody;
 they do not qualify privileged deployment. The source's native access-mode
 adapter still requires production runtime custody, complete privilege controls,
-activation rollback and a real ODS core-tool proof in both modes before enabling
+activation rollback and a real OrvynAI core-tool proof in both modes before enabling
 the controls in the installed Portal. No root daemon was activated by these tests.
 
 For an opt-in real lifecycle check using an already acquired qualified
@@ -1159,7 +1159,7 @@ explicit `--activate-upgrade` operation.
 Current qualification includes actual SIGKILL at file-replacement checkpoints,
 real filesystem restoration, real isolated Edge HTTP release/retry across an
 application restart, and three disposable GUI launchd jobs restored in dependency
-order. These tests deliberately do not modify an installed ODS. GUI job tests
+order. These tests deliberately do not modify an installed OrvynAI. GUI job tests
 adapt root file custody for temporary owner files; they are not proof of root
 LaunchDaemon deployment, a cold reboot, or the complete production transaction.
 
@@ -1263,7 +1263,7 @@ and integrated recovery remain release gates.
 
 The preparation entry point can now acquire the runtime when `--runtime` is
 omitted (requires `--npm`), and build/qualify the sandbox when `--sandbox-image`
-is omitted. The selected Pixel source comes from ODS's bundle by default or an
+is omitted. The selected Pixel source comes from OrvynAI's bundle by default or an
 explicit local checkout. It uses the existing pinned bootstrap, not a second
 installer implementation, and records acquisition or sandbox qualification
 failures separately. Supplied runtime/image inputs keep
@@ -1342,7 +1342,7 @@ a browser interaction through the production Portal.
 
 ### Owner source acquisition and preview executable
 
-The preparation CLI can now omit `--source`: it acquires ODS's bundled Pixel source, checks out
+The preparation CLI can now omit `--source`: it acquires OrvynAI's bundled Pixel source, checks out
 the caller-selected exact commit and validates its release manifest before
 runtime acquisition. Existing destinations are refused. A failed clone or
 verification leaves no published source checkout and records the preparation
@@ -1435,7 +1435,7 @@ They are archived with the old deployment under the existing protected-file
 checks. Pending access/model transitions, policy activation, runtime upgrades,
 and unknown state still block retirement before services or containers stop.
 
-The uninstaller retires native services before removing the ODS tree. It keeps
+The uninstaller retires native services before removing the OrvynAI tree. It keeps
 root-protected recovery archives, stops and renames the exact owned sandbox,
 and preserves the Operations identity for verified reuse. Docker images and
 shared build cache remain cached; uninstall does not prune unrelated Docker
@@ -1493,7 +1493,7 @@ still needs to invoke these phases around the protected activation entry point.
 ### Prepared activation entry point
 
 `pixel-native-activate.py` now joins the previously separate steps for an
-owner-prepared initial deployment against an already configured ODS stack:
+owner-prepared initial deployment against an already configured OrvynAI stack:
 validate the preparation and protected plan, bind its service manifest, verify
 persisted native Compose values and distinct credentials, validate Compose,
 start the dashboard/model-relay prerequisites, start native infrastructure,
@@ -1526,7 +1526,7 @@ from the approved preparation/plan. Only this fixed key set and the unused
 shared-fragment runtime placeholders can be written; model choices and existing
 credentials are not generated or changed by this step.
 
-`pixel-native-env.py` uses the existing ODS `env_values` parser/serializer,
+`pixel-native-env.py` uses the existing OrvynAI `env_values` parser/serializer,
 refuses conflicting or duplicate native bindings and non-private, linked or
 foreign-owned environments, writes a private before-image under preparation,
 and atomically replaces `.env` only if the original snapshot is unchanged.
@@ -1540,11 +1540,11 @@ changes. Process execution in that orchestration test remains mocked. Main
 installer onboarding/source/runtime input generation and Compose-selection
 persistence still need integration; this is not a production rollout.
 
-### Onboarding from the installed ODS contract
+### Onboarding from the installed OrvynAI contract
 
 Preparation can now use `--install-dir` and `--native-home` instead of a
 manually written `--answers` file. `pixel-native-onboarding.py` reads a private
-owner `.env`, verifies the selected Pixel checkout, hashes the ODS plugin and
+owner `.env`, verifies the selected Pixel checkout, hashes the OrvynAI plugin and
 calls the existing shared `_ods_pixel_write_onboarding` and
 `_ods_pixel_write_operations_policy` functions. This retains the shared
 concrete-model selection, `ods/current` alias, context/output budget, reasoning
@@ -1555,7 +1555,7 @@ The chosen home must be new and its parent must already exist.
 The first full run exposed the manually supplied empty Operations policy in the
 older fixture. Automatic onboarding now generates the complete shared policy.
 That also exposed a readiness mismatch: the fixture-only `host`/`host.os`
-identifiers do not exist in the actual ODS policy. Production readiness and its
+identifiers do not exist in the actual OrvynAI policy. Production readiness and its
 joint fixture now use `ods-host`/`host.os-release`; earlier readiness claims
 using the invented identifiers did not prove compatibility with that policy.
 
@@ -1709,7 +1709,7 @@ must use the complete generated policy and real image in the migration flow.
 ### Complete migration policy and legacy relay key (2026-09-20)
 
 The migration fixture now invokes the shared onboarding/Operations policy writer
-against the installed ODS environment and qualifies the actual sandbox image.
+against the installed OrvynAI environment and qualifies the actual sandbox image.
 An optional existing workspace argument to the shared policy writer preserves
 the legacy workspace in `ods-host.writableRoots`; the default Linux/new-install
 path is unchanged. This replaces the earlier empty-policy/image-placeholder
@@ -2143,19 +2143,19 @@ process, select an active release or alter rollback artifacts.
 This is owner-produced local Git evidence bound to an approved artifact digest,
 not an upstream signature or independent release authority.
 
-Service staging selects a clean ODS Git commit before copying service source.
+Service staging selects a clean OrvynAI Git commit before copying service source.
 Runtime staging reuses that commit, even if checkout HEAD has since changed, and
-compares every copied ODS plugin file, the exec wrapper and shared repair manifest
+compares every copied OrvynAI plugin file, the exec wrapper and shared repair manifest
 inputs with that selected Git tree. The embedded, digest-bound service manifest
-likewise records the exact copied ODS service files. Git replacement objects are
+likewise records the exact copied OrvynAI service files. Git replacement objects are
 disabled. Missing Git metadata, dirty source, unavailable service provenance or
 changed source bytes produce `odsSource.state: unknown`, not an inferred commit
 or an installation refusal. Legacy bundles remain readable as unknown.
 
 `verified-source-bindings` means only `sourceScope: recorded-bindings-only`.
-It does **not** establish provenance for the entire ODS tree. Generated operations
+It does **not** establish provenance for the entire OrvynAI tree. Generated operations
 policy and extension catalog remain artifact-digest-bound with source provenance
-unknown. The vendor Pixel broker is not attributed to ODS; `pixelSourceRevision`
+unknown. The vendor Pixel broker is not attributed to OrvynAI; `pixelSourceRevision`
 records the qualified Pixel selection checked by `selected_release`, not an
 independent byte proof for every Pixel or third-party runtime component. The
 full bundle inventory continues to cover those selected artifact bytes.
@@ -2164,7 +2164,7 @@ The record always has `scope: expected-artifacts-not-running` and
 `runtimeMatchesRelease: null`. It does not prove loaded process bytes, preview
 container identity, final model-offered schemas or successful general tasks.
 Those require separate fresh process and installed acceptance evidence. Initial
-and migration preparation forward the service manifest and ODS source through
+and migration preparation forward the service manifest and OrvynAI source through
 staging only; activation and finalization behavior are unchanged.
 
 Portable source tests are in `tests/test_macos_pixel_release_selection.py`.

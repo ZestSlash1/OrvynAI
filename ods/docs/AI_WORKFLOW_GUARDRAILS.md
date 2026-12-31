@@ -1,7 +1,7 @@
 # AI Workflow Guardrails
 
 Human maintainers are responsible for merges, release decisions, security
-posture, and validation in ODS. AI tools can help contributors and maintainers,
+posture, and validation in OrvynAI. AI tools can help contributors and maintainers,
 but they are never maintainers of record.
 
 ## Status: AI automation workflows retired (2026-10-03)

@@ -1,6 +1,6 @@
 # Langflow Workflows
 
-This directory contains n8n workflow templates for integrating Langflow with ODS.
+This directory contains n8n workflow templates for integrating Langflow with OrvynAI.
 
 ## Available Workflows
 
@@ -63,9 +63,9 @@ curl -X POST http://localhost:5678/webhook/langflow-run \
 4. Copy the flow ID from the URL
 5. Test via webhook
 
-## Integration with ODS
+## Integration with OrvynAI
 
-Connect Langflow to ODS's LLM:
+Connect Langflow to OrvynAI's LLM:
 1. In Langflow, add an "Ollama" or "OpenAI" component
 2. Set Base URL: `http://llama-server:8000/v1`
 3. Use local models already downloaded

@@ -1,4 +1,4 @@
-# go-httpbin for ODS
+# go-httpbin for OrvynAI
 
 A local HTTP test service for debugging project API clients. Echo request data,
 exercise redirects and failures, or inspect delayed and streaming responses.
@@ -25,7 +25,7 @@ method, headers and payload your client actually sent. Use `/status/503` to
 exercise retry handling and `/delay/2` to inspect timeout behavior. These results
 demonstrate client behavior against a test server, not a production API or model.
 
-This is an API-only ODS entry, so it has no invented application launch button.
+This is an API-only OrvynAI entry, so it has no invented application launch button.
 The upstream root page still documents available endpoints if opened manually.
 
 ## Deployment and limits
@@ -50,7 +50,7 @@ explicitly prefixed environment values; this recipe defines none of those.
 Readiness probes only `/status/200`, with a timeout and no redirects or proxy.
 It does not prove that your project's client tests or streaming parser pass.
 **Docker build and application runtime remain pending.** Image provenance,
-configuration and ODS staging are checked separately. No HTTP examples above
+configuration and OrvynAI staging are checked separately. No HTTP examples above
 were sent during recipe preparation.
 
 - [Pinned source/license](https://github.com/mccutchen/go-httpbin/tree/v2.25.0)

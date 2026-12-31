@@ -10,7 +10,7 @@ Enforce the classic **Red -> Green -> Refactor** cycle. Tests are written FIRST,
 
 > "TDD TDD TDD" - the repetition is intentional. This skill enforces discipline.
 
-ODS has two test ecosystems: **Shell (BATS + bash assert)** and **Python (pytest)**. This skill handles both.
+OrvynAI has two test ecosystems: **Shell (BATS + bash assert)** and **Python (pytest)**. This skill handles both.
 
 ## Arguments
 
@@ -434,7 +434,7 @@ Result: PASSES - Good!
 
 ### BATS Test Setup
 
-All BATS tests in ODS follow this pattern:
+All BATS tests in OrvynAI follow this pattern:
 
 ```bash
 load '../bats/bats-support/load'

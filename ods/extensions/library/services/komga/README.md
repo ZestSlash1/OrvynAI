@@ -1,4 +1,4 @@
-# Komga for ODS
+# Komga for OrvynAI
 
 Comic, manga and ebook libraries with a browser reader, reading progress,
 collections, user accounts and OPDS access. The actual Komga server processes

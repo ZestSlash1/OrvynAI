@@ -2,7 +2,7 @@
 
 Compare prompts and models, inspect evaluation results and run local AI quality checks.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/promptfoo/promptfoo
 - Code license: MIT
@@ -13,8 +13,8 @@ Install from ODS **Extensions**, configure the declared settings, then enable.
 
 The included evaluation example routes to ods/current. Custom evaluation files can intentionally select other providers; keep them local when privacy is required.
 
-To run the example, copy `promptfooconfig.yaml` from this directory into the running container with `docker cp promptfooconfig.yaml ods-promptfoo:/tmp/ods-eval.yaml`, then run `docker exec ods-promptfoo promptfoo eval -c /tmp/ods-eval.yaml` after a local model is ready. Results are stored in the same persisted workspace and can be opened in the UI. ODS does not run evaluations automatically when installing this extension.
+To run the example, copy `promptfooconfig.yaml` from this directory into the running container with `docker cp promptfooconfig.yaml ods-promptfoo:/tmp/ods-eval.yaml`, then run `docker exec ods-promptfoo promptfoo eval -c /tmp/ods-eval.yaml` after a local model is ready. Results are stored in the same persisted workspace and can be opened in the UI. OrvynAI does not run evaluations automatically when installing this extension.
 
 Disabling/removing the extension does not intentionally delete its named data volumes.
 
-LLM requests use `http://litellm:4000/v1` and `ods/current`, following the ODS swap-safe contract. No concrete model filename is persisted by this recipe.
+LLM requests use `http://litellm:4000/v1` and `ods/current`, following the OrvynAI swap-safe contract. No concrete model filename is persisted by this recipe.

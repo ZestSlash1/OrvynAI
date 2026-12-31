@@ -5,9 +5,9 @@ moderation and user accounts. Licensed under Apache-2.0.
 
 ## Installation and setup
 
-Install Apache Answer from ODS Extensions. Open its service link (default
+Install Apache Answer from OrvynAI Extensions. Open its service link (default
 `http://localhost:11147`), choose SQLite in the initial wizard, then configure
-the site URL and create your administrator account. ODS does not preset an
+the site URL and create your administrator account. OrvynAI does not preset an
 administrator password. Keep the loopback binding until setup is complete.
 HTTP readiness means the application is reachable, not that onboarding has
 been completed. Optional email configuration is managed in Answer's settings.
@@ -27,7 +27,7 @@ The pinned official image includes Linux amd64 and arm64 variants. It needs no
 GPU or loaded LLM. Docker Engine on Linux and Docker Desktop on Windows/macOS
 provide the container runtime. No x86 emulation is required on Apple Silicon.
 
-The image index, Compose configuration and ODS staging checks are verified.
+The image index, Compose configuration and OrvynAI staging checks are verified.
 Application startup, account creation and OS-specific runtime behavior have not
 been tested here. No container or model was started for this integration.
 

@@ -2,7 +2,7 @@
 
 Convert PDFs, Office files and images into structured documents with a local API and upload interface.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/docling-project/docling-serve
 - Code license: MIT

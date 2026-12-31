@@ -2023,7 +2023,7 @@ if ($installReadiness -and $installReadiness.AllReady -and $llmModelReady -and $
 try {
     $dashboardUrl  = "http://localhost:$dashboardPort"
     $shortcutName  = "ODS"
-    $iconPath      = Join-Path $installDir "extensions\services\dashboard\public\osmantic-os.ico"
+    $iconPath      = Join-Path $installDir "extensions\services\dashboard\public\orvyn.ico"
     $iconContent   = if (Test-Path -LiteralPath $iconPath) { "IconFile=$iconPath`nIconIndex=0" } else { "IconIndex=0" }
     $urlContent    = "[InternetShortcut]`nURL=$dashboardUrl`n$iconContent`n"
 

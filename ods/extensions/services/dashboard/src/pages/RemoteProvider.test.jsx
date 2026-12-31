@@ -455,7 +455,7 @@ test('compact views keep the connection draft and never apply changes on navigat
   expect(screen.getByRole('heading', { name: 'Egress' })).toBeVisible()
   expect(screen.queryByRole('textbox', { name: 'API address' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Peer models', exact: true }))
-  expect(screen.getByRole('heading', { name: 'ODS Peer Models' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'OrvynAI Peer Models' })).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'Connection', exact: true }))
   expect(screen.getByLabelText('API address')).toHaveValue('https://draft.example/v1')
   expect(globalThis.fetch.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
@@ -478,7 +478,7 @@ test('runs configured route probe and shows proof recording result', async () =>
       '/api/remote-provider/status',
     ])
   })
-  expect(screen.getByText('Connection checked: the API answered, and ODS and Portal use it.')).toBeInTheDocument()
+  expect(screen.getByText('Connection checked: the API answered, and OrvynAI and Portal use it.')).toBeInTheDocument()
   expect(screen.getByText('2026-07-26T00:05:00+00:00')).toBeInTheDocument()
 })
 
@@ -490,7 +490,7 @@ const NOT_SERVING_PROOF = {
   providerStatus: 500,
   providerMessage: 'Connection error.',
 }
-const NOT_SERVING_SUMMARY = 'The API is not answering chats right now. ODS kept its settings, so chat and Portal fail until ' +
+const NOT_SERVING_SUMMARY = 'The API is not answering chats right now. OrvynAI kept its settings, so chat and Portal fail until ' +
   'it is back. Check again later, or turn the remote model off to use the model on this computer. The API answered: ' +
   'HTTP 500: Connection error.'
 
@@ -509,7 +509,7 @@ test('a provider that lists models but serves no chat is named, not reported as 
   expect(screen.queryByText(/busy with another model change/)).not.toBeInTheDocument()
 })
 
-test('connecting to an API that serves no chat says so once, without claiming ODS kept its model', async () => {
+test('connecting to an API that serves no chat says so once, without claiming OrvynAI kept its model', async () => {
   globalThis.fetch
     .mockResolvedValueOnce(response(disabledStatusPayload))
     .mockResolvedValueOnce(response(configureApplyPayload))
@@ -647,7 +647,7 @@ test('offers one-click reconciliation when the active consumer drifted', async (
 
   render(createElement(RemoteProvider))
 
-  expect(await screen.findByText(/ODS and Portal are not using it right now/i)).toBeInTheDocument()
+  expect(await screen.findByText(/OrvynAI and Portal are not using it right now/i)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /^reconnect$/i }))
 
   await waitFor(() => {
@@ -680,11 +680,11 @@ test('enable retries a briefly unavailable consumer and settles to ready', async
     render(createElement(RemoteProvider))
     fireEvent.click(await screen.findByRole('button', { name: /^reconnect$/i }))
 
-    expect(await screen.findByText('Switching ODS and Portal over…')).toBeInTheDocument()
+    expect(await screen.findByText('Switching OrvynAI and Portal over…')).toBeInTheDocument()
     expect(screen.queryByText('Needs attention')).toBeNull()
     await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(4))
-    await waitFor(() => expect(screen.queryByText('Switching ODS and Portal over…')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Switching OrvynAI and Portal over…')).toBeNull())
     expect(screen.queryByText('Needs attention')).toBeNull()
     expect(screen.getByText('Enable applied')).toBeInTheDocument()
   } finally {
@@ -712,12 +712,12 @@ test('a consumer that stays unavailable after the settle budget needs attention'
     render(createElement(RemoteProvider))
     fireEvent.click(await screen.findByRole('button', { name: /^reconnect$/i }))
 
-    expect(await screen.findByText('Switching ODS and Portal over…')).toBeInTheDocument()
+    expect(await screen.findByText('Switching OrvynAI and Portal over…')).toBeInTheDocument()
     for (let poll = 0; poll < 5; poll += 1) {
       await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
     }
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(7))
-    await waitFor(() => expect(screen.queryByText('Switching ODS and Portal over…')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Switching OrvynAI and Portal over…')).toBeNull())
     expect(screen.getAllByText('Needs attention').length).toBeGreaterThan(0)
   } finally {
     vi.useRealTimers()
@@ -741,12 +741,12 @@ test('an invalid activation after enable is not retried', async () => {
   fireEvent.click(await screen.findByRole('button', { name: /^reconnect$/i }))
 
   await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(3))
-  expect(screen.queryByText('Switching ODS and Portal over…')).toBeNull()
+  expect(screen.queryByText('Switching OrvynAI and Portal over…')).toBeNull()
   expect(screen.getByText('Enable applied')).toBeInTheDocument()
 })
 
 test('a route an update paused reads Paused, not a fault, and offers Reconnect', async () => {
-  // Fleet, laptop: after an installer rerun kept ODS local, Settings said
+  // Fleet, laptop: after an installer rerun kept OrvynAI local, Settings said
   // "Needs attention" for a route the update had paused on purpose.
   globalThis.fetch.mockResolvedValueOnce(response({ ...driftedStatusPayload, status: 'paused' }))
 
@@ -754,7 +754,7 @@ test('a route an update paused reads Paused, not a fault, and offers Reconnect',
 
   expect(await screen.findByText(/An update or a mode change paused this API/i)).toBeInTheDocument()
   expect(screen.getAllByText('Paused').length).toBeGreaterThan(0)
-  expect(screen.queryByText(/ODS and Portal are not using it right now/i)).toBeNull()
+  expect(screen.queryByText(/OrvynAI and Portal are not using it right now/i)).toBeNull()
   expect(screen.queryByText('Needs attention')).toBeNull()
   expect(screen.getByRole('button', { name: /^reconnect$/i })).toBeEnabled()
 })
@@ -777,7 +777,7 @@ test('confirms remove before deleting route state and stored secrets', async () 
       '/api/remote-provider/status',
     ])
   })
-  expect(confirmSpy).toHaveBeenCalledWith('Remove the saved API and its key? ODS switches back to the model on this computer.')
+  expect(confirmSpy).toHaveBeenCalledWith('Remove the saved API and its key? OrvynAI switches back to the model on this computer.')
   expect(requestBody(1)).toEqual({ action: 'remove' })
   expect(screen.getByText('Remove applied')).toBeInTheDocument()
 })
@@ -880,7 +880,7 @@ test('confirms peer model delete before proxying removal', async () => {
   await waitFor(() => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(6)
   })
-  expect(confirmSpy).toHaveBeenCalledWith('Delete Remote Qwen from the remote ODS peer?')
+  expect(confirmSpy).toHaveBeenCalledWith('Delete Remote Qwen from the remote OrvynAI peer?')
   expect(globalThis.fetch.mock.calls[3][0]).toBe('/api/remote-provider/peer/models/Qwen%2FQwen%203.5%209B')
   expect(globalThis.fetch.mock.calls[3][1].method).toBe('DELETE')
 })
@@ -959,7 +959,7 @@ test('keeps the HTTP status when an error response is not JSON', async () => {
   expect(screen.getByLabelText('API key')).toHaveValue('unit-test-provider-token')
 })
 
-test('connects in one step: saves the API, then checks it and switches ODS to it', async () => {
+test('connects in one step: saves the API, then checks it and switches OrvynAI to it', async () => {
   globalThis.fetch
     .mockResolvedValueOnce(response(disabledStatusPayload))
     .mockResolvedValueOnce(response(configureApplyPayload))
@@ -970,7 +970,7 @@ test('connects in one step: saves the API, then checks it and switches ODS to it
   await fillConfigureForm()
   fireEvent.click(screen.getByRole('button', { name: 'Connect', exact: true }))
 
-  expect(await screen.findByText('Connected. ODS and Portal now use qwen/remote:latest from gpu.example.test.')).toBeInTheDocument()
+  expect(await screen.findByText('Connected. OrvynAI and Portal now use qwen/remote:latest from gpu.example.test.')).toBeInTheDocument()
   expect(globalThis.fetch.mock.calls.map(call => call[0])).toEqual([
     '/api/remote-provider/status',
     '/api/remote-provider/apply',
@@ -982,7 +982,7 @@ test('connects in one step: saves the API, then checks it and switches ODS to it
   expect(screen.queryByText('unit-test-provider-token')).not.toBeInTheDocument()
 })
 
-test('a refused key says so, that ODS kept its model, and where to get help', async () => {
+test('a refused key says so, that OrvynAI kept its model, and where to get help', async () => {
   globalThis.fetch
     .mockResolvedValueOnce(response(disabledStatusPayload))
     .mockResolvedValueOnce(response(configureApplyPayload))
@@ -994,7 +994,7 @@ test('a refused key says so, that ODS kept its model, and where to get help', as
   fireEvent.click(screen.getByRole('button', { name: 'Connect', exact: true }))
 
   expect(await screen.findByText('The API refused the key. Check the key, then connect again.')).toBeInTheDocument()
-  expect(screen.getByText(/ODS still uses its current model\. The API settings were saved/)).toBeInTheDocument()
+  expect(screen.getByText(/OrvynAI still uses its current model\. The API settings were saved/)).toBeInTheDocument()
   expect(screen.getByText('remote provider probe returned HTTP 401')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /get help on discord/i })).toBeInTheDocument()
 })
@@ -1010,7 +1010,7 @@ test('a setting the API rejects before saving changes nothing', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Connect', exact: true }))
 
   expect(await screen.findByText('Base URL must use https')).toBeInTheDocument()
-  expect(screen.getByText('Nothing was changed. ODS still uses its current model.')).toBeInTheDocument()
+  expect(screen.getByText('Nothing was changed. OrvynAI still uses its current model.')).toBeInTheDocument()
   expect(globalThis.fetch.mock.calls.map(call => call[0])).not.toContain('/api/remote-provider/probe')
 })
 
@@ -1026,12 +1026,12 @@ test('a short switch-over after a check is not reported as a problem', async () 
     render(createElement(RemoteProvider))
     fireEvent.click(await screen.findByRole('button', { name: /check connection/i }))
 
-    expect(await screen.findByText('Switching ODS and Portal over…')).toBeInTheDocument()
-    expect(screen.queryByText(/ODS and Portal are not using it right now/i)).toBeNull()
+    expect(await screen.findByText('Switching OrvynAI and Portal over…')).toBeInTheDocument()
+    expect(screen.queryByText(/OrvynAI and Portal are not using it right now/i)).toBeNull()
     await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(4))
-    await waitFor(() => expect(screen.queryByText('Switching ODS and Portal over…')).toBeNull())
-    expect(screen.queryByText(/ODS and Portal are not using it right now/i)).toBeNull()
+    await waitFor(() => expect(screen.queryByText('Switching OrvynAI and Portal over…')).toBeNull())
+    expect(screen.queryByText(/OrvynAI and Portal are not using it right now/i)).toBeNull()
   } finally {
     vi.useRealTimers()
   }

@@ -173,7 +173,7 @@ test('does not present a previous model API as active during a connection change
   }))
   renderModels()
   expect(screen.queryByText('Using a model API')).toBeNull()
-  expect(screen.getByText(/ODS is checking or changing the model connection/)).toBeVisible()
+  expect(screen.getByText(/OrvynAI is checking or changing the model connection/)).toBeVisible()
 })
 
 function confirmModelRun() {
@@ -211,7 +211,7 @@ test('uses compact source tabs and collapsible filters in the portal panel', () 
   useModelsMock.mockReturnValue(baseState({models:[model({status:'downloaded'})]}))
   const {container} = render(createElement(MemoryRouter, null, createElement(Models, {compact:true})))
   expect(screen.getByRole('tablist',{name:'Model sources'})).toHaveClass('portal-model-tabs')
-  expect(screen.getByRole('tab',{name:/ODS Recommended/})).toHaveAttribute('aria-selected','true')
+  expect(screen.getByRole('tab',{name:/OrvynAI Recommended/})).toHaveAttribute('aria-selected','true')
   expect(screen.getByRole('button',{name:'Browse 1 model ↓'})).toBeVisible()
   expect(container.querySelector('.model-filter-disclosure')).not.toHaveAttribute('open')
   expect(container.querySelector('[class*="min-w-[1074px]"]')).toBeNull()
@@ -223,7 +223,7 @@ test('compact Models highlights the running model and keeps configuration behind
   const state = baseState({currentModel:'qwen3.5-9b-q4',models:[model({status:'loaded'})]})
   useModelsMock.mockReturnValue(state)
   render(createElement(MemoryRouter, null, createElement(Models, {compact:true})))
-  expect(screen.getByRole('tab',{name:/ODS Recommended/})).toHaveAttribute('aria-selected','true')
+  expect(screen.getByRole('tab',{name:/OrvynAI Recommended/})).toHaveAttribute('aria-selected','true')
   expect(within(screen.getByRole('region',{name:'Model runtime'})).getByText('Qwen 3.5 9B')).toBeVisible()
   expect(screen.getByRole('textbox',{name:'Search models'})).toBeVisible()
   expect(screen.getByRole('article',{name:'Qwen 3.5 9B'})).toHaveClass('model-entry')
@@ -238,7 +238,7 @@ test.each([true, false])('API mode names the API model and host, without local l
   // the installer's stale local pick, and never named the API in use.
   useModelsMock.mockReturnValue(baseState({
     models: [model()], llmBackend: 'external', canActivateModels: false,
-    activationModeError: 'ODS uses a model API at api.example.test.',
+    activationModeError: 'OrvynAI uses a model API at api.example.test.',
     externalApi: { model: 'deepseek-v4.1-flash', host: 'api.example.test' },
     configuredModel: 'qwen3.5-27b-q4',
   }))
@@ -256,28 +256,28 @@ test.each([true, false])('a downloaded model in API mode says API mode instead o
   // Fleet, Strixy: in API mode a greyed "Run" on installed models read as available.
   useModelsMock.mockReturnValue(baseState({
     models: [model({ status: 'downloaded' })], llmBackend: 'external', canActivateModels: false,
-    activationModeError: 'ODS uses a model API at api.example.test.',
+    activationModeError: 'OrvynAI uses a model API at api.example.test.',
     externalApi: { model: 'deepseek-v4.1-flash', host: 'api.example.test' },
   }))
   render(createElement(MemoryRouter, null, createElement(Models, {compact})))
 
   const button = screen.getByRole('button', { name: 'API mode' })
   expect(button).toBeDisabled()
-  expect(button).toHaveAttribute('title', 'ODS uses a model API at api.example.test.')
+  expect(button).toHaveAttribute('title', 'OrvynAI uses a model API at api.example.test.')
   expect(screen.queryByRole('button', { name: 'Run' })).toBeNull()
 })
 
 test('compact external mode keeps the catalog visible without promising local activation', () => {
   useModelsMock.mockReturnValue(baseState({
     models: [model()], llmBackend: 'external', canActivateModels: false,
-    activationModeError: 'ODS uses a model API.',
+    activationModeError: 'OrvynAI uses a model API.',
     externalApi: { model: null, host: null },
   }))
   render(createElement(MemoryRouter, null, createElement(Models, {compact:true})))
 
   expect(screen.getByText('Using a model API')).toBeVisible()
   expect(screen.getByRole('button',{name:'Browse 1 model ↓'})).toBeVisible()
-  expect(screen.getByRole('tab',{name:/ODS Recommended/})).toHaveAttribute('aria-selected','true')
+  expect(screen.getByRole('tab',{name:/OrvynAI Recommended/})).toHaveAttribute('aria-selected','true')
   expect(screen.getByRole('button',{name:'Download'})).toBeVisible()
   expect(screen.queryByText(/--no-external-llm/)).not.toBeInTheDocument()
 })
@@ -287,7 +287,7 @@ test.each([false, true])('an unmanaged Windows-hosted server describes model cha
     odsMode: 'local', configuredMode: 'local', llmBackend: 'llama-server',
     hostRuntime: true, canActivateModels: false,
     modelManagement: { managed: false, canActivate: false, canUnload: false, running: false },
-    activationModeError: 'The model server on this computer is not managed by this ODS installation.',
+    activationModeError: 'The model server on this computer is not managed by this OrvynAI installation.',
     currentModel: 'qwen3.5-9b-q4', loadedModel: 'Qwen3.5-9B-Q4_K_M.gguf',
     models: [model({ status: 'loaded' }), model({ id: 'another-model', name: 'Another model', status: 'downloaded' })],
   })
@@ -296,7 +296,7 @@ test.each([false, true])('an unmanaged Windows-hosted server describes model cha
   try {
     render(createElement(MemoryRouter, null, createElement(Models, { compact })))
     expect(screen.getByText('Model changes managed externally')).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Adopt loaded model in ODS' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Adopt loaded model in OrvynAI' })).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
     expect(screen.queryByText('Local model runtime unavailable')).not.toBeInTheDocument()
     const notice = screen.getByText('Model changes managed externally').closest('section')
@@ -327,7 +327,7 @@ test.each([true, false])('only managed runtimes expose unload/resume and hide ad
   if (running) fireEvent.click(within(screen.getByRole('dialog', { name: 'Unload the model?' })).getByRole('button', { name: 'Unload model' }))
   else expect(screen.queryByRole('dialog')).toBeNull()
   expect(running ? state.stopRuntime : state.startRuntime).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('button', { name: 'Adopt loaded model in ODS' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Adopt loaded model in OrvynAI' })).toBeNull()
   if (!running) expect(screen.queryByText('Local model runtime unavailable')).toBeNull()
 })
 
@@ -411,7 +411,7 @@ test.each([false, true])('unavailable management proof never offers adoption and
   const view = render(createElement(MemoryRouter, null, createElement(Models, { compact })))
   expect(screen.getByText('Runtime management unavailable')).toBeVisible()
   expect(screen.queryByText('Model changes managed externally')).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Adopt loaded model in ODS' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Adopt loaded model in OrvynAI' })).toBeNull()
   expect(screen.queryByRole('region', { name: 'Model runtime controls' })).toBeNull()
   expect(screen.getByRole('button', { name: 'Configure context for Qwen 3.5 9B' })).toBeDisabled()
   for (const button of screen.getAllByRole('button', { name: 'Run' })) expect(button).toBeDisabled()
@@ -424,7 +424,7 @@ test.each([false, true])('unavailable management proof never offers adoption and
   expect(screen.queryByText('Runtime management unavailable')).toBeNull()
   expect(screen.getByRole('button', { name: 'Unload model' })).toBeEnabled()
   expect(screen.getByRole('button', { name: 'Configure context for Qwen 3.5 9B' })).toBeEnabled()
-  expect(screen.queryByRole('button', { name: 'Adopt loaded model in ODS' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Adopt loaded model in OrvynAI' })).toBeNull()
 })
 
 test('revoked capability disables a context dialog that is already open', () => {
@@ -448,7 +448,7 @@ test('ordinary external capability never exposes runtime controls', () => {
 test('compact catalog uses fitted pages and preserves filter reset behavior', () => {
   useModelsMock.mockReturnValue(baseState({models:Array.from({length:12},(_,i)=>model({id:`m${i}`,name:`Catalog model ${i}`}))}))
   render(createElement(MemoryRouter,null,createElement(Models,{compact:true})))
-  fireEvent.click(screen.getByRole('tab',{name:/ODS Recommended/}))
+  fireEvent.click(screen.getByRole('tab',{name:/OrvynAI Recommended/}))
   expect(screen.getByRole('article',{name:'Catalog model 0'})).toBeVisible()
   expect(screen.queryByRole('article',{name:'Catalog model 11'})).toBeNull()
   fireEvent.change(screen.getByRole('textbox',{name:'Search models'}),{target:{value:'Catalog model 11'}})
@@ -478,8 +478,8 @@ test.each([false, true])('displays an observed runtime outside the catalog witho
   }))
   render(createElement(MemoryRouter, null, createElement(Models, { compact })))
   expect(screen.getAllByText(/Qwen3\.6-35B-A3B-GGUF/).length).toBeGreaterThan(0)
-  expect(screen.getByRole('tab', { name: /ODS Recommended/i })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getByRole('tab', { name: /ODS Recommended/i })).toHaveTextContent('1')
+  expect(screen.getByRole('tab', { name: /OrvynAI Recommended/i })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: /OrvynAI Recommended/i })).toHaveTextContent('1')
   expect(screen.queryByText('Managed by runtime')).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('tab', { name: /Installed/i }))
   expect(screen.getByText('Managed by runtime')).toBeInTheDocument()
@@ -572,10 +572,10 @@ test('uses the publisher logo and retains a styled fallback when it cannot load'
   expect(document.querySelector('svg.lucide-box')).toBeInTheDocument()
 })
 
-test('separates installed, ODS catalog, and Hugging Face sources', () => {
+test('separates installed, OrvynAI catalog, and Hugging Face sources', () => {
   useModelsMock.mockReturnValue(baseState({
     models: [
-      model({ id: 'ods-model', name: 'ODS Model', status: 'available' }),
+      model({ id: 'ods-model', name: 'OrvynAI Model', status: 'available' }),
       model({
         id: 'hf-community',
         name: 'Community Model',
@@ -587,13 +587,13 @@ test('separates installed, ODS catalog, and Hugging Face sources', () => {
 
   renderModels()
 
-  expect(screen.getByRole('tab', { name: /ods recommended/i })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getByText('ODS Model')).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: /orvynai recommended/i })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByText('OrvynAI Model')).toBeInTheDocument()
   expect(screen.queryByText('Community Model')).not.toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('tab', { name: /installed/i }))
   expect(screen.getByText('Community Model')).toBeInTheDocument()
-  expect(screen.queryByText('ODS Model')).not.toBeInTheDocument()
+  expect(screen.queryByText('OrvynAI Model')).not.toBeInTheDocument()
 })
 
 test('queries the real Hugging Face browser only after selecting its source', async () => {
@@ -1049,11 +1049,11 @@ test('allows explicit Talk-incompatible models to run with an agent-readiness wa
       appCompatibility: {
         agentViability: {
           status: 'not_agent_viable',
-          reason: 'Direct chat works, but ODS Talk failed validation.',
+          reason: 'Direct chat works, but OrvynAI Talk failed validation.',
         },
         hermesTalk: {
           status: 'unsupported_until_revalidated',
-          reason: 'Direct chat works, but ODS Talk failed validation.',
+          reason: 'Direct chat works, but OrvynAI Talk failed validation.',
         },
       },
     })],
@@ -1075,8 +1075,8 @@ test('allows explicit Talk-incompatible models to run with an agent-readiness wa
 })
 
 test.each([false, true])('explains blocked apps with user copy, never the internal fleet note (compact=%s)', (compact) => {
-  const fleetNote = 'Fleet model-UI run 2026-07-16T18-10Z on windows-laptop failed; keep it out of ODS Talk release coverage until revalidated.'
-  const talkCopy = "This model isn't supported in ODS Talk yet. Switch to a recommended model to use ODS Talk."
+  const fleetNote = 'Fleet model-UI run 2026-07-16T18-10Z on windows-laptop failed; keep it out of OrvynAI Talk release coverage until revalidated.'
+  const talkCopy = "This model isn't supported in OrvynAI Talk yet. Switch to a recommended model to use OrvynAI Talk."
   const agentCopy = 'Not verified for agent tasks, so responses may fail. Switch to a recommended model for agent features.'
   useModelsMock.mockReturnValue(baseState({
     models: [model({
@@ -1200,7 +1200,7 @@ test('keeps Download available in cloud mode', () => {
     odsMode: 'cloud',
     configuredMode: 'cloud',
     canActivateModels: false,
-    activationModeError: 'ODS is running in cloud mode. A local-mode installation is required to run downloaded models.',
+    activationModeError: 'OrvynAI is running in cloud mode. A local-mode installation is required to run downloaded models.',
     downloadModel,
     models: [model()],
   }))
@@ -1461,7 +1461,7 @@ test('locks every model action while activation is in progress, including rollba
 
 test('keeps Run visible with the runtime-mode reason when activation is unavailable', () => {
   const loadModel = vi.fn()
-  const activationModeError = 'ODS is running in cloud mode. A local-mode installation is required to run downloaded models.'
+  const activationModeError = 'OrvynAI is running in cloud mode. A local-mode installation is required to run downloaded models.'
   useModelsMock.mockReturnValue(baseState({
     odsMode: 'cloud',
     configuredMode: 'cloud',
@@ -1481,7 +1481,7 @@ test('keeps Run visible with the runtime-mode reason when activation is unavaila
   expect(loadModel).not.toHaveBeenCalled()
 })
 
-const RUN_ANYWAY_TEXT = 'Run it anyway. It may run slowly using system memory, or ODS goes back to your current model if it cannot load.'
+const RUN_ANYWAY_TEXT = 'Run it anyway. It may run slowly using system memory, or OrvynAI goes back to your current model if it cannot load.'
 
 test('keeps Run visible with the VRAM requirement when the model does not fit, and runs only after Run anyway is ticked', () => {
   // The host does not refuse a model above the GPU estimate on one GPU, so the
@@ -1552,7 +1552,7 @@ test('a busy runtime still disables Run for a model that does not fit', () => {
   expect(runButton).toHaveAttribute('title', 'Wait for the current model swap to finish.')
 })
 
-test('keeps the hard stop when ODS cannot read the machine memory', () => {
+test('keeps the hard stop when OrvynAI cannot read the machine memory', () => {
   const loadModel = vi.fn()
   useModelsMock.mockReturnValue(baseState({
     loadModel,
@@ -1687,7 +1687,7 @@ test('shows effective and configured runtime modes when they differ', () => {
     odsMode: 'local',
     configuredMode: 'cloud',
     canActivateModels: false,
-    activationModeError: 'ODS is running in local mode but configured for cloud mode. Restart or repair ODS before running a local model.',
+    activationModeError: 'OrvynAI is running in local mode but configured for cloud mode. Restart or repair OrvynAI before running a local model.',
     models: [model({ status: 'downloaded' })],
   }))
 
@@ -1758,7 +1758,7 @@ test('explains the model memory budget separately from detected shared GPU memor
   // Above the budget but within the machine's 32 GB of shared memory, the
   // requirement is a warning: Run stays available behind the Run anyway tick.
   expect(run).toBeEnabled()
-  expect(run).toHaveAttribute('title', 'Requires 23.8 GB; ODS has a 17.6 GB model memory budget (32 GB GPU memory detected).')
+  expect(run).toHaveAttribute('title', 'Requires 23.8 GB; OrvynAI has a 17.6 GB model memory budget (32 GB GPU memory detected).')
 })
 
 test('does not invent a fitting context above the supplied model memory budget', () => {
@@ -1771,7 +1771,7 @@ test('does not invent a fitting context above the supplied model memory budget',
   // No context is treated as fitting: the budget warning stays on Run, and the
   // dialog runs only after the explicit Run anyway tick.
   const run = screen.getByRole('button', { name: /^run$/i })
-  expect(run).toHaveAttribute('title', 'Requires 23.8 GB; ODS has a 17.6 GB model memory budget (32 GB GPU memory detected).')
+  expect(run).toHaveAttribute('title', 'Requires 23.8 GB; OrvynAI has a 17.6 GB model memory budget (32 GB GPU memory detected).')
   fireEvent.click(run)
   expect(screen.getByRole('checkbox', { name: RUN_ANYWAY_TEXT })).not.toBeChecked()
   expect(screen.getByRole('button', { name: 'Run model' })).toBeDisabled()
@@ -1790,7 +1790,7 @@ test('keeps a hard stop on shared memory when the model needs more than the mach
   renderModels()
   const run = screen.getByRole('button', { name: /^run$/i })
   expect(run).toBeDisabled()
-  expect(run).toHaveAttribute('title', 'Requires 40 GB; ODS has a 17.6 GB model memory budget (32 GB GPU memory detected).')
+  expect(run).toHaveAttribute('title', 'Requires 40 GB; OrvynAI has a 17.6 GB model memory budget (32 GB GPU memory detected).')
   fireEvent.click(run)
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(loadModel).not.toHaveBeenCalled()

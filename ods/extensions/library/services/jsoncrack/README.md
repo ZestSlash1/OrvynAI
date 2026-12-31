@@ -1,4 +1,4 @@
-# JSON Crack for ODS
+# JSON Crack for OrvynAI
 
 Apache-2.0 JSON graph editor built from commit
 `a46d0d0adb098e12e577a083e87ead7f61f90098`. The source archive and Monaco

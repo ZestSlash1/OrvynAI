@@ -48,7 +48,7 @@ PUBLISHED = {
     'ui.js': 'ac765dac5795f678799d1f3be1fe84d9005b289479b2a256684bc9fb6049f775',
     'world.js': 'fd725d752bd13d2fbb4b9bc0d2de2512506209b702c67a4e5eaf65b629426a2a',
 }
-WARNING = 'WARN: Portal is ready, but ODS could not add its Elf of Doom example project: '
+WARNING = 'WARN: Portal is ready, but OrvynAI could not add its Elf of Doom example project: '
 # Not a Discord invite: tests/test-help-links.sh rejects any other invite.
 HELP_URL = 'https://help.invalid/ods'
 POSIX_OWNER = pytest.mark.skipif(os.name != 'posix' or os.geteuid() == 0,

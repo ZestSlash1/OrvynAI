@@ -12,7 +12,7 @@
 # ============================================================================
 
 ODS_VERSION="3.0.0"
-# The ODS community Discord, where a failed install points people. Keep in
+# The ODS Discord, where a failed install points people. Keep in
 # sync with installers/lib/constants.sh (tests/test-help-links.sh checks).
 ODS_HELP_DISCORD_URL="https://discord.gg/4ntNp9MAwC"
 

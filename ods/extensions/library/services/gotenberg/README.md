@@ -2,7 +2,7 @@
 
 Convert HTML and office documents to PDF through a local Chromium and LibreOffice API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/gotenberg/gotenberg
 - Code license: MIT

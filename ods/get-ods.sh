@@ -92,7 +92,7 @@ HELP
     exit 0
 fi
 if [[ "$BOOTSTRAP_KEEP_MODELS" == true && "$BOOTSTRAP_FORCE" != true ]]; then
-    error "--keep-models requires --force and an existing ODS installation."
+    error "--keep-models requires --force and an existing OrvynAI installation."
 fi
 
 validate_bootstrap_model_preservation() {
@@ -105,7 +105,7 @@ validate_bootstrap_model_preservation() {
     # one sentence covered every case and named no path).
     if ! validate_force_reinstall_target "$INSTALL_DIR" \
         && ! validate_force_reinstall_target "$INSTALL_DIR" stranded; then
-        warn "$INSTALL_DIR is not a recognized ODS installation, so it has no models to keep. Rerun without --keep-models."
+        warn "$INSTALL_DIR is not a recognized OrvynAI installation, so it has no models to keep. Rerun without --keep-models."
         return 1
     fi
     [[ -n "${HOME:-}" && "$HOME" == /* ]] || { warn "HOME must be an absolute path to keep models."; return 1; }
@@ -161,7 +161,7 @@ format_git_clone_error() {
 
     case "$clone_err" in
         *"Unable to read current working directory"*|*"getcwd"*)
-            error "git could not read the current working directory. This usually means the directory you launched from has been deleted (e.g. you uninstalled ODS and re-ran the bootstrap from the same shell). Run \`cd ~\` and re-run the bootstrap." ;;
+            error "git could not read the current working directory. This usually means the directory you launched from has been deleted (e.g. you uninstalled OrvynAI and re-ran the bootstrap from the same shell). Run \`cd ~\` and re-run the bootstrap." ;;
         *"Could not resolve host"*|*"Failed to connect"*|*"Connection refused"*|*"Network is unreachable"*)
             error "Failed to reach github.com. Check your internet connection or proxy settings.\n  git said: $clone_err" ;;
         *"Permission denied"*|*"could not create"*)
@@ -272,7 +272,7 @@ incomplete_install_is_unconfigured() {
 }
 
 refuse_unidentified_incomplete_install() {
-    error "Refusing to remove $INSTALL_DIR: it has no .env and is not an ODS source tree. It may hold data kept by 'ods-uninstall.sh --keep-data'. Move it aside or remove it yourself, then re-run."
+    error "Refusing to remove $INSTALL_DIR: it has no .env and is not an OrvynAI source tree. It may hold data kept by 'ods-uninstall.sh --keep-data'. Move it aside or remove it yourself, then re-run."
 }
 
 is_truthy() {
@@ -405,10 +405,10 @@ refuse_legacy_install() {
 
     if (( ${#findings[@]} > 0 )); then
         echo ""
-        warn "Existing related install detected before first ODS install."
+        warn "Existing related install detected before first OrvynAI install."
         echo ""
-        echo "ODS uses the same default ports and service roles as the older stack."
-        echo "Resolve the old install intentionally before installing ODS, or run in"
+        echo "OrvynAI uses the same default ports and service roles as the older stack."
+        echo "Resolve the old install intentionally before installing OrvynAI, or run in"
         echo "parallel only after choosing separate ports and an explicit install dir."
         echo ""
         echo "Detected:"
@@ -464,7 +464,7 @@ case "$OS" in
         log "macOS detected — the native installer will check hardware compatibility"
         ;;
     unknown)
-        error "Unsupported OS. ODS requires Linux, WSL, or macOS."
+        error "Unsupported OS. OrvynAI requires Linux, WSL, or macOS."
         ;;
 esac
 
@@ -594,11 +594,11 @@ if [[ -d "$INSTALL_DIR" ]]; then
     if [[ -f "$INSTALL_DIR/.env" ]]; then
         if [[ "$BOOTSTRAP_FORCE" == "true" ]]; then
             validate_force_reinstall_target "$INSTALL_DIR" \
-                || error "Refusing forced reinstall because $INSTALL_DIR is not a safely identifiable ODS installation."
+                || error "Refusing forced reinstall because $INSTALL_DIR is not a safely identifiable OrvynAI installation."
             BOOTSTRAP_REINSTALL=true
-            warn "ODS already installed at $INSTALL_DIR; staging the requested candidate before reinstalling."
+            warn "OrvynAI already installed at $INSTALL_DIR; staging the requested candidate before reinstalling."
         else
-            warn "ODS already installed at $INSTALL_DIR"
+            warn "OrvynAI already installed at $INSTALL_DIR"
             echo ""
             echo "  To start:     cd \"$INSTALL_DIR\" && ./ods-cli start"
             echo "  To reinstall: re-run this script with --force"
@@ -611,15 +611,15 @@ if [[ -d "$INSTALL_DIR" ]]; then
         # Nothing configured is left to protect, but the retained models are.
         # They stay in place until the requested candidate's preflight passes.
         BOOTSTRAP_RECOVER_STRANDED=true
-        warn "ODS source with retained models but no .env found at $INSTALL_DIR (an earlier --keep-models reinstall stopped before configuring it)."
+        warn "OrvynAI source with retained models but no .env found at $INSTALL_DIR (an earlier --keep-models reinstall stopped before configuring it)."
         warn "Resuming that reinstall: models are kept, and the tree is replaced only after the requested candidate's preflight passes."
     elif [[ "$BOOTSTRAP_FORCE" != "true" ]] && incomplete_install_is_unconfigured "$INSTALL_DIR"; then
         # Fleet 2026-10-18: a fresh install stopped in phase 04 (port in use)
         # and said to run the same command again, which then refused this
         # tree. --force keeps its own path below.
-        log "An earlier install attempt stopped before ODS was configured; replacing its source files at $INSTALL_DIR"
+        log "An earlier install attempt stopped before OrvynAI was configured; replacing its source files at $INSTALL_DIR"
         rm -rf -- "$INSTALL_DIR" \
-            || error "Could not replace $INSTALL_DIR. It holds no ODS configuration or data, only source files: remove it, then run the same command again."
+            || error "Could not replace $INSTALL_DIR. It holds no OrvynAI configuration or data, only source files: remove it, then run the same command again."
     else
         warn "Directory exists but incomplete install at $INSTALL_DIR"
         echo ""
@@ -654,7 +654,7 @@ fi
 # ── Clone repository ──────────────────────────────
 refuse_legacy_install
 
-log "Cloning ODS..."
+log "Cloning OrvynAI..."
 if [[ -n "$ODS_REF" ]]; then
     log "Using repository ref: $ODS_REF"
 fi
@@ -717,7 +717,7 @@ if [[ "$BOOTSTRAP_REINSTALL" == "true" || "$BOOTSTRAP_RECOVER_STRANDED" == "true
     fi
     candidate_uninstaller="$TEMP_DIR/repo/ods/ods-uninstall.sh"
     [[ -f "$candidate_uninstaller" && ! -L "$candidate_uninstaller" ]] \
-        || error "Requested ODS source does not contain a safe candidate uninstaller. Existing installation was not replaced."
+        || error "Requested OrvynAI source does not contain a safe candidate uninstaller. Existing installation was not replaced."
     if [[ "$BOOTSTRAP_KEEP_MODELS" == true ]]; then
         BOOTSTRAP_MODEL_HELPER="$TEMP_DIR/repo/ods/lib/model-cache-custody.py"
         [[ -f "$BOOTSTRAP_MODEL_HELPER" && ! -L "$BOOTSTRAP_MODEL_HELPER" ]] \
@@ -861,7 +861,7 @@ chmod +x "$INSTALL_DIR/scripts/"*.sh 2>/dev/null || true
 
 # ── Run installer ──────────────────────────────
 echo ""
-log "Source acquired. Opening the ODS gateway..."
+log "Source acquired. Opening the OrvynAI gateway..."
 echo -e "${MAGENTA}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 

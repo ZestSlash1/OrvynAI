@@ -26,4 +26,4 @@ The server has no application login. The published port is loopback-only, but se
 
 ## Platforms and validation
 
-Official image includes amd64, arm64 and other Linux variants; this ODS recipe targets amd64/arm64 through Docker on Windows/Linux/macOS. No GPU, loaded model or cloud account is required. Native empty-library behavior was checked in upstream source. HTTP health only checks the library page, not archive integrity or search results. Image build, real archive import/search and platform runtime validation remain pending; no service/model was started during preparation.
+Official image includes amd64, arm64 and other Linux variants; this OrvynAI recipe targets amd64/arm64 through Docker on Windows/Linux/macOS. No GPU, loaded model or cloud account is required. Native empty-library behavior was checked in upstream source. HTTP health only checks the library page, not archive integrity or search results. Image build, real archive import/search and platform runtime validation remain pending; no service/model was started during preparation.

@@ -4,7 +4,7 @@ An optional RSS/Atom reader with local PostgreSQL storage and an authenticated A
 
 ## Setup
 
-Set two distinct strong secrets in the ODS `.env` file before installing **Miniflux (Feed Reader)** from Extensions:
+Set two distinct strong secrets in the OrvynAI `.env` file before installing **Miniflux (Feed Reader)** from Extensions:
 
 - `MINIFLUX_DB_PASSWORD`: retained for the private database connection.
 - `MINIFLUX_ADMIN_PASSWORD`: initial password for the `admin` account.
@@ -34,7 +34,7 @@ Before an upgrade, export a logical backup from the host:
 docker exec ods-miniflux-db pg_dump -U miniflux -d miniflux > miniflux-backup.sql
 ```
 
-Keep this file private. Restore into an empty compatible database with the application stopped using PostgreSQL's `psql`; keep an untouched copy of the original data until recovery is verified. Do not change PostgreSQL major versions against the existing directory or downgrade after a Miniflux migration without a compatible backup. Password rotation requires updating the database account and ODS configuration together.
+Keep this file private. Restore into an empty compatible database with the application stopped using PostgreSQL's `psql`; keep an untouched copy of the original data until recovery is verified. Do not change PostgreSQL major versions against the existing directory or downgrade after a Miniflux migration without a compatible backup. Password rotation requires updating the database account and OrvynAI configuration together.
 
 CPU only. Published image variants include Linux amd64 and arm64. The supplied lifecycle test covers Linux amd64 Docker; Apple Silicon, rootless Docker, native Windows paths, remote access, and public-feed availability require environment-specific verification.
 

@@ -128,7 +128,7 @@ cat << 'EOF'
                                                                    
 EOF
 echo -e "${NC}"
-echo -e "${BOLD}ODS - First Boot Demo${NC}"
+echo -e "${BOLD}OrvynAI - First Boot Demo${NC}"
 echo -e "Everything runs on YOUR hardware. No cloud. No API costs. Full privacy.\n"
 
 #=============================================================================

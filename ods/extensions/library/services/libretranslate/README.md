@@ -2,7 +2,7 @@
 
 Translate text locally with an open-source web interface and API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/LibreTranslate/LibreTranslate
 - Code license: AGPL-3.0

@@ -1,4 +1,4 @@
-# ODS Scripts
+# OrvynAI Scripts
 
 Utility scripts for diagnostics, testing, validation, and operations.
 

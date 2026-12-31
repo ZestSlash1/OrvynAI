@@ -220,7 +220,7 @@ _phase12_verify_host_native_llm_completion() {
         *)
             printf "  ${RED}ERR${NC} Host-native llama-server completion route returned HTTP %s\n" "$http_status"
             ai_warn "LiteLLM rejected the host-native llama-server completion (HTTP ${http_status}, model: ${model})."
-            ai_warn "Inspect the bounded response recorded in ${LOG_FILE}; check the llama-server task in the ODS Portal, then rerun setup from the Portal."
+            ai_warn "Inspect the bounded response recorded in ${LOG_FILE}; check the llama-server task in the OrvynAI Portal, then rerun setup from the Portal."
             {
                 printf 'Host-native llama-server completion HTTP %s:\n' "$http_status"
                 printf '%.*s\n' 4096 "$response"
@@ -237,9 +237,9 @@ _phase12_verify_host_native_llm_completion() {
     printf "  ${RED}ERR${NC} Host-native llama-server returned no assistant content\n"
     ai_warn "LiteLLM returned HTTP ${http_status} but did not provide non-empty assistant content (model: ${model})."
     if _phase12_model_looks_non_chat "$model"; then
-        ai_warn "The selected model looks like an image/non-chat model. ODS needs a text/chat model for the LLM route."
+        ai_warn "The selected model looks like an image/non-chat model. OrvynAI needs a text/chat model for the LLM route."
     fi
-    ai_warn "Check the model loaded by llama-server on Windows: curl ${native_url:-<NATIVE_LLM_BASE_URL>}/health, then rerun setup from the ODS Portal."
+    ai_warn "Check the model loaded by llama-server on Windows: curl ${native_url:-<NATIVE_LLM_BASE_URL>}/health, then rerun setup from the OrvynAI Portal."
     printf '%.*s\n' 4096 "$response" >> "$LOG_FILE"
     return 1
 }
@@ -275,7 +275,7 @@ _phase12_verify_external_llm_completion() {
         return 1
     fi
 
-    ai "Verifying the external model route from the ODS Docker network..."
+    ai "Verifying the external model route from the OrvynAI Docker network..."
     response="$(
         if [[ -n "${EXTERNAL_LLM_API_KEY_FILE:-}" ]]; then
             external_llm_read_api_key "$EXTERNAL_LLM_API_KEY_FILE"
@@ -337,7 +337,7 @@ else:
         ai_bad "External ${provider} probe did not return a usable inference token."
         if [[ "$response" =~ API\ answered\ HTTP\ ([0-9]{3}) ]]; then
             case "${BASH_REMATCH[1]}" in
-                401|403) ai "The API refused this request from the ODS Docker network (HTTP ${BASH_REMATCH[1]}), although the same key worked from this computer. A firewall or bot filter in front of the API may be blocking it." ;;
+                401|403) ai "The API refused this request from the OrvynAI Docker network (HTTP ${BASH_REMATCH[1]}), although the same key worked from this computer. A firewall or bot filter in front of the API may be blocking it." ;;
                 429) ai "The API is rate-limiting this key (HTTP 429). Wait a minute, then rerun the installer." ;;
                 *) ai "The API answered HTTP ${BASH_REMATCH[1]}. Its reply is saved in ${LOG_FILE}." ;;
             esac

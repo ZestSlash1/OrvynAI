@@ -122,7 +122,7 @@ test('a missing saved check explains how to run one', async () => {
 })
 
 test('a running model never checked can be checked from its card', async () => {
-  // The Portal advisory for a model ODS has not checked points here.
+  // The Portal advisory for a model OrvynAI has not checked points here.
   profileBody.profile = null
   await show()
   profileBody.profile = profile(capable)

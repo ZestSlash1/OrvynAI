@@ -94,7 +94,7 @@ const MODEL_CAPABILITY_DETAIL = 'The active model is recorded as not agent-quali
 const MODEL_ADVISORIES = new Map([
   ['context-too-small', 'This model runs with less than 16K tokens of context, too small for Portal tasks. Set its context to 16K or more in Models, or switch model.'],
   ['tools-unavailable', 'This model failed the tool-call check, so Portal tasks that use tools will likely fail. Chat still works.'],
-  ['not-profiled', 'ODS has not checked this model yet, so Portal tasks may not work. To check it, choose Check again on the running model in Models.'],
+  ['not-profiled', 'OrvynAI has not checked this model yet, so Portal tasks may not work. To check it, choose Check again on the running model in Models.'],
   ['thinking-always-on', 'This model always thinks before it answers, so Portal tasks are slower and use more of its context.'],
 ])
 const LEGACY_MODEL_SUPPORT = { tier: 'adaptive', detail: MODEL_CAPABILITY_DETAIL }
@@ -122,7 +122,7 @@ const MARKDOWN_COMPONENTS = {
   td: ({ children, style }) => <td style={style} className="border-b border-theme-border px-3 py-2 align-top [overflow-wrap:anywhere]">{children}</td>,
   a: ({ href, children }) => {
     const safe = typeof href === 'string' && /^https?:\/\//i.test(href)
-    // The viewer may reach ODS through a remote host or SSH forward. A local
+    // The viewer may reach OrvynAI through a remote host or SSH forward. A local
     // snapshot URL in a reply must use the same authenticated dashboard relay
     // as the preview pane, including after the pane is closed or chat restored.
     const snapshot = safe && href.match(/^http:\/\/(site-[a-f0-9]{24})\.localhost:([1-9][0-9]{0,4})\/\1\/$/)
@@ -182,7 +182,7 @@ const STATUS_POLL_MS = 3000
 const OPS_STATUS_POLL_MS = 3000
 const OPS_TERMINAL_STATUSES = new Set(['succeeded', 'failed', 'cancelled', 'rejected'])
 const OPS_APPROVAL_RECEIPT = /^(?:Portal|Pixel) prepared the exact (ods\.extensions\.(?:install|enable|disable|remove)) plan for extension ([a-z0-9](?:[a-z0-9_-]|\.(?=[a-z0-9])){0,63}), but external approval is required\. No lifecycle change was executed\. Job: (ops-[0-9]{13}-[a-f0-9]{12})\. Plan SHA-256: ([a-f0-9]{64})\.$/
-const OPS_HOST_COMMAND_APPROVAL_RECEIPT = /^(?:Portal|Pixel) prepared a protected ODS host command plan, but external approval is required\. No command was executed\. Job: (ops-[0-9]{13}-[a-f0-9]{12})\. Plan SHA-256: ([a-f0-9]{64})\.$/
+const OPS_HOST_COMMAND_APPROVAL_RECEIPT = /^(?:Portal|Pixel) prepared a protected OrvynAI host command plan, but external approval is required\. No command was executed\. Job: (ops-[0-9]{13}-[a-f0-9]{12})\. Plan SHA-256: ([a-f0-9]{64})\.$/
 let fallbackChatSequence = 0
 
 function formatContext(value) {
@@ -2044,7 +2044,7 @@ export default function Pixel({ systemStatus = null }) {
         setExampleError(error?.code === 'missing'
           ? {text: `${name} is no longer in your Portal workspace, so it cannot open. If you renamed or moved it, ask Portal to open it by its new folder name.`}
           : error?.code === 'not-playable'
-            ? {text: `Portal could not open ${name}: the Playground/${name} folder is still there, but its index.html is missing or ODS no longer recognizes it as the example it added. To check it, ask Portal: "Open Playground/${name}".`}
+            ? {text: `Portal could not open ${name}: the Playground/${name} folder is still there, but its index.html is missing or OrvynAI no longer recognizes it as the example it added. To check it, ask Portal: "Open Playground/${name}".`}
             : error?.code === 'not-previewable'
               ? {text: `Portal could not open ${name}: some files in Playground/${name} cannot be previewed. To fix them, ask Portal: "In ${name}, fix the preview".`, help: true}
               : {text: `Portal could not open ${name}: its preview was not published. Check that Portal is ready, then click the project again.`, help: true})
@@ -2229,7 +2229,7 @@ export default function Pixel({ systemStatus = null }) {
         </div>
         <div className="min-w-0">
           <h1 className="text-base font-semibold leading-tight truncate max-w-[40vw]" title={displayName}>{displayName}</h1>
-          <p className="text-[11px] text-theme-text-muted">Your local ODS owner agent</p>
+          <p className="text-[11px] text-theme-text-muted">Your local OrvynAI owner agent</p>
         </div>
         <PortalAgentDock controller={teams} onOpen={openAgents}/>
         </div>
@@ -2333,7 +2333,7 @@ export default function Pixel({ systemStatus = null }) {
             <div className="pixel-offline-notice" role="status">
             <p className="font-medium text-theme-text">{displayName} is currently unavailable</p>
             {statusDetail && <p className="mt-1 text-sm">{statusDetail}</p>}
-            <p className="mt-4 text-xs">Your other ODS applications remain available while the agent reconnects.</p>
+            <p className="mt-4 text-xs">Your other OrvynAI applications remain available while the agent reconnects.</p>
             </div>
           </div>
         )}
@@ -2526,7 +2526,7 @@ export default function Pixel({ systemStatus = null }) {
             </div>
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[10px] text-theme-text-muted/70">
-            <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active ODS model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
+            <span>{stopping ? 'Waiting for exact cancellation acknowledgement' : restoredActive ? 'Stop ends only the work in this chat.' : sending ? `${displayName} is using the active OrvynAI model and tools · ${workingElapsed} elapsed` : sendKey.mode === 'mod-enter' ? 'Ctrl/⌘+Enter to send • Enter for a new line' : 'Enter to send • Shift+Enter for a new line'}</span>
           </div>
         </div>
         {inputOver && (
@@ -2551,7 +2551,7 @@ export default function Pixel({ systemStatus = null }) {
               collapsed={previewCollapsed} onCollapse={()=>setPreviewCollapsed(value=>!value)}
               expanded={workspaceExpanded} onExpand={()=>setWorkspaceExpanded(value=>!value)}
               onClose={()=>{setWorkspaceOpen(false);setWorkspaceExpanded(false)}}
-              onPublish={isDisabled?undefined:()=>{setWorkspaceExpanded(false);insertComposerText('Publish the site you created in this conversation to the ODS preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')}}/>
+              onPublish={isDisabled?undefined:()=>{setWorkspaceExpanded(false);insertComposerText('Publish the site you created in this conversation to the OrvynAI preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')}}/>
 
           </aside>
         )}

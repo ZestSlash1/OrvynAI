@@ -40,7 +40,7 @@ async function start(reply, { spoken = false, attachment = false } = {}) {
       target: { files: [new File(['reference'], 'notes.txt', { type: 'text/plain' })] },
     })
   }
-  fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'Check this answer' } })
+  fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'Check this answer' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
   return fetcher
 }
@@ -96,7 +96,7 @@ it('finishes at done without waiting for socket closure, cancels unread frames a
   expect(screen.queryByText(/must be ignored/)).toBeNull()
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Retry last message' })).toBeNull()
-  fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'Next question' } })
+  fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'Next question' } })
   expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled()
 })
 

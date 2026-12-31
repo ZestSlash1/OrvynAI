@@ -1,6 +1,6 @@
 # Legacy OpenClaw extension removed
 
-ODS deprecated its legacy OpenClaw extension on 2026-05-12 and has now removed
+OrvynAI deprecated its legacy OpenClaw extension on 2026-05-12 and has now removed
 it: the `ods-openclaw` container (image `ghcr.io/openclaw/openclaw:2026.3.8`,
 port 7860), its configuration templates and its installer options. It still
 pinned OpenClaw 2026.3.8, an older release than the 2026.6.33 runtime that
@@ -13,7 +13,7 @@ extension and is not affected.
 
 ## Before you update a git checkout
 
-This applies only when ODS runs from a git checkout and you update with
+This applies only when OrvynAI runs from a git checkout and you update with
 `ods-update.sh update` or the Dashboard update action. Installer reruns do not
 need it.
 
@@ -70,7 +70,7 @@ updater of this release, which finishes the update.
   existing values. Retired keys that remain are ignored, still pass `.env`
   validation, and can be cleared in the Dashboard settings.
 - On AMD Linux installs, a rerun stops and deletes the
-  `openclaw-session-cleanup` user timer if it still has the definition ODS
+  `openclaw-session-cleanup` user timer if it still has the definition OrvynAI
   shipped.
 - `ods start` warns while an `ods-openclaw` container still exists, for
   example after an installer run that stopped early.
@@ -141,4 +141,4 @@ docker image ls --digests ghcr.io/openclaw/openclaw
 
 You can also delete the retired `OPENCLAW_*`, `HOST_LAN_IP` and
 `BOOTSTRAP_MODEL` lines from `.env`, or clear them in the Dashboard settings;
-ODS ignores them either way.
+OrvynAI ignores them either way.

@@ -1,7 +1,7 @@
-# Homepage for ODS
+# Homepage for OrvynAI
 
 Homepage is an optional service dashboard for project links and upstream-supported
-API widgets. It does not replace the ODS dashboard, install applications, or claim
+API widgets. It does not replace the OrvynAI dashboard, install applications, or claim
 that linked services are running. The initial configuration contains only the
 Portal link; it does not seed upstream's example services or weather API keys.
 
@@ -19,7 +19,7 @@ Portal link; it does not seed upstream's example services or weather API keys.
 - Open `http://localhost:11038` and sign in with the configured password.
   `HOMEPAGE_EXTERNAL_URL` must match the browser's origin. If the published port
   changes, also change the URL and `HOMEPAGE_ALLOWED_HOSTS`. Host entries include
-  ports but no schemes; keep `homepage:3000` for ODS's internal readiness probe.
+  ports but no schemes; keep `homepage:3000` for OrvynAI's internal readiness probe.
   Do not replace this list with `*`. The published port binds only loopback.
 - `HOMEPAGE_VAR_ODS_URL` sets the Portal link, default `http://localhost:3001`.
   It is a browser destination, not a container API address.
@@ -48,11 +48,11 @@ Use the application's refresh control after editing. Preserve UID/GID 1000 when
 restoring backups so configuration and logs remain writable. Back up the named
 volume along with the separately stored auth secret; do not delete it on disable.
 
-For a service you actually enabled in ODS, add its browser URL as `href`. API
+For a service you actually enabled in OrvynAI, add its browser URL as `href`. API
 widgets instead need the service's internal Docker hostname, port and explicitly
 configured credentials. Select a supported widget from the upstream reference;
 do not assume a browser link alone provides API monitoring. Never put API secrets
-in `href` or descriptions. No widgets are preauthorized to read other ODS apps,
+in `href` or descriptions. No widgets are preauthorized to read other OrvynAI apps,
 and no services are automatically installed by adding a link here.
 
 The native `/api/healthcheck` answers without authentication and exposes only
@@ -64,7 +64,7 @@ recipe configures local use only.
 ## Verification status
 
 Image provenance/platforms, versioned startup/auth/health source, schema,
-Compose resolution and ODS staging are checked separately from application use.
+Compose resolution and OrvynAI staging are checked separately from application use.
 **Image build and application runtime remain pending.** For local acceptance,
 verify password sign-in, edit a real service link, refresh, restart, and confirm
 the edit and password still work. No containers or model inference were launched

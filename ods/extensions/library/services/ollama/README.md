@@ -1,6 +1,6 @@
 # Ollama
 
-Simple way to run open-source LLMs locally with GPU acceleration. Provides a dedicated Ollama instance integrated with ODS's stack for use by other extensions.
+Simple way to run open-source LLMs locally with GPU acceleration. Provides a dedicated Ollama instance integrated with OrvynAI's stack for use by other extensions.
 
 ## Requirements
 

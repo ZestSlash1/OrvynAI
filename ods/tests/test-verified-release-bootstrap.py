@@ -148,5 +148,6 @@ def test_qualification_commands_match_reviewed_bootstrap_bodies():
     # The public path must remain usable before the first eligible release.
     # Activating the verified channel requires a separate qualification change.
     assert 'ods/docs/VERIFIED_INSTALL_PREVIEW.md' in readme
-    assert 'https://github.com/Osmantic/ODS/archive/refs/heads/main.zip' in readme
+    # OrvynAI's front page installs from a clone of this repository's main branch.
+    assert 'https://github.com/ZestSlash1/OrvynAI.git' in readme
     assert 'gh attestation verify' not in readme

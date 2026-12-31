@@ -12,9 +12,9 @@ Create a Restic repository in the UI, explicitly choosing its destination and en
 
 By default the container has an empty `/sources` staging volume, not access to your computer's home folder. You can copy explicitly selected project files into it with `docker cp "ACTUAL_PROJECT_PATH/." ods-backrest:/sources/project-name/` after creating that destination with `docker exec ods-backrest mkdir -p /sources/project-name`. Ensure copied files are readable by UID 1000 (Docker copy can preserve restrictive host permissions). Create a plan for that exact directory.
 
-Staged copies are not live synchronization: future host changes require another explicit copy, and removed source files are not automatically removed by Docker copy. For ongoing backups, deliberately replace the staging mount with a read-only bind mount of the actual selected project folder or a selected project data volume. Docker Desktop must have access to that host path on Windows/macOS. Do not mount the host root, Docker socket or unrelated credentials. ODS does not yet offer an automatic per-project mount editor, so that mapping is an explicit deployment configuration step.
+Staged copies are not live synchronization: future host changes require another explicit copy, and removed source files are not automatically removed by Docker copy. For ongoing backups, deliberately replace the staging mount with a read-only bind mount of the actual selected project folder or a selected project data volume. Docker Desktop must have access to that host path on Windows/macOS. Do not mount the host root, Docker socket or unrelated credentials. OrvynAI does not yet offer an automatic per-project mount editor, so that mapping is an explicit deployment configuration step.
 
-Use `/restore/project-name` as an initial restore destination so recovery can be inspected before replacing working files. This recipe's staging and restore volumes are writable, not an immutable source guarantee. Review retention, prune and command-hook settings before enabling a plan; no hooks are supplied by ODS. Restic file backups do not make a live database consistent: use a proper database dump or stopped/snapshot-coordinated backup.
+Use `/restore/project-name` as an initial restore destination so recovery can be inspected before replacing working files. This recipe's staging and restore volumes are writable, not an immutable source guarantee. Review retention, prune and command-hook settings before enabling a plan; no hooks are supplied by OrvynAI. Restic file backups do not make a live database consistent: use a proper database dump or stopped/snapshot-coordinated backup.
 
 ## Persistence and limits
 
@@ -22,7 +22,7 @@ Separate named volumes retain application operation data (`/data`), configuratio
 
 The app runs as UID/GID 1000 with a read-only root and a 256 MiB temporary directory. Large restore/export operations may need additional temporary capacity. Limits are two CPUs and one GiB memory. No privileged mode, Docker socket, automatic host mounts or GPU/model dependency. Native backup operations remain subject to the selected source permissions.
 
-Only loopback port 11108 is published, but other ODS network peers can reach the service; complete authentication setup before enabling plans or adding sensitive repositories. Remote publication requires deliberate HTTPS/authentication configuration.
+Only loopback port 11108 is published, but other OrvynAI network peers can reach the service; complete authentication setup before enabling plans or adding sensitive repositories. Remote publication requires deliberate HTTPS/authentication configuration.
 
 ## Verification
 

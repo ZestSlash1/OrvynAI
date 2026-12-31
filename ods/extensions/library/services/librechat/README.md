@@ -25,7 +25,7 @@ Your data is preserved when disabling. To re-enable later: `ods enable librechat
 1. Enable the service: `ods enable librechat`
 2. Open `http://localhost:3080`
 3. Create an account on first launch
-4. Optionally connect to ODS's LLM via Settings: add custom endpoint `http://llama-server:8080/v1`
+4. Optionally connect to OrvynAI's LLM via Settings: add custom endpoint `http://llama-server:8080/v1`
 
 ## Configuration
 

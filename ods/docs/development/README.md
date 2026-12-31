@@ -10,12 +10,12 @@ Component READMEs stay beside their source. This section owns cross-component co
 |---|---|
 | [AI Workflow Guardrails](../AI_WORKFLOW_GUARDRAILS.md) | Stable source/contract path |
 | [Branch Hygiene](BRANCH_HYGIENE.md) | This section |
-| [Build On ODS](BUILD-ON-ODS-SERVER.md) | This section |
+| [Build On OrvynAI](BUILD-ON-ODS-SERVER.md) | This section |
 | [Dashboard API Development](DASHBOARD-API-DEVELOPMENT.md) | This section |
 | [Extension changes: branch targets](EXTENSION-PR-BRANCHING.md) | This section |
 | [Forkability And Independent Operation](FORKABILITY.md) | This section |
 | [High-Risk Change Map](HIGH_RISK_CHANGE_MAP.md) | This section |
-| [ODS Extensions](EXTENSIONS.md) | This section |
+| [OrvynAI Extensions](EXTENSIONS.md) | This section |
 | [Public documentation hygiene](../DOCUMENTATION-HYGIENE.md) | Stable source/contract path |
 | [Swap-Safe Extensions](SWAP-SAFE-EXTENSIONS.md) | This section |
 

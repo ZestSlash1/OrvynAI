@@ -14,7 +14,7 @@ Temporal records workflow history so compatible workers can resume/replay it aft
 
 The default namespace is created by the native development server. Namespace history retention still applies; persistence is not an indefinite audit archive. This single local instance has no replicated availability. A production deployment needs Temporal's supported server/database/authentication architecture and a planned migration; a Docker image tag change does not convert this SQLite deployment into production.
 
-No authentication/TLS is supplied by `start-dev`. Both host listeners are loopback-only, but ODS network peers can inspect/control workflows, and the upstream development server relaxes some HTTP security checks. Use it for local project development, not sensitive shared tenancy or public exposure. The Web UI news fetch is disabled. No cloud account is required.
+No authentication/TLS is supplied by `start-dev`. Both host listeners are loopback-only, but OrvynAI network peers can inspect/control workflows, and the upstream development server relaxes some HTTP security checks. Use it for local project development, not sensitive shared tenancy or public exposure. The Web UI news fetch is disabled. No cloud account is required.
 
 The container retains the upstream nonroot user, uses a read-only root, persistent data and bounded `/tmp`, with two CPUs/two GiB RAM. Go memory target is 1536 MiB; this is not a hard per-workflow memory guarantee. The native gRPC health command verifies server serving status; the UI availability probe alone does not verify worker availability or workflow success.
 

@@ -220,7 +220,7 @@ cp "$TMP_DIR/broken.json" "$TMP_DIR/broken-root/config/backends/nvidia.json"
 result="$(run_block nvidia 12.1 false "" "" "$TMP_DIR/broken-root" 2>/dev/null)"
 assert_eq "an unreadable contract stops before .env" "|unset|1" "$(cut -d'|' -f1-3 <<< "$result")"
 assert_true "the stop gives the cause" grep -qF "ERROR Could not read the llama.cpp image for compute capability 12.1" <<< "$result"
-assert_true "the stop gives the recovery" grep -qF "download ODS again and rerun the installer" <<< "$result"
+assert_true "the stop gives the recovery" grep -qF "download OrvynAI again and rerun the installer" <<< "$result"
 assert_true "the stop links the ODS Discord" grep -qF "Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC" <<< "$result"
 
 echo "=== phase 08 pulls the same image ==="

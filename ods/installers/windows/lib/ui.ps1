@@ -117,7 +117,7 @@ function Write-AIWarn {
     Write-Host "  [!!] $Message" -ForegroundColor Yellow
 }
 
-# The ODS community Discord. Keep in sync with ODS_HELP_DISCORD_URL in
+# The ODS Discord. Keep in sync with ODS_HELP_DISCORD_URL in
 # installers/lib/constants.sh (tests/test-help-links.sh checks every surface).
 $script:ODSHelpDiscordUrl = "https://discord.gg/4ntNp9MAwC"
 

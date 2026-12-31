@@ -52,12 +52,12 @@ probe() {
 
 probe "assistant token received" 0
 [[ "$status" -eq 0 ]] || fail "a passing probe failed: $output"
-[[ "$(tail -n 1 "$STUB_ARGS")" == "ODS/9.9.9" ]] || fail "the probe was not given the ODS User-Agent"
+[[ "$(tail -n 1 "$STUB_ARGS")" == "ODS/9.9.9" ]] || fail "the probe was not given the OrvynAI User-Agent"
 grep -q 'fixture-key-value' "$STUB_ARGS" && fail "the API key reached the docker command line"
 
 probe "API answered HTTP 403: error code: 1010" 1
 [[ "$status" -ne 0 ]] || fail "a refused probe passed"
-grep -q 'refused this request from the ODS Docker network (HTTP 403)' <<<"$output" \
+grep -q 'refused this request from the OrvynAI Docker network (HTTP 403)' <<<"$output" \
     || fail "HTTP 403 gave no refusal hint: $output"
 grep -q 'error code: 1010' "$LOG_FILE" || fail "the API reply was not saved to the log"
 
@@ -80,4 +80,4 @@ grep -q "The API answered HTTP 502. Its reply is saved in $LOG_FILE" <<<"$output
 probe "urlopen error [Errno -2] Name or service not known" 1
 grep -q 'Check the saved probe error' <<<"$output" || fail "a transport error lost the generic hint: $output"
 
-echo 'PASS: the in-network API probe sends the ODS User-Agent and explains HTTP errors'
+echo 'PASS: the in-network API probe sends the OrvynAI User-Agent and explains HTTP errors'

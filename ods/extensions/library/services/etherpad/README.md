@@ -1,4 +1,4 @@
-# Etherpad for ODS
+# Etherpad for OrvynAI
 
 Real-time collaborative text pads with revision history, authorship colors and
 synchronized editing. This Apache-2.0 application stores its own documents rather
@@ -33,7 +33,7 @@ installed plugin packages. Back up all three volumes with the app stopped, and
 retain the saved credentials. Changing the database password environment variable
 does not rotate the password inside an existing PostgreSQL volume.
 
-Settings retain their upstream environment placeholders, so ODS credentials and
+Settings retain their upstream environment placeholders, so OrvynAI credentials and
 port overrides continue to apply. The admin settings editor is hidden; deliberate
 advanced changes go in the persisted settings file. Compare that file with the
 new upstream template before upgrading because it is intentionally not overwritten.

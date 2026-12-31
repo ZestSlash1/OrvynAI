@@ -4,7 +4,7 @@ export default function PortalRuntimeIdentity({identity, runtime}) {
   const value = readRuntimeIdentity(identity)
   const mismatch = value?.runtimeMatchesRelease === false
   const rows = [
-    ['ODS release commit', null],
+    ['OrvynAI release commit', null],
     ['Assistant source revision', null],
     ['Plugin initialization SHA-256', value?.identities.pluginSha256],
     ['OpenClaw tool-search initialization SHA-256', value?.identities.openclawModuleSha256],

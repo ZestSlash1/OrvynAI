@@ -138,7 +138,7 @@ export default function PixelAdviceRuntime({ onReadyChange, title = 'Advisory ru
   return <section aria-label={`${title} setup`} className="space-y-2 rounded border border-theme-border p-3 text-sm">
     <h3 className="font-semibold">{title}</h3>
     <p role="status">Runtime: {readiness?.status || 'unknown'}{readiness ? ` on ${readiness.host}` : ''}</p>
-    <p className="text-xs">This is the ODS service host, not necessarily the device displaying this browser. Setup never changes your leader or execution permissions.</p>
+    <p className="text-xs">This is the OrvynAI service host, not necessarily the device displaying this browser. Setup never changes your leader or execution permissions.</p>
     {error && <p role="alert" className="text-theme-text-secondary">{error}</p>}
     <button type="button" className={button} onClick={refresh}>Refresh runtime readiness</button>
     {readiness?.status === 'not-configured' && <p>Save Portal provider settings first. No runtime storage has been created.</p>}
@@ -148,7 +148,7 @@ export default function PixelAdviceRuntime({ onReadyChange, title = 'Advisory ru
         <option value="">Select a verified interpreter</option>
         {readiness.candidates.map(c => <option key={c.id} value={c.id} disabled={!c.canPrepare}>{c.path} · Python {c.version}{c.canPrepare ? '' : ' · venv/ensurepip missing'}</option>)}
       </select></label>
-      {!readiness.candidates.some(c => c.canPrepare) && <p>An operator must install Python 3.11+ with venv/ensurepip on this host, then refresh. ODS will not install OS packages or request administrator privileges.</p>}
+      {!readiness.candidates.some(c => c.canPrepare) && <p>An operator must install Python 3.11+ with venv/ensurepip on this host, then refresh. OrvynAI will not install OS packages or request administrator privileges.</p>}
       <label className="flex gap-2"><input type="checkbox" checked={consent} disabled={!!busy} onChange={event => setConsent(event.target.checked)} />Allow a private runtime and dependency download from PyPI on this host. No model call, global Python upgrade, or service restart.</label>
       <button type="button" className={button} disabled={!available || !consent || !!busy || disabled} onClick={prepare}>{readiness.status === 'drift' ? 'Repair private runtime' : 'Prepare private runtime'}</button>
     </>}

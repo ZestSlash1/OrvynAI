@@ -6,13 +6,13 @@ Clean inconsistent CSV/Excel/JSON data, cluster similar values, apply GREL trans
 
 The official 3.10.1 Linux archive is SHA256-verified and runs using its original launcher on pinned Eclipse Temurin Java 21. The app uses BSD-3-Clause; dependencies and bundled extensions retain their own licenses in the distribution. No model, GPU, account or remote AI API is required.
 
-Docker publishes port 3333 only at `127.0.0.1:${OPENREFINE_PORT:-11081}`. The internal ODS service address is `http://openrefine:3333`. This is a single-user service without built-in authentication: other containers sharing `ods-network` can access it. Do not expose it to a LAN/public proxy without an authenticated boundary.
+Docker publishes port 3333 only at `127.0.0.1:${OPENREFINE_PORT:-11081}`. The internal OrvynAI service address is `http://openrefine:3333`. This is a single-user service without built-in authentication: other containers sharing `ods-network` can access it. Do not expose it to a LAN/public proxy without an authenticated boundary.
 
 ## Data workflow
 
 1. Open the extension and import the dataset using the file picker. Host directories and Playground are not mounted implicitly.
 2. Inspect facets, cluster values and apply transformations. Review changes using OpenRefine's Undo/Redo history.
-3. Export CSV/TSV/JSON or a complete project archive. Place the exported file in the intended ODS project explicitly; installing this recipe alone does not give Portal filesystem access or create a project association.
+3. Export CSV/TSV/JSON or a complete project archive. Place the exported file in the intended OrvynAI project explicitly; installing this recipe alone does not give Portal filesystem access or create a project association.
 
 Project state lives in the `openrefine-data` volume under `/data/projects`; the same volume retains the launcher/Jython cache. Back up the volume with the service stopped, or export project archives through OpenRefine. Changing the image does not reset existing projects. Shutdown allows 60 seconds for saving.
 

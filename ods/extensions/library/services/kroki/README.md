@@ -1,4 +1,4 @@
-# Kroki for ODS
+# Kroki for OrvynAI
 
 Render diagram source through a local HTTP API. The official MIT server image
 contains engines such as Graphviz, PlantUML, D2, Ditaa and others; the bundled
@@ -8,7 +8,7 @@ editor or a container that automatically modifies Portal responses.
 ## Use
 
 Install and enable `kroki`. The host API is `http://localhost:11072`; another
-explicitly configured ODS service can use `http://kroki:8000` on `ods-network`.
+explicitly configured OrvynAI service can use `http://kroki:8000` on `ods-network`.
 `KROKI_PORT` changes the loopback host port. Submit your own diagram text to a
 format endpoint, for example:
 

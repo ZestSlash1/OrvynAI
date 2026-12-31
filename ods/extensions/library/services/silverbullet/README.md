@@ -1,4 +1,4 @@
-# SilverBullet for ODS
+# SilverBullet for OrvynAI
 
 SilverBullet stores knowledge spaces as editable Markdown files with queries,
 links and scripting. Unlike a database-backed notebook, its space content remains
@@ -16,7 +16,7 @@ single-space authentication.
 
 The wizard is available before the first administrator exists: complete it before
 sharing access. The published port is loopback-only. Additional accounts and
-per-space access are managed in SilverBullet, independently of ODS accounts.
+per-space access are managed in SilverBullet, independently of OrvynAI accounts.
 Readiness does not mean administrator provisioning has been completed.
 
 ## Persistence and host compatibility
@@ -52,7 +52,7 @@ this recipe. Choose an actual configured Git remote only if you want remote sync
 ## Verification status and references
 
 The image manifest/configuration and versioned upstream setup, entrypoint,
-runtime-browser and authentication sources were reviewed. Schema, Compose and ODS
+runtime-browser and authentication sources were reviewed. Schema, Compose and OrvynAI
 staging are checked independently. **Image build and application runtime remain
 pending**; no administrator, note, browser session or synchronization job was
 created during preparation.

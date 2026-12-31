@@ -16,7 +16,7 @@ Pipeline code executes Python with the service's permissions and can make networ
 
 The `openwebui-pipelines-data` volume persists `/data/pipelines` (code/configuration), `/data/python` (user Python packages) and cache. Back it up with the API secret separately, and preserve UID/GID 1000 ownership when restoring. Rotating the environment key requires updating clients and recreating the container; it does not delete pipelines.
 
-The native application is started directly with Uvicorn, avoiding upstream startup download/reset steps and blanket trust of forwarded proxy headers. Nonroot/read-only root, bounded temporary files, two CPUs and two GiB memory; pipelines may need more resources and must be sized individually. The API is published only on loopback and is also reachable by ODS network peers. No Docker socket or host filesystem mount is supplied. Use deliberate HTTPS/authentication routing before remote access.
+The native application is started directly with Uvicorn, avoiding upstream startup download/reset steps and blanket trust of forwarded proxy headers. Nonroot/read-only root, bounded temporary files, two CPUs and two GiB memory; pipelines may need more resources and must be sized individually. The API is published only on loopback and is also reachable by OrvynAI network peers. No Docker socket or host filesystem mount is supplied. Use deliberate HTTPS/authentication routing before remote access.
 
 ## Platforms and verification
 

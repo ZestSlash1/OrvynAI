@@ -79,8 +79,8 @@ if $DRY_RUN; then
     else
         log "[DRY RUN] OpenCode extension is disabled; it would not be installed or started"
     fi
-    log "[DRY RUN] Would install ODS host agent systemd service (system-mode, port 7710)"
-    log "[DRY RUN] Would install ODS mDNS announcer systemd service (if zeroconf available)"
+    log "[DRY RUN] Would install OrvynAI host agent systemd service (system-mode, port 7710)"
+    log "[DRY RUN] Would install OrvynAI mDNS announcer systemd service (if zeroconf available)"
 else
     # Portal (Pixel) bootstraps a pinned Node.js runtime in phase 11 and needs
     # Linux Node.js 20+ and npm whether or not the developer CLIs are selected.
@@ -415,10 +415,10 @@ if $DRY_RUN; then return 0; fi
 # so the agent can manage Docker without socket-mounting into a container.
 _ods_start_session_host_agent() {
     if ! "$AGENT_PYTHON" -c "import huggingface_hub, hf_xet" >/dev/null 2>&1; then
-        ai "Installing ODS host-agent model downloader dependencies..."
+        ai "Installing OrvynAI host-agent model downloader dependencies..."
         if ods_ensure_python_pip "$AGENT_PYTHON" "ODS host-agent" && \
            ods_python_pip_install_user "$AGENT_PYTHON" "$LOG_FILE" "huggingface_hub[hf_xet]>=0.27"; then
-            ai_ok "ODS host-agent Hugging Face downloader ready"
+            ai_ok "OrvynAI host-agent Hugging Face downloader ready"
         else
             ai_warn "Could not install huggingface_hub[hf_xet]; model manager downloads may fail on Xet-backed Hugging Face models."
         fi
@@ -431,7 +431,7 @@ _ods_start_session_host_agent() {
             || exec {ODS_MODEL_LIFECYCLE_LOCK_FD}>&-; \
          ODS_AGENT_FORCE_SESSION=true "$INSTALL_DIR/ods-cli" agent start \
             >> "$LOG_FILE" 2>&1 ); then
-        ai_ok "ODS host agent started for this session (background mode)"
+        ai_ok "OrvynAI host agent started for this session (background mode)"
         ai "  Run 'ods agent start' after reboot or login to start it again."
         return 0
     fi
@@ -487,7 +487,7 @@ if [[ -f "$INSTALL_DIR/bin/ods-host-agent.py" ]]; then
             fi
 
             if ! "$AGENT_PYTHON" -c "import huggingface_hub, hf_xet" >/dev/null 2>&1; then
-                ai "Installing ODS host-agent model downloader dependencies..."
+                ai "Installing OrvynAI host-agent model downloader dependencies..."
                 if ods_ensure_python_pip "$AGENT_PYTHON" "ODS host-agent" && {
                     sudo -u "$_agent_user" env HOME="$HOME" \
                         "$AGENT_PYTHON" -m pip install --user -q "huggingface_hub[hf_xet]>=0.27" \
@@ -496,7 +496,7 @@ if [[ -f "$INSTALL_DIR/bin/ods-host-agent.py" ]]; then
                         "$AGENT_PYTHON" -m pip install --user --break-system-packages -q "huggingface_hub[hf_xet]>=0.27" \
                         2>&1 | tee -a "$LOG_FILE" >/dev/null
                 }; then
-                    ai_ok "ODS host-agent Hugging Face downloader ready"
+                    ai_ok "OrvynAI host-agent Hugging Face downloader ready"
                 else
                     ai_warn "Could not install huggingface_hub[hf_xet]; model manager downloads may fail on Xet-backed Hugging Face models."
                 fi
@@ -534,9 +534,9 @@ if [[ -f "$INSTALL_DIR/bin/ods-host-agent.py" ]]; then
             # SC2024). pipefail is set in install-core.sh, so the if branches on the
             # actual systemctl exit status, not tee's.
             if sudo systemctl enable --now ods-host-agent.service 2>&1 | tee -a "$LOG_FILE" >/dev/null; then
-                ai_ok "ODS host agent installed (systemd system-mode, user=${_agent_user}, port 7710)"
+                ai_ok "OrvynAI host agent installed (systemd system-mode, user=${_agent_user}, port 7710)"
             else
-                ai_warn "ODS host agent service failed to start — run: ods agent start"
+                ai_warn "OrvynAI host agent service failed to start — run: ods agent start"
             fi
             # Force-restart so the running process matches the binary the installer
             # just rewrote. enable --now is a no-op when the unit was already active,
@@ -546,9 +546,9 @@ if [[ -f "$INSTALL_DIR/bin/ods-host-agent.py" ]]; then
             # triggers the restart rather than skipping it.
             if sudo systemctl is-enabled ods-host-agent.service >/dev/null 2>&1; then
                 if sudo systemctl restart ods-host-agent.service 2>&1 | tee -a "$LOG_FILE" >/dev/null; then
-                    ai_ok "ODS host agent restarted (loaded new binary)"
+                    ai_ok "OrvynAI host agent restarted (loaded new binary)"
                 else
-                    ai_warn "ODS host agent restart failed (non-fatal) — run: sudo systemctl restart ods-host-agent.service"
+                    ai_warn "OrvynAI host agent restart failed (non-fatal) — run: sudo systemctl restart ods-host-agent.service"
                 fi
             fi
             # loginctl enable-linger no longer needed for host agent (system-mode unit)
@@ -661,10 +661,10 @@ if [[ -f "$INSTALL_DIR/bin/ods-mdns.py" ]] && [[ "$(uname -s)" == "Linux" ]]; th
                     # on ods-proxy being on :80 and ODS_PROXY_BIND=0.0.0.0. Those
                     # are operator choices made elsewhere (and surfaced in the
                     # first-boot wizard); don't claim the URL works yet.
-                    ai_ok "ODS mDNS announcer installed — '${_device_name}.local' now resolves on the LAN"
+                    ai_ok "OrvynAI mDNS announcer installed — '${_device_name}.local' now resolves on the LAN"
                     ai "  Enable ods-proxy (ODS_PROXY_BIND defaults to 0.0.0.0) to make http://${_device_name}.local serve chat. See docs/ODS-PROXY.md."
                 else
-                    ai_warn "ODS mDNS announcer failed to start (non-fatal — device is still reachable by IP)"
+                    ai_warn "OrvynAI mDNS announcer failed to start (non-fatal — device is still reachable by IP)"
                 fi
             fi
             rm -f "$svc_tmp"

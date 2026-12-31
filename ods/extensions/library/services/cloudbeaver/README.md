@@ -1,4 +1,4 @@
-# CloudBeaver Community for ODS
+# CloudBeaver Community for OrvynAI
 
 Browser database workspace for schema browsing, SQL editing and query results.
 This recipe uses the Apache-2.0 Community Edition, not Enterprise or Team Edition.
@@ -21,7 +21,7 @@ does not assume a Windows-only hostname or expose existing databases.
 
 Test the selected connection, then browse schemas or explicitly run your SQL.
 Queries execute against the real database, including writes when your database
-account permits them. Use an account with the permissions you intend. ODS does
+account permits them. Use an account with the permissions you intend. OrvynAI does
 not reuse a database secret, scan every container or install sample databases.
 Private/custom connections are enabled; anonymous connection grants and public
 credential saving are disabled. Other saved credential behavior is managed by

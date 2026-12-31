@@ -1,6 +1,6 @@
 # Optuna Dashboard — experiment inspection
 
-Install and enable in ODS Extensions, then open `http://localhost:11034`. The dashboard reads persistent Optuna studies from `sqlite:////data/studies.db`. An empty study list is expected on a fresh installation; installation does not launch training or fabricate trial results.
+Install and enable in OrvynAI Extensions, then open `http://localhost:11034`. The dashboard reads persistent Optuna studies from `sqlite:////data/studies.db`. An empty study list is expected on a fresh installation; installation does not launch training or fabricate trial results.
 
 ## First study
 
@@ -24,11 +24,11 @@ For a real experiment, write the objective and explicitly attach its writer to t
 
 ## Access and health
 
-The upstream UI/API is unauthenticated. The published port is loopback-only and the container is on the trusted ODS network. Do not expose it remotely without an authenticated reverse proxy. No Docker socket, host drive or model credential is mounted. Changing `OPTUNA_DASHBOARD_PORT` changes only the host port; the internal server stays on 8080.
+The upstream UI/API is unauthenticated. The published port is loopback-only and the container is on the trusted OrvynAI network. Do not expose it remotely without an authenticated reverse proxy. No Docker socket, host drive or model credential is mounted. Changing `OPTUNA_DASHBOARD_PORT` changes only the host port; the internal server stays on 8080.
 
 The health probe reads `/api/studies` with a bounded Python HTTP request, covering storage-backed API availability rather than only static frontend files. It does not validate the objective, trial correctness or browser charts.
 
-Registry manifests, official Dockerfile/license and study route were inspected. ODS schema/Compose/staging checks remain separate from runtime. Image build, example execution, chart rendering, concurrent access and recovery still need runtime validation; the example was not executed during integration.
+Registry manifests, official Dockerfile/license and study route were inspected. OrvynAI schema/Compose/staging checks remain separate from runtime. Image build, example execution, chart rendering, concurrent access and recovery still need runtime validation; the example was not executed during integration.
 
 - [Versioned project and MIT license](https://github.com/optuna/optuna-dashboard/tree/v0.21.0)
 - [Official image definition](https://github.com/optuna/optuna-dashboard/blob/v0.21.0/Dockerfile)

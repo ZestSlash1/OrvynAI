@@ -1,8 +1,8 @@
-# ODS — A Friendly Guide
+# OrvynAI — A Friendly Guide
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS sets up a local AI stack on hardware you control. It brings together a model
+OrvynAI sets up a local AI stack on hardware you control. It brings together a model
 server, a browser interface, a Dashboard and optional services for tasks such as
 voice, search and automation. It is for people who want to run and maintain
 those tools together without configuring every connection by hand.
@@ -12,7 +12,7 @@ those tools together without configuring every connection by hand.
 ## What We're Actually Talking About
 
 The model generates answers. The surrounding software lets you talk to it,
-manage its files and connect it to other tools. ODS installs and configures those
+manage its files and connect it to other tools. OrvynAI installs and configures those
 parts, then provides health checks and management commands.
 
 Local inference runs on your machine. Cloud/hybrid mode and remote providers are
@@ -74,7 +74,7 @@ macOS runs inference and Pixel natively with Docker supporting services. Windows
 uses Docker Desktop and Ubuntu/WSL2; the AMD model server runs natively on Windows.
 
 Containers still share host resources, and persistent data survives many
-container operations. Use the ODS uninstaller for removal and review its
+container operations. Use the OrvynAI uninstaller for removal and review its
 retention options. Removing a container is not the same as removing all its data.
 
 See [Installer Architecture](INSTALLER-ARCHITECTURE.md),
@@ -96,7 +96,7 @@ they are not all started by a Core install.
 
 Local execution gives you control over model placement and stored data. You
 still need to choose integrations, maintain access controls and verify backups.
-ODS does not make a regulatory compliance or universal privacy guarantee for a
+OrvynAI does not make a regulatory compliance or universal privacy guarantee for a
 deployment. Its default published ports bind to loopback; remote access needs
 explicit configuration.
 
@@ -113,7 +113,7 @@ backends must agree; merely copying an arbitrary container does not prove fit.
 
 ## What You Need to Get Started
 
-ODS supports Linux NVIDIA and AMD Strix Halo, Apple Silicon macOS, and Windows
+OrvynAI supports Linux NVIDIA and AMD Strix Halo, Apple Silicon macOS, and Windows
 through WSL2 and Docker Desktop. Intel Arc is experimental; AMD discrete GPUs
 need further validation. The [Support Matrix](../SUPPORT-MATRIX.md) defines the
 support status separately from model size, speed and candidate validation.
@@ -125,7 +125,7 @@ fixed buying recommendation or promised user count.
 
 ## The Bigger Picture
 
-ODS supplies the integration and management layer around separately maintained
-models and services. Original ODS code is Apache-2.0; Pixel, models and bundled
+OrvynAI supplies the integration and management layer around separately maintained
+models and services. Original OrvynAI code is Apache-2.0; Pixel, models and bundled
 components retain their own terms. Review [Licensing](../../LICENSING.md) and the
 [release channels](../RELEASE_CHANNELS.md) when deciding what to deploy.

@@ -1,8 +1,8 @@
-# Windows WSL2 GPU Guide for ODS
+# Windows WSL2 GPU Guide for OrvynAI
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
-The top-level `install.ps1` installs ODS and Portal inside Ubuntu/WSL2.
+The top-level `install.ps1` installs OrvynAI and Portal inside Ubuntu/WSL2.
 **NVIDIA** inference uses Docker Desktop GPU passthrough. **AMD** inference uses
 an installation-owned Windows `llama-server.exe` Vulkan process; it does not
 require ROCm inside WSL. See [Windows Quickstart](../WINDOWS-QUICKSTART.md).
@@ -50,7 +50,7 @@ a real Portal message. Container llama.cpp logs are available through
 
 The Windows bootstrap prepares the pinned Vulkan runtime, verifies its files
 and device, and ties its scheduled task/model store to one Windows owner, WSL
-distro and ODS installation. It verifies inference before handing the route to
+distro and OrvynAI installation. It verifies inference before handing the route to
 Ubuntu. A new install without a usable Vulkan device or fitting model can retain
 the CPU route. Native endpoints are authenticated; the default port is 8080 with
 18080/28080 fallback, or the explicit `AMD_INFERENCE_PORT` selection.
@@ -72,7 +72,7 @@ required for its Windows process.
 | Portal route unavailable | Check gateway, native/container engine and pending model transaction separately |
 | Interrupted setup | Follow its reported continuation/recovery action; preserve private state and model files |
 
-There is no ODS requirement for `gpu=true` in `.wslconfig`. Do not delete
+There is no OrvynAI requirement for `gpu=true` in `.wslconfig`. Do not delete
 Docker data or unregister Ubuntu as a GPU repair. See the broader
 [Windows troubleshooting guide](../WINDOWS-TROUBLESHOOTING-GUIDE.md). A WSL shutdown
 interrupts every distribution; finish active work before restarting it.

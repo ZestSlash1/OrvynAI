@@ -1,4 +1,4 @@
-# Agent Templates for ODS
+# Agent Templates for OrvynAI
 
 **Mission:** M7\
 **Status:** 5 templates created, awaiting validation

@@ -4,7 +4,7 @@ import PortalUpdateNotice from './PortalUpdateNotice'
 it('offers review and dismissal of a confirmed release without starting installation', () => {
   const onReview = vi.fn(), onDismiss = vi.fn()
   render(<PortalUpdateNotice version={{ current:'2.6.0', latest:'2.7.0', update_available:true, check_status:'checked' }} onReview={onReview} onDismiss={onDismiss} />)
-  expect(screen.getByRole('status')).toHaveTextContent('ODS 2.7.0 is available')
+  expect(screen.getByRole('status')).toHaveTextContent('Upstream ODS 2.7.0 is available')
   expect(screen.getByText('Installed version: 2.6.0')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', {name:'View update'}))
   expect(onReview).toHaveBeenCalledOnce()

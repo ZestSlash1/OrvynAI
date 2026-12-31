@@ -28,7 +28,7 @@ Your data is preserved when disabling. To re-enable later: `ods enable flowise`
 4. Click "Add New" to create a Chatflow or Agentflow
 5. Drag LLM, memory, and tool nodes onto the canvas and connect them
 
-### Connecting to ODS's LLM
+### Connecting to OrvynAI's LLM
 
 1. Add a "ChatLocalAI" or "Ollama" node
 2. Set Base URL to `http://llama-server:8080/v1` or `http://ollama:11434`

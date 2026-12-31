@@ -167,6 +167,6 @@ of the hold, explicitly releases it, then completes the handoff journey without
 leaking access activity. It does not exercise privileged mode switching or real
 host tools; those remain parent-owned installed acceptance.
 The disposable plugin is a fixture, not the parent's installed `index.js`.
-Model responses and owner authentication are synthetic. Real installed ODS chat,
+Model responses and owner authentication are synthetic. Real installed OrvynAI chat,
 fresh install/upgrade/rollback, Full Access/admin/native qualification and the
 joint fleet acceptance requirements remain open.

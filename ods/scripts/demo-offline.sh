@@ -52,7 +52,7 @@ pause() {
 print_header() {
     echo ""
     echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${BOLD}${CYAN}║          ODS — Offline Demo Mode                   ║${NC}"
+    echo -e "${BOLD}${CYAN}║          OrvynAI — Offline Demo Mode                   ║${NC}"
     echo -e "${BOLD}${CYAN}║          ${DIM}(No GPU/services required)${BOLD}${CYAN}                         ║${NC}"
     echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo ""
@@ -269,7 +269,7 @@ demo_hardware() {
     if [[ -x "$(dirname "$0")/detect-hardware.sh" ]]; then
         "$(dirname "$0")/detect-hardware.sh" 2>/dev/null || {
             echo -e "${BLUE}╔══════════════════════════════════════════╗${NC}"
-            echo -e "${BLUE}║      ODS Hardware Detection     ║${NC}"
+            echo -e "${BLUE}║      OrvynAI Hardware Detection     ║${NC}"
             echo -e "${BLUE}╚══════════════════════════════════════════╝${NC}"
             echo ""
             echo -e "${GREEN}System:${NC}"
@@ -288,7 +288,7 @@ demo_hardware() {
         }
     else
         echo -e "${BLUE}╔══════════════════════════════════════════╗${NC}"
-        echo -e "${BLUE}║      ODS Hardware Detection     ║${NC}"
+        echo -e "${BLUE}║      OrvynAI Hardware Detection     ║${NC}"
         echo -e "${BLUE}╚══════════════════════════════════════════╝${NC}"
         echo ""
         echo -e "${GREEN}System:${NC}"
@@ -318,7 +318,7 @@ demo_hardware() {
 # ── Demo 6: System Overview ──────────────────────────
 demo_overview() {
     clear_screen
-    echo -e "${BOLD}${MAGENTA}ODS — System Overview${NC}"
+    echo -e "${BOLD}${MAGENTA}OrvynAI — System Overview${NC}"
     echo -e "${DIM}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo ""
 

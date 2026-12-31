@@ -42,7 +42,7 @@ export default function SettingsModal() {
   useEffect(() => {
     navigation.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
   }, [section, query])
-  return <section className="ods-settings-modal ods-settings-panel pixel-app" aria-label="ODS settings">
+  return <section className="ods-settings-modal ods-settings-panel pixel-app" aria-label="OrvynAI settings">
     <aside className="ods-settings-nav">
       <label className="ods-settings-search"><MetalMetricIcon icon={Search} size={15} /><input aria-label="Search settings" placeholder="Search settings…" value={query} onChange={event => setQuery(event.target.value)} /></label>
       <nav ref={navigation} aria-label="Settings sections">

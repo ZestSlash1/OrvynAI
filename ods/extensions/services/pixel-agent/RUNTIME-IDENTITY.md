@@ -10,7 +10,7 @@ responses are projected.
 
 ## What version 1 actually observes
 
-The running ODS plugin reads its own tree and the pinned OpenClaw tool-search
+The running OrvynAI plugin reads its own tree and the pinned OpenClaw tool-search
 module at its first non-discovery registration. Its tree hash uses Pixel's
 `extension-hash` framing. The plugin retains those initialization observations;
 it does not replace them with newer files on subsequent status requests. A fresh
@@ -48,7 +48,7 @@ Runtime identity** and displays model/context separately from code identity.
 - `true`: reserved for a future complete, validated running-release binding.
   Version 1 cannot emit or accept it.
 
-ODS release commit, Pixel source revision, preview image digest, final offered
+OrvynAI release commit, Pixel source revision, preview image digest, final offered
 tool schema digest/count remain explicitly null. A configured ref, image tag,
 static expected patch hash, or vendor attestation alone cannot populate them as
 active runtime identity.
@@ -57,13 +57,13 @@ Full acceptance still needs the following producer work and installed tests:
 
 1. Linux/WSL `pixel-host-install.sh` and the macOS native transaction must write
    an owner-protected, versioned expected-release receipt after checksum-verified
-   installation. Bind ODS commit, vendored Pixel source, canonical plugin tree,
+   installation. Bind OrvynAI commit, vendored Pixel source, canonical plugin tree,
    all patched OpenClaw modules, and preview implementation to a launch nonce.
    Rollback must restore/invalidate the receipt with the corresponding runtime.
 2. Gateway launch/loader must measure the exact executed artifact or use an
    immutable verified tree with a process-start binding. The existing standalone
    vendor `runtime-attestation.json` checks source/install/config files, but its
-   `gateway-verified-model-unproven` boundary is not full ODS runtime proof. File
+   `gateway-verified-model-unproven` boundary is not full OrvynAI runtime proof. File
    checks after imports must not silently stand in for a loader measurement.
 3. Preview native/Compose producers must attest the actual running renderer or
    immutable image ID/digest, not a configured tag. Bind it to that same release

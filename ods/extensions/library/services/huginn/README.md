@@ -1,4 +1,4 @@
-# Huginn for ODS
+# Huginn for OrvynAI
 
 Huginn provides event-driven agents for feeds, monitoring and automation. This recipe includes the official application and a private PostgreSQL 16 database. It does not install scripts into the host OS, expose Docker or automatically connect to Portal conversations.
 
@@ -14,13 +14,13 @@ The upstream first-owner seed imports its demonstration scenario. Review those a
 
 Only the web port is published, on loopback by default. PostgreSQL has no host mapping. The upstream Smokescreen egress proxy is enabled to restrict private-address requests from agents; explicitly configure an allowlist if a workflow intentionally needs an internal destination. No paid service or model is required. Provider-specific workflows can still require their own credentials.
 
-Huginn is an automation application, not a replacement model server. It neither changes the selected ODS model nor assumes a CUDA/Metal backend. Connecting a workflow to a model endpoint is a separate explicit configuration step.
+Huginn is an automation application, not a replacement model server. It neither changes the selected OrvynAI model nor assumes a CUDA/Metal backend. Connecting a workflow to a model endpoint is a separate explicit configuration step.
 
 ## Storage and upgrades
 
 The named volume `huginn-db-data` stores the database at `/var/lib/postgresql/data`. Workflows, credentials, accounts and events live there. The application image handles migrations; the database is created by PostgreSQL before application startup. Use a database-consistent PostgreSQL backup before updates; retain the application secret and configuration separately. Do not migrate this volume to another PostgreSQL major version without its supported migration procedure.
 
-The app image also declares an unused internal MySQL volume. This recipe selects the external PostgreSQL adapter and does not use that MySQL store for application data. The updated ODS host agent stops both `huginn` and `huginn-db` on disable, retaining persistent data.
+The app image also declares an unused internal MySQL volume. This recipe selects the external PostgreSQL adapter and does not use that MySQL store for application data. The updated OrvynAI host agent stops both `huginn` and `huginn-db` on disable, retaining persistent data.
 
 ## Platforms and validation
 

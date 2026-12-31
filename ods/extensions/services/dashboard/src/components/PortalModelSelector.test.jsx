@@ -166,7 +166,7 @@ it('shows readable names and an installed-model menu, with an explicit switch co
   expect(screen.queryByRole('menuitemradio',{name:/Install me/})).toBeNull()
   expect(screen.getByRole('menuitemradio',{name:/Large 100B/})).toBeDisabled()
   fireEvent.click(screen.getByRole('menuitemradio',{name:/Qwen 3.5 2B/}))
-  expect(screen.getByText('This changes the active model across ODS.')).toBeVisible()
+  expect(screen.getByText('This changes the active model across OrvynAI.')).toBeVisible()
   expect(screen.getByRole('button',{name:'Cancel'})).toHaveFocus()
   expect(posts()).toHaveLength(0)
   fireEvent.click(screen.getByRole('button',{name:'Cancel'}))

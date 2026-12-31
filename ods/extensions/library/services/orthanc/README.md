@@ -1,4 +1,4 @@
-# Orthanc for ODS
+# Orthanc for OrvynAI
 
 Local DICOM archive using the official Orthanc Team image pinned by digest.
 Orthanc is GPL-3.0-or-later; the enabled viewer/plugins include AGPL-3.0-or-later
@@ -16,7 +16,7 @@ bootstrap; changing it affects existing API clients too.
 Orthanc Explorer 2, Stone Web Viewer and DICOMweb are enabled. Import local DICOM
 files from the web interface, inspect the archive and launch its viewer. REST
 clients use the same authenticated origin; clients in an explicitly authorized
-ODS project container use `http://orthanc:8042` on `ods-network`, not localhost.
+OrvynAI project container use `http://orthanc:8042` on `ods-network`, not localhost.
 No credentials are inserted into projects or passed to the loaded AI model.
 
 The DICOM network listener is disabled. No scanner, external PACS, modality,
@@ -46,7 +46,7 @@ studies/viewer work need additional disk and browser memory. No GPU or model
 backend is selected or changed.
 
 The native database-aware health probe reads generated credentials and queries
-`/changes?last`. ODS uses Docker health rather than an unauthenticated HTTP probe
+`/changes?last`. OrvynAI uses Docker health rather than an unauthenticated HTTP probe
 that would incorrectly reject the login-protected server. This checks archive
 availability, not correctness of imaging results or every viewer feature.
 

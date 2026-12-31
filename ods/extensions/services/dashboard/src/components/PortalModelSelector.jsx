@@ -163,7 +163,7 @@ function LoadedModelSelector({activeModel='',runtimeSource,observeCatalog,unavai
     <section id={id} role="dialog" aria-label="Choose model" className="portal-model-menu" hidden={!open} style={!open?{display:'none'}:undefined}>
       <header><strong>{confirmation?'Switch model':'Model'}</strong>{switching && <span role="status">Switching…</span>}</header>
       {confirmation?<div className="portal-model-confirmation">
-        <p>Switch to <strong>{modelDisplayName(confirmation)}</strong>?</p><small>This changes the active model across ODS.</small>
+        <p>Switch to <strong>{modelDisplayName(confirmation)}</strong>?</p><small>This changes the active model across OrvynAI.</small>
         {details(confirmation) && <small>{details(confirmation)}</small>}
         {reason && <p role="status">{reason}</p>}
         <div><button type="button" onClick={()=>setConfirmId(null)}>Cancel</button><button type="button" className="portal-model-confirm" disabled={Boolean(reason)} onClick={activate}>Switch model</button></div>

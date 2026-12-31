@@ -1,4 +1,4 @@
-# ODS Troubleshooting
+# OrvynAI Troubleshooting
 
 Common issues and solutions.
 
@@ -9,10 +9,10 @@ service is not installed and no external embedding provider is configured, searc
 can fail with "Failed to embed and store the retrieved web pages."
 
 To use search without an embedding provider, enable
-`BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL` in ODS Settings and apply the change.
+`BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL` in OrvynAI Settings and apply the change.
 This recreates Open WebUI and keeps the setting in the installation configuration;
 Windows installer reruns retain the explicit value. A change made only in Open
-WebUI's own Admin Settings is not a persistent ODS configuration change.
+WebUI's own Admin Settings is not a persistent OrvynAI configuration change.
 
 This option passes full retrieved pages to the model instead of selecting embedded
 chunks. It can use more context and include irrelevant text. Check the answer and
@@ -42,7 +42,7 @@ docker ps
 **Error:** `Pixel's Docker access check failed` during Docker setup, or
 `Docker daemon is unavailable to the current user` in Pixel's bootstrap log.
 
-Pixel runs Docker as the ODS install owner. The rest of the installer may be
+Pixel runs Docker as the OrvynAI install owner. The rest of the installer may be
 able to use `sudo docker` even when that owner's Docker access fails. Current
 Linux/WSL installers check the owner's access before downloading images and
 show Docker's error in the terminal. This check also applies with `--skip-docker`;
@@ -70,7 +70,7 @@ the error visible while hiding the full info report. Use the reported error:
 Once the command succeeds, rerun the documented installer with the same install
 directory and options. If you previously chose `--no-pixel`, replace it with
 `--pixel` to add Pixel. This error alone does not call for `--force`, deleting
-the ODS directory, or removing containers or volumes.
+the OrvynAI directory, or removing containers or volumes.
 
 If the check succeeds but bootstrap still fails, it does not explain the earlier
 failure. Keep the first error and `logs/pixel-install.log` from that attempt;
@@ -99,7 +99,7 @@ sudo systemctl restart docker
 
 **Error:** installer reports missing `/dev/kfd`, `/dev/dri`, or `/dev/dri/renderD*`, or AMD services never become healthy inside an LXD container.
 
-**Cause:** LXD/LXC containers can expose enough host CPU/sysfs information for ODS to recognize AMD/Strix Halo hardware while still hiding the actual GPU device nodes that Docker must mount into the AMD containers: `/dev/dri` for the default Vulkan llama.cpp image, and `/dev/kfd` as well for the ROCm image and ComfyUI.
+**Cause:** LXD/LXC containers can expose enough host CPU/sysfs information for OrvynAI to recognize AMD/Strix Halo hardware while still hiding the actual GPU device nodes that Docker must mount into the AMD containers: `/dev/dri` for the default Vulkan llama.cpp image, and `/dev/kfd` as well for the ROCm image and ComfyUI.
 
 **Fix for GPU acceleration:** pass the GPU devices from the LXD host into the container, then re-run the installer.
 
@@ -197,7 +197,7 @@ connection settings. See the [Open WebUI service guide](../extensions/services/o
 
 ### CUDA Out of Memory
 
-Identify the failing service in its logs first. ODS's managed local LLM can use llama.cpp or eligible NVIDIA vLLM; a `torch.cuda.OutOfMemoryError` from an image or speech extension
+Identify the failing service in its logs first. OrvynAI's managed local LLM can use llama.cpp or eligible NVIDIA vLLM; a `torch.cuda.OutOfMemoryError` from an image or speech extension
 needs that extension's own memory settings. On an NVIDIA host, `nvidia-smi`
 shows which processes use VRAM. On other backends, use their platform diagnostics.
 
@@ -253,7 +253,7 @@ ods logs whisper
 **By default, services bind to localhost only.**
 
 Use the installer/network setting that controls `BIND_ADDRESS` and the supported
-ODS lifecycle. Open WebUI sign-in and the initial administrator password must be
+OrvynAI lifecycle. Open WebUI sign-in and the initial administrator password must be
 handled before exposing it. Dashboard network access uses authenticated port
 3011; backend APIs remain local. Do not bypass these checks by editing a Compose
 port mapping. See [network security](../SECURITY.md#quick-lan-access) and
@@ -347,7 +347,7 @@ ods logs <service>
    df -h
    ```
 
-5. **Open an issue:** https://github.com/Osmantic/ODS/issues
+5. **Open an issue:** https://github.com/ZestSlash1/OrvynAI/issues
 
 ---
 

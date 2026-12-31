@@ -36,7 +36,7 @@ if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
     fi
   done
   if ! command -v brew >/dev/null 2>&1; then
-    echo "ODS requires Bash 4+ (you have ${BASH_VERSION})." >&2
+    echo "OrvynAI requires Bash 4+ (you have ${BASH_VERSION})." >&2
     echo "Install Homebrew first:" >&2
     echo "  /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"" >&2
     echo "Then re-run this installer." >&2
@@ -947,7 +947,7 @@ cmd_status() {
     flags=$(get_compose_flags)
 
     echo ""
-    echo -e "  ${GRN}ODS Status (macOS)${NC}"
+    echo -e "  ${GRN}OrvynAI Status (macOS)${NC}"
     echo -e "  ${DGRN}$(printf -- '-%.0s' {1..40})${NC}"
 
     # Apple Silicon info
@@ -1458,12 +1458,12 @@ cmd_update() {
 }
 
 cmd_version() {
-    echo -e "${BGRN}ODS v${ODS_VERSION} (macOS Apple Silicon)${NC}"
+    echo -e "${BGRN}OrvynAI v${ODS_VERSION} (macOS Apple Silicon)${NC}"
 }
 
 show_help() {
     echo ""
-    echo -e "  ${BGRN}ODS CLI (macOS)${NC}"
+    echo -e "  ${BGRN}OrvynAI CLI (macOS)${NC}"
     echo -e "  ${DGRN}Version ${ODS_VERSION}${NC}"
     echo ""
     echo -e "  ${WHT}USAGE${NC}"

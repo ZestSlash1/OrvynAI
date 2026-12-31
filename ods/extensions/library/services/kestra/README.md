@@ -1,4 +1,4 @@
-# Kestra for ODS
+# Kestra for OrvynAI
 
 Kestra OSS provides a visual workflow editor, schedules, execution history and task artifacts. This recipe pins version 2.0.2 with PostgreSQL 18. It includes a small storage-ownership image layer so fresh Docker volumes are writable by the upstream `kestra` user; the running application is not root.
 
@@ -14,19 +14,19 @@ Import `document-report.yaml` in the flow editor. Run it with an uploaded UTF-8 
 
 The example uses `io.kestra.plugin.core.runner.Process`, which executes inside the Kestra container using its bundled Python. There is no Docker socket, host working-directory mount or nested container authority. Flows requiring Docker task runners or tools absent from the image need a separately reviewed integration; selecting such a runner does not make host Docker access available.
 
-Kestra itself does not load a model. AI tasks require explicit provider configuration; select the ODS gateway/current-model route when connecting a compatible task, and verify the plugin's requirements. Neither this recipe nor its sample changes the Portal model or context size.
+Kestra itself does not load a model. AI tasks require explicit provider configuration; select the OrvynAI gateway/current-model route when connecting a compatible task, and verify the plugin's requirements. Neither this recipe nor its sample changes the Portal model or context size.
 
 ## Data and shutdown
 
 Named volumes `kestra-storage`, `kestra-work` and `kestra-db-data` hold artifacts, working files and PostgreSQL data. PostgreSQL 18 uses `/var/lib/postgresql` for its volume, distinct from older major-version layouts. Take a database-consistent backup plus artifact/configuration backups before updates; changing the image tag is not a database migration.
 
-The server gets 45 seconds of graceful termination and Docker allows 60 seconds, fitting the current ODS host stop timeout. Disable stops both application and private database. Inspect interrupted executions before retrying externally visible tasks; do not assume every side effect is automatically reversible.
+The server gets 45 seconds of graceful termination and Docker allows 60 seconds, fitting the current OrvynAI host stop timeout. Disable stops both application and private database. Inspect interrupted executions before retrying externally visible tasks; do not assume every side effect is automatically reversible.
 
 ## Access and compatibility
 
 Only port 8080 is mapped to the loopback host address. Management port 8081 is not published and uses its own credentials. The environment endpoint is disabled. `/ping` is a listener check and does not prove that a particular workflow completed.
 
-Both base images support amd64 and arm64 Linux. Windows/macOS use Linux-container Docker. The application and database caps total 4 GB, separate from ODS and any inference backend. First enable builds the storage layer locally from the pinned upstream image.
+Both base images support amd64 and arm64 Linux. Windows/macOS use Linux-container Docker. The application and database caps total 4 GB, separate from OrvynAI and any inference backend. First enable builds the storage layer locally from the pinned upstream image.
 
 Runtime validation remains pending: authentication, importing/running the document flow, saved artifacts after restart, schedule behavior and interrupted-execution recovery. Schema, staging and Compose checks alone do not prove these user flows.
 

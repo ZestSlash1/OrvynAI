@@ -45,11 +45,11 @@ cleanup_on_error() {
     case "$outcome" in
         unchanged)
             echo -e "${AMB:-}[!] Nothing was changed: the install stopped during its checks (${INSTALL_PHASE}).${NC:-}"
-            echo "An existing ODS installation keeps working as it was."
+            echo "An existing OrvynAI installation keeps working as it was."
             echo "Fix the problem above, then run the same command again."
             ;;
         unconfigured)
-            echo -e "${AMB:-}[!] Nothing was set up yet: the install stopped before configuring ODS (${INSTALL_PHASE}).${NC:-}"
+            echo -e "${AMB:-}[!] Nothing was set up yet: the install stopped before configuring OrvynAI (${INSTALL_PHASE}).${NC:-}"
             echo "Fix the problem above, then run the same command again."
             ;;
         *)
@@ -61,7 +61,7 @@ cleanup_on_error() {
             echo "Review the failed phase and log before retrying; some phases require recovery."
             echo "For a fresh install, use the installed ods-uninstall.sh and resolve any"
             echo "cleanup refusal before reinstalling. Do not delete the directory manually:"
-            echo "ODS services and protected Pixel state may exist outside it."
+            echo "OrvynAI services and protected Pixel state may exist outside it."
             ;;
     esac
     echo ""
@@ -505,9 +505,9 @@ if [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
     # 2026-10-05), so an existing installation keeps it. The ODS proxy routes
     # to Open WebUI and still needs it.
     if $ODS_EXISTING_INSTALL && [[ "$ENABLE_ODS_PROXY" != true ]]; then
-        echo "[WARN] Keeping the installed voice and RAG services without Open WebUI. ODS Talk uses voice; documents need Open WebUI (add it from Extensions, or rerun with --with-webui)." >&2
+        echo "[WARN] Keeping the installed voice and RAG services without Open WebUI. OrvynAI Talk uses voice; documents need Open WebUI (add it from Extensions, or rerun with --with-webui)." >&2
     else
-        echo "Voice, RAG documents, and ODS proxy currently require Open WebUI; use --with-webui or leave those services off" >&2
+        echo "Voice, RAG documents, and OrvynAI proxy currently require Open WebUI; use --with-webui or leave those services off" >&2
         exit 1
     fi
 fi
@@ -567,7 +567,7 @@ if ((${#_legacy_lemonade_flags[@]} > 0)); then
         _legacy_lemonade_url="${_legacy_lemonade_url:-http://localhost:13305}"
         _legacy_lemonade_url="${_legacy_lemonade_url%/}"
         _legacy_lemonade_url="${_legacy_lemonade_url%/api/v1}"
-        printf '[NOTICE] %s are retired; ODS no longer manages Lemonade. Using your server as a generic OpenAI-compatible endpoint: --external-llm-url %s --external-llm-provider openai-compatible%s. Pass those flags (and --external-llm-key-file PATH for a key) next time.\n' \
+        printf '[NOTICE] %s are retired; OrvynAI no longer manages Lemonade. Using your server as a generic OpenAI-compatible endpoint: --external-llm-url %s --external-llm-provider openai-compatible%s. Pass those flags (and --external-llm-key-file PATH for a key) next time.\n' \
             "${_legacy_lemonade_flags[*]}" "$_legacy_lemonade_url" \
             "$([[ -z "$_legacy_lemonade_model" ]] || printf ' --external-llm-model %s' "$_legacy_lemonade_model")" >&2
         EXTERNAL_LLM_URL="${EXTERNAL_LLM_URL:-$_legacy_lemonade_url}"
@@ -700,7 +700,7 @@ fi
 _requested_ods_mode="$ODS_MODE"
 ODS_MODE="$(ods_preserve_existing_install_mode "$ODS_MODE" "$ODS_MODE_EXPLICIT" "$INSTALL_DIR/.env")"
 if [[ "$ODS_MODE_EXPLICIT" != "true" && "$ODS_MODE" != "$_requested_ods_mode" ]]; then
-    log "Existing ODS mode detected; preserving ODS_MODE=$ODS_MODE for this installer rerun"
+    log "Existing OrvynAI mode detected; preserving ODS_MODE=$ODS_MODE for this installer rerun"
 fi
 unset _requested_ods_mode
 # A model API connected in Settings was active. This run keeps the install's
@@ -714,7 +714,7 @@ ODS_REMOTE_ROUTE_PREVIOUS_API_URL=""
 if [[ "$ODS_MODE" != "cloud" ]] \
     && ODS_REMOTE_ROUTE_PREVIOUS_API_URL="$(ods_remote_route_previous_api_url "$INSTALL_DIR" "$ODS_MODE")"; then
     ODS_REMOTE_ROUTE_PAUSED=true
-    log "A model API connected in Settings (Remote model) is active. This run keeps ODS in ${ODS_MODE} mode and pauses the API; select Reconnect in Settings > Remote model afterwards."
+    log "A model API connected in Settings (Remote model) is active. This run keeps OrvynAI in ${ODS_MODE} mode and pauses the API; select Reconnect in Settings > Remote model afterwards."
 fi
 
 # Exported (an empty value included) so the Compose resolver uses this run's

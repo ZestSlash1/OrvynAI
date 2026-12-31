@@ -1,4 +1,4 @@
-# Mailpit for ODS
+# Mailpit for OrvynAI
 
 Development email capture with HTML/text inspection, message headers, search
 and an API. Messages are kept locally instead of delivered to their addressed

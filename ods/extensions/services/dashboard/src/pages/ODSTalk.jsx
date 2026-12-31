@@ -36,7 +36,7 @@ const MARKDOWN_COMPONENTS = {
 const welcomeMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: "Hey, I'm ODS. Your local AI assistant living inside this machine. How can I help today?",
+  text: "Hey, I'm OrvynAI. Your local AI assistant living inside this machine. How can I help today?",
   status: 'done',
 }
 
@@ -47,7 +47,7 @@ const TALK_STATUS_RETRY_MS = 1000
 // rendered here; the API's top-level `reason` is user copy only when
 // `reasonCode` says so, otherwise this fallback is shown.
 const MODEL_NOT_SUPPORTED_CODE = 'model_not_supported'
-const MODEL_NOT_SUPPORTED_MESSAGE = "This model isn't supported in ODS Talk yet. Switch to a recommended model to use ODS Talk."
+const MODEL_NOT_SUPPORTED_MESSAGE = "This model isn't supported in OrvynAI Talk yet. Switch to a recommended model to use OrvynAI Talk."
 // A model that failed the tool check gets an advisory, never a block: no
 // probe result may lock an owner out of chat. Unknown codes are ignored.
 const TALK_TOOLS_ADVISORY_CODE = 'tools-unavailable'
@@ -116,7 +116,7 @@ export default function ODSTalk() {
   const [messages, setMessages] = useState([welcomeMessage])
   const [input, setInput] = useState('')
   const [status, setStatus] = useState('loading')
-  const [statusText, setStatusText] = useState('Connecting to ODS Talk...')
+  const [statusText, setStatusText] = useState('Connecting to OrvynAI Talk...')
   const [compatibilityNotice, setCompatibilityNotice] = useState(null)
   const [toolsAdvisory, setToolsAdvisory] = useState(false)
   const [retryStatusRefresh, setRetryStatusRefresh] = useState(false)
@@ -192,7 +192,7 @@ export default function ODSTalk() {
         setRetryStatusRefresh(false)
         return
       }
-      if (!resp.ok) throw new Error(await parseError(resp, 'ODS Talk is not ready.'))
+      if (!resp.ok) throw new Error(await parseError(resp, 'OrvynAI Talk is not ready.'))
       const data = await resp.json()
       // Shown only while Talk is ready; it never changes the status.
       setToolsAdvisory(data.modelCompatibility?.hermesTalkAdvisory?.code === TALK_TOOLS_ADVISORY_CODE)
@@ -214,7 +214,7 @@ export default function ODSTalk() {
         }
         setCompatibilityNotice(null)
         setStatus('offline')
-        setStatusText('ODS Talk text chat is not available.')
+        setStatusText('OrvynAI Talk text chat is not available.')
         setRetryStatusRefresh(true)
         return
       }
@@ -224,7 +224,7 @@ export default function ODSTalk() {
       setRetryStatusRefresh(false)
     } catch (err) {
       setStatus('offline')
-      setStatusText(err.message || 'ODS Talk is offline.')
+      setStatusText(err.message || 'OrvynAI Talk is offline.')
       setRetryStatusRefresh(true)
     }
   }, [liveMicSupported])
@@ -868,7 +868,7 @@ export default function ODSTalk() {
         <header className="sticky top-0 z-10 border-b border-theme-border bg-theme-bg px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-base font-semibold leading-tight tracking-normal">ODS Talk</h1>
+              <h1 className="text-base font-semibold leading-tight tracking-normal">OrvynAI Talk</h1>
               <div className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
                 {status === 'ready' ? <CheckCircle2 size={13} className="text-emerald-600" /> : null}
                 {status === 'loading' ? <Loader2 size={13} className="animate-spin" /> : null}
@@ -892,7 +892,7 @@ export default function ODSTalk() {
                 type="button"
                 onClick={refreshStatus}
                 className="grid h-10 w-10 place-items-center rounded-full border border-zinc-200 bg-white text-zinc-500"
-                aria-label="Refresh ODS Talk status"
+                aria-label="Refresh OrvynAI Talk status"
                 title="Refresh"
               >
                 <RefreshCw size={17} />
@@ -962,7 +962,7 @@ export default function ODSTalk() {
 
         {status === 'offline' && (
           <div className="mx-4 mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-            {statusText || 'ODS Talk cannot reach its local services. Try again after the box finishes starting.'}
+            {statusText || 'OrvynAI Talk cannot reach its local services. Try again after the box finishes starting.'}
           </div>
         )}
 
@@ -1022,7 +1022,7 @@ export default function ODSTalk() {
                 }
               }}
               rows={1}
-              placeholder="Message ODS"
+              placeholder="Message OrvynAI"
               className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] leading-6 text-zinc-950 outline-none placeholder:text-zinc-400"
               disabled={status === 'expired'}
             />

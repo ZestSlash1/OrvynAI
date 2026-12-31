@@ -1,6 +1,6 @@
 # Keycloak
 
-Identity service for application login through OpenID Connect and SAML. Realms, clients, users and federation are managed in Keycloak; installation does not replace ODS authentication.
+Identity service for application login through OpenID Connect and SAML. Realms, clients, users and federation are managed in Keycloak; installation does not replace OrvynAI authentication.
 
 ## Bootstrap and projects
 
@@ -8,11 +8,11 @@ Provide distinct random 64-hex KEYCLOAK_DB_PASSWORD and KEYCLOAK_BOOTSTRAP_PASSW
 
 Create a dedicated realm and register the actual OIDC/SAML application. Set exact callback/logout URIs, allowed origins and the correct client type. Public browser clients should use their supported authorization-code/PKCE flow; confidential backends keep secrets server-side. No wildcard client, realm import, LDAP federation, test user or external account is created by this recipe. Project association remains an explicit setup step.
 
-The canonical issuer is http://localhost:11141, adjusted by KEYCLOAK_PORT. Browser and backend must agree on the issuer and reach it. A backend container cannot reach the host using its own localhost. Configure a shared reachable hostname and corresponding issuer/ingress for that topology: changing only the backend URL to keycloak:8080 can break issuer validation. ODS does not rewrite tokens or application configuration.
+The canonical issuer is http://localhost:11141, adjusted by KEYCLOAK_PORT. Browser and backend must agree on the issuer and reach it. A backend container cannot reach the host using its own localhost. Configure a shared reachable hostname and corresponding issuer/ingress for that topology: changing only the backend URL to keycloak:8080 can break issuer validation. OrvynAI does not rewrite tokens or application configuration.
 
 ## Deployment and persistence
 
-HTTP is explicitly enabled for loopback-published local use. The optimized server uses private PostgreSQL and local cache for a single instance. Remote deployment requires a real canonical HTTPS hostname and appropriate TLS/proxy handling. Management/metrics port 9000 has no host publication. Native health is deliberately served on the main local HTTP port so ODS can check readiness.
+HTTP is explicitly enabled for loopback-published local use. The optimized server uses private PostgreSQL and local cache for a single instance. Remote deployment requires a real canonical HTTPS hostname and appropriate TLS/proxy handling. Management/metrics port 9000 has no host publication. Native health is deliberately served on the main local HTTP port so OrvynAI can check readiness.
 
 keycloak-db-data retains realms, users, signing keys, credentials and clients. keycloak-data retains native runtime data under /opt/keycloak/data. Back up a consistent stopped stack and its configuration, or use a supported online PostgreSQL backup. Realm export alone is not a complete database backup. Providers/themes are image-managed; no third-party JARs are downloaded.
 

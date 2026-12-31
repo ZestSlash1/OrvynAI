@@ -15,7 +15,7 @@ it('renders inline, filters sections, and preserves form state across navigation
   render(<SettingsModal onClose={() => {}} />)
   expect(show).not.toHaveBeenCalled()
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('region', {name:'ODS settings'})).toBeVisible()
+  expect(screen.getByRole('region', {name:'OrvynAI settings'})).toBeVisible()
   expect(screen.queryByRole('heading', {name:'General',exact:true})).toBeNull()
   expect(screen.getByRole('button', {name:'General',exact:true})).toBeVisible()
   fireEvent.change(screen.getByLabelText('Draft'), {target:{value:'Unsaved'}})

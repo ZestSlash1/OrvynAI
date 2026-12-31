@@ -63,7 +63,7 @@ export default function PixelDictation({ disabled, conversationId, onInsert, inp
     try { active.start(); setListening(true) } catch { recognition.current = null; setNotice('Dictation could not start in this browser.') }
   }
   return <div className="pixel-dictation">
-    <button type="button" disabled={disabled || Boolean(retained)} aria-label={finishing ? 'Cancel dictation' : listening ? 'Stop dictation' : 'Dictate message'} aria-pressed={listening} title="Browser dictation may use your browser provider’s online speech service. Audio is not sent to the ODS model." onClick={start}>{listening ? <Square size={15}/> : <Mic size={16}/>}</button>
+    <button type="button" disabled={disabled || Boolean(retained)} aria-label={finishing ? 'Cancel dictation' : listening ? 'Stop dictation' : 'Dictate message'} aria-pressed={listening} title="Browser dictation may use your browser provider’s online speech service. Audio is not sent to the OrvynAI model." onClick={start}>{listening ? <Square size={15}/> : <Mic size={16}/>}</button>
     {listening && <span role="status">{finishing ? 'Finishing dictation…' : 'Listening…'}</span>}
     {notice && <div className="pixel-dictation-notice"><p role="status">{notice}</p>{retained && <>
       <textarea aria-label="Retained dictation" readOnly value={retained} rows={3} className="my-2 w-full rounded border border-theme-border bg-theme-bg p-2" onFocus={event => event.target.select()}/>

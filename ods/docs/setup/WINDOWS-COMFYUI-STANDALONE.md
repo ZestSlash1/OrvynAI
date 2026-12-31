@@ -2,12 +2,12 @@
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
-Run this path when a different device provides LiteLLM or other ODS services.
+Run this path when a different device provides LiteLLM or other OrvynAI services.
 It installs only ComfyUI in the `ods-comfyui-standalone` Docker Compose project.
-It does not install Portal, Pixel, a language model, or a dashboard. A full ODS
+It does not install Portal, Pixel, a language model, or a dashboard. A full OrvynAI
 installation on the same Windows computer is left alone.
 
-From the ODS source directory, in a normal PowerShell window:
+From the OrvynAI source directory, in a normal PowerShell window:
 
 ```powershell
 .\ods\installers\windows\install-comfyui-standalone.ps1 -DryRun

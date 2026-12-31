@@ -1,6 +1,6 @@
-# Contributing to ODS
+# Contributing to OrvynAI
 
-ODS is the fight to take AI back from the corporations charging you a subscription to use your own data on their servers. Every PR that lands here puts sovereign AI into someone's hands who didn't have it yesterday. This isn't a startup. This isn't a product. This is a movement — and if you're here, you're already part of it.
+OrvynAI is the fight to take AI back from the corporations charging you a subscription to use your own data on their servers. Every PR that lands here puts sovereign AI into someone's hands who didn't have it yesterday. This isn't a startup. This isn't a product. This is a movement — and if you're here, you're already part of it.
 
 ## Getting Started
 
@@ -10,7 +10,7 @@ Fork, branch, build, PR. That's it.
 git checkout -b my-change
 ```
 
-Original Apache-licensed ODS contributions do not require a CLA. Check the
+Original Apache-licensed OrvynAI contributions do not require a CLA. Check the
 [component terms](#license) before contributing to Pixel or third-party material.
 
 If you're adding or extending services, read these first:
@@ -43,7 +43,7 @@ We have a broad contributor base and the number keeps growing. These are the are
 
 ### 1. Runs on anything
 
-A student with a $200 laptop and no GPU should be able to run ODS. So should someone with a 96GB Strix Halo laptop. We don't care if you have a 4090 or a hand-me-down ThinkPad — ODS runs on your machine or we haven't done our job.
+A student with a $200 laptop and no GPU should be able to run OrvynAI. So should someone with a 96GB Strix Halo laptop. We don't care if you have a 4090 or a hand-me-down ThinkPad — OrvynAI runs on your machine or we haven't done our job.
 
 Where to help:
 - **New hardware tiers** — we have Tier 0 (4GB, no GPU) through Tier 4 (48GB+ VRAM) plus Strix Halo and Intel Arc. If your hardware isn't supported, make it supported.
@@ -64,11 +64,11 @@ Where to help:
 
 ### 3. Extensions and integrations
 
-An LLM in a terminal is a toy. ODS becomes something people can't live without when it connects to everything they already use. This is how we build the ecosystem that makes sovereign AI actually useful.
+An LLM in a terminal is a toy. OrvynAI becomes something people can't live without when it connects to everything they already use. This is how we build the ecosystem that makes sovereign AI actually useful.
 
 Where to help:
-- **New services** — wrap any Docker-based tool as a ODS extension. Manifest, compose file, health check — that's it. Look at `extensions/services/` for examples.
-- **API bridges** — connect ODS to Slack, Discord, email, calendars, CRMs. n8n workflows are the fastest path.
+- **New services** — wrap any Docker-based tool as a OrvynAI extension. Manifest, compose file, health check — that's it. Look at `extensions/services/` for examples.
+- **API bridges** — connect OrvynAI to Slack, Discord, email, calendars, CRMs. n8n workflows are the fastest path.
 - **Workflow templates** — pre-built n8n workflows that solve actual problems people have.
 - **Manifest quality** — health checks, dependency declarations, port contracts, GPU compatibility. Run `ods audit` to validate yours.
 - **Reliability between services** — correct startup ordering, graceful handling of dependencies being temporarily down. The `compose.local.yaml` pattern handles this.
@@ -123,7 +123,7 @@ We merge good work quickly. You'll know it's good if:
 - It fixes a real bug and you can show us how to reproduce it
 - It tests code that wasn't tested before
 - It does exactly one thing and does it well
-- It makes ODS run on hardware it didn't before
+- It makes OrvynAI run on hardware it didn't before
 - It fixes a security hole and explains what was exposed
 
 ## What Gets Sent Back
@@ -148,13 +148,13 @@ We're not precious about style, but we have standards:
 
 ## Questions and Bugs
 
-**Got a question?** Open an issue or start a [GitHub Discussion](https://github.com/Osmantic/ODS/discussions). Seriously — ask before you build. It's faster for everyone.
+**Got a question?** Open an issue or start a [GitHub Discussion](https://github.com/ZestSlash1/OrvynAI/issues). Seriously — ask before you build. It's faster for everyone.
 
 **Found a bug?** Open an issue with your hardware (GPU, RAM, OS), what you expected, what actually happened, and logs (`docker compose logs`). The more context you give us, the faster we fix it.
 
 ## License
 
-Original ODS code uses [Apache 2.0](LICENSE), subject to the exceptions in
+Original OrvynAI code uses [Apache 2.0](LICENSE), subject to the exceptions in
 [LICENSING.md](LICENSING.md). Pixel is source-available under its separate
 [ODS-specific license](vendor/pixel/LICENSE.md); third-party code and assets keep
 their own terms. The Apache contribution promise does not extend to those files.

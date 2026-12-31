@@ -3,7 +3,7 @@ import { AlertTriangle, Check, Code, Copy, ExternalLink, Loader2, Play, Download
 import { dashboardHost, isLoopbackBrowser } from '../lib/serviceUrls'
 import './opencode-app.css'
 
-// OpenCode runs on the ODS host (systemd user unit, LaunchAgent, or scheduled
+// OpenCode runs on the OrvynAI host (systemd user unit, LaunchAgent, or scheduled
 // task) and listens only on 127.0.0.1. This page reports its real lifecycle
 // and offers the one action that applies: open, start, or set up.
 
@@ -37,7 +37,7 @@ function attachCommand(platform, port) {
 }
 
 function tunnelCommand(port) {
-  // On the ODS machine itself the dashboard host is a loopback name, which is
+  // On the OrvynAI machine itself the dashboard host is a loopback name, which is
   // not how another device reaches it.
   const host = isLoopbackBrowser() ? '<ods-host>' : (dashboardHost() || '<ods-host>')
   return `ssh -N -L ${port}:127.0.0.1:${port} <user>@${host}`
@@ -133,7 +133,7 @@ export default function OpenCodeApp() {
         setActionError(typeof body.detail === 'string' ? body.detail : `Could not ${action === 'setup' ? 'set up' : 'start'} OpenCode.`)
       }
     } catch {
-      if (mounted.current) setActionError(`Could not ${action === 'setup' ? 'set up' : 'start'} OpenCode. Check that the ODS host agent is running.`)
+      if (mounted.current) setActionError(`Could not ${action === 'setup' ? 'set up' : 'start'} OpenCode. Check that the OrvynAI host agent is running.`)
     } finally {
       actionPending.current = false
       if (mounted.current) setBusy('')
@@ -154,7 +154,7 @@ export default function OpenCodeApp() {
           <span className="opencode-symbol"><Code size={20} /></span>
           <div>
             <h1>OpenCode</h1>
-            <p>AI coding assistant for this ODS machine, configured with your current ODS model route.</p>
+            <p>AI coding assistant for this OrvynAI machine, configured with your current OrvynAI model route.</p>
           </div>
         </div>
         <div className={`opencode-state is-${copy.tone}`} role="status" aria-label={`OpenCode is ${copy.label.toLowerCase()}`}>
@@ -230,14 +230,14 @@ export default function OpenCodeApp() {
           {state === 'not_installed' && (
             <>
               <p>
-                OpenCode isn’t set up on this ODS machine. It’s an optional extension, so it is only installed when you choose it.
+                OpenCode isn’t set up on this OrvynAI machine. It’s an optional extension, so it is only installed when you choose it.
               </p>
               {setupError && <p className="opencode-error" role="alert">Last setup failed: {setupError}</p>}
               {app.setupSupported ? (
                 <>
                   <p className="opencode-note">
                     Setup downloads the ODS-reviewed OpenCode release, checks its SHA-256 checksum, configures your
-                    active ODS model route as the default, and runs it as a user service that listens only on 127.0.0.1:{port}.
+                    active OrvynAI model route as the default, and runs it as a user service that listens only on 127.0.0.1:{port}.
                   </p>
                   <button type="button" className="opencode-button is-primary" disabled={!!busy} onClick={() => act('setup')}>
                     {busy === 'setup' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
@@ -262,7 +262,7 @@ export default function OpenCodeApp() {
               <li>Open OpenCode from here or from <strong>Applications</strong> in the sidebar.</li>
               <li>Choose the project folder to work in. OpenCode runs as your user on this machine, so it can read and change any file your account can.</li>
               <li>Describe what you want. OpenCode edits files and can run commands; review its changes before you rely on them.</li>
-              <li>ODS configures your active model route as OpenCode's default. OpenCode may keep a model selected in an earlier session, so check its model picker before sending. Switching models in <strong>Models</strong> updates the configured default.</li>
+              <li>OrvynAI configures your active model route as OpenCode's default. OpenCode may keep a model selected in an earlier session, so check its model picker before sending. Switching models in <strong>Models</strong> updates the configured default.</li>
             </ol>
             <p className="opencode-note">Prefer a terminal? On this machine, attach to the same sessions with:</p>
             <CommandLine command={attachCommand(app.platform, port)} label="terminal attach command" />
@@ -272,7 +272,7 @@ export default function OpenCodeApp() {
             <section className="opencode-panel" aria-labelledby="opencode-remote">
               <h2 id="opencode-remote">From another device</h2>
               <p>
-                OpenCode listens only on 127.0.0.1:{port} and has no login of its own, so ODS never exposes it to the network.
+                OpenCode listens only on 127.0.0.1:{port} and has no login of its own, so OrvynAI never exposes it to the network.
                 Forward the port over SSH and open <strong>http://localhost:{port}</strong> on your device:
               </p>
               <CommandLine command={tunnelCommand(port)} label="SSH tunnel command" />
@@ -281,7 +281,7 @@ export default function OpenCodeApp() {
 
           {TROUBLESHOOTING[app.platform] && (
             <section className="opencode-panel" aria-labelledby="opencode-troubleshoot">
-              <h2 id="opencode-troubleshoot">Troubleshooting on the ODS machine</h2>
+              <h2 id="opencode-troubleshoot">Troubleshooting on the OrvynAI machine</h2>
               {TROUBLESHOOTING[app.platform].map(command => (
                 <CommandLine key={command} command={command} label="troubleshooting command" />
               ))}

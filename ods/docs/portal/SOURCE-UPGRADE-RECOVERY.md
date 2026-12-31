@@ -4,7 +4,7 @@
 
 ## Final runtime overlay and access proof
 
-The vendor release receipt describes the release configuration. The ODS installer
+The vendor release receipt describes the release configuration. The OrvynAI installer
 may subsequently apply its fixed runtime-budget overlay. Completing that source
 transaction requires reproducing the final configuration **byte for byte** from
 the original authenticated release snapshot and the renderer in the protected

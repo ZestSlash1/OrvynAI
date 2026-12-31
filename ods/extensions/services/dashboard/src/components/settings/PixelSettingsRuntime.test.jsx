@@ -146,7 +146,7 @@ it('says nothing changed when the host refuses Apply as busy', async () => {
   render(<PixelSettingsRuntime {...values} />)
   await waitFor(() => expect(apply()).toBeEnabled())
   confirmApply()
-  expect(await screen.findByRole('alert')).toHaveTextContent(/ODS is busy.*Nothing was changed/)
+  expect(await screen.findByRole('alert')).toHaveTextContent(/OrvynAI is busy.*Nothing was changed/)
   expect(screen.getByRole('alert')).not.toHaveTextContent(/could not be confirmed/)
   await waitFor(() => expect(apply()).toBeEnabled())
   expect(posts(mock)).toHaveLength(1)

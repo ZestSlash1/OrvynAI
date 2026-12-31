@@ -1,13 +1,13 @@
-# ODS Extensions
+# OrvynAI Extensions
 
-This directory contains all service extensions that ship with ODS. Each subdirectory under `services/` is a self-contained extension with a manifest and optional compose files.
+This directory contains all service extensions that ship with OrvynAI. Each subdirectory under `services/` is a self-contained extension with a manifest and optional compose files.
 
 ## Documentation Map
 
 | Document | What it covers |
 |----------|----------------|
 | [Extension Authoring Guide](../docs/development/EXTENSIONS.md) | How to create a new extension: directory structure, manifest contract, compose patterns, GPU overlays, enable/disable mechanism, validation, and runtime lifecycle |
-| [Build On ODS](../docs/development/BUILD-ON-ODS-SERVER.md) | How to fork ODS, ship a custom edition, keep changes rebase-friendly, and validate downstream changes |
+| [Build On OrvynAI](../docs/development/BUILD-ON-ODS-SERVER.md) | How to fork OrvynAI, ship a custom edition, keep changes rebase-friendly, and validate downstream changes |
 | [Extension Templates](templates/README.md) | Copy-ready manifest, compose, GPU overlay, and dashboard plugin starter files |
 | [Extension Catalog](CATALOG.md) | List of all bundled extensions with ports, categories, and GPU compatibility |
 | [Manifest Schema Reference](schema/README.md) | JSON Schema specification for `manifest.yaml` — all fields, types, and validation rules |
@@ -43,7 +43,7 @@ Core services (llama-server, open-webui, dashboard, dashboard-api) only have a `
 ## Quick Links
 
 - **Add an extension**: [30-Minute Path](../docs/development/EXTENSIONS.md#30-minute-path-add-a-service)
-- **Build a custom edition**: [Build On ODS](../docs/development/BUILD-ON-ODS-SERVER.md)
+- **Build a custom edition**: [Build On OrvynAI](../docs/development/BUILD-ON-ODS-SERVER.md)
 - **Copy starter files**: [Extension Templates](templates/README.md)
 - **Validate manifests**: `bash scripts/validate-manifests.sh` or `ods config validate`
 - **Audit extensions**: `python3 scripts/audit-extensions.py --project-dir .`

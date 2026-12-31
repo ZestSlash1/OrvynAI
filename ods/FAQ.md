@@ -1,6 +1,6 @@
-# ODS FAQ
+# OrvynAI FAQ
 
-Frequently asked questions about installing, running, and troubleshooting ODS.
+Frequently asked questions about installing, running, and troubleshooting OrvynAI.
 
 > **Also see:** [`docs/FAQ.md`](docs/FAQ.md) for hardware sizing and reuse of an existing model server.
 
@@ -8,15 +8,15 @@ Frequently asked questions about installing, running, and troubleshooting ODS.
 
 ## General Questions
 
-### What is ODS?
-ODS installs a local AI stack on your own hardware:
+### What is OrvynAI?
+OrvynAI installs a local AI stack on your own hardware:
 
 - a local model server (llama.cpp's `llama-server`: in a container on Linux,
   natively with Metal on macOS, and as `llama-server.exe` for AMD GPUs on
   Windows) running a model the installer picks from its catalog for your
   hardware; eligible native Linux NVIDIA hosts can instead use the managed
   [vLLM engine](docs/setup/VLLM-SETUP.md);
-- the ODS Dashboard (http://localhost:3001), with the Portal chat agent on
+- the OrvynAI Dashboard (http://localhost:3001), with the Portal chat agent on
   qualified Linux/WSL2 hosts and native macOS, and the Models page for downloading and switching
   models;
 - Open WebUI (http://localhost:3000) as the chat UI on hosts without Portal.
@@ -56,7 +56,7 @@ features (web search, update checks, cloud providers) use the network; see
 the next answer.
 
 ### Is my data private?
-ODS is local-first and does not add telemetry. Local inference and enabled local
+OrvynAI is local-first and does not add telemetry. Local inference and enabled local
 processing stay on the machine. Cloud/hybrid providers and external integrations
 send the requests you route to them to their configured destinations.
 
@@ -67,7 +67,7 @@ boundaries. Privacy Shield redacts requests routed through it, not all traffic.
 See [Privacy and security](../README.md#privacy-and-security).
 
 ### How much does it cost?
-Original ODS code is Apache-2.0. Bundled Pixel source has an ODS-only use and
+Original OrvynAI code is Apache-2.0. Bundled Pixel source has an ODS-only use and
 distribution grant, and other components and models retain their own terms;
 see [Licensing](LICENSING.md). Local use needs hardware and electricity. Opt-in
 cloud providers or external services may charge separately.
@@ -96,7 +96,7 @@ That path is skipped for an existing target, offline/cloud mode, vLLM and
 host-native Windows inference; those installs do not have the same upgrade log.
 
 ### Bootstrap mode started but I want the full model now
-ODS starts with a small Qwen3.5 2B model (about 1.3 GB) so you can chat right
+OrvynAI starts with a small Qwen3.5 2B model (about 1.3 GB) so you can chat right
 away. It downloads your full model in the background and switches to it
 automatically once the download is verified; the Dashboard shows the progress.
 Chat pauses briefly while the model server restarts on the new model. If the
@@ -113,7 +113,7 @@ use. On Windows, use `-NoBootstrap`.
 ### How do I switch to a different model?
 Use Dashboard → Models: download a catalog model (or import a GGUF from Hugging
 Face), choose a context size, and load it. If the new model fails its health
-check, ODS can restore the previous state when ownership and failure are proved.
+check, OrvynAI can restore the previous state when ownership and failure are proved.
 Uncertain activation remains pending for recovery rather than forcing rollback.
 
 On Linux and WSL, `ods model current` shows the configured model from `.env`, and
@@ -139,7 +139,7 @@ estimate, so you can choose a different one.
 nvidia-smi
 ```
 
-ODS needs NVIDIA driver **570 or newer** (575 or newer for GPU-accelerated
+OrvynAI needs NVIDIA driver **570 or newer** (575 or newer for GPU-accelerated
 Whisper; older drivers run Whisper on the CPU). On Ubuntu the installer offers
 to install driver 570 and asks you to reboot. Blackwell GPUs need the open
 kernel modules (`sudo apt install nvidia-open`). The installer also sets up the
@@ -192,7 +192,7 @@ cd $installDir
 .\ods.ps1 uninstall --force
 ```
 
-These use ODS's saved compose stack when available, remove the matching containers and volumes, and then remove the install directory. Use `--keep-data` or `--keep-models` if you want to preserve local state.
+These use OrvynAI's saved compose stack when available, remove the matching containers and volumes, and then remove the install directory. Use `--keep-data` or `--keep-models` if you want to preserve local state.
 
 On the shell uninstall path, `--keep-data` keeps `data/`, `.backups/`, `presets/`, owned Docker volumes and update snapshots in `~/.ods`. It still deletes `.env` (your settings and generated secrets) and `config/`. If you plan to reinstall over the kept data, copy those somewhere safe first and put `.env` back before running the installer; without it, the installer generates new secrets.
 
@@ -203,7 +203,7 @@ cd ODS
 .\ods\installers\windows\ods.ps1 uninstall --force
 ```
 
-On Linux and macOS, use `ods stop` to pause services. It keeps the stopped containers so the uninstaller can verify which Docker volumes belong to this installation. If you need to run Docker Compose manually on those platforms, ODS does not use a top-level `docker-compose.yml`; use the saved flags:
+On Linux and macOS, use `ods stop` to pause services. It keeps the stopped containers so the uninstaller can verify which Docker volumes belong to this installation. If you need to run Docker Compose manually on those platforms, OrvynAI does not use a top-level `docker-compose.yml`; use the saved flags:
 
 ```bash
 cd ~/ods
@@ -217,17 +217,17 @@ For a full removal, use `./ods-uninstall.sh --force`. If an older `ods stop` alr
 ## Usage
 
 ### How do I access the web interface?
-Open http://localhost:3001 for the ODS Dashboard (Portal, Models, services and
+Open http://localhost:3001 for the OrvynAI Dashboard (Portal, Models, services and
 settings). Open WebUI, if installed, is at http://localhost:3000. The installer
 prints the exact addresses when it finishes.
 
 ### What's the default password?
 There is no default password, and the installer prints only addresses. On the
-ODS computer, http://localhost:3001 opens without signing in. From another
+OrvynAI computer, http://localhost:3001 opens without signing in. From another
 device you sign in with a dashboard password you choose.
 
 To set or change it, open Your profile → Change dashboard password, or run
-`ods dashboard-login` on the ODS computer for a one-time link. Generated
+`ods dashboard-login` on the OrvynAI computer for a one-time link. Generated
 service secrets (for example n8n's `N8N_USER` and `N8N_PASS`) are in
 `~/ods/.env`, which only your user can read.
 
@@ -236,7 +236,7 @@ Yes. Reinstall with `./install.sh --lan`, or set `BIND_ADDRESS=0.0.0.0` in
 Dashboard → Settings → Advanced and run `ods restart`. The Dashboard is then at
 `http://<your-ip>:3011` and always asks for sign-in; Open WebUI, if installed,
 is at `http://<your-ip>:3000` with its sign-in turned on. For
-`http://<device>.local` addresses, enable the ODS proxy
+`http://<device>.local` addresses, enable the OrvynAI proxy
 (`ods enable ods-proxy`). Read
 [Quick LAN Access](SECURITY.md#quick-lan-access) first: it explains which
 passwords to set before you expose anything.
@@ -245,12 +245,12 @@ passwords to set before you expose anything.
 Workflows run in n8n, which is optional: choose Full Stack or `--workflows`
 when installing, or run `ods enable n8n` and then `ods start n8n`. Open
 http://localhost:5678 and sign in with `N8N_USER` and `N8N_PASS` from
-`.env`. If someone created n8n's owner on its first-run screen before ODS
+`.env`. If someone created n8n's owner on its first-run screen before OrvynAI
 managed it, that account keeps working instead. Then create a workflow, add
 a trigger and actions, save it, and switch it to Active.
 
 ### What's n8n?
-n8n is the optional workflow engine bundled with ODS. It provides a visual
+n8n is the optional workflow engine bundled with OrvynAI. It provides a visual
 editor, hundreds of integrations, webhook triggers, scheduled jobs and AI
 agent nodes that can use your local model.
 
@@ -269,8 +269,8 @@ OpenAI-style requests to `http://localhost:8085/chat/completions` with
 ### How do I use voice features?
 Voice is optional: choose Full Stack or `--voice` when installing, or run
 `ods enable whisper` and `ods enable tts`, followed by `ods start whisper` and
-`ods start tts`. ODS Talk also needs an eligible agent/model route. Open it at
-http://localhost:3001/talk (ODS Talk), or use Open WebUI's voice mode if it is
+`ods start tts`. OrvynAI Talk also needs an eligible agent/model route. Open it at
+http://localhost:3001/talk (OrvynAI Talk), or use Open WebUI's voice mode if it is
 installed.
 
 ### Which speech-to-text model is used?
@@ -293,7 +293,7 @@ ods logs <service>          # e.g. ods logs llm, ods logs dashboard-api
 ods logs <service> 500      # more lines
 ```
 
-`ods list` shows the service names. ODS has no top-level `docker-compose.yml`,
+`ods list` shows the service names. OrvynAI has no top-level `docker-compose.yml`,
 so plain `docker compose logs` fails in `~/ods`; for raw Compose access use
 `docker compose $(cat .compose-flags) logs -f`. On macOS, use
 `~/ods/ods-macos.sh logs <service>`.
@@ -351,24 +351,24 @@ Check that the webhook URL is reachable from the service that calls it, read
 `ods logs n8n`, and make sure the workflow is switched to Active in the editor.
 
 ### Open WebUI's admin settings changed back after a restart
-ODS gives Open WebUI its settings each time it starts, from `.env`, your
+OrvynAI gives Open WebUI its settings each time it starts, from `.env`, your
 hardware and mode, and the Dashboard Settings page, so changes made in Open
 WebUI's Admin Panel > Settings last until Open WebUI restarts. Make lasting
-changes in ODS. Accounts, chats, workspace models, knowledge and prompts are
-kept as usual. See [Settings come from ODS](extensions/services/open-webui/README.md#settings-come-from-ods).
+changes in OrvynAI. Accounts, chats, workspace models, knowledge and prompts are
+kept as usual. See [Settings come from OrvynAI](extensions/services/open-webui/README.md#settings-come-from-ods).
 
 ### Open WebUI does not start after an update
 Read `ods logs open-webui`. The first start of a new Open WebUI version migrates
 its database before it answers, which can take many minutes on a large
-install; let it finish. If ODS refused to start it, the log says why, for
-example two accounts whose email addresses differ only in case. ODS copies the
+install; let it finish. If OrvynAI refused to start it, the log says why, for
+example two accounts whose email addresses differ only in case. OrvynAI copies the
 database to `data/open-webui/ods-backups/` before each new version; to go
 back, follow [Upgrades and backups](extensions/services/open-webui/README.md#upgrades-and-backups).
 
 ### Docker volumes taking too much space
-Use the ODS uninstaller with `--keep-data` if you want to remove the
+Use the OrvynAI uninstaller with `--keep-data` if you want to remove the
 application while keeping its volumes (back up `.env` first; see the uninstall
-answer above). For a full ODS removal, run
+answer above). For a full OrvynAI removal, run
 `./ods-uninstall.sh --force`; it checks volume ownership before deleting
 data. If it cannot prove ownership, it leaves the volumes for individual
 review. Avoid Docker-wide volume cleanup commands on a host with other apps.
@@ -382,9 +382,9 @@ See [How do I switch to a different model?](#how-do-i-switch-to-a-different-mode
 and [Can I use my own GGUF model?](#can-i-use-my-own-gguf-model) above.
 
 ### How do I enable HTTPS?
-ODS has no built-in HTTPS; the optional ODS proxy and Tailscale add-on are
+OrvynAI has no built-in HTTPS; the optional OrvynAI proxy and Tailscale add-on are
 HTTP only. For TLS, put your own reverse proxy (Caddy, nginx, Traefik) in front
-of ODS, or reach it over a private VPN such as Tailscale. See
+of OrvynAI, or reach it over a private VPN such as Tailscale. See
 [Exposing to Internet](SECURITY.md#exposing-to-internet-not-recommended). The Dashboard asks
 for sign-in when it is reached through a proxy.
 
@@ -405,9 +405,9 @@ Backups go to `~/ods/.backups` (the newest five are kept). On Portal (Pixel)
 installs, ordinary backups refuse to run because they can't capture Portal's
 state; `ods backup -t config` still works.
 
-### How do I update ODS?
+### How do I update OrvynAI?
 
-`ods update` refreshes service images; it does not fetch newer ODS source.
+`ods update` refreshes service images; it does not fetch newer OrvynAI source.
 Use [Source Updates](docs/operations/SOURCE-UPDATES.md) and
 [the security-update instructions](SECURITY.md#updating-an-existing-installation)
 for the path appropriate to your installation. Managed native Pixel and
@@ -435,7 +435,7 @@ All ports bind to 127.0.0.1 unless you enable LAN access.
 
 | Port | Service |
 |------|---------|
-| 3001 | ODS Dashboard |
+| 3001 | OrvynAI Dashboard |
 | 3011 | Dashboard from other devices (sign-in required; LAN mode only) |
 | 3002 | Dashboard API |
 | 3000 | Open WebUI (when installed) |
@@ -447,7 +447,7 @@ All ports bind to 127.0.0.1 unless you enable LAN access.
 | 8880 | Kokoro text-to-speech (when enabled) |
 | 6333 | Qdrant vector database (when enabled) |
 | 8090 | Embeddings (when enabled) |
-| 80 | ODS proxy (when enabled) |
+| 80 | OrvynAI proxy (when enabled) |
 
 ### How do I change a port?
 Set the service's `*_PORT` variable in `~/ods/.env` (for example
@@ -464,10 +464,10 @@ Set the service's `*_PORT` variable in `~/ods/.env` (for example
 - Installer architecture: [`docs/INSTALLER-ARCHITECTURE.md`](docs/architecture/INSTALLER-ARCHITECTURE.md)
 
 ### Community
-- Questions: [GitHub Discussions](https://github.com/Osmantic/ODS/discussions)
-- Bugs: [GitHub Issues](https://github.com/Osmantic/ODS/issues)
+- Questions: [GitHub Discussions](https://github.com/ZestSlash1/OrvynAI/issues)
+- Bugs: [GitHub Issues](https://github.com/ZestSlash1/OrvynAI/issues)
 - Security problems: report them privately through
-  [Security → Report a vulnerability](https://github.com/Osmantic/ODS/security/advisories/new)
+  [Security → Report a vulnerability](https://github.com/ZestSlash1/OrvynAI/security/advisories/new)
   or security@osmantic.com, never in a public issue.
 
 ### Debug info for bug reports

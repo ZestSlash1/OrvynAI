@@ -1,6 +1,6 @@
-# Serving Multiple Users from a Single ODS Install
+# Serving Multiple Users from a Single OrvynAI Install
 
-ODS starts with local access and installation-owner controls. Sharing a chat
+OrvynAI starts with local access and installation-owner controls. Sharing a chat
 application does not turn the dashboard, host tools or model lifecycle into a
 multi-tenant service. This guide describes the current configuration boundaries;
 read [SECURITY.md](../SECURITY.md) before changing network exposure.
@@ -10,7 +10,7 @@ read [SECURITY.md](../SECURITY.md) before changing network exposure.
 Separate three decisions: who can reach an application, what authority that
 application grants, and how much concurrent inference the host can sustain.
 Neither a shared API key nor a reachable UI establishes per-user isolation.
-ODS publishes no verified concurrent-user counts by hardware tier.
+OrvynAI publishes no verified concurrent-user counts by hardware tier.
 
 ## The honest baseline
 
@@ -68,7 +68,7 @@ reachable. See [integration settings](INTEGRATION-GUIDE.md) for gateway clients.
 For network deployments, retain `WEBUI_AUTH=true` and the persisted application
 secret. Account setup and settings persistence are documented in
 [Open WebUI's guide](../extensions/services/open-webui/README.md#settings-come-from-ods).
-An Open WebUI account does not grant a separate ODS host identity or isolate
+An Open WebUI account does not grant a separate OrvynAI host identity or isolate
 shared n8n workflows, retrieval stores or other optional services.
 
 ## Capacity guidance

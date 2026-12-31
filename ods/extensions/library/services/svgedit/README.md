@@ -1,10 +1,10 @@
-# SVG-Edit for ODS
+# SVG-Edit for OrvynAI
 
 Vector drawing and SVG editing in the browser. Upstream: https://github.com/SVG-Edit/svgedit, MIT. This recipe pins commit `c44f061d2f9a626d2771cc931298af5a45522d87` from 2026-08-05 (package version 7.4.2), rather than presenting the 2023 GitHub release v.7.3.3 as recent.
 
 ## Installation and launch
 
-Install `svgedit` from the ODS extension library. Its launch link defaults to http://localhost:11077/; change `SVGEDIT_PORT` if needed. No GPU runtime, model, external account or API key is required.
+Install `svgedit` from the OrvynAI extension library. Its launch link defaults to http://localhost:11077/; change `SVGEDIT_PORT` if needed. No GPU runtime, model, external account or API key is required.
 
 The first installation builds the pinned source with its npm lockfile, including the svgcanvas workspace and the upstream postbuild steps that copy editor assets and bundle extensions. The resulting `dist/editor` is served by nonroot Nginx, with a read-only filesystem and temporary working directory. Browser-test downloads are disabled. The optional cross-domain example, alternate IIFE entry and test harness are not published by this recipe; the normal editor and its bundled editing extensions remain available.
 
@@ -16,7 +16,7 @@ The browser does not share the Portal filesystem automatically. File import/expo
 
 ## Platform and networking
 
-The pinned static-server images provide Linux amd64/arm64 builds for the respective ODS Docker adapters on Windows, Linux and macOS. Drawing is performed by the client browser. Recent browsers are expected; actual compatibility and performance still require user testing. This is a vector editor, distinct from the diagram-layout tools and 3D model editors in the catalog.
+The pinned static-server images provide Linux amd64/arm64 builds for the respective OrvynAI Docker adapters on Windows, Linux and macOS. Drawing is performed by the client browser. Recent browsers are expected; actual compatibility and performance still require user testing. This is a vector editor, distinct from the diagram-layout tools and 3D model editors in the catalog.
 
 The recipe installs no remote storage provider, analytics account or additional editor plugin. Upstream optional extensions and user-opened document references may use external resources. Only the bundled editor is included; third-party extensions retain their own licenses. License, author and dependency-license metadata are retained under `/licenses/`.
 

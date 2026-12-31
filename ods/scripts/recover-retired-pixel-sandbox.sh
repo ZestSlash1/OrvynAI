@@ -59,7 +59,7 @@ check_local_state
 engine=$(engine_identity)
 listed=$(list_image "$live")
 if [[ -z "$listed" ]]; then
-    printf 'No shared Pixel sandbox tag remains. Rerun the ODS installation command.\n'
+    printf 'No shared Pixel sandbox tag remains. Rerun the OrvynAI installation command.\n'
     exit 0
 fi
 observed=$(image_identity "$live")
@@ -102,4 +102,4 @@ docker image rm -- "$live" || fail "Tag removal failed. The old image is preserv
 [[ $(image_identity "$retained") == "$observed" ]] || fail 'The retained image changed after removal; inspect Docker before continuing.'
 listed=$(list_image "$live")
 [[ -z "$listed" ]] || fail 'The shared tag reappeared; inspect other deployments before continuing.'
-printf 'Old image preserved as %s. Rerun the same ODS installation command.\n' "$retained"
+printf 'Old image preserved as %s. Rerun the same OrvynAI installation command.\n' "$retained"

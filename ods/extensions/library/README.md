@@ -1,15 +1,15 @@
-# ODS Extensions Library
+# OrvynAI Extensions Library
 
-Installable recipes and reference integrations for ODS. The generated catalog combines this library with native services, giving native definitions precedence when IDs match. A catalog entry does not by itself mean that an application has been tested or has a deployable recipe.
+Installable recipes and reference integrations for OrvynAI. The generated catalog combines this library with native services, giving native definitions precedence when IDs match. A catalog entry does not by itself mean that an application has been tested or has a deployable recipe.
 
 The reviewed main promotion contains 200 generated catalog entries and 203
 audited service definitions. See [extension readiness](../../docs/releases/EXTENSION-READINESS.md)
 for the scope of that source evidence. Candidate research documents that were
 not included in this public tree are not public acceptance receipts.
 
-New recipes include `upstream.json` with the source repository, code license, pinned image, available architectures and runtime validation status. Audit library recipes with `python scripts/audit-extensions.py --include-library <service-id> ...` from the ODS directory.
+New recipes include `upstream.json` with the source repository, code license, pinned image, available architectures and runtime validation status. Audit library recipes with `python scripts/audit-extensions.py --include-library <service-id> ...` from the OrvynAI directory.
 
-Each extension is a self-contained directory with a `manifest.yaml` (service metadata), `compose.yaml` (Docker Compose fragment), and optional Dockerfiles, workflows, and documentation. Drop any of these into your ODS's `extensions/services/` directory and run `ods enable <service-id>`.
+Each extension is a self-contained directory with a `manifest.yaml` (service metadata), `compose.yaml` (Docker Compose fragment), and optional Dockerfiles, workflows, and documentation. Drop any of these into your OrvynAI's `extensions/services/` directory and run `ods enable <service-id>`.
 
 ---
 
@@ -183,7 +183,7 @@ print('Valid!')
 
 ## How to Use
 
-**Add a service to your ODS:**
+**Add a service to your OrvynAI:**
 ```bash
 # Copy the extension into your ODS
 cp -r ods/extensions/library/services/bark ods/extensions/services/bark
@@ -208,6 +208,6 @@ python3 -c "import yaml; yaml.safe_load(open('my-service/manifest.yaml'))"
 
 ## Status
 
-These extensions are actively tested on ODS development builds. Some are battle-tested (Ollama, ChromaDB, Bark), others are newer. All follow the v1 manifest schema and integrate with the ODS service registry, dashboard, and CLI.
+These extensions are actively tested on OrvynAI development builds. Some are battle-tested (Ollama, ChromaDB, Bark), others are newer. All follow the v1 manifest schema and integrate with the OrvynAI service registry, dashboard, and CLI.
 
 **17 services have already graduated to production** — these 32 are being prepared for the next wave.

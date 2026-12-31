@@ -22,7 +22,7 @@ describe('Talk keyboard attachment submission', () => {
     await screen.findByText('Ready')
     const file = new File(['sample'], name, { type })
     fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [file] } })
-    const composer = screen.getByPlaceholderText('Message ODS')
+    const composer = screen.getByPlaceholderText('Message OrvynAI')
     fireEvent.change(composer, { target: { value: caption } })
     fireEvent.keyDown(composer, { key: 'Enter', code: 'Enter' })
     await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => url !== '/api/talk/status')).toHaveLength(1))
@@ -42,7 +42,7 @@ describe('Talk keyboard attachment submission', () => {
     fireEvent.change(container.querySelector('input[type="file"]'), {
       target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
     })
-    fireEvent.keyDown(screen.getByPlaceholderText('Message ODS'), { key: 'Enter', shiftKey: true })
+    fireEvent.keyDown(screen.getByPlaceholderText('Message OrvynAI'), { key: 'Enter', shiftKey: true })
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: 'Remove attachment' })).toBeInTheDocument()
   })

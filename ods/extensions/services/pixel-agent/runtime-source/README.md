@@ -1,6 +1,6 @@
 # Required-plugin runtime source candidate
 
-Not installed or enabled by ODS. This is a review/build input, not a runtime
+Not installed or enabled by OrvynAI. This is a review/build input, not a runtime
 distribution, release, deployment recipe, or permission to activate Full Access.
 The feature remains dependent on parent PR #3385 and owner-managed installation.
 
@@ -8,7 +8,7 @@ The feature remains dependent on parent PR #3385 and owner-managed installation.
 
 `source-lock.json` now binds the required-plugin patch followed by the generic
 command-lifecycle patch. The latter supplies `before_command_run`, which the
-current ODS managed plugin requires. Applying only the older patch is insufficient.
+current OrvynAI managed plugin requires. Applying only the older patch is insufficient.
 The resulting complete Git tree is
 `dfba3c7a7c74ec7e52774d7f4a8ef376b8536ca7` (reviewed source commit
 `45f0f01b0ac47b5e52390b94cf090e58819fe475`). The upstream version remains unchanged.
@@ -48,7 +48,7 @@ traffic and cross-platform acceptance remain necessary before activation.
 - Upstream MIT license is retained in `OPENCLAW-LICENSE`. Preserve the full
   upstream `LICENSE` and `THIRD_PARTY_NOTICES.md` in source/build distributions.
 - No dependency versions, lockfiles, installed compiled files, or model pins
-  are changed. ODS does not yet consume this patch in its installer.
+  are changed. OrvynAI does not yet consume this patch in its installer.
 
 Qualification uses a new disposable directory containing that exact source:
 
@@ -145,7 +145,7 @@ upstream characterization mode. Set `OPENCLAW_PACKAGE` to a disposable built
 candidate and `OPENCLAW_REQUIRED_PLUGIN_TESTS=1` to exercise mandatory startup,
 optional-plugin failure, retained-session overrides, rejected reload, and repaired
 restart. All inference in that fixture is synthetic loopback traffic; it is not
-installed ODS chat acceptance or proof of real cloud use.
+installed OrvynAI chat acceptance or proof of real cloud use.
 
 Both modes passed against the final fourteen-file built candidate. With the
 contract enabled, absent, failed, or incomplete registrations rejected startup with no

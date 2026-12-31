@@ -1,344 +1,253 @@
-
 <div align="center">
 
-# ODS
+<img src=".github/assets/orvynai-banner.svg" alt="OrvynAI: the private AI workbench" width="100%">
 
-**Private AI on hardware you own.**
+<br>
 
-<a href="https://osmantic.com" target="_blank" rel="noopener noreferrer">
-  <img src="ods/docs/images/osmantic-lockup.png" alt="Osmantic" width="800">
-</a>
+### Your own AI, on your own machine. Chat beside your code, with nothing leaving the box.
 
-**Run a private AI server on Linux, Apple Silicon macOS, or Windows through WSL2.**
+<br>
 
-[![License: ODS: Apache-2.0 · Portal: ODS-only](https://img.shields.io/badge/License-ODS%3A%20Apache--2.0%20%C2%B7%20Portal%3A%20ODS--only-blue.svg)](ods/LICENSING.md)
-[![GitHub Stars](https://img.shields.io/github/stars/Osmantic/ODS)](https://github.com/Osmantic/ODS)
-[![Install source: main](https://img.shields.io/badge/install%20source-main%20%C2%B7%20development-orange)](ods/docs/RELEASE_CHANNELS.md)
-[![Source version: 3.0.0](https://img.shields.io/badge/source%20version-3.0.0-blue)](ods/manifest.json)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/4ntNp9MAwC)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-C4F82A?style=flat-square&labelColor=0D0E10)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/ZestSlash1/OrvynAI?style=flat-square&color=C4F82A&labelColor=0D0E10)](https://github.com/ZestSlash1/OrvynAI/commits/main)
+[![Runs on](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows%20(WSL2)-1C1E22?style=flat-square&labelColor=0D0E10)](#-quick-start)
+[![Telemetry](https://img.shields.io/badge/telemetry-none-1C1E22?style=flat-square&labelColor=0D0E10)](#-privacy-by-default)
+
+[**Quick start**](#-quick-start) · [**Features**](#-what-makes-orvynai-different) · [**What's inside**](#-whats-inside) · [**CLI**](#-the-ods-cli) · [**Docs**](#-documentation)
 
 </div>
 
-<a id="why-ods"></a>
+---
 
-ODS (Osmantic Deployment System) sets up a local AI stack with one command. The installer detects your GPU, picks a model that fits it, generates credentials, and starts services that are already wired to each other, so you do not have to assemble model serving, chat, workflows, and search by hand.
+**OrvynAI** turns a GPU box, a Mac, or a Windows PC into a private AI workbench. One installer detects your hardware, picks a model that fits, and brings up a full local stack: model serving, chat, a coding workspace, agents, search, and image tools, all wired together and locked behind your own sign-in.
 
-A default Core install includes:
+No cloud account. No subscription. No telemetry. Your prompts, chats, and files stay on hardware you control.
 
-- **Local inference** on your GPU or CPU.
-- **A dashboard** for models, services, GPU status, and setup.
-- **Chat** through Portal on qualified hosts or Open WebUI elsewhere.
-- **Local operations** with service authentication, secrets, and diagnostics.
+<!--
+  Screenshots: drop images into .github/assets/ and uncomment.
+  <p align="center">
+    <img src=".github/assets/workbench.png" alt="OrvynAI workbench: chat beside the code editor" width="90%">
+  </p>
+-->
 
-Add optional features from the installer menu or the dashboard's Extensions page:
+## ✦ What makes OrvynAI different
 
-- **Voice, agents, and workflows** for listening, speaking, calling tools, and running automations, including n8n workflows.
-- **RAG and search** for connecting local documents, private search, and retrieval workflows.
-- **Image generation** with ComfyUI, running locally without sending prompts to a hosted API.
-- **Privacy tools** such as Privacy Shield, plus observability and developer tools.
+Most local AI setups stop at a chat box. OrvynAI puts the assistant inside a workspace, so you can talk about your project and edit it in the same window.
 
-No cloud account or subscription needed! Local inference, stored chats, and files stay on your hardware. Web searches send queries to search providers, and cloud models or external integrations you enable send data to their configured services. [Privacy and security](#privacy-and-security) explains the network activity and controls.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-For a tour of how the parts fit together, read the [Friendly Guide](ods/docs/architecture/HOW-ODS-SERVER-WORKS.md).
+### ⌨️ A coding workbench, not just a chat
+Chat and code side by side in **split, chat, or code** mode (`Alt+1`–`3`). Browse the project tree, search across files, open tabs with syntax highlighting for 31 languages, preview Markdown, and review diffs. Saves are conflict-safe: if a file changed on disk, OrvynAI tells you before it overwrites anything.
 
-## Get started
+</td>
+<td width="50%" valign="top">
 
-> **Release status.** The commands below install `main`, an unsigned development branch that changes as fixes land. Its manifest reports version `3.0.0`, which is not a signed release. The historical `v3.0.0` tag is affected by [GHSA-vqpg-pvjj-4cmq](https://github.com/Osmantic/ODS/security/advisories/GHSA-vqpg-pvjj-4cmq) and is not recommended for deployment, and the [verified installer preview](ods/docs/VERIFIED_INSTALL_PREVIEW.md) has no qualified release yet. To inspect or pin what you install, see [Installer Trust](ods/docs/INSTALLER_TRUST.md) and [Release Channels](ods/docs/RELEASE_CHANNELS.md), and check the [security advisories](https://github.com/Osmantic/ODS/security/advisories) before choosing a ref. `ODS_REF` pins the payload checkout (branch, tag, or full commit SHA), but the hosted bootstrap script itself still comes from `main`.
+### 📁 Bring your whole project
+Upload a folder or a zip and it becomes a workspace project the assistant can read and work in. Large uploads go up in compressed batches and chunks, and the file tree refreshes live while the assistant is working.
 
-| Platform | Status | Notes |
-|---|---|---|
-| Windows | Supported | Docker Desktop + WSL2, which the installer prepares |
-| macOS | Supported | Apple Silicon only; native Metal inference with Docker services |
-| Linux + NVIDIA | Supported | CUDA inference with llama.cpp or catalog-qualified vLLM |
-| Linux + AMD Strix Halo | Supported | Vulkan; the primary managed platform |
-| Linux + AMD discrete GPU | Experimental | Detected and routed to the AMD overlay, with no validated tier or model results yet |
-| Linux + Intel Arc | Experimental | SYCL; pass `--tier ARC` or `--tier ARC_LITE` |
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-CI checks installer prerequisites in containers for common distributions, including Ubuntu, Debian, Fedora, Rocky, Arch, and openSUSE, but those checks are not full installs or GPU tests. The [Support Matrix](ods/docs/SUPPORT-MATRIX.md) and [Validation Matrix](ods/docs/releases/VALIDATION-MATRIX.md) show what has been tested on which distributions and hardware.
+### 🟢 Designed to be lived in
+A matte obsidian and acid-lime interface with glass sidebars, a reactive composer, a `⌘K` command palette, and a living "thinking orb" that shows when the model is at work. Motion respects your system's reduced-motion setting.
+
+</td>
+<td valign="top">
+
+### 🖼️ Image tools on your own GPU
+An opt-in extension adds **Upscayl** image upscaling and **Kandinsky 3** text-to-image, served from a GPU machine on your private network and opened from the dashboard at `/image-tools/`. Image jobs pause the chat model to free GPU memory, then bring it back when the GPU goes idle.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🔁 Your chats follow you
+Conversations and your profile are saved on your OrvynAI server, so you can pick up a chat from any device you sign in on.
+
+</td>
+<td valign="top">
+
+### 🧠 Any model you like
+Run a model locally on your GPU or CPU, or point OrvynAI at any OpenAI-compatible server (llama.cpp, vLLM, Ollama, LM Studio). The bundled LiteLLM routes come pre-wired for a Qwen4 35B-A3B Heretic v3 model.
+
+</td>
+</tr>
+</table>
+
+Underneath sits a complete self-hosted AI stack: one-command install, GPU detection, a dashboard for models and services, voice, agents and n8n workflows, RAG and private search, and a plug-in extension system.
+
+## ⚡ Quick start
+
+You need Docker with Compose. On supported Linux distributions the installer can install missing prerequisites for you.
+
+> These commands install the `main` branch, which changes as fixes land and is not a signed release. To check or pin what you install, see [Installer Trust](ods/docs/INSTALLER_TRUST.md) and the [verified installer preview](ods/docs/VERIFIED_INSTALL_PREVIEW.md).
 
 ### Linux or macOS
 
 ```bash
-curl -fsSL https://install.osmantic.com/ods.sh | bash
+git clone https://github.com/ZestSlash1/OrvynAI.git ~/src/OrvynAI
+cd ~/src/OrvynAI
+./install.sh
 ```
 
-ODS needs Docker and Compose. On supported Linux distributions the installer can install missing prerequisites, including Docker. On macOS you need Apple Silicon (M1 or newer) with Docker Desktop installed and running. Inference runs natively with Metal while the supporting services run in Docker. See the [macOS Quickstart](ods/docs/MACOS-QUICKSTART.md).
+On macOS you need Apple Silicon (M1 or newer) with Docker Desktop running. Inference runs natively on Metal while the supporting services run in Docker. Keep the clone outside `~/ods`, which is the default install directory.
 
 ### Windows
 
-Open a normal PowerShell window (not "Run as administrator") and paste this block. Hardware virtualization must be enabled, and initial setup needs 40 GB of free disk space.
+Open a normal PowerShell window (not "Run as administrator"). Hardware virtualization must be enabled, and first setup needs about 40 GB of free disk space.
 
 ```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $ProgressPreference = 'SilentlyContinue'
-    $odsSrc = Join-Path $env:TEMP ('ods-install-' + [guid]::NewGuid().ToString('N'))
-    $odsZip = Join-Path $odsSrc 'ods-main.zip'
-    New-Item -ItemType Directory -Path $odsSrc | Out-Null
-    Invoke-WebRequest -UseBasicParsing 'https://github.com/Osmantic/ODS/archive/refs/heads/main.zip' -OutFile $odsZip
-    Expand-Archive -LiteralPath $odsZip -DestinationPath $odsSrc
-    $odsEntry = Join-Path $odsSrc 'ODS-main\install.ps1'
-    if (-not (Test-Path -LiteralPath $odsEntry -PathType Leaf)) { throw 'The downloaded archive does not contain the ODS installer.' }
-    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-    & $odsEntry
-}
+git clone https://github.com/ZestSlash1/OrvynAI.git $HOME\src\OrvynAI
+cd $HOME\src\OrvynAI
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\install.ps1
 ```
 
-Do not run the `curl ... | bash` command from PowerShell. Use the block above.
-
-The installer offers to enable WSL2, install Docker Desktop, and set up Ubuntu 24.04, or it can reuse a qualified Ubuntu 24.04/26.04. It asks for elevation when Windows prerequisites need it and resumes after any required restart. Without winget, you install Docker Desktop yourself when prompted. ODS then installs inside Ubuntu with Portal and without Hermes, and later reruns keep Hermes if you have added it. To use a specific distribution, change the last line of the block to `& $odsEntry -Distro <name>` (names come from `wsl -l -v`).
-
-NVIDIA GPUs need Windows driver 570 or newer and working GPU access inside WSL and Docker. On AMD, ODS runs a managed Windows `llama-server.exe` with Vulkan when its GPU and model checks pass, and falls back to CPU otherwise. See the [Windows Quickstart](ods/docs/WINDOWS-QUICKSTART.md) and the [WSL2 GPU guide](ods/docs/setup/WINDOWS-WSL2-GPU-GUIDE.md).
-
-Existing native Windows installations are neither migrated nor deleted automatically, so read the [migration guidance](ods/docs/WINDOWS-TROUBLESHOOTING-GUIDE.md#existing-native-windows-installations) before switching. If this PC only needs image generation for a gateway running on another device, use the [standalone ComfyUI installer](ods/docs/setup/WINDOWS-COMFYUI-STANDALONE.md).
-
-### After installation
-
-| Interface | Default local URL | Availability |
-|---|---|---|
-| Dashboard | http://localhost:3001 | Stack control and setup |
-| Portal | http://localhost:3001/pixel | Qualified Portal hosts |
-| Open WebUI | http://localhost:3000 | Separate chat UI, when enabled |
-| Dashboard API health | http://localhost:3002/health | Local API health check |
-| LiteLLM API | http://localhost:4000/v1 | When enabled; uses `LITELLM_KEY` |
-
-Portal is ODS's bundled conversational assistant. It runs on Apple Silicon macOS and on Linux hosts with Ubuntu 24.04/26.04 or Debian 12, systemd as PID 1, and an ODS-managed model route, which includes qualified WSL2 installs. Other supported hosts use Open WebUI and can add Hermes. See [Portal eligibility](ods/docs/PIXEL.md#linux-and-wsl2-eligibility).
-
-Fresh qualified Core installs use Portal and can leave out Open WebUI. Linux keeps Open WebUI when you select voice, RAG, or proxy features that need it, and `--with-webui` adds it explicitly on Linux or macOS. Reruns preserve your existing selections.
-
-To confirm the install works, open Portal (or Open WebUI on hosts without Portal) and send a message. A dashboard that loads does not prove the model is answering. The Windows installer prints the Portal URL and opens it for you, and the [Windows verification steps](ods/docs/WINDOWS-QUICKSTART.md#verify-portalpixel) cover what to check if it fails.
-
-Applications can call containerized llama.cpp directly at `http://localhost:11434/v1` (set by `OLLAMA_PORT`). Native macOS Metal and Windows AMD model servers normally listen on port `8080`, and the Windows server requires its API key. vLLM has no direct host port, so use the authenticated gateway. Every port and binding default is listed in [`.env.example`](ods/.env.example).
-
-### Updating
-
-`ods update` refreshes the container images pinned by your installed version. It does not update the ODS source. To pick up source fixes, follow the [source update procedure](ods/SECURITY.md#updating-an-existing-installation). Existing native macOS Portal installations use their own [managed update path](ods/docs/PIXEL.md#native-macos-eligibility). Back up first, and do not use `--force` as an update command.
-
-### Other install paths
+The installer can enable WSL2, install Docker Desktop, and set up Ubuntu 24.04, then installs OrvynAI inside Ubuntu. It asks for elevation only when Windows needs it and resumes after any restart. To use an existing distribution, run `.\install.ps1 -Distro <name>` (names come from `wsl -l -v`).
 
 <details>
-<summary><b>Manual install (Linux)</b></summary>
+<summary><b>More install options</b></summary>
 
-```bash
-git clone https://github.com/Osmantic/ODS.git
-cd ODS/ods
-./install.sh
-```
+<br>
 
-</details>
+| Goal | Command (from the repo root) |
+|---|---|
+| No local GPU, use cloud providers through LiteLLM | `./install.sh --cloud` |
+| Use a model server you already run (Windows) | `.\install.ps1 -ExternalLlmUrl <url> -ExternalLlmModel <model>` |
+| Add Open WebUI as a second chat UI | `./install.sh --with-webui` |
+| Skip the small starter model | `./install.sh --no-bootstrap` |
+| Move a port that's already taken | `WEBUI_PORT=9090 ./install.sh --with-webui` |
 
-<details>
-<summary><b>macOS source install</b></summary>
+Every port and binding default is listed in [`ods/.env.example`](ods/.env.example).
 
-Requires Apple Silicon (M1+) and Docker Desktop running.
-
-```bash
-git clone https://github.com/Osmantic/ODS.git ~/src/ODS
-cd ~/src/ODS/ods
-./install.sh
-```
-
-Clone outside `~/ods`. macOS disks are case-insensitive, so a clone at `~/ODS` would be the same folder as the default install directory.
-
-Manage the installation with `./ods-macos.sh status`. See the [macOS Quickstart](ods/docs/MACOS-QUICKSTART.md) for details.
-
-</details>
-
-<details>
-<summary><b>Cloud mode (no local GPU)</b></summary>
-
-From a source checkout (`cd ODS/ods`), select cloud inference through LiteLLM and add your provider API keys to `.env`:
-
-```bash
-./install.sh --cloud
-```
-
-</details>
-
-<details>
-<summary><b>Port conflicts</b></summary>
-
-Each published port has an environment override listed in [`.env.example`](ods/.env.example). For example, on Linux from `ODS/ods`, with Open WebUI selected:
-
-```bash
-WEBUI_PORT=9090 ./install.sh --with-webui
-```
-
-</details>
-
-<details>
-<summary><b>Uninstall</b></summary>
-
-Uninstalling removes the installation and its data, so back up anything you need first. On Linux, macOS, or Windows/WSL, open the matching terminal (Ubuntu on Windows) and run this from your runtime directory:
+**Uninstall** (removes the installation and its data, so back up first):
 
 ```bash
 cd ~/ods
 ./ods-uninstall.sh --force
 ```
 
-Removing a WSL installation does not unregister Ubuntu. [Uninstall WSL ODS](ods/docs/WINDOWS-QUICKSTART.md#uninstall-wsl-ods) lists the Windows model files and runtime artifacts that remain.
-
-For a legacy native Windows installation only:
+For a legacy native Windows installation, run this in PowerShell instead:
 
 ```powershell
-$installDir = "$env:USERPROFILE\ods"
-cd $installDir
+cd $env:USERPROFILE\ods
 .\ods.ps1 uninstall --force
 ```
 
-If the runtime folder is incomplete and `.\ods.ps1` is missing, run the same command from a source checkout as `.\ods\installers\windows\ods.ps1 uninstall --force`. The uninstaller removes only resources it can verify belong to this installation, and `--force` does not override that check.
-
 </details>
 
-## What's in the box
+### Open it
 
-Core supplies inference, model routing, the Dashboard and its API, and the chat interface your host supports. Everything else is optional, and what you can select depends on your platform and GPU backend:
+| Interface | Default URL | What it's for |
+|---|---|---|
+| **OrvynAI workbench** | http://localhost:3001 | Chat, code, files, and the dashboard panels |
+| Dashboard API health | http://localhost:3002/health | Quick health check |
+| Open WebUI | http://localhost:3000 | Optional second chat UI |
+| LiteLLM API | http://localhost:4000/v1 | OpenAI-compatible API for your own apps |
 
-| Area | Bundled services and integrations |
+Send a message in the workbench to confirm the model is answering. A dashboard that loads doesn't prove the model is up.
+
+### Hardware at a glance
+
+| Platform | Status |
 |---|---|
-| Inference and chat | llama-server (llama.cpp), model-router, LiteLLM, Open WebUI, and vLLM as an alternative engine |
-| Agents and automation | Portal, Hermes Agent, n8n, APE (Agent Policy Engine), OpenCode |
-| Knowledge and search | TEI Embeddings, Qdrant, SearXNG, Perplexica, optional Brave Search API |
-| Voice and creative | Whisper, Kokoro TTS, ComfyUI, Fooocus |
-| Privacy and operations | Privacy Shield, Token Spy, Langfuse, Tailscale, ODS proxy |
+| Windows (Docker Desktop + WSL2) | Supported |
+| macOS, Apple Silicon (Metal) | Supported |
+| Linux + NVIDIA (CUDA, llama.cpp or vLLM) | Supported |
+| Linux + AMD Strix Halo (Vulkan) | Supported |
+| Linux + AMD discrete GPU | Experimental |
+| Linux + Intel Arc (SYCL) | Experimental |
 
-A separate library adds recipes such as Aider, AnythingLLM, and Flowise through Dashboard → Extensions. A library listing does not mean the app is qualified on every platform.
+The installer assigns a hardware tier and picks a model and context size from the [model catalog](ods/config/model-library.json). On installs that still need to download their model, you can start chatting on a small starter model while the full one downloads in the background. Details are in the [Support Matrix](ods/docs/SUPPORT-MATRIX.md) and [Model management](ods/docs/MODEL-MANAGEMENT.md).
 
-<a id="hardware-auto-detection"></a>
+## 🧩 What's inside
 
-## Hardware and model selection
+| Area | Services |
+|---|---|
+| Inference and routing | llama.cpp (llama-server), vLLM, model-router, LiteLLM |
+| Workbench and chat | OrvynAI workbench, Open WebUI (optional) |
+| Agents and automation | Hermes Agent, n8n, APE (Agent Policy Engine), OpenCode |
+| Knowledge and search | TEI embeddings, Qdrant, SearXNG, Perplexica |
+| Voice and images | Whisper, Kokoro TTS, ComfyUI, Fooocus, Upscayl + Kandinsky 3 (opt-in) |
+| Privacy and operations | Privacy Shield, Token Spy, Langfuse, Tailscale |
 
-The installer detects your hardware, assigns a tier, and picks a model and context size from the versioned [model catalog](ods/config/model-library.json). The pick is a fit estimate rather than a fixed hardware-to-model mapping. The selector may lower the context or choose another model to fit your memory, and a model that fits is not guaranteed to be fast or to suit every app.
+Core is inference, routing, the workbench, and the dashboard. Everything else is optional and can be turned on from the installer menu or **Dashboard → Extensions**.
 
-Fresh native Linux NVIDIA installs can use vLLM when a catalog model fits one supported GPU with enough free memory (see the [managed vLLM guide](ods/docs/setup/VLLM-SETUP.md)). Other local installs run GGUF models on llama.cpp. On Linux, `--llm-backend llama-server` selects GGUF inference explicitly, and `MODEL_PROFILE=gemma4` prefers Gemma models over the default Qwen-leaning profile.
+### Build your own extension
 
-Hermes needs a 64K context. When memory cannot support that, the installer picks another model if it is allowed to, or keeps the context that fits and reports ODS Talk as unavailable.
-
-Intel Arc support is experimental. Detection recognizes only some A-series cards, so pass `--tier ARC_LITE` or `--tier ARC` if yours is missed, and expect to prepare the SYCL image yourself. AMD discrete GPUs are detected but not yet validated. See the [Intel Arc guide](ods/docs/INTEL-ARC-GUIDE.md) and the [Support Matrix](ods/docs/SUPPORT-MATRIX.md).
-
-### Bootstrap mode
-
-On llama.cpp installs that still need to download their model, ODS lets you start chatting before the download finishes:
-
-1. The installer downloads Qwen3.5 2B (about 1.3 GB) and starts it.
-2. Core services come up and you can chat.
-3. The full model for your hardware downloads in the background.
-4. Once the download is verified, ODS restarts the model server on the full model. Requests in flight during the restart need a retry.
-
-The small model is enough to try things out, though its size limits agent work. Bootstrap is skipped offline, in cloud mode, with vLLM, and for host-native Windows model routes. To skip it yourself, run `./install.sh --no-bootstrap`.
-
-### Switching models
-
-**Dashboard → Models** shows which models fit your hardware and which apps they work with, downloads verified model files, and activates the one you choose. If activation fails, ODS can restore the previous model, but an outcome it cannot confirm is left pending for recovery.
-
-For llama.cpp tiers, the CLI offers:
-
-```bash
-ods model current              # Configured model and tier (not a live inference probe)
-ods model list                 # Tier-map choices and local download markers
-ods model swap T3              # Activate an already-downloaded tier model through the host agent
-```
-
-To use your own single-file GGUF, copy it into the installation's model store (normally `data/models/`, or the registered Windows store for Windows AMD) and load it from Models. Rerunning the Linux installer keeps a valid active model unless you pass `--reselect-model`. See [Model management](ods/docs/MODEL-MANAGEMENT.md) for limits and recovery.
-
-## Extensibility
-
-Optional Docker services are defined by a `manifest.yaml` and a Compose fragment. The dashboard, CLI, and health checks read the manifests from a shared registry.
+Every optional service is a folder with a manifest and a Compose fragment. The dashboard, CLI, and health checks all read from the same registry.
 
 ```
-extensions/services/
-  my-service/
-    manifest.yaml       # Metadata: name, port, health endpoint, GPU backends
-    compose.yaml        # Enabled Docker Compose fragment
-    compose.nvidia.yaml # Optional backend-specific layer
+ods/extensions/services/my-service/
+  manifest.yaml        # name, port, health endpoint, GPU backends
+  compose.yaml         # Docker Compose fragment
 ```
 
-```bash
-ods enable my-service     # Select it; follow any build instructions
-ods start my-service      # Launch it
-ods disable my-service    # Disable it
-ods list                  # List registered services
-```
+See the [extension guide](ods/docs/development/EXTENSIONS.md).
 
-`ods enable` and `ods disable` manage optional Docker services only. Core services and host-managed runtimes have their own lifecycle. The [extension guide](ods/docs/development/EXTENSIONS.md) covers the manifest schema, and [Installer architecture](ods/docs/architecture/INSTALLER-ARCHITECTURE.md) explains how the installer is put together.
+## 🛠 The `ods` CLI
 
-<a id="ods-cli"></a>
-
-## The `ods` CLI
+OrvynAI keeps the `ods` command from its upstream, so existing scripts keep working.
 
 ```bash
 ods status                # Health checks and GPU status
-ods list                  # All services and their state
-ods logs llm              # Tail logs (aliases: llm, stt, tts)
-ods restart llm           # Restart the active inference service
+ods list                  # Every service and its state
+ods logs llm              # Tail the model server's logs
 ods restart               # Restart the stack
-ods start                 # Start the stack
-ods stop                  # Stop the stack
 
-ods mode cloud            # Switch to cloud APIs through LiteLLM
-ods mode local            # Switch back to local inference
-ods mode hybrid           # Local primary, cloud fallback
+ods mode local            # Local inference
+ods mode cloud            # Cloud APIs through LiteLLM
+ods mode hybrid           # Local first, cloud fallback
 
-ods enable n8n            # Select an extension; ods start n8n launches it
-ods disable whisper       # Disable one
-
-ods config show           # View .env (secrets masked)
-ods preset save gaming    # Snapshot the current config
-ods preset load gaming    # Restore it; run ods start to apply
+ods enable n8n            # Turn on an extension, then: ods start n8n
+ods model list            # Models for your hardware tier
+ods config show           # View settings with secrets masked
 ```
 
-Cloud and hybrid modes need provider keys, and mode changes take effect after `ods restart`. vLLM stays local-only, and installer-managed external model routes must be changed through the installer.
+## 🔒 Privacy by default
 
-## Privacy and security
+- **No telemetry.** Local inference, chats, and files stay on your machine.
+- **Locked down out of the box.** Service ports bind to `127.0.0.1`, credentials are generated at install time, and remote dashboard access requires sign-in.
+- **You choose what goes out.** Web search sends queries to search providers, and any cloud model or integration you enable talks to its own service. Nothing is exposed to your LAN or the internet unless you turn it on.
 
-ODS collects no telemetry. Local inference and your stored chats and documents stay on your hardware. Web searches send queries to search providers, and cloud models or external integrations you enable send data to their services. Installing ODS and downloading models or services requires network access, and ODS checks GitHub for releases unless you set `DISABLE_UPDATE_CHECK=true`. The [Privacy FAQ](ods/FAQ.md#is-my-data-private) covers each connection.
+The [Privacy FAQ](ods/FAQ.md#is-my-data-private) lists every network connection. To report a vulnerability, follow the [security policy](SECURITY.md) instead of opening a public issue.
 
-Published service ports bind to loopback by default, including the Dashboard (`3001`) and Dashboard API (`3002`). A separate Dashboard listener on `3011` requires sign-in for remote access, and the Linux host agent listens on the Docker bridge so containers can reach it. Credentials are generated during installation and stored locally. Exposing services on your LAN or routing to the cloud happens only when you choose it.
+## 📚 Documentation
 
-Report vulnerabilities through the [security policy](ods/SECURITY.md) rather than a public issue.
-
-## Documentation
-
-| Guide | Contents |
+| Guide | What's in it |
 |---|---|
+| [How it works](ods/docs/architecture/HOW-ODS-SERVER-WORKS.md) | A friendly tour of how the pieces fit |
+| [Architecture](ARCHITECTURE.md) | Repository and system layout |
 | [Quickstart](ods/QUICKSTART.md) | Step-by-step install and troubleshooting |
-| [Docs index](ods/docs/README.md) | Task-based navigation across all guides |
-| [Support Matrix](ods/docs/SUPPORT-MATRIX.md) | Platform and GPU support status |
-| [Portal runtime](ods/docs/PIXEL.md) | Eligibility, licensing boundary, architecture, tools, security, rollback |
-| [Model management](ods/docs/MODEL-MANAGEMENT.md) | GGUF discovery, verified imports, switching, recovery |
-| [Offline and mirroring](ods/docs/operations/OFFLINE_AND_MIRRORING.md) | Pinning, mirroring, and preserving release artifacts |
-| [Extensions](ods/docs/development/EXTENSIONS.md) | How to add custom services |
-| [Installer architecture](ods/docs/architecture/INSTALLER-ARCHITECTURE.md) | How the modular installer works |
-| [Changelog](ods/CHANGELOG.md) | Version history |
-| [FAQ](ods/FAQ.md) | Common questions and configuration |
+| [Windows](ods/docs/WINDOWS-QUICKSTART.md) · [macOS](ods/docs/MACOS-QUICKSTART.md) | Platform guides |
+| [Model management](ods/docs/MODEL-MANAGEMENT.md) | Switching, importing, and recovering models |
+| [Image tools](ods/extensions/services/upscayl/README.md) | Setting up Upscayl and Kandinsky 3 |
+| [Extensions](ods/docs/development/EXTENSIONS.md) | Adding your own services |
+| [Docs index](ods/docs/README.md) | Everything else |
 
-## Contributing and support
+## 🤝 Contributing
 
-- **Found a bug?** [Open an issue](https://github.com/Osmantic/ODS/issues) with your platform, ODS revision, model and backend, what you expected, what happened, and how to reproduce it. Redact credentials and private conversations.
-- **Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md), keep changes focused, and run the checks for the area you touched.
-- **Adding an extension?** Follow the [extension guide](ods/docs/development/EXTENSIONS.md) and preserve upstream licenses and artifact verification.
-- **Need help?** Join the [ODS Discord](https://discord.gg/4ntNp9MAwC).
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), keep changes focused, and run the checks for the area you touched (`make lint` and `make test` from `ods/`, plus `npm run lint && npm run build` for the dashboard).
 
-<a id="repository-layout"></a>
+## 🙏 Built on ODS by Osmantic
 
-The repository root holds this README, the installers, the security policy, and CI workflows. The product itself lives in `ods/`, with topic guides under `ods/docs/`.
+OrvynAI is built on [ODS (Osmantic Deployment System)](https://github.com/Osmantic/ODS), the open-source local AI stack by [Osmantic](https://github.com/Osmantic) and its contributors. The installer, hardware detection, service stack, and CLI come from ODS. OrvynAI adds the workbench, the new design, workspace projects, conversation sync, and image tools on top. Thank you to everyone who built it. Upstream contributors and credits are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-<a id="wall-of-heroes"></a>
+## 📄 License
 
-Credits, upstream acknowledgements, and contributor history live in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+OrvynAI is licensed under [Apache-2.0](LICENSE), the same license as the ODS code it builds on.
 
-## License
-
-Original ODS code is licensed under [Apache-2.0](LICENSE).
-
-The bundled Portal runtime has a separate license allowing use, modification, and redistribution within ODS, including commercial use and ODS forks. Using the runtime as a standalone product or integrating it into another product requires separate permission.
-
-Third-party components and model weights retain their own licenses. See [Licensing](ods/LICENSING.md) and [Portal runtime license](ods/vendor/pixel/LICENSE.md).
-
----
+The bundled Portal runtime has its own license, which allows use, modification, and redistribution within ODS and its forks, including commercial use. Third-party components and model weights keep their own licenses. Upscayl's binary and models are AGPL-3.0 and are not bundled here. See [Licensing](ods/LICENSING.md) and the [Portal runtime license](ods/vendor/pixel/LICENSE.md).
 
 <div align="center">
 
-*Built by [Osmantic](https://github.com/Osmantic) and contributors.*
+<br>
+
+<sub>Made by <a href="https://github.com/ZestSlash1">ZestSlash1</a> · Built on <a href="https://github.com/Osmantic/ODS">ODS</a></sub>
 
 </div>

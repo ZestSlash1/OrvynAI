@@ -2,7 +2,7 @@
 
 [Operations index](README.md) · [Documentation index](../README.md)
 
-ODS should be usable as independently owned infrastructure. This guide
+OrvynAI should be usable as independently owned infrastructure. This guide
 explains how operators and forks can run from their own pinned refs, mirrors, and
 release receipts instead of depending on mutable upstream state at install time.
 
@@ -17,7 +17,7 @@ downstream fork channels, start with
 
 For a durable downstream release, preserve:
 
-- the ODS git ref;
+- the OrvynAI git ref;
 - release notes and validation receipt;
 - Docker image references and digests where available;
 - model filenames, URLs, checksums, and licenses;
@@ -127,5 +127,5 @@ When you choose to operate from a mirror:
 5. Run the validation subset from [HIGH_RISK_CHANGE_MAP.md](../development/HIGH_RISK_CHANGE_MAP.md).
 6. Record a new local validation receipt.
 
-The goal is not to freeze ODS at one point in time. The goal is to make
+The goal is not to freeze OrvynAI at one point in time. The goal is to make
 each release inspectable and reproducible from artifacts an operator controls.

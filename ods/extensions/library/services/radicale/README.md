@@ -4,11 +4,11 @@ Radicale 3.8.0 (GPL-3.0) provides CalDAV/CardDAV storage for calendar, task and 
 
 ## Configuration and use
 
-Set required secret `RADICALE_PASSWORD` to 64 random hexadecimal characters through the ODS extension configuration. The account is `ods`. Startup hashes the secret with bcrypt into a private temporary htpasswd file; no default password, anonymous access or external authentication provider is enabled. Changing the configured secret and recreating the container changes the password without deleting collections; update saved client credentials accordingly.
+Set required secret `RADICALE_PASSWORD` to 64 random hexadecimal characters through the OrvynAI extension configuration. The account is `ods`. Startup hashes the secret with bcrypt into a private temporary htpasswd file; no default password, anonymous access or external authentication provider is enabled. Changing the configured secret and recreating the container changes the password without deleting collections; update saved client credentials accordingly.
 
 Open `http://localhost:11097/.web/` to create a calendar/address book, then explicitly configure your DAV client with `http://localhost:11097/` and those credentials. No existing calendars, contacts, accounts or devices are imported or connected automatically. Owner-only rights constrain collections to their account. This single-owner recipe does not provision additional users or enable sharing.
 
-The host port binds to loopback only. A client on another computer cannot reach it without deliberately configured routing and HTTPS termination. Do not send Basic credentials across an unencrypted remote connection. Inside the ODS Docker network the service is `radicale:5232`; credentials are still required.
+The host port binds to loopback only. A client on another computer cannot reach it without deliberately configured routing and HTTPS termination. Do not send Basic credentials across an unencrypted remote connection. Inside the OrvynAI Docker network the service is `radicale:5232`; credentials are still required.
 
 ## Persistence and lifecycle
 

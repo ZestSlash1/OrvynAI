@@ -49,7 +49,7 @@ JSON output includes `schema_version`, `kind: linux-install-preflight`, `distro`
 **Fixes:**
 
 - Install **Docker Compose v2** (plugin): often package `docker-compose-plugin` (Debian/Ubuntu) or equivalent.
-- The diagnostic may detect legacy `docker-compose`, but the maintained ODS
+- The diagnostic may detect legacy `docker-compose`, but the maintained OrvynAI
   path requires Compose v2. Do not treat legacy detection as qualification.
 
 Verify:
@@ -106,7 +106,7 @@ The installer and many health checks expect `curl`.
 
 **Fixes:**
 
-- Free space or move the ODS data directory to a larger volume (see installer docs for `data/` layout).
+- Free space or move the OrvynAI data directory to a larger volume (see installer docs for `data/` layout).
 - Point `--ods-root` at the filesystem you intend to use for the install.
 
 ---
@@ -188,10 +188,10 @@ For rootless Docker, use the namespace-aware repair below instead.
 
 ## Rootless Docker bind-mount ownership
 
-**Symptoms:** An ODS container repeatedly exits with `Permission denied` while
+**Symptoms:** An OrvynAI container repeatedly exits with `Permission denied` while
 writing under `data/`, but the same install works with rootful Docker.
 
-ODS prepares active bind mounts inside Docker's rootless user namespace. It
+OrvynAI prepares active bind mounts inside Docker's rootless user namespace. It
 does not apply host-side numeric `chown` values that would map to the wrong
 container identity. Existing rootless installs can be repaired without a
 reinstall:
@@ -203,7 +203,7 @@ cd ~/ods
 ./ods-cli start
 ```
 
-The repair is limited to active ODS services with a documented container UID.
+The repair is limited to active OrvynAI services with a documented container UID.
 It rejects symlink escapes, verifies the resulting ownership, and refuses to
 recursively change a mismatched directory while its container is running.
 The first repair may pull the pinned `busybox:1.36.1` helper image; offline
@@ -230,7 +230,7 @@ Those are separate rootless Docker concerns.
 
 **Fixes:**
 
-- The ODS installer often installs `jq` automatically when possible. You can install manually:
+- The OrvynAI installer often installs `jq` automatically when possible. You can install manually:
 
 ```bash
 sudo apt install -y jq   # Debian/Ubuntu

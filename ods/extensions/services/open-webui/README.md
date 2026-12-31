@@ -1,10 +1,10 @@
 # open-webui
 
-Optional chat interface for ODS
+Optional chat interface for OrvynAI
 
 ## Overview
 
-Dashboard/Portal provides the standard ODS chat and agent experience. Open WebUI is an optional additional chat interface backed by the configured ODS model route. It can integrate with SearXNG, ComfyUI, Whisper, and Kokoro when those services are installed.
+Dashboard/Portal provides the standard OrvynAI chat and agent experience. Open WebUI is an optional additional chat interface backed by the configured OrvynAI model route. It can integrate with SearXNG, ComfyUI, Whisper, and Kokoro when those services are installed.
 
 When selected, Open WebUI is served at `http://localhost:3000` and communicates through the configured OpenAI-compatible model gateway.
 
@@ -33,7 +33,7 @@ Environment variables (set in `.env`):
 |----------|---------|-------------|
 | `WEBUI_SECRET` | *(required)* | Session signing key — generate with `openssl rand -hex 32` |
 | `WEBUI_PORT` | `3000` | External port (maps to internal 8080) |
-| `WEBUI_AUTH` | conditional | `false` for loopback-only installs; `true` for LAN-bound or ODS proxy installs |
+| `WEBUI_AUTH` | conditional | `false` for loopback-only installs; `true` for LAN-bound or OrvynAI proxy installs |
 | `TIMEZONE` | `UTC` | System timezone for timestamps |
 | `LLM_API_URL` | `http://llama-server:8080` | LLM backend URL (internal Docker hostname) |
 
@@ -65,17 +65,17 @@ Open WebUI (:3000)
 
 User accounts, chat history, and uploaded documents are stored in `data/open-webui/`. This volume is mounted at `/app/backend/data` inside the container.
 
-## Settings come from ODS
+## Settings come from OrvynAI
 
-ODS runs Open WebUI with `ENABLE_PERSISTENT_CONFIG=false`, so Open WebUI reads
-its settings from the environment ODS gives it each time it starts: `.env`, the
+OrvynAI runs Open WebUI with `ENABLE_PERSISTENT_CONFIG=false`, so Open WebUI reads
+its settings from the environment OrvynAI gives it each time it starts: `.env`, the
 compose overlays for your hardware and mode, Pixel, and the Dashboard Settings
 page. Switching modes, rotating keys or changing a setting there takes effect
 when Open WebUI restarts.
 
 Changes made in Open WebUI's **Admin Panel > Settings** (connections,
 documents, web search, audio, images, interface, default user permissions)
-last until Open WebUI restarts. Make lasting changes in ODS instead. Accounts,
+last until Open WebUI restarts. Make lasting changes in OrvynAI instead. Accounts,
 groups, chats, workspace models, knowledge, prompts, tools and functions are
 stored in the database as usual. Settings saved in the Admin Panel before
 Open WebUI 0.11.4 stay in the database but are no longer used.
@@ -98,7 +98,7 @@ migration cannot be undone. Before Open WebUI starts, `openwebui-prepare.py`
 - When the Open WebUI version differs from the one recorded in
   `data/open-webui/.ods-open-webui-version`, it copies `webui.db` to
   `data/open-webui/ods-backups/<UTC time>-open-webui-<previous version>.db` and
-  keeps the two newest copies. Installs updated from ODS releases that shipped
+  keeps the two newest copies. Installs updated from OrvynAI releases that shipped
   Open WebUI 0.7.2 have no recorded version, so their copy is named
   `…-open-webui-unrecorded.db`. Open WebUI is not running at that point, so the
   copy is consistent, and any write-ahead log is folded into the single file.
@@ -131,22 +131,22 @@ To go back to the version a copy was made for:
    `ghcr.io/open-webui/open-webui:v0.7.2@sha256:16d9a3615b45f14a0c89f7ad7a3bf151f923ed32c2e68f9204eb17d1ce40774b`.
 4. `ods start open-webui`
 
-Updating ODS's code (rerunning the installer from a newer release, or the
+Updating OrvynAI's code (rerunning the installer from a newer release, or the
 Dashboard's Update) restores the newer pin, so hold updates until the cause is
-fixed. `ods rollback` restores ODS's configuration, not this database.
+fixed. `ods rollback` restores OrvynAI's configuration, not this database.
 
 **Dashboard updates.** The Dashboard's Update button runs `ods-update.sh`. If a
-service is not running 120 seconds after the update, it restores ODS's previous
+service is not running 120 seconds after the update, it restores OrvynAI's previous
 configuration and restarts the stack, but not Open WebUI's database. Open WebUI
 keeps running while it migrates, so a slow migration does not trigger this, and
-when ODS refuses to start a new version the database is untouched and the
+when OrvynAI refuses to start a new version the database is untouched and the
 previous version runs normally. A migration that fails does trigger it: the
 previous Open WebUI then starts on a partly migrated database. If that happens,
 stop Open WebUI and restore the copy as above.
 
 ## Tool calling
 
-ODS defaults Open WebUI's **Function Calling** to **Legacy**. A downloaded
+OrvynAI defaults Open WebUI's **Function Calling** to **Legacy**. A downloaded
 model can answer ordinary chat while failing native tool calls; Open WebUI's
 upstream Native default can otherwise inject helper tools into a plain chat
 and turn its reply into a provider error. This is a compatibility default,
@@ -157,7 +157,7 @@ and Code Interpreter feature handlers available, subject to their usual setup
 and permissions. Automatic native built-in helpers are not injected by
 default. For a model with working native tools, explicitly choose **Native**
 in that model's parameters or in the chat's Function Calling setting. Existing
-per-model and chat choices take precedence over ODS's default and are retained
+per-model and chat choices take precedence over OrvynAI's default and are retained
 when switching the model behind `ods/current`. A saved Native choice therefore
 still needs a model that can handle native tools; changing models does not
 silently replace that choice.
@@ -166,7 +166,7 @@ silently replace that choice.
 
 1. If a lean installation omitted Open WebUI, choose **Add Open WebUI** in Dashboard → Extensions Library. Linux and macOS support this action; it downloads only the WebUI image and reuses retained chat data. On macOS, rerunning the installer with `--with-webui` also selects it.
 2. Open `http://localhost:3000` in your browser.
-3. Start chatting; a normal loopback-only ODS install does not require an account. On a LAN/network deployment, create the first admin account when prompted.
+3. Start chatting; a normal loopback-only OrvynAI install does not require an account. On a LAN/network deployment, create the first admin account when prompted.
 
 ## Troubleshooting
 
@@ -190,7 +190,7 @@ docker compose logs open-webui
 
 **Authentication issues:**
 - Local-only installs should have `BIND_ADDRESS=127.0.0.1` and `WEBUI_AUTH=false`
-- LAN, ODS proxy, VPN, and public deployments should set `WEBUI_AUTH=true`
+- LAN, OrvynAI proxy, VPN, and public deployments should set `WEBUI_AUTH=true`
 - After changing `WEBUI_AUTH`, recreate Open WebUI with `ods restart open-webui`
 - To reset admin password: remove `data/open-webui/` (loses all chat history)
 
@@ -205,10 +205,10 @@ docker compose logs open-webui
 
 ## License
 
-The ODS integration and the upstream application have different terms.
+The OrvynAI integration and the upstream application have different terms.
 The pinned Open WebUI v0.11.4 image uses the
 [Open WebUI license](https://github.com/open-webui/open-webui/blob/v0.11.4/LICENSE),
 including its branding conditions; code from before those conditions keeps the
 terms in its [LICENSE_HISTORY](https://github.com/open-webui/open-webui/blob/v0.11.4/LICENSE_HISTORY).
-See [BRANDING.md](BRANDING.md) before making branding changes. ODS's Apache
+See [BRANDING.md](BRANDING.md) before making branding changes. OrvynAI's Apache
 license does not relicense Open WebUI.

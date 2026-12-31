@@ -22,7 +22,7 @@ it('copies an install-environment lookup for Miniflux credentials renamed by Com
   render(<Extensions compact />)
   fireEvent.click(await screen.findByRole('button', { name: `Details for ${extension.name}` }))
 
-  expect(screen.getByText(/from your ODS installation directory/i)).toBeVisible()
+  expect(screen.getByText(/from your OrvynAI installation directory/i)).toBeVisible()
   expect(screen.getByText(/password changed inside an application/i)).toBeVisible()
   expect(screen.queryByText(/^docker exec ods-miniflux env/)).toBeNull()
   const command = screen.getByText(/^grep -E /)
@@ -45,6 +45,6 @@ it('does not add credential instructions to an extension with only port settings
   })))
   render(<Extensions compact />)
   fireEvent.click(await screen.findByRole('button', { name: 'Details for Local Tool' }))
-  expect(screen.queryByText(/from your ODS installation directory/i)).toBeNull()
+  expect(screen.queryByText(/from your OrvynAI installation directory/i)).toBeNull()
   expect(screen.queryByText(/^grep -E /)).toBeNull()
 })

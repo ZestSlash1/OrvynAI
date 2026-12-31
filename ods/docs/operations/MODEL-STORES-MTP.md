@@ -2,17 +2,17 @@
 
 [Operations index](README.md) · [Documentation index](../README.md)
 
-ODS can keep completed GGUF files on an additional disk without moving its default `data/models` directory. The owner registers an existing directory; the host resolves its native path, and the Dashboard API reads the same files through a read-only container mount. Model selection still uses the normal activation transaction and its readiness checks.
+OrvynAI can keep completed GGUF files on an additional disk without moving its default `data/models` directory. The owner registers an existing directory; the host resolves its native path, and the Dashboard API reads the same files through a read-only container mount. Model selection still uses the normal activation transaction and its readiness checks.
 
 ## Register a disk
 
-Run from the ODS installation directory, using the Python command available on the host:
+Run from the OrvynAI installation directory, using the Python command available on the host:
 
 ```text
 python scripts/register-model-store.py --install-dir /path/to/ods --id models-ssd --directory /path/to/models
 ```
 
-On Windows, use native paths such as `C:/Users/owner/ods` and `D:/Models`. On Linux and macOS, use the disk's mounted absolute path. Docker Desktop must have access to the directory. The command writes `data/model-stores.json` and `.model-stores.compose.json`; it does not move files, switch the active model, or restart services. Recreate the Dashboard API using the installation's Compose stack with the generated overlay. The normal ODS stack resolver includes that overlay on subsequent runs.
+On Windows, use native paths such as `C:/Users/owner/ods` and `D:/Models`. On Linux and macOS, use the disk's mounted absolute path. Docker Desktop must have access to the directory. The command writes `data/model-stores.json` and `.model-stores.compose.json`; it does not move files, switch the active model, or restart services. Recreate the Dashboard API using the installation's Compose stack with the generated overlay. The normal OrvynAI stack resolver includes that overlay on subsequent runs.
 
 Unplugged disks are unavailable until remounted. Ambiguous GGUF basenames across stores are excluded rather than silently selecting a different file. Companion `mmproj` and `MTP-` artifacts are not standalone chat models.
 

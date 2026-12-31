@@ -1,4 +1,4 @@
-# Shiori for ODS
+# Shiori for OrvynAI
 
 Bookmarks with tags, readable page extraction and optional page archives.
 The web application and CLI use the same persistent local library. No existing

@@ -1,13 +1,13 @@
 # LightRAG — document knowledge graph
 
-This recipe connects LightRAG's document index and graph retrieval to ODS's current chat-model gateway and shared embedding service. It does not create another Ollama instance, select a different chat model or overwrite the model's context configuration.
+This recipe connects LightRAG's document index and graph retrieval to OrvynAI's current chat-model gateway and shared embedding service. It does not create another Ollama instance, select a different chat model or overwrite the model's context configuration.
 
 ## Configure before enabling
 
-1. Configure/enable ODS `litellm` and `embeddings`. The chat route is `http://litellm:4000/v1` with model `ods/current`; it uses the existing `LITELLM_KEY`.
+1. Configure/enable OrvynAI `litellm` and `embeddings`. The chat route is `http://litellm:4000/v1` with model `ods/current`; it uses the existing `LITELLM_KEY`.
 2. Set a private `LIGHTRAG_API_KEY` for this application. It is distinct from the model gateway key. Only `/health` is whitelisted: upstream's broad `/api/*` exemption is not retained.
-3. Inspect the actual embedding model/service and set `LIGHTRAG_EMBEDDING_DIM` and `LIGHTRAG_EMBEDDING_TOKEN_LIMIT` to its dimension and maximum input tokens. Do not copy values from an unrelated OpenAI example. The model name follows ODS `EMBEDDING_MODEL`; the default name is the existing TEI default, not a new model download requested by this recipe.
-4. Set `LIGHTRAG_MAX_TOTAL_TOKENS` to a retrieval budget below the active chat model's context, leaving space for prompts and generated output. Reassess it when switching to a smaller model. This is an application retrieval budget, not an automatic context-size change in Lemonade or ODS.
+3. Inspect the actual embedding model/service and set `LIGHTRAG_EMBEDDING_DIM` and `LIGHTRAG_EMBEDDING_TOKEN_LIMIT` to its dimension and maximum input tokens. Do not copy values from an unrelated OpenAI example. The model name follows OrvynAI `EMBEDDING_MODEL`; the default name is the existing TEI default, not a new model download requested by this recipe.
+4. Set `LIGHTRAG_MAX_TOTAL_TOKENS` to a retrieval budget below the active chat model's context, leaving space for prompts and generated output. Reassess it when switching to a smaller model. This is an application retrieval budget, not an automatic context-size change in Lemonade or OrvynAI.
 5. Enable and open `/webui` at `http://localhost:11032/webui`, supplying the application key when prompted. Start with one small text document, wait for indexing, then ask a question whose answer is present in it and inspect its supporting context.
 
 ## Model compatibility
@@ -16,7 +16,7 @@ Embeddings use `http://embeddings:80/v1`; float output is requested without an O
 
 Graph extraction depends on the selected model following the application's extraction instructions. A reachable OpenAI-compatible endpoint does not establish that every small model can do this reliably. Ingestion may make multiple model calls; concurrency is limited to one for chat/embedding work to avoid flooding a local machine. Reranking is not configured and no fake reranker endpoint is supplied.
 
-The main image supports Linux amd64 and arm64. Windows/macOS use Linux containers through Docker Desktop; Linux uses Docker Engine. The current shared ODS TEI image is amd64-only, so Apple Silicon requires emulation or a separately verified compatible embedding deployment. Main-image ARM64 support alone does not prove the full dependency chain runs natively. GPU requirements belong to the chosen inference services, not this web application's manifest.
+The main image supports Linux amd64 and arm64. Windows/macOS use Linux containers through Docker Desktop; Linux uses Docker Engine. The current shared OrvynAI TEI image is amd64-only, so Apple Silicon requires emulation or a separately verified compatible embedding deployment. Main-image ARM64 support alone does not prove the full dependency chain runs natively. GPU requirements belong to the chosen inference services, not this web application's manifest.
 
 ## Data and access
 
@@ -30,7 +30,7 @@ The image includes native document processing dependencies, but optional OCR/mul
 
 ## Validation status
 
-Versioned upstream configuration, entrypoint and official multiarch image were inspected. Schema, Compose, catalog uniqueness and ODS installation staging are checked separately. No real inference, indexing or browser session was launched; those runtime checks remain pending. This recipe is not evidence that every GPU/model/OS combination has been validated.
+Versioned upstream configuration, entrypoint and official multiarch image were inspected. Schema, Compose, catalog uniqueness and OrvynAI installation staging are checked separately. No real inference, indexing or browser session was launched; those runtime checks remain pending. This recipe is not evidence that every GPU/model/OS combination has been validated.
 
 - [Versioned project and MIT license](https://github.com/HKUDS/LightRAG/tree/v1.5.7)
 - [Configuration contract](https://github.com/HKUDS/LightRAG/blob/v1.5.7/env.example)

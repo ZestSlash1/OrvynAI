@@ -347,7 +347,7 @@ export default function Extensions({ compact = false }) {
   }
 
   // A first image download can outlast any request on a slow link. Services
-  // shipped with ODS download their images first, with progress on the card,
+  // shipped with OrvynAI download their images first, with progress on the card,
   // and the enable that follows starts from local images.
   const prepareImages = async (serviceId, { autoEnableDeps = false } = {}) => {
     const query = autoEnableDeps ? '?auto_enable_deps=true' : ''
@@ -381,8 +381,8 @@ export default function Extensions({ compact = false }) {
   const followLostStart = (serviceId, action, displayServiceId) => {
     const name = extensions.find(e => e.id === displayServiceId)?.name || displayServiceId
     setToast({ type: 'info', text: action === 'install'
-      ? `Connection to ODS was interrupted while installing ${name}. Checking whether it finished…`
-      : `Connection to ODS was interrupted while starting ${name}. Checking whether it started…` })
+      ? `Connection to OrvynAI was interrupted while installing ${name}. Checking whether it finished…`
+      : `Connection to OrvynAI was interrupted while starting ${name}. Checking whether it started…` })
     pollProgress(serviceId, { followCatalog: true })
   }
 
@@ -545,25 +545,25 @@ export default function Extensions({ compact = false }) {
     const addHermesWeb = action === 'enable' && ext.id === 'hermes'
       && ext.library_selected === false && ext.status === 'disabled'
     const messages = {
-      'add-webui': 'Add Open WebUI? ODS will download and start its chat service. Any existing Open WebUI chats and settings will be reused.',
+      'add-webui': 'Add Open WebUI? OrvynAI will download and start its chat service. Any existing Open WebUI chats and settings will be reused.',
       install: `Install ${ext.name}? This will download and start the service.`,
       enable: addHermesWeb
-        ? 'Add Hermes Agent and its browser access? ODS will start Hermes, Hermes Auth Proxy, and required services including SearXNG.'
+        ? 'Add Hermes Agent and its browser access? OrvynAI will start Hermes, Hermes Auth Proxy, and required services including SearXNG.'
         : `Enable ${ext.name}? The service will be started.`,
       disable: `Disable ${ext.name}? The service will be stopped.`,
       // A failed extension still has an enabled definition; the API stops
       // whatever the failed attempt left running before removing it.
       uninstall: ext.status === 'error'
-        ? `Remove ${ext.name}? ODS will stop anything its failed setup left running, then remove it. Service data is kept, and you can reinstall it from the library.`
+        ? `Remove ${ext.name}? OrvynAI will stop anything its failed setup left running, then remove it. Service data is kept, and you can reinstall it from the library.`
         : `Remove ${ext.name}? You can reinstall it from the library.`,
       purge: `Permanently delete all data for ${ext.name}? This cannot be undone.`,
       update: ext.update_status === 'unknown'
-        ? `ODS could not inspect the installed files for ${ext.name}. Refresh from the ODS library? This replaces the installed definition, including any local changes, and retains the current files as a rollback backup.`
+        ? `OrvynAI could not inspect the installed files for ${ext.name}. Refresh from the OrvynAI library? This replaces the installed definition, including any local changes, and retains the current files as a rollback backup.`
         : ext.locally_modified
-        ? `Update ${ext.name} from the ODS library? Local definition changes will be replaced, but retained as a rollback backup.`
+        ? `Update ${ext.name} from the OrvynAI library? Local definition changes will be replaced, but retained as a rollback backup.`
         : ext.update_status === 'untracked'
-        ? `Refresh this legacy ${ext.name} install from the ODS library and begin tracking future updates? The current definition will be retained as a rollback backup.`
-        : `Update ${ext.name} from the ODS library? The current definition will be retained for rollback.`,
+        ? `Refresh this legacy ${ext.name} install from the OrvynAI library and begin tracking future updates? The current definition will be retained as a rollback backup.`
+        : `Update ${ext.name} from the OrvynAI library? The current definition will be retained for rollback.`,
       rollback: `Restore the previous ${ext.name} extension definition? Current service data and configuration will be preserved.`,
     }
     // Install asks for required settings in the dialog itself (loaded from
@@ -910,7 +910,7 @@ function StatusBadge({ status, statusStyle, ext, gpuBackend, onConsole }) {
   const runtimeStarting = status === 'installing' && ext.runtime_starting === true
   let tooltip = runtimeStarting ? 'Service is starting; waiting for its health check' : STATUS_DESCRIPTIONS[status] || ''
   if (status === 'disabled' && ext.source === 'core' && ext.library_manageable !== true) {
-    tooltip = 'ODS is not currently reporting this service as healthy.'
+    tooltip = 'OrvynAI is not currently reporting this service as healthy.'
   }
   if (status === 'incompatible') {
     tooltip += ` \u2014 requires ${ext.gpu_backends?.join(' or ') || 'specific GPU'}, your system: ${gpuBackend || 'unknown'}`
@@ -1027,7 +1027,7 @@ function ExtensionCard({ ext, hermesProxy, gpuBackend, agentAvailable, onDetails
             {isCore && (
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/15 uppercase tracking-wider cursor-help"
-                title="Bundled with ODS; runtime status is shown separately"
+                title="Bundled with OrvynAI; runtime status is shown separately"
               >
                 built-in
               </span>
@@ -1137,7 +1137,7 @@ function ExtensionCard({ ext, hermesProxy, gpuBackend, agentAvailable, onDetails
           {showUpdate && (
             <button
               disabled={actionDisabled}
-              title={disabledTitle || (ext.locally_modified ? 'Local definition changes will be backed up' : 'Update from ODS library')}
+              title={disabledTitle || (ext.locally_modified ? 'Local definition changes will be backed up' : 'Update from OrvynAI library')}
               onClick={() => onAction(ext, 'update')}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] rounded-lg bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 transition-colors disabled:opacity-50"
             >
@@ -1313,7 +1313,7 @@ function DetailModal({ ext, gpuBackend, onClose }) {
               <h3 className="text-lg font-semibold text-theme-text">{ext.name}</h3>
               <span
                 className={`text-xs px-2 py-0.5 rounded-full ${statusStyle}`}
-                title={isIncompatible ? `Requires ${ext.gpu_backends?.join(' or ') || 'specific GPU'} — your system: ${gpuBackend || 'unknown'}` : ext.source === 'core' ? 'Built-in service — managed by ODS' : undefined}
+                title={isIncompatible ? `Requires ${ext.gpu_backends?.join(' or ') || 'specific GPU'} — your system: ${gpuBackend || 'unknown'}` : ext.source === 'core' ? 'Built-in service — managed by OrvynAI' : undefined}
               >
                 {(ext.status || 'not_installed').replace('_', ' ')}
               </span>
@@ -1420,7 +1420,7 @@ function DetailModal({ ext, gpuBackend, onClose }) {
           {envVars.some(v => /password|secret|token|key/i.test(v.key || '')) && (
             <div>
               <h4 className="text-xs font-medium text-theme-text-muted uppercase tracking-wider mb-2">Configured Credentials</h4>
-              <p className="text-xs text-theme-text-muted mb-2">Run this from your ODS installation directory to view the configured values:</p>
+              <p className="text-xs text-theme-text-muted mb-2">Run this from your OrvynAI installation directory to view the configured values:</p>
               <CopyableCommand command={
                 `grep -E '^[[:space:]]*(export[[:space:]]+)?(${envVars.filter(v => /username|password|secret|token|key|user|email/i.test(v.key || '')).map(v => v.key).join('|')})[[:space:]]*=' .env`
               } />

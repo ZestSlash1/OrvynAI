@@ -14,7 +14,7 @@ SMTP and social providers are not configured. Upstream's fallback logs emails in
 
 Import content through the application's supported formats and download exports explicitly into the intended project. Browser-side PDF generation in this version removes the older Browserless/Chromium service dependency. Actual PDF/font fidelity still requires browser verification. Importing content, exposing a public resume URL or submitting an application is not performed by installation.
 
-No AI provider, saved API credential, Redis service or Portal project association is created. Optional AI features need deliberate provider/encryption configuration; the AI Agent workspace additionally requires Redis-compatible infrastructure. This integration does not pin or change the selected ODS model or context size. It does not weaken upstream private-network provider protections automatically.
+No AI provider, saved API credential, Redis service or Portal project association is created. Optional AI features need deliberate provider/encryption configuration; the AI Agent workspace additionally requires Redis-compatible infrastructure. This integration does not pin or change the selected OrvynAI model or context size. It does not weaken upstream private-network provider protections automatically.
 
 ## Persistence and operations
 

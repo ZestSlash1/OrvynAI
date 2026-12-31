@@ -101,7 +101,7 @@ export default function PortalExtensionSetup({ command, disabled = false, onConf
   }
   return <form className="portal-extension-setup" onSubmit={save} aria-label="Extension configuration" autoComplete="off">
     <strong>Configure @{target}</strong>
-    <p>These values go directly to ODS settings, outside the conversation.</p>
+    <p>These values go directly to OrvynAI settings, outside the conversation.</p>
     {groups.map(group => <fieldset key={group.id} disabled={disabled || busy || Boolean(error)}>
       <legend>{group.id}</legend>
       {group.fields.map(field => <label key={field.key}>

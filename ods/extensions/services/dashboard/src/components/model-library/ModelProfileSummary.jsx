@@ -170,7 +170,7 @@ function ProfileForModel({modelId, lifecycleActive}) {
     }
   }
 
-  // ODS ships a fixed chat template for a model whose own template is known
+  // OrvynAI ships a fixed chat template for a model whose own template is known
   // to be broken; the server offers it only on an exact match (any-model WP5).
   const tryFixedTemplate = async () => {
     setApplying(true)

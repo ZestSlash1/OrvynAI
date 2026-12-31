@@ -216,7 +216,7 @@ grep -q 'Agent started (background' "$agent_output" \
 [[ -s "$agent_home/data/ods-host-agent.pid" ]] || fail "background host agent was not launched"
 curl -fsS "http://127.0.0.1:$agent_port/health" >/dev/null \
     || fail "CLI reported success before the host agent became healthy"
-pass "systemd host without an ODS unit uses a health-proven session fallback"
+pass "systemd host without an OrvynAI unit uses a health-proven session fallback"
 
 # An old system unit may remain after a previous privileged install. The
 # installer must still be able to force the no-sudo session lifecycle without
@@ -262,7 +262,7 @@ if ! ODS_HOME="$agent_home" ODS_AGENT_BIND="127.0.0.1" ODS_AGENT_PORT="$agent_po
 fi
 kill -0 "$unowned_pid" 2>/dev/null \
     || fail "CLI killed an unowned process referenced by a stale PID file"
-grep -q 'not owned by ODS' "$agent_output" \
+grep -q 'not owned by OrvynAI' "$agent_output" \
     || fail "CLI did not diagnose the unowned stale PID"
 kill "$unowned_pid" 2>/dev/null || true
 pass "session fallback refuses to stop an unowned stale PID"

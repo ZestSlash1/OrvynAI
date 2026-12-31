@@ -1,6 +1,6 @@
 # whisper
 
-Speech-to-text service for ODS
+Speech-to-text service for OrvynAI
 
 ## Overview
 
@@ -128,4 +128,4 @@ docker compose logs whisper
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure

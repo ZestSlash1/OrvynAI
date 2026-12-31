@@ -2,7 +2,7 @@ const RECOVERY_KEY = 'ods-dashboard-stale-asset-reload'
 const RECOVERY_WINDOW_MS = 30_000
 
 /**
- * Vite gives lazy chunks content-hashed names. A tab left open across an ODS
+ * Vite gives lazy chunks content-hashed names. A tab left open across an OrvynAI
  * update can therefore ask the new server for a chunk from the previous build.
  * Recognize only the browser/bundler errors associated with that condition so
  * genuine application crashes remain visible to the error boundary.

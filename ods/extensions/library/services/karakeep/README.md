@@ -1,4 +1,4 @@
-# Karakeep for ODS
+# Karakeep for OrvynAI
 
 Karakeep saves bookmarks, archived page content and attachments, with full-text retrieval and model-assisted tagging. This integration supplies the upstream application's web/worker container, its Chromium companion and the Meilisearch version specified by its deployment. These companions belong to this extension; they are not additional catalog applications.
 
@@ -11,7 +11,7 @@ In Extensions, configure two different persistent random secrets before enabling
 - `KARAKEEP_URL`: the URL you actually open, default `http://localhost:11019`. Update it if changing `KARAKEEP_PORT` or using a reverse proxy; it controls authentication redirects.
 - `KARAKEEP_DISABLE_SIGNUPS`: initially `false` for account creation; set `true` after creating your intended accounts.
 
-Enable the ODS model gateway dependency and Karakeep. Open the extension, create your account and save a public webpage. Check its crawl status, extracted content, search results and generated tags separately. No cloud account is required. Browser authentication in Karakeep is separate from the ODS owner profile.
+Enable the OrvynAI model gateway dependency and Karakeep. Open the extension, create your account and save a public webpage. Check its crawl status, extracted content, search results and generated tags separately. No cloud account is required. Browser authentication in Karakeep is separate from the OrvynAI owner profile.
 
 ## Model selection
 
@@ -21,15 +21,15 @@ Strict structured-output mode is disabled because it is not supported by every l
 
 ## Data and dependencies
 
-`karakeep-data` contains the SQLite application database and assets under `/data`. `karakeep-search-data` contains its index under `/meili_data`. Stop the extension before taking a consistent backup, retain both volumes and the session/index secrets, and follow upstream upgrade instructions before changing the pinned Meilisearch version. The standalone ODS Meilisearch extension is not reused because its version and indexes have an independent lifecycle.
+`karakeep-data` contains the SQLite application database and assets under `/data`. `karakeep-search-data` contains its index under `/meili_data`. Stop the extension before taking a consistent backup, retain both volumes and the session/index secrets, and follow upstream upgrade instructions before changing the pinned Meilisearch version. The standalone OrvynAI Meilisearch extension is not reused because its version and indexes have an independent lifecycle.
 
 Only the web port is published, on loopback by default. Chromium's debugging port and the search endpoint have no host mappings. Crawling makes network requests to saved URLs; upstream internal-address restrictions remain in place. There are no host filesystem bind mounts or Docker socket access.
 
-The host agent must include the companion-stop fix shipped with this ODS change: disabling Karakeep stops `karakeep`, `karakeep-chrome` and `karakeep-search`, while leaving the shared model gateway running. Older agents stopped only the main service; refresh the host agent together with this catalog update.
+The host agent must include the companion-stop fix shipped with this OrvynAI change: disabling Karakeep stops `karakeep`, `karakeep-chrome` and `karakeep-search`, while leaving the shared model gateway running. Older agents stopped only the main service; refresh the host agent together with this catalog update.
 
 ## Platforms and validation
 
-All three pinned images provide Linux amd64 and arm64 variants. Windows and macOS use Linux containers through Docker; Apple Silicon can use arm64. Web, search and crawling run on CPU. Model inference follows the existing ODS backend and its supported hardware. Budget roughly 4 GB for this application stack in addition to the model and ODS services; the recipe caps each component separately.
+All three pinned images provide Linux amd64 and arm64 variants. Windows and macOS use Linux containers through Docker; Apple Silicon can use arm64. Web, search and crawling run on CPU. Model inference follows the existing OrvynAI backend and its supported hardware. Budget roughly 4 GB for this application stack in addition to the model and OrvynAI services; the recipe caps each component separately.
 
 Web readiness probes `/api/health`; startup waits for the search health endpoint and starts the browser companion. HTTP readiness does not prove successful crawling, authentication or inference. Runtime validation remains pending: verify account setup, crawling, full-text search, text tagging with the current model, model switching and persistence after disabling/enabling.
 

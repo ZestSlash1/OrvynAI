@@ -1,4 +1,4 @@
-# ODS Model Switchboard historical design plan
+# OrvynAI Model Switchboard historical design plan
 
 Design date: 2026-07-19
 
@@ -11,14 +11,14 @@ operator behavior use [model management](MODEL-MANAGEMENT.md),
 rollback proposal is not a supported native Pixel recovery procedure.
 
 The legacy OpenClaw extension that this plan lists as a model consumer (PR 5B
-and the consumer lists below) was later removed from ODS; see the
+and the consumer lists below) was later removed from OrvynAI; see the
 [removal notice](MIGRATION-OPENCLAW-TO-HERMES.md). Pixel's OpenClaw runtime is a
 separate host component and is not affected.
 
-ODS later stopped running Lemonade Server. AMD GPUs now run upstream
+OrvynAI later stopped running Lemonade Server. AMD GPUs now run upstream
 llama.cpp's `llama-server` like every other backend, so the Lemonade adapter,
 the Lemonade routes and the Lemonade hosts in this plan (PR 2C, PR 6, the
-`lemonade` backend kind and the fleet gates) describe a runtime ODS no longer
+`lemonade` backend kind and the fleet gates) describe a runtime OrvynAI no longer
 ships; see [AMD GPUs now run on llama.cpp](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
 
 Last audited: 2026-07-19; refreshed 2026-07-20 against post-merge `main` `5dd6f72d` (77-PR fix sweep + #1888 + #1766 + #1711 + #1887 + #1724 all merged)
@@ -29,8 +29,8 @@ Source of record: this repository document. Local planning files are not public 
 
 Research inputs:
 
-- ODS PR [#1724](https://github.com/Osmantic/ODS/pull/1724): merged into `main` 2026-07-19 (merge commit `5dd6f72d`); its former integration-vehicle role is retired
-- ODS GitHub `main` at `5dd6f72d` (contains the merged 77-PR fix sweep, #1888, #1766, #1711, #1887 content, and #1724)
+- OrvynAI PR [#1724](https://github.com/Osmantic/ODS/pull/1724): merged into `main` 2026-07-19 (merge commit `5dd6f72d`); its former integration-vehicle role is retired
+- OrvynAI GitHub `main` at `5dd6f72d` (contains the merged 77-PR fix sweep, #1888, #1766, #1711, #1887 content, and #1724)
 - Fleet harness `main` at `cb84c609fe897c1361967a844521fae7ab830848`
 - Lemonade `main` at `16dc27d2f3e249f2d826c97cde3f742df3b9d593`
 - [Lemonade router milestone #2389](https://github.com/lemonade-sdk/lemonade/issues/2389)
@@ -39,7 +39,7 @@ Research inputs:
 - [Lemonade filtered-classifier bug #2748](https://github.com/lemonade-sdk/lemonade/issues/2748)
 - [Lemonade v11.0.0 release](https://github.com/lemonade-sdk/lemonade/releases/tag/v11.0.0)
 - [Lemonade router same-name re-pull fix #2703](https://github.com/lemonade-sdk/lemonade/pull/2703), commit `5cf1fd76d47a35cc5d413aa7e59bf7e2a74ba61f`
-- [ODS swap-safety contract PR #1766](https://github.com/Osmantic/ODS/pull/1766)
+- [OrvynAI swap-safety contract PR #1766](https://github.com/Osmantic/ODS/pull/1766)
 - [LiteLLM proxy documentation](https://docs.litellm.ai/)
 
 The SHAs above freeze the research snapshot only. Each implementation PR must branch from the then-current pushed `main`, record its own base SHA in the PR body, and rerun conflict/reference checks.
@@ -50,9 +50,9 @@ Build an ODS-owned Model Switchboard around one stable public model name:
 
 `ods/current`
 
-Every ODS application sends that model name to the existing LiteLLM gateway. LiteLLM forwards to a small ODS-owned model-router service. The model-router reads one versioned model-state record and forwards each request to the concrete backend and runtime model currently proven healthy.
+Every OrvynAI application sends that model name to the existing LiteLLM gateway. LiteLLM forwards to a small ODS-owned model-router service. The model-router reads one versioned model-state record and forwards each request to the concrete backend and runtime model currently proven healthy.
 
-Lemonade's `collection.router` is adopted as the Lemonade adapter's backend-native implementation, not as the ODS-wide control plane. This preserves one cross-platform ODS contract while still gaining deterministic backend routing and `x_lemonade_route` attestation on Lemonade v11-capable hosts.
+Lemonade's `collection.router` is adopted as the Lemonade adapter's backend-native implementation, not as the ODS-wide control plane. This preserves one cross-platform OrvynAI contract while still gaining deterministic backend routing and `x_lemonade_route` attestation on Lemonade v11-capable hosts.
 
 This is the target request path:
 
@@ -79,7 +79,7 @@ The host agent remains the mutation authority. A model swap becomes:
 3. Ask the selected runtime adapter to stage/load the concrete model.
 4. Prove runtime identity and a real completion.
 5. Publish any backend-native alias, including Lemonade `collection.router`.
-6. Atomically flip the ODS active route.
+6. Atomically flip the OrvynAI active route.
 7. Emit completion evidence and update legacy compatibility projections.
 8. Drain/unload the old model when safe.
 
@@ -91,7 +91,7 @@ In scope:
 
 - Local chat/instruction model download, activation, routing, rollback, and deletion.
 - Container and native llama.cpp, Lemonade, and HipFire text-generation backends.
-- Every installed ODS application that consumes the local text model.
+- Every installed OrvynAI application that consumes the local text model.
 - Existing local, Lemonade, and hybrid installs. In hybrid mode, `ods/current` means the active local model; named cloud models stay separate.
 
 Out of scope for this series:
@@ -105,13 +105,13 @@ Out of scope for this series:
 
 ### Lemonade alone
 
-Lemonade's deterministic `collection.router` behavior is a strong fit for AMD/Lemonade hosts. It accepts a collection name, rewrites the request to a concrete candidate, and returns route metadata. Safe same-name re-pull is release-dependent and is not present in v11.0.0, so PR 6 uses immutable per-route collections there. ODS also runs llama.cpp natively and in containers, macOS Metal, HipFire, and cloud routes. A Lemonade-only control plane would preserve the current platform asymmetry.
+Lemonade's deterministic `collection.router` behavior is a strong fit for AMD/Lemonade hosts. It accepts a collection name, rewrites the request to a concrete candidate, and returns route metadata. Safe same-name re-pull is release-dependent and is not present in v11.0.0, so PR 6 uses immutable per-route collections there. OrvynAI also runs llama.cpp natively and in containers, macOS Metal, HipFire, and cloud routes. A Lemonade-only control plane would preserve the current platform asymmetry.
 
 ### LiteLLM alone
 
-LiteLLM already provides the public gateway and model aliases, but ODS's pinned LiteLLM is configured from a read-only YAML mount with no database-backed management plane. Today that YAML contains the concrete model ID, so changing the alias still requires rewriting the file and restarting LiteLLM. Enabling LiteLLM's database management stack solely for one mutable local alias would add a database, migration, and admin surface to every ODS installation.
+LiteLLM already provides the public gateway and model aliases, but OrvynAI's pinned LiteLLM is configured from a read-only YAML mount with no database-backed management plane. Today that YAML contains the concrete model ID, so changing the alias still requires rewriting the file and restarting LiteLLM. Enabling LiteLLM's database management stack solely for one mutable local alias would add a database, migration, and admin surface to every OrvynAI installation.
 
-Keep LiteLLM for auth, OpenAI compatibility, policy, and provider translation. Put ODS's small mutable routing decision behind it, where ODS can test and version the behavior independently.
+Keep LiteLLM for auth, OpenAI compatibility, policy, and provider translation. Put OrvynAI's small mutable routing decision behind it, where OrvynAI can test and version the behavior independently.
 
 ## 3. Public contracts
 
@@ -121,7 +121,7 @@ Keep LiteLLM for auth, OpenAI compatibility, policy, and provider translation. P
 - Compatibility aliases for one deprecation cycle: `default` and the existing wildcard route
 - Lemonade v11.0-safe registry convention: immutable `user.ODS-Route-<routeSeq>` collections, requested as `ODS-Route-<routeSeq>`
 - Optional future Lemonade stable registry name: `user.ODS-Current`, only after the installed release proves safe same-name router re-pull/overwrite
-- Concrete backend IDs remain internal and are shown in ODS UI/API as route details.
+- Concrete backend IDs remain internal and are shown in OrvynAI UI/API as route details.
 
 Role aliases such as `ods/chat`, `ods/agent`, and `ods/vision` are deferred until `ods/current` is fleet-proven. The state schema should allow roles without exposing them in the MVP.
 
@@ -239,7 +239,7 @@ The model-router adds these response headers where the protocol permits:
 - `X-ODS-Backend`
 - `X-ODS-Route-Seq`
 
-Consumer-visible model identity is stable by contract: the router rewrites the top-level `model` field in non-streaming responses and every SSE chunk to the requested public alias (`ods/current`, or the compatibility alias the client used). Concrete identity is available only through the authenticated state API, ODS route headers, and bounded route-evidence records. The raw upstream body is retained only inside the request lifetime for parsing/forwarding and is never logged.
+Consumer-visible model identity is stable by contract: the router rewrites the top-level `model` field in non-streaming responses and every SSE chunk to the requested public alias (`ods/current`, or the compatibility alias the client used). Concrete identity is available only through the authenticated state API, OrvynAI route headers, and bounded route-evidence records. The raw upstream body is retained only inside the request lifetime for parsing/forwarding and is never logged.
 
 For Lemonade, capture and preserve `x_lemonade_route` and the `X-Lemonade-Route` header.
 
@@ -513,7 +513,7 @@ Tests:
 - Byte/semantic parity for non-streaming and SSE streaming responses.
 - Consumer-visible response/chunk `model` stays on the requested public alias while authenticated route evidence records the raw concrete upstream identity.
 - Tool-call, reasoning-content, image, malformed request, large body, cancellation, disconnect, timeout, and upstream error cases.
-- `/v1/models` advertises stable aliases and reports concrete identity only as ODS metadata.
+- `/v1/models` advertises stable aliases and reports concrete identity only as OrvynAI metadata.
 - Router restart and stale-state recovery.
 - No model-router or LiteLLM restart across repeated route flips.
 - Negative self-tests for stale sequence, malformed state, wrong concrete ID, and false route evidence.
@@ -549,14 +549,14 @@ Slice-specific changes:
 
 Tests:
 
-- Fresh config, upgrade from concrete ID, app restart, ODS restart, and host restart retain `ods/current`.
+- Fresh config, upgrade from concrete ID, app restart, OrvynAI restart, and host restart retain `ods/current`.
 - Each application performs a real user-facing round trip after swap and restore.
 - Route evidence proves the app request reached the expected concrete model.
 - Negative test: a concrete stale model in app config is detected and repaired once, not accepted as green.
 
 Per-slice exit criteria:
 
-- The app config contains `ods/current` before and after two model swaps, app restart, ODS restart, and host restart.
+- The app config contains `ods/current` before and after two model swaps, app restart, OrvynAI restart, and host restart.
 - No activation code writes that app's model field.
 - The app's real functional probe and route evidence pass after swap and restore on every OS where it is enabled.
 - Reverting the slice restores only that app's legacy update path.
@@ -569,7 +569,7 @@ Purpose: complete the consumer migration and remove the remaining direct backend
 
 Slice-specific changes:
 
-- PR 5A, Hermes/ODS Talk text: Hermes uses LiteLLM + `ods/current`. Configure a static 65,536-token agent context only for models that pass the product's 65,536-token gate; do not claim dynamic per-model context support. Remove concrete model patching/restart from swap after proof. ODS Talk text is covered by a fresh Hermes session.
+- PR 5A, Hermes/ODS Talk text: Hermes uses LiteLLM + `ods/current`. Configure a static 65,536-token agent context only for models that pass the product's 65,536-token gate; do not claim dynamic per-model context support. Remove concrete model patching/restart from swap after proof. OrvynAI Talk text is covered by a fresh Hermes session.
 - PR 5B, OpenClaw: replace direct `OLLAMA_URL`/concrete pinning with the gateway alias and remove its swap-time recreation after proof.
 - PR 5C, bypass closure: inventory enabled manifests and resolved Compose configs for local LLM endpoint/model variables. Migrate or explicitly declare every remaining local text consumer; fail CI on undeclared direct local text routes.
 - Vision remains an explicit existing route in this series and receives no-regression tests. A future `ods/vision` role is a separate design after `ods/current` is stamped green.
@@ -579,7 +579,7 @@ Tests:
 
 - Fresh Hermes session per probe; no looser answer matching.
 - Tool-call-then-answer is accepted for tool-capable models; non-agent-viable models are blocked by product metadata, not harness exclusions.
-- ODS Talk text, OpenClaw, direct LiteLLM, and existing vision no-regression round trips.
+- OrvynAI Talk text, OpenClaw, direct LiteLLM, and existing vision no-regression round trips.
 - App session started before a swap and a new session after a swap both use the correct route.
 - No old model announcement after restore.
 
@@ -594,7 +594,7 @@ Fleet gate: all discovered consumers on each affected host, with route evidence 
 
 ### PR 6: `feat(lemonade): add deterministic virtual-model adapter`
 
-Purpose: use Lemonade's native virtual-model primitive where available while preserving the ODS contract everywhere.
+Purpose: use Lemonade's native virtual-model primitive where available while preserving the OrvynAI contract everywhere.
 
 Primary changes:
 
@@ -602,9 +602,9 @@ Primary changes:
 - Candidate v11 baseline is Lemonade `v11.0.0`, which contains deterministic `collection.router`. Pin the container by tag plus resolved image digest. Pin `lemonade-server-minimal.msi` to release SHA-256 `771b9df062017b30af1bf2b804afc1f0c80a3499bbe7d60ea51393b73e38f521`.
 - Handle v11's cache ownership/path migration: the container runs as UID 10001 and uses `/opt/lemonade/.cache` instead of `/root/.cache`. Upgrade tests must prove existing model data is retained, permissions are repaired deliberately, and a downgrade does not delete it.
 - Add a strict runtime feature probe rather than relying only on version strings.
-- On v11.0.0, register one immutable `user.ODS-Route-<routeSeq>` collection per verified candidate. Load and verify the concrete candidate, register the collection, prove a request to `ODS-Route-<routeSeq>` routes to it, then permit the ODS route flip. Keep the prior collection through the rollback/drain window and delete it afterward.
+- On v11.0.0, register one immutable `user.ODS-Route-<routeSeq>` collection per verified candidate. Load and verify the concrete candidate, register the collection, prove a request to `ODS-Route-<routeSeq>` routes to it, then permit the OrvynAI route flip. Keep the prior collection through the rollback/drain window and delete it afterward.
 - Do not re-pull `user.ODS-Current` on v11.0.0. [Lemonade fix #2703](https://github.com/lemonade-sdk/lemonade/pull/2703), commit `5cf1fd76d47a35cc5d413aa7e59bf7e2a74ba61f`, fixes router-specific same-name re-pull but landed after the v11.0.0 tag. A future release may use the stable internal name only if `git merge-base --is-ancestor 5cf1fd76 <release-tag>` succeeds and the runtime feature probe passes.
-- Capture `x_lemonade_route` in ODS route evidence.
+- Capture `x_lemonade_route` in OrvynAI route evidence.
 - Preserve a legacy v10 adapter that sends the concrete Lemonade model ID through model-router.
 - Add registry cleanup for expired, non-active `user.ODS-Route-*` collections and deleted, non-active concrete models. Never delete the active or retained rollback route.
 
@@ -627,7 +627,7 @@ Those depend on unresolved or still-reviewing upstream work in Lemonade #2727, #
 
 Tests:
 
-- Lemonade upstream endpoint tests mirrored as ODS integration contracts.
+- Lemonade upstream endpoint tests mirrored as OrvynAI integration contracts.
 - Register and route six immutable per-`routeSeq` collections across six sequential models.
 - Server restart/cache rebuild preserves the virtual model.
 - Streaming, completions, responses, and tool calls preserve route evidence.
@@ -638,7 +638,7 @@ Exit criteria:
 
 - The runtime package/image and checksum/digest are present in generated install metadata and run attestation.
 - Six swaps leave exactly one active collection plus the bounded rollback collection; no unbounded registry growth.
-- A failed new collection proof leaves the previous ODS and Lemonade routes active.
+- A failed new collection proof leaves the previous OrvynAI and Lemonade routes active.
 - Windows and Linux AMD produce equivalent route evidence despite different installation mechanisms.
 
 Fleet gate: Strixy/Windows AMD first, then Strix-Halo/Linux AMD. Six sequential models, restart between repetition cycles, and registry inventory before/after deletion.
@@ -921,7 +921,7 @@ For every installed/enabled LLM consumer:
 - Its request addresses `ods/current` or an approved switchboard role.
 - The answer contains the strict fresh-session probe result or valid tool-call-then-answer sequence.
 - Route evidence names the expected concrete model and current sequence.
-- Restarting the app or ODS does not restore a stale concrete ID.
+- Restarting the app or OrvynAI does not restore a stale concrete ID.
 
 Known named consumers are Hermes/ODS Talk, Open WebUI, Perplexica, OpenCode, OpenClaw, and LiteLLM. The gate is discovery-driven so a newly installed consumer cannot be silently omitted.
 
@@ -932,9 +932,9 @@ The release is not green until all of these pass:
 - Clean install with no prior `model-state.json`
 - Upgrade from pre-switchboard `.env` and concrete consumer configs
 - Reinstall/idempotent install on an enabled switchboard
-- Host reboot and ODS restart
+- Host reboot and OrvynAI restart
 - Runtime upgrade, including Lemonade legacy-to-router-capable migration
-- Rollback to the previous ODS release without deleting downloaded models
+- Rollback to the previous OrvynAI release without deleting downloaded models
 - Uninstall/reinstall with no stale router container, registry alias, task, process, or port
 
 ## 8. Rollout and rollback

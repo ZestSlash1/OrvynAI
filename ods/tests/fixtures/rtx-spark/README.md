@@ -15,7 +15,7 @@ checks every file in this folder for UUIDs, Windows account ids and user paths.
 | `windows-processor.json` | `Win32_Processor` on that machine: `Architecture` 12 is ARM64, firmware virtualization on. |
 | `memory-raised-96.json` | The memory layout the RTX Spark memory planner reads (`Get-ODSSparkMemoryLayout`, same shape) for that machine as measured: 98,240 MiB carve-out, 30.49 GiB visible, commit limit 126.49 GiB, a fixed 98,304 MB page file, no `.wslconfig`, 25.05 GiB free on C:. The idle commit (12 GiB) comes from the same machine; the WSL commit and running model are fixture values. |
 | `memory-factory-64.json` | **Synthesized**: the factory split as documented (63,936 MiB carve-out, about 62.5 GiB visible), no page file, a fresh PC. |
-| `memory-factory-64-pf64.json` | **Synthesized**: the factory split with a fixed 64 GB page file and ODS's 16 GB WSL limit. |
+| `memory-factory-64-pf64.json` | **Synthesized**: the factory split with a fixed 64 GB page file and OrvynAI's 16 GB WSL limit. |
 | `memory-96-nopf.json` | **Synthesized**: the raised 96 GB split with no page file. |
 | `memory-pending.json` | **Synthesized**: the factory split right after a 32 GB page file was set, waiting for the restart. |
 

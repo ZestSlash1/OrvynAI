@@ -8,7 +8,7 @@ Use this template when reporting Linux install problems so maintainers can repro
 
 | Field | Your value |
 |-------|------------|
-| ODS version / git SHA | |
+| OrvynAI version / git SHA | |
 | Install command used | e.g. `./install.sh`, `./install.sh --dry-run` |
 | Distribution | Paste **PRETTY_NAME** and **VERSION_ID** from `/etc/os-release` |
 | Kernel | Output of `uname -a` |

@@ -96,7 +96,7 @@ class SystemBashBootstrapTests(unittest.TestCase):
                     result = self.bootstrap(shell, *args)
                     output = result.stdout + result.stderr
                     self.assertEqual(result.returncode, 0, output)
-                    self.assertIn('An earlier install attempt stopped before ODS was configured', output)
+                    self.assertIn('An earlier install attempt stopped before OrvynAI was configured', output)
                     self.assertFalse((install / 'stopped-attempt').exists(), output)
                     self.assertEqual(json.loads(self.result.read_text()), list(args))
 

@@ -1,6 +1,6 @@
-# ODS Extension Catalog
+# OrvynAI Extension Catalog
 
-This catalog lists all **bundled extensions** (services) that ship with ODS. Each extension has a `manifest.yaml` that declares its id, ports, health endpoint, and **version compatibility** (`compatibility.ods_min` / `ods_max`) so they work seamlessly for the ODS version you are on.
+This catalog lists all **bundled extensions** (services) that ship with OrvynAI. Each extension has a `manifest.yaml` that declares its id, ports, health endpoint, and **version compatibility** (`compatibility.ods_min` / `ods_max`) so they work seamlessly for the OrvynAI version you are on.
 
 For adding or authoring extensions, see [EXTENSIONS.md](../docs/development/EXTENSIONS.md) and [schema/README.md](schema/README.md).
 
@@ -20,7 +20,7 @@ For adding or authoring extensions, see [EXTENSIONS.md](../docs/development/EXTE
 | ape             | APE (Agent Policy Engine) | optional  | 7890        | all            | Policy/audit layer for autonomous agent tool calls. |
 | brave-search    | Brave Search (Paid API)  | optional   | 8585        | all            | Optional Brave Search API bridge. Requires `BRAVE_SEARCH_API_KEY`. Opt-in searxng-compatible mode for consumers like Perplexica. |
 | comfyui         | ComfyUI (Image Gen)      | optional   | 8188        | amd, nvidia    | Image generation UI and API. |
-| ods-proxy     | ODS (Web)       | optional   | 80          | all            | LAN/mDNS web entry with host-based routing for chat, dashboard, API, and Hermes proxy. |
+| ods-proxy     | OrvynAI (Web)       | optional   | 80          | all            | LAN/mDNS web entry with host-based routing for chat, dashboard, API, and Hermes proxy. |
 | embeddings      | TEI (Embeddings)         | optional   | 8090        | all            | Text embeddings service for RAG. |
 | langfuse        | Langfuse (LLM Observability) | optional | 3006      | all            | LLM tracing, evaluations, and prompt management. |
 | n8n             | n8n (Workflows)          | optional   | 5678        | all            | Workflow automation. |
@@ -48,7 +48,7 @@ The installer (phase 04) checks that these ports are free before proceeding. The
 
 All bundled extensions declare `compatibility.ods_min: "2.0.0"` (or equivalent) so that:
 
-- `scripts/validate-manifests.sh` and `ods config validate` can report whether each extension is compatible with the current ODS version.
+- `scripts/validate-manifests.sh` and `ods config validate` can report whether each extension is compatible with the current OrvynAI version.
 - Future core releases can enforce or warn when an extension’s `ods_min` is newer than the installed core, or when `ods_max` is older.
 
 See [schema/README.md](schema/README.md) for the manifest schema and compatibility block.

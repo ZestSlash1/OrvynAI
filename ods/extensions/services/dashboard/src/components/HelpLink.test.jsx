@@ -3,7 +3,7 @@ import HelpLink from './HelpLink'
 import PortalResponseError from './PortalResponseError'
 import {ODS_HELP_DISCORD_URL} from '../lib/support'
 
-it('points at the ODS community Discord and opens it safely in a new tab', () => {
+it('points at the OrvynAI community Discord and opens it safely in a new tab', () => {
   render(<HelpLink />)
   const link = screen.getByRole('link', {name: 'Get help on Discord'})
   expect(ODS_HELP_DISCORD_URL).toBe('https://discord.gg/4ntNp9MAwC')

@@ -15,7 +15,7 @@ const json = (body, status = 200) => ({ ok: status < 400, status, json: async ()
 const posts = () => fetch.mock.calls.filter(([, options]) => options?.method === 'POST')
 let running
 
-// A model on the Windows host that this ODS installation manages.
+// A model on the Windows host that this OrvynAI installation manages.
 const catalog = () => ({
   models: [{
     id: modelId, name: 'Qwen 3.5 9B', status: running ? 'loaded' : 'downloaded',

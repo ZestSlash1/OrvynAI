@@ -2,7 +2,7 @@
 
 Local full-text and hybrid search engine with typo tolerance and an authenticated API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/meilisearch/meilisearch
 - Code license: MIT (Community Edition)

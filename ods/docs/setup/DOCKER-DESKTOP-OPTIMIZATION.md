@@ -2,7 +2,7 @@
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
-ODS's recommended Windows install uses Docker Desktop's WSL2 backend and a
+OrvynAI's recommended Windows install uses Docker Desktop's WSL2 backend and a
 qualified Ubuntu distribution. Resource changes should follow measured limits
 from the selected workload. There is no universal memory percentage, GPU power
 limit, restart schedule or tokens-per-second target established by this repo.
@@ -48,7 +48,7 @@ preserve installation paths/ownership when planning a move.
 
 Do not delete Docker data, prune unrelated images/volumes, disable antivirus or
 change network mode as a routine performance fix. These operations are not
-required by ODS's install contract. Port conflicts should be solved through the
+required by OrvynAI's install contract. Port conflicts should be solved through the
 service's documented override; dashboard 3001 is already occupied and is not a
 spare Open WebUI port.
 

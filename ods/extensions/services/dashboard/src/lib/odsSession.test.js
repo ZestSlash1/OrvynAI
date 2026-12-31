@@ -21,7 +21,7 @@ function launchLink(href = HERMES) {
 beforeEach(() => {vi.stubGlobal('fetch', vi.fn()); vi.spyOn(console, 'warn').mockImplementation(() => {})})
 afterEach(() => {document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals()})
 
-it('marks only the cookie-gated Hermes entry as needing the ODS session', () => {
+it('marks only the cookie-gated Hermes entry as needing the OrvynAI session', () => {
   expect(opensWithOdsSession('hermes-proxy')).toBe(true)
   for (const id of ['hermes', 'open-webui', 'n8n', 'opencode', undefined]) expect(opensWithOdsSession(id)).toBe(false)
 })

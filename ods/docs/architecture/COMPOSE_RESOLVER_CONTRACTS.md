@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS assembles its runtime from a base compose file, hardware overlays,
+OrvynAI assembles its runtime from a base compose file, hardware overlays,
 mode overlays, and extension compose fragments. This document defines the
 expected contract so maintainers and forks can add services or backends without
 breaking unrelated install paths.

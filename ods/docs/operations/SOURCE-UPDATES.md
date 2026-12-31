@@ -23,7 +23,7 @@ from a separately reviewed checkout. Retain its preparation/recovery journals;
 it does not qualify a whole-appliance upgrade. Do not replace an existing
 installation with `--force` as an update workaround. Linux native transitions
 require a reviewed installer-managed plan and separately verified owner-data
-preservation; ordinary ODS backups must not be assumed to cover native Pixel.
+preservation; ordinary OrvynAI backups must not be assumed to cover native Pixel.
 
 These checks protect this updater version and later versions. An already
 installed older updater continues executing its old code while pulling new

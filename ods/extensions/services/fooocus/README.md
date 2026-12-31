@@ -4,7 +4,7 @@ Local SDXL image generation using the official `ghcr.io/lllyasviel/fooocus` imag
 
 ## Requirements
 
-- **GPU:** NVIDIA (ODS feature requests 8 GB VRAM), compatible CUDA 12.4 driver and Docker NVIDIA GPU runtime.
+- **GPU:** NVIDIA (OrvynAI feature requests 8 GB VRAM), compatible CUDA 12.4 driver and Docker NVIDIA GPU runtime.
 - **OS:** Linux x86_64 or Windows with Docker Desktop WSL2 NVIDIA support. This Docker recipe does not support AMD, CPU inference or macOS Metal.
 - **Storage/network:** Several GB for the image and first model download. Uses a named volume to avoid Windows bind-mount performance issues.
 

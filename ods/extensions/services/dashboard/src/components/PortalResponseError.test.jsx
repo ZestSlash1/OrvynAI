@@ -10,7 +10,7 @@ it('explains an older undelivered reply without claiming success or blaming the 
 })
 it('names the cause of a generic failure when the latest model call failed',async()=>{
   // Fleet drills: a refused key looked like every other failure in Portal.
-  const message='The model API refused the key ODS uses (HTTP 401). Connect it again with a current key in Settings > Remote model.'
+  const message='The model API refused the key OrvynAI uses (HTTP 401). Connect it again with a current key in Settings > Remote model.'
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({cause:'key_refused',status:401,message})})))
   render(<PortalResponseError content="Portal could not complete the response. Check saved work before continuing."/>)
   expect(await screen.findByText(message)).toBeInTheDocument()

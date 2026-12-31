@@ -464,7 +464,7 @@ validate_bootstrap_compose_args() {
         python_cmd="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
     fi
     if [[ ! -f "$policy" || -z "$python_cmd" ]]; then
-        log "ERROR: cannot validate the saved Compose stack; repair the ODS installation before upgrading models."
+        log "ERROR: cannot validate the saved Compose stack; repair the OrvynAI installation before upgrading models."
         return 1
     fi
     "$python_cmd" "$policy" --install-dir "$INSTALL_DIR" --arguments "$@" >/dev/null
@@ -1995,7 +1995,7 @@ elif [[ -n "$DOCKER_CMD" ]] && $DOCKER_CMD ps --filter name=ods-llama-server --f
         # an outage. The operator can repair the compose cache or re-run the
         # installer; both paths can recreate llama-server from the updated .env.
         log "WARNING: unable to recover compose flags — leaving the current llama-server container untouched."
-        log "Manual recovery: re-run the installer, or restore $INSTALL_DIR/.compose-flags and run the ODS CLI restart command."
+        log "Manual recovery: re-run the installer, or restore $INSTALL_DIR/.compose-flags and run the OrvynAI CLI restart command."
         restore_active_model_config || log "WARNING: could not restore previous active model config; inspect $ENV_FILE and $MODELS_INI"
         write_status "failed" 100 "$TOTAL_BYTES" "$TOTAL_BYTES" 0 \
             "Full model downloaded and verified, but ODS could not recover compose flags for Docker hot-swap. Previous active model config restored; re-run to retry."
@@ -2580,9 +2580,9 @@ elif is_windows_bash; then
     _windows_agent_ps="$(windows_ps_command)"
     _windows_agent_cli="$INSTALL_DIR/installers/windows/ods.ps1"
     if [[ -z "$_windows_agent_ps" || ! -f "$_windows_agent_cli" ]]; then
-        log "WARNING: Could not locate the Windows ODS CLI for host agent restart (non-fatal)"
+        log "WARNING: Could not locate the Windows OrvynAI CLI for host agent restart (non-fatal)"
     elif ! _windows_agent_cli_arg="$(windows_path "$_windows_agent_cli")"; then
-        log "WARNING: Could not resolve the Windows ODS CLI path for host agent restart (non-fatal)"
+        log "WARNING: Could not resolve the Windows OrvynAI CLI path for host agent restart (non-fatal)"
     else
         log "Restarting ods-host-agent (Windows)..."
         "$_windows_agent_ps" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
@@ -2636,7 +2636,7 @@ notify_host_agent_model_status() {
     key="$(read_env_value ODS_AGENT_KEY)"
     [[ -n "$key" ]] || key="$(read_env_value DASHBOARD_API_KEY)"
     if [[ -z "$key" ]]; then
-        log "WARNING: ODS agent key missing; cannot notify host agent about full-model route"
+        log "WARNING: OrvynAI agent key missing; cannot notify host agent about full-model route"
         return 1
     fi
     port="$(read_env_value ODS_AGENT_PORT)"

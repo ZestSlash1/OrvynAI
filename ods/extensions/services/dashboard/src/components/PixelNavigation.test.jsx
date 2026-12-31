@@ -13,7 +13,7 @@ describe('Pixel workspace navigation', () => {
     show('/pixel')
     const logo = screen.getByTestId('ods-logo')
     expect(logo).not.toBeVisible()
-    fireEvent.click(screen.getByRole('link', { name: 'Back to ODS' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Back to OrvynAI' }))
     expect(screen.getByTestId('ods-logo')).toBe(logo)
     expect(logo).toBeVisible()
     expect(screen.queryByRole('link', {name:'Pixel',exact:true})).toBeNull()
@@ -21,20 +21,20 @@ describe('Pixel workspace navigation', () => {
     expect(screen.queryByRole('link', {name:'Remote model',exact:true})).toBeNull()
     expect(screen.getByRole('link', {name:'Extensions',exact:true})).toBeVisible()
   })
-  it('keeps the ODS dashboard separate from the conversational home', () => {
+  it('keeps the OrvynAI dashboard separate from the conversational home', () => {
     expect(coreRoutes.find(route => route.id === 'dashboard').path).toBe('/dashboard')
     expect(coreRoutes.find(route => route.id === 'home').path).toBe('/')
     show('/')
     expect(screen.getByTestId('ods-logo')).toBeInTheDocument()
-    expect(screen.queryByText('ODS')).toBeNull()
+    expect(screen.queryByText('OrvynAI')).toBeNull()
     expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('href')).toBe('/dashboard')
     expect(screen.getByRole('button', {name: 'New task'})).toBeVisible()
     expect(screen.queryByText('Playground')).toBeNull() // No synthetic project before a real project exists.
     expect(screen.getByText('Recent')).toBeVisible()
   })
-  it('switches to Pixel controls and retains an exit to ODS', () => {
+  it('switches to Pixel controls and retains an exit to OrvynAI', () => {
     show('/pixel')
-    expect(screen.getByRole('link', { name: 'Back to ODS' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Back to OrvynAI' }).getAttribute('href')).toBe('/')
     expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe('/pixel/settings')
     expect(screen.queryByRole('link', { name: 'Extensions' })).toBeNull()
     expect(screen.queryByText('Projects')).toBeNull()

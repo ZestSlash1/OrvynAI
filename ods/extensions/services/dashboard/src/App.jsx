@@ -148,7 +148,7 @@ function App() {
       <div className="min-h-screen bg-theme-bg text-theme-text">
         <Suspense fallback={
           <div className="min-h-screen flex items-center justify-center">
-            <div className="text-sm text-theme-text-muted">Opening ODS Talk...</div>
+            <div className="text-sm text-theme-text-muted">Opening OrvynAI Talk...</div>
           </div>
         }>
           <ODSTalk />
@@ -167,7 +167,7 @@ function App() {
       <div className="min-h-screen bg-theme-bg text-theme-text">
         <Suspense fallback={
           <div className="min-h-screen flex items-center justify-center">
-            <div className="font-mono text-sm text-theme-accent tracking-widest animate-pulse">ODS</div>
+            <div className="font-mono text-sm text-theme-accent tracking-widest animate-pulse">OrvynAI</div>
           </div>
         }>
           <FirstBoot onComplete={dismissFirstRun} />

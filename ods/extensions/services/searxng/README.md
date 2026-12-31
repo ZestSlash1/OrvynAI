@@ -1,6 +1,6 @@
 # SearXNG
 
-Privacy-respecting metasearch engine for ODS
+Privacy-respecting metasearch engine for OrvynAI
 
 ## Overview
 

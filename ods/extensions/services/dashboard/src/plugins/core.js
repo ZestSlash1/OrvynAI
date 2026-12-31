@@ -152,7 +152,7 @@ export const coreRoutes = [
 // OpenCode is a host application (systemd user unit, LaunchAgent, or scheduled
 // task), not a container, and it is opt-in on Linux. The host agent reports its
 // lifecycle, so the entry appears once OpenCode is set up: it opens OpenCode
-// when running and this browser is on the ODS machine, and otherwise leads to
+// when running and this browser is on the OrvynAI machine, and otherwise leads to
 // the OpenCode page (start it, finish setup, or use it from another device).
 // It listens only on host loopback, so it is never linked by LAN hostname.
 export const coreExternalLinks = [

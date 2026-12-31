@@ -1,4 +1,4 @@
-# ODS Windows Quickstart
+# OrvynAI Windows Quickstart
 
 > **Release channel:** the install commands on this page fetch development `main`, which is not signed. A signed-source path is staged in [Verified Install Preview](VERIFIED_INSTALL_PREVIEW.md); it is not active until the first eligible immutable release is published, and historical `v3.0.0` is not eligible.
 
@@ -39,11 +39,11 @@ Every stage asks before changing anything. Answer `y` to continue.
 3. **Ubuntu.** Setup reuses a single existing distribution named Ubuntu, Ubuntu-24.04 or Ubuntu-26.04, and checks inside it that the release really is Ubuntu 24.04/26.04 (Pixel's requirement). Older releases such as Ubuntu-22.04 are never changed or selected automatically; if your only `Ubuntu` is older, rerun with `-Distro Ubuntu-24.04` to add a separate 24.04. If several qualifying distributions exist, select one with `-Distro <name>`. If none exists, setup downloads Ubuntu-24.04 under your Windows account and asks in PowerShell for a new Linux username and password. It creates that user with sudo rights, makes it the default and enables systemd in `/etc/wsl.conf`. The password is passed only on stdin to `chpasswd`. An existing Ubuntu that still opens as root gets its own interactive setup window instead.
 4. **Checks.** Setup requires WSL 0.67.6 or newer, WSL2, a non-root default user and systemd, and stops with instructions otherwise. If an existing Ubuntu has systemd off, setup asks to turn it on (`[boot] systemd=true` in `/etc/wsl.conf`, other settings kept) and restarts that distribution.
 5. **Docker connection.** Setup starts Docker Desktop if needed and waits up to 10 minutes for its engine. It then waits up to a minute for `docker info` to work inside Ubuntu, because Docker Desktop connects to a distribution a few seconds after it starts. If it still does not, setup shows the exact steps (Docker Desktop > Settings > Resources > WSL integration > turn on the distribution > **Apply & restart**), brings Docker Desktop to the front and continues by itself as soon as Docker answers inside Ubuntu. Setup never edits Docker's settings or stops Docker Desktop. `docker compose version` must also work.
-   For WSL NAT with Docker Desktop, setup prepares the current private Ubuntu address for the authenticated ODS host agent. Full `ods start` refreshes automatically managed addresses after WSL restarts. Explicit `ODS_AGENT_BIND` or `ODS_AGENT_HOST` settings are preserved on setup reruns.
+   For WSL NAT with Docker Desktop, setup prepares the current private Ubuntu address for the authenticated OrvynAI host agent. Full `ods start` refreshes automatically managed addresses after WSL restarts. Explicit `ODS_AGENT_BIND` or `ODS_AGENT_HOST` settings are preserved on setup reruns.
    With an NVIDIA GPU, update the Windows driver to 570 or newer first. Setup checks that Ubuntu sees the GPU and that Docker Desktop exposes its NVIDIA runtime, and stops before any Linux changes if not. Never install NVIDIA drivers or the container toolkit inside Ubuntu; see the [WSL2 GPU guide](setup/WINDOWS-WSL2-GPU-GUIDE.md).
    With an AMD GPU (and no NVIDIA driver), the model runs in llama.cpp's `llama-server.exe` (Vulkan) on Windows, because Docker Desktop passes only NVIDIA GPUs into WSL containers. Setup reads the GPU and its memory in Windows and picks the model the native Windows installer would. It asks to download the pinned llama.cpp Vulkan build from github.com/ggml-org into `%LOCALAPPDATA%\ODS\llama.cpp` (size and SHA-256 checked before extraction) and checks that it starts and sees the GPU (`--version`, `--list-devices`). It downloads the model once to `%LOCALAPPDATA%\ODS\lemonade\models` (checksum verified) and runs llama-server on `127.0.0.1`, with an API key, through the `ODSLlamaServerRuntime-<Windows SID>` scheduled task, which starts at sign-in. llama-server gets port 8080, or the first free one of 18080 and 28080 when another program holds it; set `AMD_INFERENCE_PORT` to choose one. Setup proves the model on the GPU before Ubuntu is touched, then passes the `--native-llm-*` options and the GPU tier to the Linux installer. The API key travels in an environment variable, never on a command line; containers reach the server at `host.docker.internal`. An AMD GPU without enough memory for a catalog model, declining the download, or no usable Vulkan device keeps the CPU route. An installation that ran Lemonade Server moves to llama.cpp on a rerun; see [AMD GPUs now run on llama.cpp](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
-6. **ODS.** A new installation runs the Linux installer with `--pixel --no-hermes`. A rerun (an update) leaves out `--no-hermes`, so a Hermes that you added from the Extensions Library stays on. When Ubuntu asks for your `[sudo] password`, type the Ubuntu password; nothing appears while you type.
-7. **Verification.** The wrapper verifies Pixel gateway/ingress services, private ingress health, the dashboard HTTP endpoint and the authenticated Portal availability API. A dashboard that opens while its agent is unavailable is a failed verification. On success it opens Portal and creates the **ODS** app on the desktop and in the Start menu: Portal in its own Microsoft Edge window, with the ODS icon. To keep it on the taskbar, right-click its taskbar icon and choose Pin to taskbar. Without Edge it creates an **ODS Portal** desktop web link instead. Neither is made in `-NonInteractive` runs. Send a message in Portal to verify model generation too.
+6. **OrvynAI.** A new installation runs the Linux installer with `--pixel --no-hermes`. A rerun (an update) leaves out `--no-hermes`, so a Hermes that you added from the Extensions Library stays on. When Ubuntu asks for your `[sudo] password`, type the Ubuntu password; nothing appears while you type.
+7. **Verification.** The wrapper verifies Pixel gateway/ingress services, private ingress health, the dashboard HTTP endpoint and the authenticated Portal availability API. A dashboard that opens while its agent is unavailable is a failed verification. On success it opens Portal and creates the **OrvynAI** app on the desktop and in the Start menu: Portal in its own Microsoft Edge window, with the OrvynAI icon. To keep it on the taskbar, right-click its taskbar icon and choose Pin to taskbar. Without Edge it creates an **OrvynAI Portal** desktop web link instead. Neither is made in `-NonInteractive` runs. Send a message in Portal to verify model generation too.
 
 `-NonInteractive` never installs prerequisites or changes Docker Desktop settings; it only checks them. Never send passwords through chat.
 
@@ -59,7 +59,7 @@ If winget says Docker Desktop is already installed or has no applicable update
 (for example exit `-1978335189`), setup rechecks those locations. A detected installation proceeds through the normal
 engine, Ubuntu integration and Compose checks without requesting another Windows
 restart. If it still cannot find the application and CLI, open Docker Desktop
-from Start and share its installation folder and the exact ODS error with support.
+from Start and share its installation folder and the exact OrvynAI error with support.
 Keep your Docker data and Ubuntu installation; a Windows restore point or deleting
 containers is not a remedy for this discovery error.
 
@@ -89,7 +89,7 @@ This does not move Ubuntu's virtual disk or Docker storage. Windows drive paths 
 - `-All`, `-Comfyui`, `-NoComfyui`, `-Langfuse`, `-NoLangfuse`: optional services; explicit disables override `-All`.
 - `-NoBootstrap`, `-Force`, `-Lan`: corresponding Linux options.
 - `-SummaryJsonPath <Linux path>`: Linux summary output location.
-- `-StateRoot <Windows path>`: optional private directory for the Windows WSL lifetime controller. Keep the same value for setup reruns and lifecycle commands. ODS enforces its owner ACLs. If a packaged terminal's scheduled process cannot see the default AppData controller, use a directory in Documents, for example `-StateRoot "$env:USERPROFILE\Documents\ODS-wsl-state"`; do not move an active controller's state without releasing it first.
+- `-StateRoot <Windows path>`: optional private directory for the Windows WSL lifetime controller. Keep the same value for setup reruns and lifecycle commands. OrvynAI enforces its owner ACLs. If a packaged terminal's scheduled process cannot see the default AppData controller, use a directory in Documents, for example `-StateRoot "$env:USERPROFILE\Documents\ODS-wsl-state"`; do not move an active controller's state without releasing it first.
 - `-NoHermes`: turns Hermes off, also on a rerun. Without it, a new installation starts without Hermes and a rerun keeps the choice made in the Extensions Library. `-Hermes` is rejected, and `-All` cannot enable it (a rerun with `-All` turns it off).
 - `-OpenClaw`: accepted and ignored with a notice; the legacy OpenClaw extension was removed.
 
@@ -98,7 +98,7 @@ This does not move Ubuntu's virtual disk or Docker storage. Windows drive paths 
 With the same systemd/Docker prerequisites:
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git
+git clone https://github.com/ZestSlash1/OrvynAI.git ODS
 cd ODS
 bash install.sh --pixel --no-hermes
 ```
@@ -120,14 +120,14 @@ For failures, inspect the installer log and `sudo journalctl -u openclaw-gateway
 ## After sign-in and intentional stops
 
 After installation verification succeeds, setup registers an owner-only Windows
-sign-in task for the exact Windows account, registered Ubuntu name and ODS runtime
+sign-in task for the exact Windows account, registered Ubuntu name and OrvynAI runtime
 directory. It starts Docker Desktop using the executable verified during setup,
 waits up to ten minutes for Docker and Compose inside that distribution, then
-starts the existing ODS stack. Login remains usable while it waits. The complete
+starts the existing OrvynAI stack. Login remains usable while it waits. The complete
 startup attempt has a twenty-minute budget; failures remain visible in
 `startup-status.json` under `%LOCALAPPDATA%\ODS\wsl\<installation-id>`.
 
-The controller stores whether ODS should be running. From the extracted source
+The controller stores whether OrvynAI should be running. From the extracted source
 directory, use the helper below, replacing the Ubuntu username and distribution
 with the installation's values:
 
@@ -137,7 +137,7 @@ powershell -ExecutionPolicy Bypass -File .\ods\installers\wsl-lifecycle.ps1 -Act
 powershell -ExecutionPolicy Bypass -File .\ods\installers\wsl-lifecycle.ps1 -Action start -Distro Ubuntu-24.04 -InstallRoot /home/YOUR_UBUNTU_USER/ods
 ```
 
-Use `-Action stop` to stop ODS and disable its next
+Use `-Action stop` to stop OrvynAI and disable its next
 automatic return, or `-Action start` to start it and enable return. `restart`
 leaves return enabled; `release` disables return and releases only the owned WSL
 client. These commands never terminate another distribution. A setup rerun keeps
@@ -159,7 +159,7 @@ changes until a restart proves that the old Linux command has ended. Follow the
 remedy in the message. Usually that is `wsl --shutdown`, then retry the
 requested action: a new WSL VM boot is proof. Stop, release and uninstall never
 start a stopped distribution for this check, so open the distribution again
-before retrying them. A command recorded by an older ODS version needs a Windows
+before retrying them. A command recorded by an older OrvynAI version needs a Windows
 restart using **Restart**; signing out is not enough. Do not delete
 `command-pending.json`. Ordinary completed command errors can be corrected and
 retried without restarting Windows.
@@ -168,9 +168,9 @@ retried without restarting Windows.
 
 Pixel is the agent, not the model server. NVIDIA runs the model inside WSL (Docker Desktop's NVIDIA runtime). AMD runs it in `llama-server.exe` on Windows (see step 5); ROCm is not used in WSL. Without a usable GPU the model runs on the CPU. See [WSL2 GPU guide](setup/WINDOWS-WSL2-GPU-GUIDE.md).
 
-For AMD, Windows setup automatically passes `--native-llm-host-transport model-router` to the Linux installer and saves `ODS_HOST_LLM_TRANSPORT=model-router` in the runtime `.env`. Windows and Ubuntu can have different localhost listeners. The WSL host agent therefore checks the Windows model through this installation's running model-router container, using its configured `host.docker.internal` endpoint. Before sending a request, it checks the container's ODS labels, installation mounts and llama-server endpoint. Missing or mismatched ownership keeps the route unverified; model identity, context and a successful completion are still required for readiness.
+For AMD, Windows setup automatically passes `--native-llm-host-transport model-router` to the Linux installer and saves `ODS_HOST_LLM_TRANSPORT=model-router` in the runtime `.env`. Windows and Ubuntu can have different localhost listeners. The WSL host agent therefore checks the Windows model through this installation's running model-router container, using its configured `host.docker.internal` endpoint. Before sending a request, it checks the container's OrvynAI labels, installation mounts and llama-server endpoint. Missing or mismatched ownership keeps the route unverified; model identity, context and a successful completion are still required for readiness.
 
-llama-server stays bound to Windows `127.0.0.1` and requires its API key; this transport does not enable LAN access or select cloud inference. Permission to manage the server is verified separately against the ODS task and its installation binding. Other installations use the default `--native-llm-host-transport direct`, which probes from the host agent's own network context.
+llama-server stays bound to Windows `127.0.0.1` and requires its API key; this transport does not enable LAN access or select cloud inference. Permission to manage the server is verified separately against the OrvynAI task and its installation binding. Other installations use the default `--native-llm-host-transport direct`, which probes from the host agent's own network context.
 
 The `ODSLlamaServerRuntime-<Windows SID>` task starts at Windows sign-in when
 its saved preference is running, starts llama-server with the selected model and
@@ -197,13 +197,13 @@ successfully.
 
 ## Manage AMD models from Portal
 
-With the Windows ODS task bound to this Ubuntu distribution and ODS runtime directory, open **Models** in Portal or the Dashboard. The installer registers `%LOCALAPPDATA%\ODS\lemonade\models` as the shared model store; catalog and Hugging Face GGUF downloads go there, with progress, cancellation and checksum verification. They do not require another copy inside Ubuntu.
+With the Windows OrvynAI task bound to this Ubuntu distribution and OrvynAI runtime directory, open **Models** in Portal or the Dashboard. The installer registers `%LOCALAPPDATA%\ODS\lemonade\models` as the shared model store; catalog and Hugging Face GGUF downloads go there, with progress, cancellation and checksum verification. They do not require another copy inside Ubuntu.
 
-After a download is verified, use **Run** and choose its context. **Configure context** changes the active model through the same verified activation flow. ODS updates the Windows startup selection and the route used by Portal and ODS apps. Model architecture, memory, context and app compatibility still determine whether a particular GGUF can run.
+After a download is verified, use **Run** and choose its context. **Configure context** changes the active model through the same verified activation flow. OrvynAI updates the Windows startup selection and the route used by Portal and OrvynAI apps. Model architecture, memory, context and app compatibility still determine whether a particular GGUF can run.
 
 **Unload model** stops the owned runtime to release GPU memory and keeps the saved model selection. Portal remains paused while inference is stopped. Use **Resume model** to restore the saved model and verify its route before changing models or context again.
 
-These controls appear only after ODS verifies the task, Windows account, WSL installation and registered model store. If they are missing, rerun the current Windows installer for the same distribution and runtime directory; it binds the task to that installation. Do not create the binding by editing runtime files. When ODS cannot prove that this installation manages the model server, **Models** says so and does not change its model. See [Model Management](MODEL-MANAGEMENT.md#windows-amd-with-portal-in-wsl) for details.
+These controls appear only after OrvynAI verifies the task, Windows account, WSL installation and registered model store. If they are missing, rerun the current Windows installer for the same distribution and runtime directory; it binds the task to that installation. Do not create the binding by editing runtime files. When OrvynAI cannot prove that this installation manages the model server, **Models** says so and does not change its model. See [Model Management](MODEL-MANAGEMENT.md#windows-amd-with-portal-in-wsl) for details.
 
 ## Existing native Windows installations
 
@@ -219,7 +219,7 @@ the [retained-sandbox recovery procedure](WINDOWS-TROUBLESHOOTING-GUIDE.md#retai
 It checks ownership and consumers before changing the shared tag; do not prune
 Docker state or bypass the guard.
 
-## Uninstall WSL ODS
+## Uninstall WSL OrvynAI
 
 Inside Ubuntu, use your chosen runtime directory:
 
@@ -228,7 +228,7 @@ cd ~/ods
 ./ods-uninstall.sh --force
 ```
 
-Do not unregister Ubuntu to remove only ODS.
+Do not unregister Ubuntu to remove only OrvynAI.
 
 For a Windows-bound WSL installation, uninstall first validates its Windows
 startup ownership. Before removing Pixel, it disables and settles the matching
@@ -236,7 +236,7 @@ WSL sign-in task and, on AMD, stops and disables only the llama.cpp task bound t
 that installation. If Pixel cleanup then fails, the remaining installation is
 retained for recovery and Windows startup stays disabled. A busy or
 unverifiable controller stops removal with an error; resolve it and retry instead
-of bypassing the check. Another account's tasks and model servers that ODS does
+of bypassing the check. Another account's tasks and model servers that OrvynAI does
 not manage are preserved. The disabled task, the llama.cpp runtime in
 `%LOCALAPPDATA%\ODS\llama.cpp` and the downloaded Windows models remain on
 Windows. Deleting the task or those files is an additional, explicit choice.

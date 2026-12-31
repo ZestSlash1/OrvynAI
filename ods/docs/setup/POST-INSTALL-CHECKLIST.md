@@ -1,4 +1,4 @@
-# ODS — Post-Install Checklist
+# OrvynAI — Post-Install Checklist
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
@@ -30,7 +30,7 @@ Open the address printed by the installer. Eligible hosts use Portal at
 `http://localhost:3001/pixel`; Open WebUI is at `http://localhost:3000` only when
 enabled. Send a real message through the selected interface.
 
-For Portal, ask it to check ODS status and confirm it uses `pixel_ods_status`
+For Portal, ask it to check OrvynAI status and confirm it uses `pixel_ods_status`
 without exposing credentials or internal paths. On qualified Linux/WSL2 systemd
 hosts, also check the private path:
 

@@ -78,7 +78,7 @@ run() {
 warned() {
     [[ "$(cat "$tmp/$1/out")" == "WARN Other programs already use GPU memory:
 AI   GPU 0: 82 of 96 GiB in use
-AI   ODS sizes its model and services for each GPU's whole memory: stop those programs before ODS starts, or its model may not load.
+AI   OrvynAI sizes its model and services for each GPU's whole memory: stop those programs before OrvynAI starts, or its model may not load.
 DONE" ]]
 }
 quiet() { [[ "$(cat "$tmp/$1/out")" == DONE ]]; }

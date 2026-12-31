@@ -517,7 +517,7 @@ esac
                 prepare()
                 result, output = self.bootstrap(interactive=interactive, force=False)
                 self.assertEqual(result.returncode, 0, output)
-                self.assertIn('An earlier install attempt stopped before ODS was configured; '
+                self.assertIn('An earlier install attempt stopped before OrvynAI was configured; '
                               f'replacing its source files at {self.install}', output)
                 self.assertNotIn('Directory exists but incomplete install', output)
                 self.assertNotIn('Remove and reinstall?', output)

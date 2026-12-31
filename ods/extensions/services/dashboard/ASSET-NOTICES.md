@@ -10,15 +10,13 @@
   photographs. The [provenance ledger](../../../docs/ASSET-PROVENANCE.md)
   records concepts, dimensions and master/distribution hashes. Older images
   remain in history and older releases; this notice grants no rights in them.
-- The ODS mark (`public/osmantic-isolated-os.png`) and favicon were supplied by
-  Gabriel with asserted permission. Preserve a durable source/authorization
-  record before representing downstream rebranding or redistribution as cleared.
-- The ODS wordmark the dashboard shows (`src/assets/ods-mark.png`) is derived from
-  that mark: its O is the supplied pixels, with the outer ring's opening on the
-  right closed by the ring's own mirrored left side; its S and speed lines are
-  the supplied pixels scaled by about 8% and raised level with the O; the D
-  between them was drawn for ODS on 2026-10-15 in the O's ring geometry and
-  gradient. It carries the supplied mark's status above.
+- The OrvynAI mark and wordmark (`public/orvyn-mark.svg`, `public/orvyn-favicon.svg`,
+  `public/orvyn-icon-*.png`, `public/orvyn-apple-touch-icon.png`, `public/orvyn.ico`
+  and `src/assets/orvyn-mark.svg`) were drawn for OrvynAI on 2026-12-31: a lime
+  rounded square with a dark ring. They are distributed under the repository's
+  Apache-2.0 license. The earlier ODS and Osmantic marks and the ODS wordmark
+  were removed from the dashboard; they remain in Git history with the status
+  recorded there, and this notice grants no rights in them.
 - Pixel's mascot renderer and workbench adaptation come from the Osmantic Pixel
   project. Read the current [Pixel License for ODS](../../../vendor/pixel/LICENSE.md)
   and [third-party notices](../../../vendor/pixel/THIRD_PARTY_NOTICES.md).

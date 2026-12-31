@@ -2,7 +2,7 @@
 
 Local text and vector search API for document collections and AI applications.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/typesense/typesense
 - Code license: GPL-3.0

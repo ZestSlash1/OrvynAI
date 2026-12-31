@@ -1,7 +1,7 @@
 import { renderHook, waitFor, act } from '@testing-library/react'
 import { getMockModels, MOCK_MODES, useModels } from '../useModels'
 
-const UNMANAGED_HOST_RUNTIME = 'The model server on this computer is not managed by this ODS installation. Change the model in that server, or rerun the ODS installer to manage it here.'
+const UNMANAGED_HOST_RUNTIME = 'The model server on this computer is not managed by this OrvynAI installation. Change the model in that server, or rerun the OrvynAI installer to manage it here.'
 
 // Shadow jsdom's Document.prototype.hidden getter on the instance; deleting
 // the own property in afterEach restores the prototype behavior.
@@ -167,7 +167,7 @@ describe('useModels', () => {
     const activationPosts = fetch.mock.calls.filter(([, options]) => options?.method === 'POST')
     expect(activationPosts).toHaveLength(0)
     expect(result.current.actionLoading).toBeNull()
-    expect(result.current.error).toBe('ODS is in cloud mode, so chat uses a model API. Downloaded models run only in local mode; if you connected that API in Settings > Remote model, switch back to the local model there.')
+    expect(result.current.error).toBe('OrvynAI is in cloud mode, so chat uses a model API. Downloaded models run only in local mode; if you connected that API in Settings > Remote model, switch back to the local model there.')
   })
 
   test('keeps browsing available but blocks local activation for an external backend', async () => {
@@ -189,7 +189,7 @@ describe('useModels', () => {
 
     const activationPosts = fetch.mock.calls.filter(([, options]) => options?.method === 'POST')
     expect(activationPosts).toHaveLength(0)
-    expect(result.current.error).toContain('ODS uses a model API')
+    expect(result.current.error).toContain('OrvynAI uses a model API')
     expect(result.current.error).toContain('not used while API mode is on')
   })
 

@@ -16,6 +16,6 @@ These contracts describe source behavior. The implementation and its recorded va
 | [Installer Architecture](INSTALLER-ARCHITECTURE.md) | This section |
 | [Installer Phase Contracts](INSTALLER_PHASE_CONTRACTS.md) | This section |
 | [Installer Preflight Engine](../PREFLIGHT-ENGINE.md) | Stable source/contract path |
-| [ODS Architecture](../../../ARCHITECTURE.md) | Stable source/contract path |
-| [ODS Host Agent API](HOST-AGENT-API.md) | This section |
-| [ODS — A Friendly Guide](HOW-ODS-SERVER-WORKS.md) | This section |
+| [OrvynAI Architecture](../../../ARCHITECTURE.md) | Stable source/contract path |
+| [OrvynAI Host Agent API](HOST-AGENT-API.md) | This section |
+| [OrvynAI — A Friendly Guide](HOW-ODS-SERVER-WORKS.md) | This section |

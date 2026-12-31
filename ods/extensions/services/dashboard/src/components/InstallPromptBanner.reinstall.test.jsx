@@ -2,7 +2,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
 import InstallPromptBanner from './InstallPromptBanner'
 
 const INSTALLED = 'ods-pwa-installed'
-const banner = () => screen.queryByRole('dialog', {name:'Add ODS to your home screen'})
+const banner = () => screen.queryByRole('dialog', {name:'Add OrvynAI to your home screen'})
 function installable() {
   const event = new Event('beforeinstallprompt', {cancelable:true})
   event.prompt = vi.fn().mockResolvedValue()

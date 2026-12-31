@@ -1,4 +1,4 @@
-# Mermaid Live Editor for ODS
+# Mermaid Live Editor for OrvynAI
 
 Edit Mermaid source and view flowcharts, sequence diagrams, state diagrams and
 other supported formats in the browser. This is the MIT upstream editor built

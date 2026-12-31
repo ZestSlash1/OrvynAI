@@ -1,7 +1,7 @@
 {
-  "name": "Orvyn",
-  "short_name": "Orvyn",
-  "description": "Orvyn \u2014 Autonomous AI Engineering Workspace",
+  "name": "OrvynAI",
+  "short_name": "OrvynAI",
+  "description": "OrvynAI \u2014 the private AI workbench",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -14,19 +14,19 @@
   ],
   "icons": [
     {
-      "src": "/osmantic-os-icon-192.png",
+      "src": "/orvyn-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/osmantic-os-icon-512.png",
+      "src": "/orvyn-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/osmantic-os.svg",
+      "src": "/orvyn-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
