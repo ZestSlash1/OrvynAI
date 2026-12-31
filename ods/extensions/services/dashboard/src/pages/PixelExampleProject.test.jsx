@@ -111,7 +111,7 @@ it('a folder that is still there but cannot open as the example says so, apart f
   refreshed.mockClear()
   await openExample()
   const alert = await screen.findByRole('alert')
-  expect(alert).toHaveTextContent('Portal could not open elf-of-doom: the Playground/elf-of-doom folder is still there, but its index.html is missing or ODS no longer recognizes it as the example it added. To check it, ask Portal: "Open Playground/elf-of-doom".')
+  expect(alert).toHaveTextContent('Portal could not open elf-of-doom: the Playground/elf-of-doom folder is still there, but its index.html is missing or OrvynAI no longer recognizes it as the example it added. To check it, ask Portal: "Open Playground/elf-of-doom".')
   expect(alert).not.toHaveTextContent('no longer in your Portal workspace')
   expect(alert.querySelector('a')).toBeNull()
   expect(refreshed).toHaveBeenCalledTimes(1)

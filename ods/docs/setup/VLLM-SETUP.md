@@ -2,7 +2,7 @@
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
-ODS includes a managed vLLM engine for eligible native Linux NVIDIA hosts.
+OrvynAI includes a managed vLLM engine for eligible native Linux NVIDIA hosts.
 The installer selects from the [model catalog](../../config/model-library.json),
 downloads a verified local snapshot and configures the
 [vLLM compose overlay](../../docker-compose.vllm.yml). It replaces the in-stack
@@ -55,8 +55,8 @@ vLLM model-switch mechanism.
 
 The compose resolver layers base, NVIDIA and vLLM configuration with the enabled
 extension services. It disables `llama-server`, assigns one GPU by UUID and
-points model-router at `vllm-server:8000` on the internal ODS network. There is
-**no published host port 8000**. Apps continue through the configured ODS route;
+points model-router at `vllm-server:8000` on the internal OrvynAI network. There is
+**no published host port 8000**. Apps continue through the configured OrvynAI route;
 the authenticated LiteLLM gateway is available at `http://localhost:4000/v1`.
 
 The installer writes these values to `.env`:

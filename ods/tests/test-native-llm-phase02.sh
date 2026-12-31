@@ -113,7 +113,7 @@ fi
 # 3. A model outside the catalog is not recorded as something else.
 run_block unknown 'NATIVE_LLM_MODEL=Not-A-Catalog-Model.gguf'
 if [[ "$(cat "$TMP_DIR/unknown.rc")" != 0 && ! -s "$TMP_DIR/unknown.out" ]] \
-    && grep -q 'is not in the ODS model catalog' "$TMP_DIR/unknown.err"; then
+    && grep -q 'is not in the OrvynAI model catalog' "$TMP_DIR/unknown.err"; then
     pass "a served model outside the catalog stops the install"
 else
     fail "a served model outside the catalog must stop the install"

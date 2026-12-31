@@ -1,4 +1,4 @@
-# Wallabag for ODS
+# Wallabag for OrvynAI
 
 Save selected web articles for later reading, tagging, annotation and export.
 This MIT application is separate from a browser bookmark index: it extracts and

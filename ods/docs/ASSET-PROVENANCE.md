@@ -97,6 +97,11 @@ files does not grant permission to redistribute those historical versions.
 
 ## Other artwork and fonts
 
+OrvynAI replaced the dashboard's ODS and Osmantic marks on 2026-12-31 with its
+own lime mark (see `extensions/services/dashboard/ASSET-NOTICES.md`). The
+paragraphs below describe the earlier marks, which now remain only in Git
+history.
+
 The ODS mark (`public/osmantic-isolated-os.png`) and favicon retain their prior
 contributor-supplied status. This wallpaper replacement does not establish new
 rights in them or authorize downstream rebranding. Keep a durable source and

@@ -1,6 +1,6 @@
 # Model terms source inventory
 
-Reviewed 2026-09-24 UTC against the 57 curated model records in ODS source
+Reviewed 2026-09-24 UTC against the 57 curated model records in OrvynAI source
 `1bc5e1cbb24864f1c9efd551e0613202af324e3f`. The `qwen3.6-27b-ud-q4-k-xl`
 candidate row was added on 2026-09-25 with its catalog entry, for 58 records.
 The `gemma4-26b-a4b-q4` and `gemma4-31b-q4` rows were re-pointed on 2026-09-25

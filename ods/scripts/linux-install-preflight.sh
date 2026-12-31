@@ -422,7 +422,7 @@ BOLD='\033[1m'
 NC='\033[0m'
 
 echo -e "${BOLD}${CYAN}Linux install preflight${NC} (structured checks)"
-echo "ODS root: $ODS_ROOT"
+echo "OrvynAI root: $ODS_ROOT"
 echo ""
 
 while IFS= read -r line; do

@@ -61,9 +61,9 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
     if (searchOpen) { closeSearch(); return }
     setSearchOpen(true)
   }
-  return <aside className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label={pixelMode ? `${displayName} navigation` : 'ODS navigation'} data-agent-busy={agentBusy ? 'true' : undefined}>
+  return <aside className={`pixel-sidebar ${collapsed ? 'is-collapsed' : ''} ${searchOpen ? 'has-search' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label={pixelMode ? `${displayName} navigation` : 'OrvynAI navigation'} data-agent-busy={agentBusy ? 'true' : undefined}>
     <div className={`pixel-brand ${pixelMode ? '' : 'ods-brand'}`}>
-      <NavLink to={pixelMode ? '/pixel' : '/'} aria-label={pixelMode ? `${displayName} home` : 'ODS home'}>
+      <NavLink to={pixelMode ? '/pixel' : '/'} aria-label={pixelMode ? `${displayName} home` : 'OrvynAI home'}>
         <div hidden={pixelMode}><ODSLogo active={!pixelMode} /></div>
         {pixelMode && <><PixelMascot brand /><span>{displayName}</span></>}
       </NavLink>
@@ -71,7 +71,7 @@ export default function Sidebar({ status, collapsed, onToggle, mobileOpen = fals
       {onMobileClose && <button type="button" className="pixel-metal-control sidebar-mobile-close" onClick={onMobileClose} aria-label="Close menu"><X size={18}/></button>}
     </div>
     <nav className="pixel-nav">
-      {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to ODS"><ArrowLeft size={16} /><span>Back to ODS</span></NavLink>}
+      {pixelMode && <NavLink to="/" className="pixel-nav-item" title="Back to OrvynAI"><ArrowLeft size={16} /><span>Back to OrvynAI</span></NavLink>}
       <button className="pixel-nav-item" title="Search navigation" aria-label="Search" onClick={toggleSearch} aria-expanded={searchOpen}><Search size={16} /><span>Search</span></button>
       {searchOpen && <input autoFocus aria-label="Search navigation" placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { closeSearch(); event.currentTarget.previousElementSibling?.focus() } }} className="pixel-nav-search" />}
       {links.filter(matches).map(item => <SidebarLink key={item.path} item={item} onClick={navigatePanel} />)}

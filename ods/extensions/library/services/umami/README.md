@@ -1,4 +1,4 @@
-# Umami for ODS
+# Umami for OrvynAI
 
 Self-hosted website traffic and event analytics with a PostgreSQL database.
 Installation creates the analytics service, not a tracking deployment on any
@@ -18,7 +18,7 @@ Open `http://localhost:11056`, log in as `admin` with your initial password,
 register the actual website in Settings and copy the tracking snippet generated
 for it. Add that snippet to the selected project's layout only when you intend
 to collect visits. Check that the script URL is reachable from visitors' browsers.
-Their `localhost` is not your ODS computer, so publicly hosted websites need an
+Their `localhost` is not your OrvynAI computer, so publicly hosted websites need an
 explicitly configured, reachable HTTPS analytics endpoint.
 
 No project files, model settings, browser extensions or website scripts are
@@ -27,7 +27,7 @@ settings or site policy; an empty dashboard is not proof that a site has no user
 
 ## Account initialization and startup
 
-Upstream migrations create an account with a known default hash. The ODS startup
+Upstream migrations create an account with a known default hash. The OrvynAI startup
 runs those migrations, conditionally replaces that exact account/hash using your
 initial password, then updates the tracker and starts the HTTP server. It does
 not reset an account whose password has already changed. Changing the environment

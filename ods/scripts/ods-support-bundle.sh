@@ -873,7 +873,7 @@ chmod -R go-rwx "$BUNDLE_DIR"
 if [[ "$JSON_OUTPUT" == "true" ]]; then
     write_summary_json
 else
-    echo "ODS support bundle created:"
+    echo "OrvynAI support bundle created:"
     echo "  Directory: $BUNDLE_DIR"
     echo "  Archive:   $ARCHIVE_PATH"
     echo ""

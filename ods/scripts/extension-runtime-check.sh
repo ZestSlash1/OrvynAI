@@ -31,7 +31,7 @@ ok_line() { echo -e "${GREEN}[OK]${NC} $1"; }
 bad_line() { echo -e "${RED}[BAD]${NC} $1"; }
 
 if [[ ! -f "$ODS_ROOT/lib/service-registry.sh" ]]; then
-    warn "ODS root missing lib/service-registry.sh — skipping ($ODS_ROOT)"
+    warn "OrvynAI root missing lib/service-registry.sh — skipping ($ODS_ROOT)"
     exit 0
 fi
 

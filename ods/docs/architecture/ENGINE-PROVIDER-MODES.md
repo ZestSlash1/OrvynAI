@@ -2,24 +2,24 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS has one default install path and several engine provider shapes.
+OrvynAI has one default install path and several engine provider shapes.
 This document describes engine ownership, routing and the readiness contract.
 See [vLLM setup](../setup/VLLM-SETUP.md) for the managed NVIDIA engine and
 [model management](../MODEL-MANAGEMENT.md) for GGUF operations.
 
 ## Decision
 
-ODS's default install remains the managed local stack. Provider modes
+OrvynAI's default install remains the managed local stack. Provider modes
 are supported alternatives that must prove the same product capabilities before
 an install reports ready.
 
 | Mode | Ownership | Intended use |
 |------|-----------|--------------|
-| `local` | ODS manages llama-server or the eligible vLLM engine and its model files | Default local install path |
-| `cloud` | ODS manages LiteLLM routing to remote APIs | CPU-only or remote-model installs |
-| `hybrid` | ODS manages local-first plus cloud fallback routing | Local default with explicit fallback |
+| `local` | OrvynAI manages llama-server or the eligible vLLM engine and its model files | Default local install path |
+| `cloud` | OrvynAI manages LiteLLM routing to remote APIs | CPU-only or remote-model installs |
+| `hybrid` | OrvynAI manages local-first plus cloud fallback routing | Local default with explicit fallback |
 
-In `local` mode, ODS can manage a `llama-server` container, a native
+In `local` mode, OrvynAI can manage a `llama-server` container, a native
 `llama-server` on macOS or Windows, or a `vllm-server` container on eligible
 native Linux NVIDIA hosts. It can also route to an owner-run OpenAI-compatible
 server such as Ollama, LM Studio or Lemonade Server without managing that
@@ -72,7 +72,7 @@ selected capability is not a green install.
 
 ## Adapter Boundary
 
-ODS should not spread provider-specific HTTP details across installer
+OrvynAI should not spread provider-specific HTTP details across installer
 phases, dashboard routers, compose templates, and probes. Each provider needs a
 small adapter boundary that owns:
 
@@ -91,7 +91,7 @@ and WSL-bridge runtimes.
 
 Provider modes must fail closed on network exposure:
 
-- ODS must not bind an unauthenticated local engine to the LAN by
+- OrvynAI must not bind an unauthenticated local engine to the LAN by
   default.
 - If an engine is reachable outside loopback or a host-only bridge, bearer auth
   must be configured or the user must pass an explicit unsafe override.
@@ -105,14 +105,14 @@ Provider modes must fail closed on network exposure:
 Provider modes may replace managed services, but only through the compose
 resolver. A provider mode must define which services are:
 
-- owned by ODS;
+- owned by OrvynAI;
 - replaced by the provider;
 - optional and absent;
 - still enabled through user extensions.
 
 The resolver layers `docker-compose.vllm.yml` after the NVIDIA overlay when
 `LLM_BACKEND=vllm`, disables the llama-server service, and routes model-router
-to `vllm-server:8000` on the ODS network. It does not publish host port 8000.
+to `vllm-server:8000` on the OrvynAI network. It does not publish host port 8000.
 
 After extension changes, dashboard actions, `ods restart`, and lifecycle
 commands, the resolver must regenerate the same provider-aware compose surface.
@@ -121,7 +121,7 @@ mode intentionally replaced.
 
 ## Compatibility Policy
 
-ODS should install or recommend a known-good provider version, but it
+OrvynAI should install or recommend a known-good provider version, but it
 must also handle an already-installed provider conservatively:
 
 - accept the known-good pin and documented version floor;
@@ -137,7 +137,7 @@ installer quirks.
 
 - This contract does not make an external provider the default install path.
 - This contract does not remove the existing local, cloud, or hybrid modes.
-- This contract does not require ODS to own every provider process.
+- This contract does not require OrvynAI to own every provider process.
 - This contract does not bless a hidden fork or product variant outside main.
 
 ## Validation Expectations

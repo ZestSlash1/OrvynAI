@@ -62,7 +62,7 @@ export default function PortalModelRecovery({onPendingChange,onBusyChange,onReco
       setReleasable(proofMissing && value.releasable===true)
       setError(proofMissing
         ? value.releasable===true
-          ? 'ODS could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way.'
+          ? 'OrvynAI could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way.'
           : 'The interrupted switch still needs repair. The saved state has been preserved.'
         : 'Recovery could not be confirmed. Reopen the model menu to read the current state.')
     } catch {
@@ -78,7 +78,7 @@ export default function PortalModelRecovery({onPendingChange,onBusyChange,onReco
     <button type="button" disabled={busy || operationActive} onClick={()=>recover()}>{busy?'Recovering…':'Recover model switch'}</button>
     {error && <p role="alert">{error}</p>}
     {releasable && <>
-      <p>The switch did not change anything, so ODS can release it and put Portal back on the model settings it had before. If that model was not working, choose another model or rerun the installer afterwards.</p>
+      <p>The switch did not change anything, so OrvynAI can release it and put Portal back on the model settings it had before. If that model was not working, choose another model or rerun the installer afterwards.</p>
       <button type="button" disabled={busy || operationActive} onClick={()=>recover(true)}>{busy?'Releasing…':'Release without checking'}</button>
     </>}
     {error && <HelpLink/>}

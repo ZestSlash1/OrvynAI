@@ -137,9 +137,9 @@ test('explains why the native disk reserve blocks even a small artifact', async 
   const dialog = await open()
   const storage = dialog.getByRole('region', {name: 'Model storage'})
   expect(storage).toHaveTextContent('34.76 GiB available')
-  expect(storage).toHaveTextContent('ODS must keep 47.62 GiB free after the download')
+  expect(storage).toHaveTextContent('OrvynAI must keep 47.62 GiB free after the download')
   expect(storage).toHaveTextContent('reopen this repository to check again')
-  expect(dialog.getAllByText(/ODS must keep/)).toHaveLength(1)
+  expect(dialog.getAllByText(/OrvynAI must keep/)).toHaveLength(1)
   expect(dialog.getByText('Free 13.45 GiB more to download.')).toBeVisible()
   for (const button of dialog.getAllByRole('button', {name: 'Not enough disk'})) expect(button).toBeDisabled()
   expect(importBodies()).toEqual([])
@@ -181,7 +181,7 @@ test.each([
   preflightBody = preflight({storage, artifacts: {q4: {...okCheck, disk: 'insufficient'}, q8: okCheck}})
   const dialog = await open()
   expect(dialog.getByRole('region', {name: 'Model storage'})).toHaveTextContent('Disk space details are unavailable')
-  expect(dialog.queryByText(/ODS must keep/)).toBeNull()
+  expect(dialog.queryByText(/OrvynAI must keep/)).toBeNull()
   expect(dialog.queryByText(/^Free .* more to download/)).toBeNull()
   expect(dialog.getByRole('button', {name: 'Not enough disk'})).toBeDisabled()
   expect(dialog.getByRole('button', {name: 'Import', exact: true})).toBeEnabled()
@@ -197,7 +197,7 @@ test('on WSL the storage line names the Windows drive whose free space it shows'
   const dialog = await open()
   const storage = dialog.getByRole('region', {name: 'Model storage'})
   expect(storage).toHaveTextContent(
-    'Disk space: 64.07 GiB available on the Windows drive C:. ODS must keep 47.62 GiB free after the download.')
+    'Disk space: 64.07 GiB available on the Windows drive C:. OrvynAI must keep 47.62 GiB free after the download.')
   expect(storage).not.toHaveTextContent('could not check')
 })
 
@@ -208,17 +208,17 @@ test('on WSL a Windows drive that could not be checked is said plainly', async (
   }})
   const dialog = await open()
   const storage = dialog.getByRole('region', {name: 'Model storage'})
-  expect(storage).toHaveTextContent('Disk space: 836.21 GiB available. ODS must keep 50.34 GiB free after the download.')
+  expect(storage).toHaveTextContent('Disk space: 836.21 GiB available. OrvynAI must keep 50.34 GiB free after the download.')
   expect(storage).toHaveTextContent(
-    'ODS could not check the Windows drive that stores WSL, so this is the space inside WSL only.')
-  expect(dialog.getAllByText(/ODS must keep/)).toHaveLength(1)
+    'OrvynAI could not check the Windows drive that stores WSL, so this is the space inside WSL only.')
+  expect(dialog.getAllByText(/OrvynAI must keep/)).toHaveLength(1)
 })
 
 test('a malformed drive name is never shown', async () => {
   preflightBody = preflight({storage: {freeBytes: 1e11, marginBytes: 5e10, windowsDrive: 'C:\\x', windowsDriveChecked: true}})
   const dialog = await open()
   const storage = dialog.getByRole('region', {name: 'Model storage'})
-  expect(storage).toHaveTextContent('Disk space: 93.13 GiB available. ODS must keep')
+  expect(storage).toHaveTextContent('Disk space: 93.13 GiB available. OrvynAI must keep')
   expect(storage).not.toHaveTextContent('Windows drive')
 })
 
@@ -226,7 +226,7 @@ test('a measured zero reserve is shown without inventing the host minimum', asyn
   preflightBody = preflight({storage: {freeBytes: 1e11, marginBytes: 0}})
   const dialog = await open()
   const storage = dialog.getByRole('region', {name: 'Model storage'})
-  expect(storage).toHaveTextContent('ODS must keep 0 bytes free after the download')
+  expect(storage).toHaveTextContent('OrvynAI must keep 0 bytes free after the download')
   expect(storage).not.toHaveTextContent('Free up space')
   for (const button of dialog.getAllByRole('button', {name: 'Import', exact: true})) expect(button).toBeEnabled()
 })
@@ -326,12 +326,12 @@ test('a permanent header failure names the reason and links to Discord without a
   expect(dialog.getByRole('link', {name: 'Get help on Discord'})).toBeVisible()
 })
 
-test('a repository ODS does not run as a chat model links to help without a pre-download check', async () => {
+test('a repository OrvynAI does not run as a chat model links to help without a pre-download check', async () => {
   repo.runtimeCompatible = false
-  detailsBody = {...repo, sha: 'c'.repeat(40), artifacts, runtimeCompatible: false, runtimeReason: 'Text Ranking requires a dedicated ODS runtime'}
+  detailsBody = {...repo, sha: 'c'.repeat(40), artifacts, runtimeCompatible: false, runtimeReason: 'Text Ranking requires a dedicated OrvynAI runtime'}
   try {
     const dialog = await open('Inspect')
-    expect(dialog.getByText(/ODS will not route it through the LLM runtime/)).toBeVisible()
+    expect(dialog.getByText(/OrvynAI will not route it through the LLM runtime/)).toBeVisible()
     expect(dialog.getByRole('link', {name: 'Get help on Discord'})).toBeVisible()
     expect(fetch.mock.calls.filter(([url]) => url.includes('/preflight/'))).toHaveLength(0)
   } finally {

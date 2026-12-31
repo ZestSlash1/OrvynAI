@@ -225,26 +225,26 @@ function normalizeModelManagement(value) {
 function modelActivationModeError(effectiveMode, configuredMode, llmBackend, hostRuntime, management, externalApi = null, activeRuntime = null) {
   if (llmBackend === 'external') {
     const via = externalApi?.host ? ` at ${externalApi.host}` : ''
-    return `ODS uses a model API${via}. Models downloaded here stay on this computer but are not used while API mode is on; to run them, rerun the ODS installer and leave API mode.`
+    return `OrvynAI uses a model API${via}. Models downloaded here stay on this computer but are not used while API mode is on; to run them, rerun the OrvynAI installer and leave API mode.`
   }
   // A model on the Windows host changes only through the host agent, and
-  // only when it proved the server is the one ODS runs for this install.
+  // only when it proved the server is the one OrvynAI runs for this install.
   if (hostRuntime && !(management?.managed && management.canActivate)) {
     return management?.managed === false
-      ? 'The model server on this computer is not managed by this ODS installation. Change the model in that server, or rerun the ODS installer to manage it here.'
+      ? 'The model server on this computer is not managed by this OrvynAI installation. Change the model in that server, or rerun the OrvynAI installer to manage it here.'
       : management?.reason || 'Model management is temporarily unavailable. Refresh the runtime status.'
   }
   if (activeRuntime?.source === 'remote-provider') {
     return 'Switch back to a local model in Model connections to use local model activation controls.'
   }
   if (effectiveMode === 'unknown' || configuredMode === 'unknown') {
-    return 'ODS could not verify the active runtime mode. Repair or restart ODS before running a local model.'
+    return 'OrvynAI could not verify the active runtime mode. Repair or restart OrvynAI before running a local model.'
   }
   if (effectiveMode !== configuredMode) {
-    return `ODS is running in ${effectiveMode} mode but configured for ${configuredMode} mode. Restart or repair ODS before running a local model.`
+    return `OrvynAI is running in ${effectiveMode} mode but configured for ${configuredMode} mode. Restart or repair OrvynAI before running a local model.`
   }
   if (!LOCAL_MODEL_MODES.has(effectiveMode)) {
-    return 'ODS is in cloud mode, so chat uses a model API. Downloaded models run only in local mode; if you connected that API in Settings > Remote model, switch back to the local model there.'
+    return 'OrvynAI is in cloud mode, so chat uses a model API. Downloaded models run only in local mode; if you connected that API in Settings > Remote model, switch back to the local model there.'
   }
   return null
 }
@@ -446,7 +446,7 @@ export function useModels({observe=true, reuseLastCatalog=false} = {}) {
       if (requestId >= latestSettledModelsRequestRef.current) {
         latestSettledModelsRequestRef.current = requestId
         setFetchError(timedOut
-          ? 'Could not refresh model status within 30 seconds. ODS may still be working; wait for status confirmation before retrying a model change.'
+          ? 'Could not refresh model status within 30 seconds. OrvynAI may still be working; wait for status confirmation before retrying a model change.'
           : err.message)
         setModelActivation(null)
         setActiveRuntime(null)

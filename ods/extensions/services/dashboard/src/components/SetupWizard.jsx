@@ -191,7 +191,7 @@ export default function SetupWizard({ onComplete }) {
               </div>
               <h2 className="text-3xl font-bold text-theme-text mb-4">System Check</h2>
               <p className="text-theme-text-secondary mb-8">
-                Let's verify your system is ready for ODS. This checks Docker, GPU, ports, and disk space.
+                Let's verify your system is ready for OrvynAI. This checks Docker, GPU, ports, and disk space.
               </p>
               <PreFlightChecks
                 onComplete={handlePreflightComplete}
@@ -228,7 +228,7 @@ export default function SetupWizard({ onComplete }) {
               <div className="w-20 h-20 bg-theme-accent/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
                 <Settings className="w-10 h-10 text-theme-accent" />
               </div>
-              <h2 className="text-3xl font-bold text-theme-text mb-4">Welcome to ODS</h2>
+              <h2 className="text-3xl font-bold text-theme-text mb-4">Welcome to OrvynAI</h2>
               <p className="text-theme-text-secondary mb-8">
                 Let's get your local AI set up in just a few steps.
                 Everything runs on your hardware — no cloud, no subscriptions.

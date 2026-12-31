@@ -15,7 +15,7 @@ Model capability verdicts remain advisory and never become an allowlist.
 
 ## Model and runtime coverage
 
-Run the complete core matrix on the model a fresh ODS install automatically
+Run the complete core matrix on the model a fresh OrvynAI install automatically
 pairs with the test machine. Then rotate these additional surfaces where the
 machine supports them:
 
@@ -29,7 +29,7 @@ machine supports them:
 | Adaptive or previously unqualified model | Proves qualification is evidence, not admission control |
 
 Record the exact model filename or remote route, artifact digest when local,
-context window, ODS commit, Pixel commit, and selected profile for every run.
+context window, OrvynAI commit, Pixel commit, and selected profile for every run.
 Changing any of those makes the result a new scope rather than silently
 superseding older evidence.
 
@@ -66,7 +66,7 @@ A qualifying result must meet all of these conditions:
 2. The Dashboard shows useful progress and then returns to `Available`; it does
    not sit on an unexplained timer after the turn has already failed.
 3. Every creative byte is authored through the active model's workspace tools.
-   The ODS harness may route, constrain, verify, snapshot, and publish the
+   The OrvynAI harness may route, constrain, verify, snapshot, and publish the
    result, but it must not provide a website, game, app, SVG, voxel scene, or
    visualization template. Compact and capable models use this same path, and
    may choose a self-contained document or multiple model-authored local files
@@ -136,10 +136,10 @@ separate live generated-app interaction results for qualification.
 
 For each live row retain a sanitized packet containing:
 
-- exact ODS and Pixel source identities plus the installed runtime attestation;
+- exact OrvynAI and Pixel source identities plus the installed runtime attestation;
 - model identity, artifact digest or remote route, context, and profile;
 - owner access path (`on-host`, private LAN, or Tailscale) and whether the
-  browser runs on the ODS host or a second client;
+  browser runs on the OrvynAI host or a second client;
 - Pixel chat/session ID and UTC start/finish timestamps;
 - first-tool and terminal latency;
 - normalized tool sequence and terminal status, without secrets or prompt
@@ -155,10 +155,10 @@ For each live row retain a sanitized packet containing:
 For each novel request, evidence must identify the model route, the successful
 workspace write events, the exact published files and digest, and independent
 verification of requested behavior. A repository search and negative adapter
-test must also prove that ODS has no creative artifact generator or accepted
+test must also prove that OrvynAI has no creative artifact generator or accepted
 content-bearing preview parameter. Any pre-authored harness artifact is a test
 fixture only and cannot count as a capability pass. The one finished example
-project ODS ships into every Portal workspace, `Playground/elf-of-doom`, is
+project OrvynAI ships into every Portal workspace, `Playground/elf-of-doom`, is
 such a pre-authored artifact: a VIS run must not read it, copy its files into
 another folder, publish it, edit it, or count it as evidence, and its own
 workspace writes and publication must name a different folder.

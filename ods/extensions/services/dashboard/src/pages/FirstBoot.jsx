@@ -21,7 +21,7 @@ import {
   MessageSquare, Workflow, Boxes, Loader2, AlertCircle, Copy,
   QrCode, Share2,
 } from 'lucide-react'
-import odsMark from '../assets/ods-mark.png'
+import odsMark from '../assets/orvyn-mark.svg'
 
 const PROGRESS_KEY = 'ods-firstboot-progress'
 
@@ -42,7 +42,7 @@ const STACK_OPTIONS = [
   },
   {
     id: 'everything',
-    title: 'Full ODS Stack',
+    title: 'Full OrvynAI Stack',
     blurb: 'Adds agents, voice, RAG, research, privacy, and observability (~16GB). Image generation installs separately from Extensions.',
     templateId: 'onboarding-full-stack',
     Icon: Boxes,
@@ -97,7 +97,7 @@ export default function FirstBoot({ onComplete }) {
   const prev = () => setStep(s => Math.max(s - 1, 1))
   const ownerCardStatusLoading = ownerCardStatus === null
   const ownerCardUnavailable = ownerCardStatus?.ready === false
-  const ownerCardUnavailableReason = ownerCardStatus?.reason || 'Enable ODS proxy before generating owner cards.'
+  const ownerCardUnavailableReason = ownerCardStatus?.reason || 'Enable OrvynAI proxy before generating owner cards.'
 
   useEffect(() => {
     let cancelled = false
@@ -161,7 +161,7 @@ export default function FirstBoot({ onComplete }) {
           !Number.isInteger(startedCount) || startedCount < 0 ||
           startedCount > enabledCount
         if (invalidReceipt) {
-          throw new Error(`${selectedStack.title} returned an invalid apply result. Retry Finish after updating ODS.`)
+          throw new Error(`${selectedStack.title} returned an invalid apply result. Retry Finish after updating OrvynAI.`)
         }
         const incompleteStart = startedCount < enabledCount
         if (failed.length > 0 || skipped.length > 0 || incompleteStart) {
@@ -264,7 +264,7 @@ export default function FirstBoot({ onComplete }) {
   return (
     <div className="pixel-app pixel-setup min-h-screen bg-theme-bg flex flex-col">
       <header className="px-6 pt-8 pb-4 flex items-center justify-between">
-        <img src={odsMark} alt="ODS" className="h-12 w-20 object-contain grayscale mix-blend-screen" />
+        <img src={odsMark} alt="OrvynAI" className="h-12 w-12 object-contain" />
         {!invite && <StepDots step={step} total={TOTAL_STEPS} />}
       </header>
 
@@ -354,7 +354,7 @@ function WelcomeStep({ deviceName, setDeviceName, onNext }) {
       <div className="w-16 h-16 rounded-2xl bg-theme-accent/15 text-theme-accent flex items-center justify-center mb-6">
         <Sparkles size={32} />
       </div>
-      <h1 className="text-3xl font-bold text-theme-text mb-3">Welcome to ODS.</h1>
+      <h1 className="text-3xl font-bold text-theme-text mb-3">Welcome to OrvynAI.</h1>
       <p className="text-theme-text-muted mb-8 leading-relaxed">
         Let&apos;s get you set up in about a minute. First, give this setup a friendly label for the owner-card audit trail.
       </p>
@@ -406,7 +406,7 @@ function UserStep({ username, setUsername, onNext, onBack }) {
       </div>
       <h1 className="text-3xl font-bold text-theme-text mb-3">Who&apos;s the first user?</h1>
       <p className="text-theme-text-muted mb-8 leading-relaxed">
-        We&apos;ll generate an owner card for them at the end. They scan it to reach ODS Talk on this ODS.
+        We&apos;ll generate an owner card for them at the end. They scan it to reach OrvynAI Talk on this OrvynAI.
       </p>
 
       <label className="block mb-6">
@@ -538,7 +538,7 @@ function ConfirmStep({
     <div>
       <h1 className="text-3xl font-bold text-theme-text mb-6">Ready?</h1>
       <p className="text-theme-text-muted mb-6 leading-relaxed">
-        Tap Finish and we&apos;ll generate the owner QR for ODS Talk.
+        Tap Finish and we&apos;ll generate the owner QR for OrvynAI Talk.
       </p>
 
       <dl className="bg-theme-card border border-theme-border rounded-xl divide-y divide-theme-border mb-8">
@@ -558,7 +558,7 @@ function ConfirmStep({
         <div className="mb-6 p-4 bg-theme-text-secondary/10 border border-theme-border rounded-xl text-theme-text-secondary text-sm flex items-start gap-2">
           <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
           <span>
-            {ownerCardStatus.reason || 'Enable ODS proxy before generating owner cards.'}
+            {ownerCardStatus.reason || 'Enable OrvynAI proxy before generating owner cards.'}
             {' '}Finish setup now, then print an owner card from Settings / Setup / Owner after LAN access is enabled.
           </span>
         </div>
@@ -661,8 +661,8 @@ function DoneScreen({ invite, onDone }) {
     }
     try {
       await navigator.share({
-        title: `ODS owner card for ${invite.target_username}`,
-        text: 'Tap to open ODS Talk on ODS',
+        title: `OrvynAI owner card for ${invite.target_username}`,
+        text: 'Tap to open OrvynAI Talk on OrvynAI',
         url: invite.url,
       })
     } catch {
@@ -678,7 +678,7 @@ function DoneScreen({ invite, onDone }) {
       <h1 className="text-3xl font-bold text-theme-text mb-3">You&apos;re set.</h1>
       <p className="text-theme-text-muted mb-6 leading-relaxed">
         Here&apos;s the owner card for <strong className="text-theme-text">{invite.target_username}</strong>.
-        They scan or tap it to open ODS Talk. Keep the printed QR safe; it remains valid until revoked.
+        They scan or tap it to open OrvynAI Talk. Keep the printed QR safe; it remains valid until revoked.
       </p>
 
       {qrDataUrl ? (

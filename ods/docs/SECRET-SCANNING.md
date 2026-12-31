@@ -1,6 +1,6 @@
 # Repository secret scanning
 
-The repository uses Gitleaks 8.28.0 with its standard rules plus ODS's Langfuse
+The repository uses Gitleaks 8.28.0 with its standard rules plus OrvynAI's Langfuse
 rules. `.gitleaks.toml` must explicitly enable `[extend] useDefault = true`;
 custom rules alone replace the standard rule set. Do not globally exclude
 installer generators: a real credential in one of those files must be detected.

@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in ODS
+description: Report a bug in OrvynAI
 labels: ["bug"]
 body:
   - type: markdown

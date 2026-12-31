@@ -131,7 +131,7 @@ describe('Pixel', () => {
     const chat = await screen.findByRole('link', {name:'Open local chat'})
     expect(chat).toHaveAttribute('href', 'http://localhost:3000')
     expect(screen.getByText(/Portal's owner agent is not enabled/)).toBeVisible()
-    expect(screen.queryByText('Your local ODS owner agent')).toBeNull()
+    expect(screen.queryByText('Your local OrvynAI owner agent')).toBeNull()
     expect(screen.queryByRole('textbox', {name:'Portal is unavailable'})).toBeNull()
   })
 
@@ -152,7 +152,7 @@ describe('Pixel', () => {
     }]}} />)
     await waitFor(() => expect(screen.getByText('Degraded')).toBeInTheDocument())
     expect(screen.queryByRole('link', {name:'Open local chat'})).toBeNull()
-    expect(screen.getByText('Your local ODS owner agent')).toBeVisible()
+    expect(screen.getByText('Your local OrvynAI owner agent')).toBeVisible()
   })
 
   it('keeps prompts clean without copy/reuse controls or inline tool-call summaries',async()=>{
@@ -225,7 +225,7 @@ describe('Pixel', () => {
     })
     expect(parseApprovalReceipt(`${content} Approve it now.`)).toBeNull()
     expect(parseApprovalReceipt(content.replace('crewai', '../../shadow'))).toBeNull()
-    const hostCommand = `Pixel prepared a protected ODS host command plan, but external approval is required. No command was executed. Job: ${jobId}. Plan SHA-256: ${planHash}.`
+    const hostCommand = `Pixel prepared a protected OrvynAI host command plan, but external approval is required. No command was executed. Job: ${jobId}. Plan SHA-256: ${planHash}.`
     expect(parseApprovalReceipt(hostCommand)).toEqual({
       action: 'raw-shell',
       extensionId: 'ods-host',
@@ -390,7 +390,7 @@ describe('Pixel', () => {
     expect(document.querySelector('.pixel-chat-preview-layout')).toHaveClass('is-workspace-expanded')
     fireEvent.click(screen.getByRole('button',{name:'Ask Portal to publish'}))
     expect(document.querySelector('.pixel-chat-preview-layout')).not.toHaveClass('is-workspace-expanded')
-    expect(screen.getByPlaceholderText('Message Portal...').value).toBe('Publish the site you created in this conversation to the ODS preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')
+    expect(screen.getByPlaceholderText('Message Portal...').value).toBe('Publish the site you created in this conversation to the OrvynAI preview. Inspect the existing files, preserve the project, and use pixel_ods_workspace_preview for the folder that contains index.html.')
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/pixel/chat/stream')).toBe(false)
     fireEvent.click(screen.getByTitle('Close preview'))
     expect(screen.queryByText('No files to show yet')).toBeNull()
@@ -733,7 +733,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
     fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
-      target: { value: 'Install the ODS extension crewai.' },
+      target: { value: 'Install the OrvynAI extension crewai.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
 
@@ -750,7 +750,7 @@ describe('Pixel', () => {
     const jobId = 'ops-1788127319657-f3262c99a419'
     const planHash = 'f'.repeat(64)
     const command = `/opt/ods/bin/ods-pixel-approve ${jobId} ${planHash} --confirm`
-    const content = `Pixel prepared a protected ODS host command plan, but external approval is required. No command was executed. Job: ${jobId}. Plan SHA-256: ${planHash}.`
+    const content = `Pixel prepared a protected OrvynAI host command plan, but external approval is required. No command was executed. Job: ${jobId}. Plan SHA-256: ${planHash}.`
     globalThis.fetch.mockResolvedValue(response({
       schemaVersion: 1,
       kind: 'ods-pixel-operations-status',
@@ -1030,7 +1030,7 @@ describe('Pixel', () => {
   const MODEL_ADVISORY_TEXT = {
     'context-too-small': 'This model runs with less than 16K tokens of context, too small for Portal tasks. Set its context to 16K or more in Models, or switch model.',
     'tools-unavailable': 'This model failed the tool-call check, so Portal tasks that use tools will likely fail. Chat still works.',
-    'not-profiled': 'ODS has not checked this model yet, so Portal tasks may not work. To check it, choose Check again on the running model in Models.',
+    'not-profiled': 'OrvynAI has not checked this model yet, so Portal tasks may not work. To check it, choose Check again on the running model in Models.',
     'thinking-always-on': 'This model always thinks before it answers, so Portal tasks are slower and use more of its context.',
   }
 
@@ -1493,7 +1493,7 @@ describe('Pixel', () => {
     expect(screen.getByRole('button',{name:'Choose model: Qwen 3.5 9B'})).toBeInTheDocument()
     expect(screen.getByRole('button',{name:'Token usage unavailable'})).toBeInTheDocument()
 
-    for (const name of ['Check ODS health','Build in my workspace','Research with sources','Plan a multi-step task']) expect(screen.queryByRole('button',{name:new RegExp(name)})).toBeNull()
+    for (const name of ['Check OrvynAI health','Build in my workspace','Research with sources','Plan a multi-step task']) expect(screen.queryByRole('button',{name:new RegExp(name)})).toBeNull()
     expect(screen.getByPlaceholderText('Message Portal...')).toHaveValue('')
     expect(globalThis.fetch.mock.calls.filter(([url])=>url==='/api/pixel/status')).toHaveLength(1)
   })
@@ -1912,7 +1912,7 @@ describe('Pixel', () => {
     render(<Pixel />)
     await waitFor(() => expect(screen.getByText('Available')).toBeInTheDocument())
     fireEvent.change(screen.getByPlaceholderText('Message Portal...'), {
-      target: { value: 'Inspect ODS through Operations.' },
+      target: { value: 'Inspect OrvynAI through Operations.' },
     })
     fireEvent.click(screen.getByTitle('Send'))
 

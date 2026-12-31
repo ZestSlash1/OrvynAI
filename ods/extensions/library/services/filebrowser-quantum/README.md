@@ -1,4 +1,4 @@
-# FileBrowser Quantum for ODS
+# FileBrowser Quantum for OrvynAI
 
 Browse, upload, organize and preview files in a local repository, with user
 permissions and explicitly created shares. This integrates the actively maintained
@@ -41,7 +41,7 @@ To edit that configuration independently of the host OS:
 docker cp ods-filebrowser-quantum:/home/filebrowser/data/config.yaml ./filebrowser-config.yaml
 ```
 
-After editing, copy it back and restart through ODS. Keep the internal port and
+After editing, copy it back and restart through OrvynAI. Keep the internal port and
 `/health` probe aligned. Do not add `/`, the Docker socket, or the application's
 credential/database directory as browsable file sources.
 
@@ -52,13 +52,13 @@ require its own actual integration. No public shares are created on installation
 
 The pinned **1.5.6-stable** release uses its legacy database format. Current
 upstream setup documentation covers v2; it is not the configuration contract for
-this ODS recipe. Do not replace the pinned image without the upstream migration
-procedure, backups and separate ODS validation.
+this OrvynAI recipe. Do not replace the pinned image without the upstream migration
+procedure, backups and separate OrvynAI validation.
 
 ## Verification status
 
 Upstream image/configuration, password environment handling and storage layout
-were reviewed. ODS schema, Compose resolution, staging and uniqueness checks are
+were reviewed. OrvynAI schema, Compose resolution, staging and uniqueness checks are
 separate from runtime. **Image build, login, upload, previews and persistence are
 not yet runtime-validated.** `/health` reports service readiness, not successful
 account setup or access to uploaded files. No app container was started here.

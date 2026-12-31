@@ -1,6 +1,6 @@
 # MEMORY.md - Todd's Long-Term Memory
 
-## ODS — System Knowledge
+## OrvynAI — System Knowledge
 
 ### Hardware
 - **CPU:** AMD Ryzen AI MAX+ 395 (Strix Halo)

@@ -4,7 +4,7 @@ import {OperationsApprovalCard} from './Pixel'
 const jobId='ops-1788127319657-f3262c99a419'
 const planHash='e'.repeat(64)
 const command='/opt/ods/bin/ods-pixel-approve '+jobId+' '+planHash+' --confirm'
-const content='Pixel prepared a protected ODS host command plan, but external approval is required. No command was executed. Job: '+jobId+'. Plan SHA-256: '+planHash+'.'
+const content='Pixel prepared a protected OrvynAI host command plan, but external approval is required. No command was executed. Job: '+jobId+'. Plan SHA-256: '+planHash+'.'
 beforeEach(() => {
   vi.stubGlobal('fetch',vi.fn(async () => ({ok:true,json:async () => ({
     schemaVersion:1,kind:'ods-pixel-operations-status',jobId,planHash,status:'awaiting-approval',

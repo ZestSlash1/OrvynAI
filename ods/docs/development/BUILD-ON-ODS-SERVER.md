@@ -1,8 +1,8 @@
-# Build On ODS
+# Build On OrvynAI
 
 [Development index](README.md) · [Documentation index](../README.md)
 
-This guide is for people who want to fork ODS, ship a custom edition,
+This guide is for people who want to fork OrvynAI, ship a custom edition,
 build a hardware appliance, or add services without fighting the upstream repo.
 
 For the higher-level independent operation posture, start with
@@ -11,7 +11,7 @@ distribution, see [OFFLINE_AND_MIRRORING.md](../operations/OFFLINE_AND_MIRRORING
 validation receipts in a fork, see
 [VALIDATION_REPRODUCIBILITY.md](../releases/VALIDATION_REPRODUCIBILITY.md).
 
-ODS is designed to be extended through isolated service directories,
+OrvynAI is designed to be extended through isolated service directories,
 compose overlays, versioned manifests, and installer libraries. The safest path
 is to keep custom work in those extension points and avoid patching generated
 runtime files directly.
@@ -218,7 +218,7 @@ Minimal local chat:
 
 A good builder-facing PR should include:
 
-- the user story: who is building on ODS and what becomes easier
+- the user story: who is building on OrvynAI and what becomes easier
 - the files downstream authors should copy or edit
 - validation commands and their results
 - any compatibility promises or limits

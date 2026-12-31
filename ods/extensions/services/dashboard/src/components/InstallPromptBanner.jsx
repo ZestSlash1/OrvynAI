@@ -21,7 +21,7 @@ export default function InstallPromptBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Add ODS to your home screen"
+      aria-label="Add OrvynAI to your home screen"
       data-composer-focus-ignore
       className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm
                  bg-theme-card border border-theme-accent/40 rounded-xl shadow-2xl
@@ -33,7 +33,7 @@ export default function InstallPromptBanner() {
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-theme-text text-sm mb-1">
-            Make ODS feel like an app
+            Make OrvynAI feel like an app
           </h3>
           {isIos ? (
             <p className="text-xs text-theme-text-muted leading-relaxed">
@@ -41,11 +41,11 @@ export default function InstallPromptBanner() {
               <Share size={12} className="inline align-text-bottom mx-0.5 text-theme-accent" />
               <strong className="text-theme-text">Share</strong>, then{' '}
               <strong className="text-theme-text">Add to Home Screen</strong>{' '}
-              to put ODS a tap away.
+              to put OrvynAI a tap away.
             </p>
           ) : (
             <p className="text-xs text-theme-text-muted leading-relaxed">
-              Install ODS as an app on this device for one-tap access — no browser tabs, no typing the address.
+              Install OrvynAI as an app on this device for one-tap access — no browser tabs, no typing the address.
             </p>
           )}
         </div>

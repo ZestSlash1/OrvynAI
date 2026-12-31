@@ -16,7 +16,7 @@ export default function AssistantIdentitySettings() {
   }
   return <section className="profile-settings assistant-identity-settings" aria-labelledby="assistant-identity-title">
     <h2 id="assistant-identity-title">Assistant identity</h2>
-    <p>The assistant’s name across this ODS installation.</p>
+    <p>The assistant’s name across this OrvynAI installation.</p>
     <form onSubmit={submit} className="space-y-3">
       <label className="profile-name-label">Assistant display name
         <input autoComplete="off" maxLength={60}

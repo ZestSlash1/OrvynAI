@@ -1,10 +1,10 @@
-# AudioMass for ODS
+# AudioMass for OrvynAI
 
 Waveform and multitrack audio editing served locally. Upstream production commit: `21f5ee1362a47be6f0dbe6e4969a15e43d21b044`, https://github.com/pkalogiros/AudioMass. This is an editor, not another transcription or speech-generation server.
 
 ## Install and launch
 
-Install `audiomass` from the ODS library and open its launch link, normally http://localhost:11079/. Change `AUDIOMASS_PORT` if necessary. No API key, inference model, npm installation or server audio device is needed. The image uses the exact source archive with a checksum and a pinned Nginx base. It serves upstream's local scripts, codec workers and WebAssembly files at their expected paths.
+Install `audiomass` from the OrvynAI library and open its launch link, normally http://localhost:11079/. Change `AUDIOMASS_PORT` if necessary. No API key, inference model, npm installation or server audio device is needed. The image uses the exact source archive with a checksum and a pinned Nginx base. It serves upstream's local scripts, codec workers and WebAssembly files at their expected paths.
 
 ## Project workflow
 
@@ -16,11 +16,11 @@ Microphone recording requires explicit browser permission and a secure context (
 
 ## Platforms and licensing
 
-The static-server base provides Linux amd64/arm64 for corresponding ODS Docker adapters on Windows, Linux and macOS. Audio processing uses the client browser's Web Audio/WebAssembly support. There is no CUDA dependency or chat-model/context change.
+The static-server base provides Linux amd64/arm64 for corresponding OrvynAI Docker adapters on Windows, Linux and macOS. Audio processing uses the client browser's Web Audio/WebAssembly support. There is no CUDA dependency or chat-model/context change.
 
 Original AudioMass code is MIT; bundled libraries/codecs retain their own licenses, including BSD and LGPL. License and third-party notices are served under `/licenses/`; the exact upstream source archive is available at `/source/audiomass-21f5ee1.tar.gz`. Preserve dependency notices and applicable source/relinking obligations when redistributing modified codecs; do not label the entire bundle exclusively MIT.
 
-User-selected URL imports and external information links can contact their respective origins. This recipe configures no remote encoder, account or upload service and does not copy the hosted site's branding URL into the ODS launch address.
+User-selected URL imports and external information links can contact their respective origins. This recipe configures no remote encoder, account or upload service and does not copy the hosted site's branding URL into the OrvynAI launch address.
 
 ## Validation status
 

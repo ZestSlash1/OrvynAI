@@ -2062,7 +2062,7 @@ path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 PY
 
-echo "ODS Doctor report: $REPORT_FILE"
+echo "OrvynAI Doctor report: $REPORT_FILE"
 echo "  Preflight blockers: ${PREFLIGHT_BLOCKERS:-0}"
 echo "  Preflight warnings: ${PREFLIGHT_WARNINGS:-0}"
 echo "  Docker daemon: $DOCKER_DAEMON"
@@ -2130,7 +2130,7 @@ if hints:
     for hint in hints[:10]:
         print(f"    - {hint}")
 
-# The ODS community Discord (ODS_HELP_DISCORD_URL in installers/lib/constants.sh).
+# The ODS Discord (ODS_HELP_DISCORD_URL in installers/lib/constants.sh).
 if diagnoses or hints:
     print("  Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC")
     print("    Attach a redacted support bundle: scripts/ods-support-bundle.sh")

@@ -4,8 +4,8 @@
 
 [Operations index](operations/README.md) · [Documentation index](README.md)
 
-ODS combines its base stack, platform overlays and selected extension fragments.
-Use the ODS lifecycle commands to preserve that selection when starting or
+OrvynAI combines its base stack, platform overlays and selected extension fragments.
+Use the OrvynAI lifecycle commands to preserve that selection when starting or
 restarting services. A hand-written `docker compose -f ...` command uses only the
 files you supply and may omit selected extensions or generated configuration.
 
@@ -21,10 +21,10 @@ started. See the [bundled catalog](../extensions/CATALOG.md) and
   dependencies and required settings, advances one operation at a time, and
   reports readiness separately from acceptance of an installation request.
 - `/extensions https://github.com/owner/repository` asks the model to inspect
-  that public repository and propose an ODS recipe at an immutable commit.
+  that public repository and propose an OrvynAI recipe at an immutable commit.
   This is research only; accepting a proposal does not start installation.
 - `/extensions install https://github.com/owner/repository` authorizes the
-  managed installation. The model researches and proposes the recipe, and ODS
+  managed installation. The model researches and proposes the recipe, and OrvynAI
   prepares and advances that exact accepted proposal, returning actual receipts.
   Free text after a URL does not grant automatic installation authority: it may
   contain conditions or negations. A later installation needs a new explicit
@@ -36,7 +36,7 @@ started. See the [bundled catalog](../extensions/CATALOG.md) and
 Recipe authors should use the [GitHub recipe build contract](development/EXTENSIONS.md#github-recipe-build-contract).
 
 Cancelling or switching conversations stops further automatic advancement. An
-operation already accepted by the host may still finish. ODS preserves uncertain
+operation already accepted by the host may still finish. OrvynAI preserves uncertain
 operation records instead of repeating a download or start request after a lost
 acknowledgement. Viewing saved conversation history does not start installation.
 
@@ -97,7 +97,7 @@ Dashboard Extensions page compares that receipt with both the current library
 definition and the installed definition:
 
 - `current`: installed files still match the receipt and the library
-- `available`: ODS ships a newer library definition
+- `available`: OrvynAI ships a newer library definition
 - `modified`: installed definition files changed locally after installation
 - `untracked`: legacy install created before content receipts were introduced
 
@@ -117,7 +117,7 @@ secrets, and existing configuration remain in place.
 ## Custom Compose Overrides
 
 An owner can add `docker-compose.override.yml` in the installation directory.
-ODS resolves and scans a newly added override before including it in subsequent
+OrvynAI resolves and scans a newly added override before including it in subsequent
 start or restart commands, even when the saved `.compose-flags` predates it.
 
 Overrides must pass the resolver's extension-content checks. In particular,

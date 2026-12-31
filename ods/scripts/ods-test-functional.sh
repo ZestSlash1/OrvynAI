@@ -271,7 +271,7 @@ test_whisper_functional() {
 
 # Main
 echo "========================================"
-echo "  ODS - FUNCTIONAL TESTS"
+echo "  OrvynAI - FUNCTIONAL TESTS"
 echo "  Tests actual functionality, not ports"
 echo "========================================"
 

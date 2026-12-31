@@ -367,7 +367,7 @@ decide pro6000-busy "export FAKE_GPU_ROWS='$BUSY_ROWS'"
 expect_llama pro6000-busy
 grep -q -- '--query-gpu=uuid,compute_cap,memory.total,memory.free ' "$tmp/pro6000-busy/calls" \
     || fail "a fresh install must ask nvidia-smi for free memory: $(cat "$tmp/pro6000-busy/calls")"
-grep -qF 'WARN ODS uses llama.cpp, not the vLLM engine: other programs use the GPU memory the vLLM engine needs: ' \
+grep -qF 'WARN OrvynAI uses llama.cpp, not the vLLM engine: other programs use the GPU memory the vLLM engine needs: ' \
         "$tmp/pro6000-busy/out" \
     && grep -qF 'needs 49968 MiB free when it starts (0.50 of the GPU plus 1024 MiB for its CUDA context), and the freest GPU it fits, GPU-ffffffff-rtx6001, has 13298 MiB free.' \
         "$tmp/pro6000-busy/out" \
@@ -519,7 +519,7 @@ grep -qF 'refusing to replace it' "$tmp/rerun-vllm-incomplete/install.log" \
 name=rerun-vllm-old-helper; mkdir -p "$tmp/$name/install"; vllm_install
 decide rerun-vllm-old-helper
 [[ "$(rc_of rerun-vllm-old-helper)" != 0 ]] \
-    && grep -qF 'but ODS could not read its saved vLLM model (scripts/preserve-active-model.py exit 0;' "$tmp/rerun-vllm-old-helper/err" \
+    && grep -qF 'but OrvynAI could not read its saved vLLM model (scripts/preserve-active-model.py exit 0;' "$tmp/rerun-vllm-old-helper/err" \
     || fail "a helper without a vLLM contract must stop the rerun: $(cat "$tmp/rerun-vllm-old-helper/out" "$tmp/rerun-vllm-old-helper/err")"
 name=rerun-vllm-partial; mkdir -p "$tmp/$name/install"; vllm_install
 decide rerun-vllm-partial "export FAKE_PRESERVE_OUT='${GLM_CONTRACT%VLLM_GPU_UUID=*}'"

@@ -1,6 +1,6 @@
 # DocuSeal
 
-Prepare PDF forms with text, date, checkbox and signature fields, complete signing flows and retain the resulting documents. This adds document preparation/signing to ODS; it is not another PDF conversion service.
+Prepare PDF forms with text, date, checkbox and signature fields, complete signing flows and retain the resulting documents. This adds document preparation/signing to OrvynAI; it is not another PDF conversion service.
 
 ## Edition and packaging
 
@@ -20,7 +20,7 @@ Keep the full volume and application secret together when backing up, preferably
 
 ## Scope and platform status
 
-The app has a 2 GiB memory limit, two CPUs, five web threads and two worker threads. PDF processing and the bundled field-detection model use the application runtime; this recipe neither starts ODS inference nor changes the selected chat model. No server GPU is required.
+The app has a 2 GiB memory limit, two CPUs, five web threads and two worker threads. PDF processing and the bundled field-detection model use the application runtime; this recipe neither starts OrvynAI inference nor changes the selected chat model. No server GPU is required.
 
 The image publishes Linux amd64/arm64 variants for Docker on Windows, Linux and macOS. Image build, first administrator setup, PDF rendering, signature flow, worker persistence and backup restoration remain runtime-pending. A healthy `/up` response only establishes web application readiness, not delivery or document correctness. This recipe makes no claim about a signature's legal effect.
 

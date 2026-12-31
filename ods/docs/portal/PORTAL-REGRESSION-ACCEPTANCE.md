@@ -17,7 +17,7 @@ operator interventions and retries, including failures before a successful retry
 
 Before each phase, retain nonsecret evidence of:
 
-- Installed ODS and Pixel release/source identities, with how each was measured.
+- Installed OrvynAI and Pixel release/source identities, with how each was measured.
 - Installed plugin tree and patched OpenClaw module digests.
 - Running process identity/start time and actual offered tool names/schema digest.
 - Preview service image identity, active model, context length and runtime mode.

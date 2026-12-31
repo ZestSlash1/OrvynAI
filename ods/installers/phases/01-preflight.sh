@@ -21,7 +21,7 @@ ai "I'm scanning your system for required components..."
 
 # Root check
 if [[ $EUID -eq 0 ]]; then
-    error "Do not run as root. Run as a regular user; ODS uses sudo only for host setup steps when it is available."
+    error "Do not run as root. Run as a regular user; OrvynAI uses sudo only for host setup steps when it is available."
 fi
 
 # OS check
@@ -130,11 +130,11 @@ fi
 # WebUI. This is informational: loopback-only installs are fine, and users may
 # intentionally keep a firewall active.
 if command -v ufw >/dev/null 2>&1 && command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet ufw; then
-    warn "UFW is active and may block ODS dashboard/WebUI ports."
-    echo "  Allow the configured ODS ports in UFW or keep BIND_ADDRESS on loopback."
+    warn "UFW is active and may block OrvynAI dashboard/WebUI ports."
+    echo "  Allow the configured OrvynAI ports in UFW or keep BIND_ADDRESS on loopback."
 elif command -v firewall-cmd >/dev/null 2>&1 && command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
-    warn "firewalld is active and may block ODS dashboard/WebUI ports."
-    echo "  Allow the configured ODS ports in firewalld or keep BIND_ADDRESS on loopback."
+    warn "firewalld is active and may block OrvynAI dashboard/WebUI ports."
+    echo "  Allow the configured OrvynAI ports in firewalld or keep BIND_ADDRESS on loopback."
 else
     log "Host firewall: no active UFW/firewalld detected"
 fi
@@ -236,7 +236,7 @@ if [[ ! -d "$INSTALL_DIR" ]] && ! _ods_truthy "${ODS_ALLOW_LEGACY_PARALLEL:-}"; 
     fi
     if (( ${#_pre_ods_findings[@]} > 0 )); then
         printf '%s\n' "${_pre_ods_findings[@]}" | sed 's/^/[related install] /' >&2
-        error "Existing related install detected before first ODS install. Stop, uninstall, or migrate the older stack first. To run both intentionally, set ODS_ALLOW_LEGACY_PARALLEL=1 and choose non-conflicting ports/install paths."
+        error "Existing related install detected before first OrvynAI install. Stop, uninstall, or migrate the older stack first. To run both intentionally, set ODS_ALLOW_LEGACY_PARALLEL=1 and choose non-conflicting ports/install paths."
     fi
     unset _pre_ods_install_dir _pre_ods_findings _pre_ods_candidate _pre_ods_containers
 fi

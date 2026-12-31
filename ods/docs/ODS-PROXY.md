@@ -1,8 +1,8 @@
-# ODS reverse proxy (`ods-proxy`)
+# OrvynAI reverse proxy (`ods-proxy`)
 
-The single LAN-facing entry that makes `http://<device>.local` (no port) actually work, with per-service subdomains for chat, dashboard, ODS Talk, auth, and hermes.
+The single LAN-facing entry that makes `http://<device>.local` (no port) actually work, with per-service subdomains for chat, dashboard, OrvynAI Talk, auth, and hermes.
 
-Without this extension, ODS's services bind to `127.0.0.1` by default — they're reachable from the host but not from another device on the LAN. A phone scanning a "browse to `http://ods.local`" QR code hits port 80 on the device, finds nothing, gives up. The dashboard's promise of `<device>.local` as a one-tap entry was broken before this extension.
+Without this extension, OrvynAI's services bind to `127.0.0.1` by default — they're reachable from the host but not from another device on the LAN. A phone scanning a "browse to `http://ods.local`" QR code hits port 80 on the device, finds nothing, gives up. The dashboard's promise of `<device>.local` as a one-tap entry was broken before this extension.
 
 With it, port 80 becomes the single entry point. Caddy answers each subdomain on the device's mDNS hostname and forwards to the right backend, **root-mounted** — no subpath gymnastics.
 
@@ -17,7 +17,7 @@ hermes.<device>.local    → hermes-proxy          (port 9120, when enabled)
 /health                  → Caddy itself ("ok") — served on every host for easy probing
 ```
 
-Each subdomain needs a LAN name record pointing at the ODS device. The companion `ods-mdns` service handles this automatically when enabled; until then, add equivalent DNS/hosts records for the subdomains you want to use. Other ODS services keep their loopback bindings. The proxy is the only thing that opens up to the LAN.
+Each subdomain needs a LAN name record pointing at the OrvynAI device. The companion `ods-mdns` service handles this automatically when enabled; until then, add equivalent DNS/hosts records for the subdomains you want to use. Other OrvynAI services keep their loopback bindings. The proxy is the only thing that opens up to the LAN.
 
 ## Why host-based and not path-based
 
@@ -37,9 +37,9 @@ The cookie's Domain is controlled by the `ODS_COOKIE_DOMAIN` env var in dashboar
 
 ## When to enable it
 
-- **Yes** if you want to reach ODS from a phone / laptop on the same network at `http://<device>.local`.
+- **Yes** if you want to reach OrvynAI from a phone / laptop on the same network at `http://<device>.local`.
 - **Yes** if you're using Tailscale (PR-12) — the proxy becomes the single endpoint exposed on the tailnet too.
-- **No** if ODS is single-user / localhost-only — you save a small process and a port binding.
+- **No** if OrvynAI is single-user / localhost-only — you save a small process and a port binding.
 
 ```bash
 ods enable ods-proxy
@@ -65,8 +65,8 @@ The installer's first-boot flow handles both. If you're not using the installer,
 
 - `dashboard-api`: API key (`DASHBOARD_API_KEY`)
 - Open WebUI: its own auth (`WEBUI_AUTH=true` is selected when the installer enables this LAN proxy)
-- Dashboard: the proxy uses the dashboard's network listener (container port 3011), where the admin API always requires dashboard sign-in. Sign in once per browser (30 days) with your chosen password. Run `ods dashboard-login` on the ODS machine to set up or recover it with a one-time link.
-- ODS Talk: signed `ods-session` cookie from owner-card redemption; no dashboard admin API control
+- Dashboard: the proxy uses the dashboard's network listener (container port 3011), where the admin API always requires dashboard sign-in. Sign in once per browser (30 days) with your chosen password. Run `ods dashboard-login` on the OrvynAI machine to set up or recover it with a one-time link.
+- OrvynAI Talk: signed `ods-session` cookie from owner-card redemption; no dashboard admin API control
 - `hermes-proxy`: Caddy `forward_auth` against `dashboard-api/api/auth/verify-session` (signed-cookie check)
 
 The proxy itself adds NO auth layer. Adding one here would duplicate without strengthening.
@@ -89,7 +89,7 @@ For now, plain HTTP on the trusted LAN. The cookie-issuing flows that set `Secur
 
 ## External reverse proxies
 
-If you run ODS behind your own reverse proxy (Caddy Proxy Manager, Nginx
+If you run OrvynAI behind your own reverse proxy (Caddy Proxy Manager, Nginx
 Proxy Manager, Traefik, Tailscale Funnel, Cloudflare Tunnel, etc.), configure
 the public browser URL for each service you expose. This is not
 Proxmox-specific; Proxmox only hosts the VM.
@@ -128,4 +128,4 @@ If you want LAN access to a single specific service without the proxy, add a `po
 |---|---|---|
 | 2026-05-12 | `caddy:2.8.4-alpine` | Initial integration. HTTP only; TLS deferred. |
 | 2026-05-12 | `caddy:2.8.4-alpine` | Switched from path-based (`/chat`, `/api/*`) to host-based (`chat.<device>.local`, etc.) routing after audit on subpath issues. Cookie domain via `ODS_COOKIE_DOMAIN`. |
-| 2026-05-15 | `caddy:2.11.3-alpine` | Updated ODS Proxy image to the current Caddy 2.x stable pin. |
+| 2026-05-15 | `caddy:2.11.3-alpine` | Updated OrvynAI Proxy image to the current Caddy 2.x stable pin. |

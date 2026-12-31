@@ -4,8 +4,8 @@ Create vector layouts, reusable component libraries, interactive prototypes and 
 
 ## Configure and open
 
-1. Install from ODS Extensions. Set `PENPOT_DATABASE_PASSWORD` to a random persistent password and `PENPOT_SECRET_KEY` to a separate 512-bit random secret. For example, Python's `secrets.token_urlsafe(64)` generates a suitable signing secret; save the result in extension configuration, never in project source.
-2. Enable the extension. The main frontend image has a small local build layer; all upstream images are pinned by digest. Initial database migration can take time. Open the ODS launch action at `http://localhost:11026` and create your account.
+1. Install from OrvynAI Extensions. Set `PENPOT_DATABASE_PASSWORD` to a random persistent password and `PENPOT_SECRET_KEY` to a separate 512-bit random secret. For example, Python's `secrets.token_urlsafe(64)` generates a suitable signing secret; save the result in extension configuration, never in project source.
+2. Enable the extension. The main frontend image has a small local build layer; all upstream images are pinned by digest. Initial database migration can take time. Open the OrvynAI launch action at `http://localhost:11026` and create your account.
 3. After creating the required accounts, replace `enable-registration` with `disable-registration` in `PENPOT_FLAGS`, retaining the other flags, and recreate the frontend/backend through the extension lifecycle. Do not overwrite existing database credentials when restarting.
 4. Create a team/project, add a design file, upload an image, create two boards, connect a prototype interaction and export an asset. Reopen after a stop/start to verify persistence on your machine.
 
@@ -26,7 +26,7 @@ Create vector layouts, reusable component libraries, interactive prototypes and 
 
 Back up both PostgreSQL (a consistent database dump) and assets, together with the signing key and configuration. Stop writes during a coordinated backup. Disabling the extension preserves volumes. Do not delete volumes or change the PostgreSQL major version without an explicit backup/migration procedure.
 
-The frontend health check requests `/readyz`, which proxies to the backend's actual readiness handler; backend startup waits for PostgreSQL and Valkey. This is stronger than checking the static login HTML, but it does not prove that browser editing, export, MCP or recovery works. All private service names start with `penpot-` so the ODS stop operation includes them without stopping unrelated shared extensions.
+The frontend health check requests `/readyz`, which proxies to the backend's actual readiness handler; backend startup waits for PostgreSQL and Valkey. This is stronger than checking the static login HTML, but it does not prove that browser editing, export, MCP or recovery works. All private service names start with `penpot-` so the OrvynAI stop operation includes them without stopping unrelated shared extensions.
 
 ## Provenance and verification
 
@@ -35,4 +35,4 @@ The frontend health check requests `/readyz`, which proxies to the backend's act
 - [Versioned Nginx template](https://github.com/penpot/penpot/blob/2.17.2/docker/images/files/nginx.conf.template)
 - [Configuration reference](https://help.penpot.app/technical-guide/configuration/)
 
-Registry manifests, image configuration, upstream source and ODS installation definitions were inspected. Application runtime, browser flows, persistence recovery and Docker image build remain pending; configuration/staging checks do not substitute for these checks.
+Registry manifests, image configuration, upstream source and OrvynAI installation definitions were inspected. Application runtime, browser flows, persistence recovery and Docker image build remain pending; configuration/staging checks do not substitute for these checks.

@@ -4,7 +4,7 @@ The original Stable Diffusion web UI (based on Automatic1111). Features extensiv
 
 ## Hardware compatibility
 
-This extension ships a pinned image digest. The bundled Torch + CUDA build inside that image is not portable across every NVIDIA generation, so compatibility is constrained by the image rather than ODS itself.
+This extension ships a pinned image digest. The bundled Torch + CUDA build inside that image is not portable across every NVIDIA generation, so compatibility is constrained by the image rather than OrvynAI itself.
 
 - **NVIDIA-only.** The manifest declares `gpu_backends: [nvidia]`, so this extension is filtered out at install time on AMD, Intel, Apple Silicon, and CPU-only systems. Apple Silicon and CPU-only hosts cannot install it.
 - **Confirmed broken: NVIDIA RTX 3070 Mobile (compute capability sm_86) under CUDA driver capability 12.4.** The container starts and the host shows it as running, but the Forge process inside crashes with `Your device does not support the current version of Torch/CUDA`. The pinned Torch wheel in the bundled `ghcr.io/ai-dock/stable-diffusion-webui-forge` image is incompatible with this hardware/driver combination.
@@ -19,7 +19,7 @@ If you hit the incompatibility on supported-but-unlisted hardware, the upstream 
 
 The upstream `ai-dock` Forge image bundles `syncthing`, `quicktunnel`, `serviceportal`, and `sshd` for cloud workflows, plus a `jupyter` notebook server. These are autostarted by the image's bundled supervisord and would otherwise expose the host to remote relays, tunnel endpoints, inbound SSH, and an unauthenticated notebook on default install.
 
-ODS disables them via `SUPERVISOR_NO_AUTOSTART=syncthing,quicktunnel,serviceportal,sshd,jupyter` in `compose.yaml`. To re-enable any of them, override that env var in your `.env` or a compose override.
+OrvynAI disables them via `SUPERVISOR_NO_AUTOSTART=syncthing,quicktunnel,serviceportal,sshd,jupyter` in `compose.yaml`. To re-enable any of them, override that env var in your `.env` or a compose override.
 
 `cloudflared` is also bundled but only autostarts when `CF_TUNNEL_TOKEN` is set, so it stays a no-op by default.
 

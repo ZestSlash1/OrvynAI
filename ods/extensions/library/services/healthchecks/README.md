@@ -31,7 +31,7 @@ grace time, and copy its private ping URL. Send `/start` when a job starts, the
 plain URL only after success, and `/fail` on failure. Treat the check UUID/URL as a
 secret; do not put it in public source. Do not send fabricated success pings.
 
-Host-side Windows, macOS and Linux jobs use the localhost URL. An ODS container
+Host-side Windows, macOS and Linux jobs use the localhost URL. An OrvynAI container
 on `ods-network` uses `http://healthchecks:8000/ping/<check-uuid>` instead: its
 localhost points to itself. Other computers require deliberately configured
 ingress and a matching public SITE_ROOT; this recipe exposes only host loopback.
@@ -42,7 +42,7 @@ default, so email notifications/password-reset links cannot be assumed to work.
 For email, configure the upstream EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS,
 EMAIL_HOST_USER, EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL settings and verify
 delivery. Integrations such as Gotify can be configured with their actual URL and
-token. No recipients or outbound channels are provisioned by ODS. Native account
+token. No recipients or outbound channels are provisioned by OrvynAI. Native account
 initialization may create upstream default records; review channels before use.
 
 ## Data and operation
@@ -57,7 +57,7 @@ The application runs as upstream user `hc`, with a read-only root and writable
 temporary directory. App and database each have a 1 GiB memory ceiling; app has
 two workers/two CPUs. Native `/api/v3/status/` checks database connectivity, not
 whether checks or notification delivery work. Ping bodies are capped at 10 KB;
-avoid sending secrets in logs. The shared ODS network can reach the API.
+avoid sending secrets in logs. The shared OrvynAI network can reach the API.
 
 Linux containers are required on Windows/macOS Docker Desktop and Linux Docker
 Engine; no GPU/model selection or host-specific bind path is used. Image build,

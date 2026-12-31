@@ -1,6 +1,6 @@
 # Qdrant
 
-Vector database for semantic search and RAG in ODS
+Vector database for semantic search and RAG in OrvynAI
 
 ## Overview
 

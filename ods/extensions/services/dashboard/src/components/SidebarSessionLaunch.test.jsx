@@ -13,7 +13,7 @@ beforeEach(()=>vi.stubGlobal('fetch',vi.fn(async url=>url==='/api/auth/verify-se
   : {ok:true,json:async()=>[]})))
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
 
-it('re-checks the ODS session before Applications opens Hermes, and leaves other apps alone',async()=>{
+it('re-checks the OrvynAI session before Applications opens Hermes, and leaves other apps alone',async()=>{
   const tab={opener:window,closed:false,location:{replace:vi.fn()}}
   vi.spyOn(window,'open').mockReturnValue(tab)
   render(<MemoryRouter><Sidebar status={{}}/></MemoryRouter>)

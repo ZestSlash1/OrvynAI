@@ -1,7 +1,7 @@
 # OpenSpeedTest
 
 Browser-based download/upload throughput and latency measurement against this
-ODS host. MIT upstream static application, source commit and archive SHA256 pinned.
+OrvynAI host. MIT upstream static application, source commit and archive SHA256 pinned.
 The upstream ready-made image currently contains nginx 1.26.2; this recipe instead
 packages the verified official source on the pinned nginx 1.28 Alpine base.
 
@@ -12,7 +12,7 @@ bind the published port to the intended LAN interface and permit it through the
 host firewall, then open that host's address from the other device. Do not interpret
 a loopback test as a measurement of your internet connection.
 
-The service is unauthenticated and starts bound only to host loopback. Other ODS
+The service is unauthenticated and starts bound only to host loopback. Other OrvynAI
 containers can reach it on the shared network. No public tunnel, firewall rule,
 router change, certificate or cross-origin permission is configured automatically.
 Use a direct connection where possible: proxies, TLS termination, VM networking,

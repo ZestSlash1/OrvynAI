@@ -29,14 +29,14 @@ Your data is preserved when disabling. To re-enable later: `ods enable localai`
 
 ### Configure your first model
 
-LocalAI ships with **no models pre-configured**. This is intentional — ODS favors explicit consent over silently downloading multi-gigabyte weights on first boot. Until you add at least one model, the API will report an empty model list and chat/image/audio endpoints will return errors.
+LocalAI ships with **no models pre-configured**. This is intentional — OrvynAI favors explicit consent over silently downloading multi-gigabyte weights on first boot. Until you add at least one model, the API will report an empty model list and chat/image/audio endpoints will return errors.
 
 You have two ways to add a model:
 
 - **Use the built-in gallery browser.** Open `http://127.0.0.1:7803` and browse the model gallery from the web UI. Pick a model and LocalAI will download and register it for you.
 - **Drop a YAML model config into `data/localai/builds/`.** This directory is mounted at `/builds` inside the container and is where LocalAI loads model definitions from. See LocalAI's model-config docs for the YAML schema: <https://localai.io/docs/getting-started/customize-model/>.
 
-See the upstream [models guide](https://localai.io/features/models/) for model discovery and compatibility. Follow the configuration layout of the pinned ODS recipe when adding a model.
+See the upstream [models guide](https://localai.io/features/models/) for model discovery and compatibility. Follow the configuration layout of the pinned OrvynAI recipe when adding a model.
 
 ### API Usage
 

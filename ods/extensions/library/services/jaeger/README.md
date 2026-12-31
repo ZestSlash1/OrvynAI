@@ -14,7 +14,7 @@ For projects on `ods-network`, use `http://jaeger:4318` or `jaeger:4317`. No SDK
 
 The named `jaeger-data` volume contains native Badger keys/values under `/data`. Spans expire after 48 hours; this TTL is not a hard disk quota. There is no archive backend or archive retention promise. Back up the volume consistently while stopped and preserve UID/GID 10001 ownership on restore. Do not open the same Badger directory from concurrent replicas; this is a single-instance local deployment.
 
-UI and both ingestion ports are loopback-only on the host. There is no application login in this recipe; containers on the shared ODS network can query/send traces. Deliberately configure authentication/TLS before exposing beyond that scope. Resources: two CPUs, two GiB memory and bounded temporary storage, with batched export. Sustained/high-cardinality ingestion needs appropriate sampling, disk monitoring and resource sizing.
+UI and both ingestion ports are loopback-only on the host. There is no application login in this recipe; containers on the shared OrvynAI network can query/send traces. Deliberately configure authentication/TLS before exposing beyond that scope. Resources: two CPUs, two GiB memory and bounded temporary storage, with batched export. Sustained/high-cardinality ingestion needs appropriate sampling, disk monitoring and resource sizing.
 
 ## Compatibility and validation
 

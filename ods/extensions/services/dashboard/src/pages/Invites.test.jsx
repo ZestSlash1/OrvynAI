@@ -73,7 +73,7 @@ describe('Invites', () => {
     expect(await screen.findByText('No owner cards yet')).toBeInTheDocument()
   })
 
-  test('generates owner card with revoke-only ODS Talk payload and loads QR', async () => {
+  test('generates owner card with revoke-only OrvynAI Talk payload and loads QR', async () => {
     const fetchMock = vi.fn(async (url, options = {}) => {
       if (url === '/api/auth/magic-link/list') {
         return response({ tokens: [] })
@@ -237,7 +237,7 @@ describe('Invites', () => {
         return response({
           ready: false,
           requires: 'ods-proxy',
-          reason: 'ODS Talk owner cards require ods-proxy.',
+          reason: 'OrvynAI Talk owner cards require ods-proxy.',
         })
       }
       throw new Error(`unexpected request: ${url}`)
@@ -246,7 +246,7 @@ describe('Invites', () => {
 
     render(<Invites />)
 
-    expect(await screen.findByText(/ODS Talk owner cards require ods-proxy/i)).toBeInTheDocument()
+    expect(await screen.findByText(/OrvynAI Talk owner cards require ods-proxy/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Print owner card' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'New guest invite' })).toBeEnabled()
   })

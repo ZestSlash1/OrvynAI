@@ -1,4 +1,4 @@
-# Apache NiFi for ODS
+# Apache NiFi for OrvynAI
 
 Apache-2.0 flow-based data integration using the official amd64/arm64 image,
 pinned by digest. Native HTTPS, single-user authentication and startup are kept.
@@ -19,7 +19,7 @@ host configuration as well; do not simply expose the local service publicly.
 
 Create a process group for the actual project, then configure processors,
 connections, controller services, credentials and back-pressure according to
-its data source/destination. Containers reach authorized ODS services through
+its data source/destination. Containers reach authorized OrvynAI services through
 their Docker DNS names and container ports. Host-local files are not automatically
 mounted into NiFi; declare a scoped mount if the chosen processors need one.
 The Portal does not receive administrator credentials or silently start a flow.

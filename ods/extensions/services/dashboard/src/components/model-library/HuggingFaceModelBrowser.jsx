@@ -383,7 +383,7 @@ export default function HuggingFaceModelBrowser({ gpu, downloadBusy, onImportSta
               )}
             </div>
             <p className="mt-1 text-xs text-theme-text-muted">
-              Community GGUF discovery. ODS verifies the exact file size and SHA-256 before installation.
+              Community GGUF discovery. OrvynAI verifies the exact file size and SHA-256 before installation.
             </p>
           </div>
         </div>
@@ -607,7 +607,7 @@ function ArtifactDialog({ model, details, loading, error, preflight, preflightLo
 
               {details.runtimeCompatible === false && (
                 <div className="mb-4 rounded-lg border border-theme-border bg-theme-text-secondary/8 px-4 py-3 text-sm text-theme-text-secondary">
-                  <p>{details.runtimeReason}. You can inspect its artifacts here, but ODS will not route it through the LLM runtime.</p>
+                  <p>{details.runtimeReason}. You can inspect its artifacts here, but OrvynAI will not route it through the LLM runtime.</p>
                   <HelpLink className="mt-1 text-xs" />
                 </div>
               )}
@@ -688,7 +688,7 @@ function ArtifactDialog({ model, details, loading, error, preflight, preflightLo
               )}
 
               <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.06] pt-4 text-xs text-theme-text-muted sm:flex-row sm:items-center sm:justify-between">
-                <p>Community models are not included in the ODS compatibility matrix until benchmarked locally.</p>
+                <p>Community models are not included in the OrvynAI compatibility matrix until benchmarked locally.</p>
                 <a href={details.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1.5 text-theme-text-secondary hover:text-theme-text-secondary">
                   View model card <ExternalLink size={12} />
                 </a>
@@ -761,7 +761,7 @@ function ArtifactRow({ artifact, gpu, check, storage, projectorBytes, projectorS
       {confirmingOverride && needsOverride && (
         <div role="alertdialog" aria-label="Import anyway" className="col-span-2 rounded-lg border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-100 lg:col-span-5">
           <p>{refusal.message}</p>
-          <p className="mt-1">Loading it will most likely fail, and ODS will then switch back to your current model.</p>
+          <p className="mt-1">Loading it will most likely fail, and OrvynAI will then switch back to your current model.</p>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => { setConfirmingOverride(false); onImport({ allowUnsupportedRuntime: true }) }} disabled={busy} className="rounded border border-amber-300/40 px-3 py-1 font-semibold disabled:opacity-50">
               Import anyway
@@ -798,10 +798,10 @@ function StorageSummary({ storage, blocked }) {
   return (
     <section aria-label="Model storage" className="mb-4 space-y-1 rounded-lg border border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-theme-text-secondary">
       {knownStorage(storage) ? <>
-        <p>Disk space: {formatDiskBytes(storage.freeBytes)} available{windowsDrive && ` on the Windows drive ${windowsDrive}`}. ODS must keep {formatDiskBytes(storage.marginBytes)} free after the download.</p>
-        {storage.windowsDriveChecked === false && <p>ODS could not check the Windows drive that stores WSL, so this is the space inside WSL only. Make sure that drive has room for the download.</p>}
+        <p>Disk space: {formatDiskBytes(storage.freeBytes)} available{windowsDrive && ` on the Windows drive ${windowsDrive}`}. OrvynAI must keep {formatDiskBytes(storage.marginBytes)} free after the download.</p>
+        {storage.windowsDriveChecked === false && <p>OrvynAI could not check the Windows drive that stores WSL, so this is the space inside WSL only. Make sure that drive has room for the download.</p>}
         {blocked && <p>Free up space on the model drive, then reopen this repository to check again.</p>}
-      </> : <p>Disk space details are unavailable. ODS will check space before downloading.</p>}
+      </> : <p>Disk space details are unavailable. OrvynAI will check space before downloading.</p>}
     </section>
   )
 }
@@ -813,7 +813,7 @@ function artifactMemory(artifact, gpu, check, checking) {
     const context = formatContext(fit.contextLength)
     const rough = fit.estimate === 'rough' ? ' (rough estimate)' : ''
     if (fit.status === 'fits') return { value: required, detail: `Fits at ${context}${rough}`, ok: true }
-    if (fit.status === 'fits_short_context') return { value: required, detail: `Fits at ${context}; ODS Talk needs 64K${rough}`, ok: true }
+    if (fit.status === 'fits_short_context') return { value: required, detail: `Fits at ${context}; OrvynAI Talk needs 64K${rough}`, ok: true }
   }
   if (fit?.status === 'too_large') {
     return { value: 'Too large', detail: 'Exceeds this machine’s model memory', ok: false }
@@ -850,7 +850,7 @@ function PreflightSummary({ preflight, loading, error }) {
   if (error && !preflight) {
     return (
       <div className="mb-4 rounded-lg border border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-theme-text-muted" aria-live="polite">
-        Could not check this repository before download ({error}). You can still import; ODS verifies the model when you switch to it.
+        Could not check this repository before download ({error}). You can still import; OrvynAI verifies the model when you switch to it.
       </div>
     )
   }

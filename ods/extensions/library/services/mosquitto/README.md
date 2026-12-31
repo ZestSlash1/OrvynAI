@@ -10,9 +10,9 @@ The account can read and write `ods/#`, and read only `$SYS/broker/version` for 
 
 ## Connecting projects
 
-Connect a chosen MQTT client to `localhost:11087` on the host, or `mosquitto:1883` from ODS containers, using the configured credentials. Add the client library and topic handling to the intended project explicitly. Installing this recipe does not edit Playground projects, create n8n/Kestra flows or allow Portal to publish messages automatically.
+Connect a chosen MQTT client to `localhost:11087` on the host, or `mosquitto:1883` from OrvynAI containers, using the configured credentials. Add the client library and topic handling to the intended project explicitly. Installing this recipe does not edit Playground projects, create n8n/Kestra flows or allow Portal to publish messages automatically.
 
-Host publishing is loopback-only. MQTT here is authenticated but not TLS-encrypted; remote devices need a separately configured TLS listener and network policy. No WebSocket listener or HTTP UI is provided. The ODS definition uses native Docker health evidence, not an HTTP probe against the MQTT port. The healthcheck authenticates and reads broker version without writing application topics.
+Host publishing is loopback-only. MQTT here is authenticated but not TLS-encrypted; remote devices need a separately configured TLS listener and network policy. No WebSocket listener or HTTP UI is provided. The OrvynAI definition uses native Docker health evidence, not an HTTP probe against the MQTT port. The healthcheck authenticates and reads broker version without writing application topics.
 
 ## Persistence and resource limits
 

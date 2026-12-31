@@ -1,4 +1,4 @@
-# ODS Hardware Sizing
+# OrvynAI Hardware Sizing
 
 [Setup index](README.md) · [Documentation index](../README.md)
 
@@ -8,7 +8,7 @@
 > retired. Its history remains in Git. This page now summarizes what the
 > installer actually does with your hardware.
 
-## How ODS sizes a machine
+## How OrvynAI sizes a machine
 
 The installer measures GPU memory (or unified memory, or system RAM on a
 CPU-only machine), assigns a hardware tier, and then picks the best installable

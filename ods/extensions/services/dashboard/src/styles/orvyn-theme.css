@@ -207,6 +207,7 @@ body { font-family: var(--orvyn-font-ui); -webkit-font-smoothing: antialiased; -
 
 /* Logo used in the mobile bar and sidebar */
 .orvyn-wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--orvyn-text-primary); line-height: 1; }
+.orvyn-wordmark-ai { color: var(--orvyn-lime); }
 .orvyn-mark { flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(196, 248, 42, 0.3)); }
 
 /* Mobile: the existing top bar replaces the desktop chrome */

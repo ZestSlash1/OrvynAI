@@ -7,7 +7,7 @@ chat heading, composer, current working label and preview label. The default is
 **Portal**. Enter a name and choose **Save name**. Blank names reset to Portal;
 **Reset to Portal** edits the draft and still requires Save.
 
-Names are saved for this ODS installation, not in a browser profile. Reloading
+Names are saved for this OrvynAI installation, not in a browser profile. Reloading
 the dashboard or opening it in another browser reads the server's saved name.
 An already-open browser can use **Refresh saved name** to observe another editor's
 change. The human profile and assistant identity are separate.

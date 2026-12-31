@@ -1,6 +1,6 @@
 # ComfyUI
 
-Node-based image generation UI and backend for ODS
+Node-based image generation UI and backend for OrvynAI
 
 ## Overview
 
@@ -69,7 +69,7 @@ Both downloads use `bin/extension_assets.py`. It checks free disk first, resumes
 deletes a file that fails its checksum, and puts the model in place only once it is verified. If a download stops,
 try again: click **Add** on the Extensions page again, or run the command below. Either way it resumes.
 
-To fetch it by hand, run this from your ODS install directory (on Windows, `python` in PowerShell), then click
+To fetch it by hand, run this from your OrvynAI install directory (on Windows, `python` in PowerShell), then click
 **Refresh** in ComfyUI:
 
 ```bash
@@ -122,7 +122,7 @@ stops startup and leaves the original directory intact.
 | `./data/comfyui/ComfyUI` | `/opt/ComfyUI` | Full ComfyUI installation (models, outputs, custom nodes) |
 | `./data/comfyui/miopen` | `/root/.config/miopen` | Persists the MIOpen find database across container recreations |
 
-> **Note:** The AMD image keeps the entire ComfyUI directory in a single mount. Models go inside `./data/comfyui/ComfyUI/models/` rather than a separate `./data/comfyui/models/` mount. ODS leaves `HSA_OVERRIDE_GFX_VERSION` absent in this container so gfx1151 and gfx1201 both run their native kernels.
+> **Note:** The AMD image keeps the entire ComfyUI directory in a single mount. Models go inside `./data/comfyui/ComfyUI/models/` rather than a separate `./data/comfyui/models/` mount. OrvynAI leaves `HSA_OVERRIDE_GFX_VERSION` absent in this container so gfx1151 and gfx1201 both run their native kernels.
 
 ### Model Subdirectories (NVIDIA)
 

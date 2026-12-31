@@ -1,17 +1,17 @@
 # Tailscale (remote access)
 
-ODS includes an optional Tailscale extension that joins the device to your private tailnet. Joining provides a tailnet IP/DNS name; it does not publish services that listen only on loopback. Portal's default listeners are loopback-only.
+OrvynAI includes an optional Tailscale extension that joins the device to your private tailnet. Joining provides a tailnet IP/DNS name; it does not publish services that listen only on loopback. Portal's default listeners are loopback-only.
 
 For private Portal access from another computer, use the SSH forward below. It keeps the default service bindings and Portal sign-in, without requiring `ods-proxy` or a public endpoint.
 
 ## Why Tailscale (vs. exposing ports / port-forwarding / Cloudflare Tunnel)
 
 - **Zero NAT / port-forwarding config.** You don't touch your router. Tailscale's mesh handles NAT traversal.
-- **Identity-based access.** Tailnet access rules control which devices can reach the ODS host. SSH and Portal still enforce their own authentication.
+- **Identity-based access.** Tailnet access rules control which devices can reach the OrvynAI host. SSH and Portal still enforce their own authentication.
 - **End-to-end encrypted.** WireGuard under the hood.
 - **No public endpoint required.** The SSH route below needs no public HTTP listener. Tailscale does not restrict services separately published on other interfaces.
 
-Tradeoff: every device that needs to reach ODS has to install the Tailscale client. For "me and my family" that's fine. For "publish this to anyone on the internet," you'd want Cloudflare Tunnel + auth instead — out of scope for this extension.
+Tradeoff: every device that needs to reach OrvynAI has to install the Tailscale client. For "me and my family" that's fine. For "publish this to anyone on the internet," you'd want Cloudflare Tunnel + auth instead — out of scope for this extension.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ The default published ports have different roles:
 | `3000` (`WEBUI_PORT`) | Optional Open WebUI | Separate application; uses `BIND_ADDRESS`, default `127.0.0.1`. It is not Portal. |
 | `3002` (`DASHBOARD_API_PORT`) | Dashboard API | Published on loopback; keep it private. Portal proxies its API requests. |
 
-On a client with Tailscale and working SSH access to the **actual ODS host**, run:
+On a client with Tailscale and working SSH access to the **actual OrvynAI host**, run:
 
 ```bash
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:13011:127.0.0.1:3011 user@ods.tail-abcde.ts.net
@@ -44,13 +44,13 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:13011:127.0.0.1:3011 user@ods.ta
 
 Replace the SSH account and hostname with yours. If this installation overrides `DASHBOARD_REMOTE_PORT`, replace the destination `3011` with that port. SSH must allow local forwarding. This command assumes the default loopback service binding; it does not enable SSH or change tailnet access rules. Leave the terminal open, then browse to **`http://127.0.0.1:13011/`** on that client. Stop the forward with Ctrl+C when finished. Portal is served at `/`; changing the path to `/pixel` cannot fix a refused TCP connection.
 
-Sign in with your dashboard password. To initialize or recover it, run `ods dashboard-login` as the installation owner **on the same ODS host**. Append the printed `#ods-login=...` fragment to `http://127.0.0.1:13011/`, then open that URL privately to choose a password. The link works once and expires in ten minutes; do not share it in logs, screenshots, or support messages. The forward must terminate on that ODS host, not a different laptop running a tunnel.
+Sign in with your dashboard password. To initialize or recover it, run `ods dashboard-login` as the installation owner **on the same OrvynAI host**. Append the printed `#ods-login=...` fragment to `http://127.0.0.1:13011/`, then open that URL privately to choose a password. The link works once and expires in ten minutes; do not share it in logs, screenshots, or support messages. The forward must terminate on that OrvynAI host, not a different laptop running a tunnel.
 
 ### If you already use `ods-proxy`
 
 The proxy is optional for this route. Its published listener uses **`ODS_PROXY_BIND`** (default `0.0.0.0`) and **`ODS_PROXY_PORT`** (default `80`), independently of `BIND_ADDRESS`. Enabling it can expose HTTP on other host interfaces; joining Tailscale does not make that listener tailnet-only. Keep the default service bindings for the SSH route above.
 
-The bundled proxy routes by **hostname**, for example `dashboard.<ODS_DEVICE_NAME>.local` to Portal's sign-in listener and `chat.<ODS_DEVICE_NAME>.local` to Open WebUI. Clients need those names to resolve to the intended host. The bare Tailscale MagicDNS name does not automatically acquire these routes, and the proxy does not route `/chat`, `/api/*`, and `/auth/*` by path on that name. See [ODS proxy](ODS-PROXY.md) for its hostname layout.
+The bundled proxy routes by **hostname**, for example `dashboard.<ODS_DEVICE_NAME>.local` to Portal's sign-in listener and `chat.<ODS_DEVICE_NAME>.local` to Open WebUI. Clients need those names to resolve to the intended host. The bare Tailscale MagicDNS name does not automatically acquire these routes, and the proxy does not route `/chat`, `/api/*`, and `/auth/*` by path on that name. See [OrvynAI proxy](ODS-PROXY.md) for its hostname layout.
 
 ## Setup
 
@@ -174,9 +174,9 @@ Either:
 
 ### Device joined but unreachable from other tailnet members
 
-- Confirm the hostname belongs to the host running this ODS installation, and check `ods status` there. Healthy Pixel edge or model-relay containers alone do not prove that Portal is listening.
+- Confirm the hostname belongs to the host running this OrvynAI installation, and check `ods status` there. Healthy Pixel edge or model-relay containers alone do not prove that Portal is listening.
 - A refused direct connection to `3001` is expected: it is the local-owner listener. Use the SSH forward to the sign-in listener and check the installation's `DASHBOARD_REMOTE_PORT` if it differs from `3011`.
-- If SSH works but the forwarded request is refused, confirm the destination listener is available on the ODS host. Keep `BIND_ADDRESS` unchanged while diagnosing; a broad bind change is not required for the default SSH route.
+- If SSH works but the forwarded request is refused, confirm the destination listener is available on the OrvynAI host. Keep `BIND_ADDRESS` unchanged while diagnosing; a broad bind change is not required for the default SSH route.
 - Check your tailnet ACLs (`https://login.tailscale.com/admin/acls`). The default ACL allows all-to-all; if you've restricted it and use `--advertise-tags=tag:ods`, make sure `tag:ods` is defined and allowed inbound.
 - Check the receiving side actually has the Tailscale client running: `tailscale status` on the other device should show your ods node.
 

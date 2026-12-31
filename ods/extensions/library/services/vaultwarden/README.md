@@ -3,7 +3,7 @@
 Unofficial Bitwarden-compatible password and secure-note vault. AGPL-3.0 server
 1.37.3, official Alpine image pinned by digest with its bundled web vault.
 This is an owner-operated vault, not automatic credential injection into Portal,
-model prompts or other extensions. No vault secrets are imported by ODS.
+model prompts or other extensions. No vault secrets are imported by OrvynAI.
 
 ## First account
 
@@ -50,7 +50,7 @@ account creation, encryption, client synchronization or recoverability.
 
 Linux amd64/arm64 containers on Docker Engine or Windows/macOS Docker Desktop.
 No GPU, model backend or host bind paths. Host port 11124 is loopback-only;
-other ODS containers on the shared network can reach port 8000. The app uses
+other OrvynAI containers on the shared network can reach port 8000. The app uses
 upstream startup/health scripts as UID 1000, a read-only root, temporary storage,
 one persistent volume and limits of 1 GiB/two CPUs. No Docker socket access.
 

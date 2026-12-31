@@ -4,7 +4,7 @@ Wiki.js 2.5.314, AGPL-3.0, official image pinned for amd64/arm64. Upstream: http
 
 ## Setup and use
 
-Set `WIKIJS_DB_PASSWORD` to 64 random hexadecimal characters through ODS configuration. This is a database secret, not the browser login password. Open `http://localhost:11107/` and complete the native setup wizard to create your own administrator credentials and site URL. No administrator, demo article or preset browser password is inserted by this recipe.
+Set `WIKIJS_DB_PASSWORD` to 64 random hexadecimal characters through OrvynAI configuration. This is a database secret, not the browser login password. Open `http://localhost:11107/` and complete the native setup wizard to create your own administrator credentials and site URL. No administrator, demo article or preset browser password is inserted by this recipe.
 
 Complete setup locally before exposing the service. Review guest permissions and disable public access when building a private knowledge base; this recipe does not invent a private-site flag or bypass native group/page permissions. Configure who can read/edit each project area in Wiki.js. There is no automatic import of Portal conversations or project files, and no inference/model connection.
 
@@ -16,7 +16,7 @@ A dedicated PostgreSQL 16 container stores users, pages, permissions and applica
 
 The database password initializes only an empty PostgreSQL volume. Rotating it requires an authenticated database role password change and matching application configuration, not deleting volumes. Major database upgrades need a supported migration procedure. Extension removal does not authorize deleting stored documentation.
 
-App resources: two CPUs, one GiB memory (Node heap 768 MiB), read-only root with bounded temporary space; database memory one GiB. Upstream nonroot application startup is preserved. Local HTTP is loopback-only; use a deliberate HTTPS/root-URL setup for remote users. Other ODS network peers can reach the application, which relies on native permissions after setup.
+App resources: two CPUs, one GiB memory (Node heap 768 MiB), read-only root with bounded temporary space; database memory one GiB. Upstream nonroot application startup is preserved. Local HTTP is loopback-only; use a deliberate HTTPS/root-URL setup for remote users. Other OrvynAI network peers can reach the application, which relies on native permissions after setup.
 
 ## Verification
 

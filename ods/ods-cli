@@ -109,7 +109,7 @@ _remote_provider_fail() {
 # Why curl got no answer from the Dashboard API, from its exit status.
 _remote_provider_transport_reason() {
     case "$1" in
-        6|7) printf 'could not connect to the Dashboard API; check that ODS is running with: ods status' ;;
+        6|7) printf 'could not connect to the Dashboard API; check that OrvynAI is running with: ods status' ;;
         28) printf 'the Dashboard API did not answer in time; check: ods status' ;;
         52|56) printf 'the connection closed before the Dashboard API answered; check: ods status' ;;
         *) printf 'curl exit %s' "$1" ;;
@@ -592,7 +592,7 @@ ensure_llama_cpu_budget() {
 
 check_install() {
     if [[ ! -d "$INSTALL_DIR" ]]; then
-        error "ODS not found at $INSTALL_DIR. Set ODS_HOME or run installer first."
+        error "OrvynAI not found at $INSTALL_DIR. Set ODS_HOME or run installer first."
     fi
     if [[ ! -f "$INSTALL_DIR/docker-compose.base.yml" ]]; then
         # Backward compat: check for monolithic docker-compose.yml
@@ -1012,7 +1012,7 @@ get_compose_flags() {
             if [[ "$stale" == "0" ]]; then
                 if [[ "$cached" == *user-extensions* || -d "$INSTALL_DIR/data/user-extensions" ]]; then
                     local policy="$INSTALL_DIR/scripts/compose-cache-policy.py"
-                    [[ -f "$policy" ]] || { warn "Saved extensions need the Compose security validator; repair ODS."; return 1; }
+                    [[ -f "$policy" ]] || { warn "Saved extensions need the Compose security validator; repair OrvynAI."; return 1; }
                     local policy_python="${ODS_PYTHON_CMD:-python3}"
                     if [[ -f "$INSTALL_DIR/lib/python-cmd.sh" ]]; then
                         policy_python="$(. "$INSTALL_DIR/lib/python-cmd.sh"; ods_detect_python_cmd_with_module yaml)" || return 1
@@ -1165,7 +1165,7 @@ _compose_run_with_summary() {
                 break
             fi
             _name_conflict_attempt=$(( _name_conflict_attempt + 1 ))
-            warn "Docker reported a stale ODS container-name conflict; removing the conflicting container and retrying (${_name_conflict_attempt}/${_name_conflict_retries})."
+            warn "Docker reported a stale OrvynAI container-name conflict; removing the conflicting container and retrying (${_name_conflict_attempt}/${_name_conflict_retries})."
             _compose_remove_conflicting_ods_containers "$_compose_log" || break
             sleep "${ODS_COMPOSE_NAME_CONFLICT_RETRY_DELAY:-3}"
         elif (( _startup_attempt < _startup_max_attempts )) \
@@ -1524,7 +1524,7 @@ cmd_status() {
     local -a flags
     read -ra flags <<< "$flags_str"
 
-    echo -e "${BLUE}━━━ ODS Status ━━━${NC}"
+    echo -e "${BLUE}━━━ OrvynAI Status ━━━${NC}"
     echo ""
 
     # Container status. Let compose's own stderr through: when the daemon is
@@ -2129,7 +2129,7 @@ _ods_cli_macos_native_llama() {
 _ods_cli_macos_llama() {
     local action="$1" macos_cli="$INSTALL_DIR/ods-macos.sh"
     if [[ ! -f "$macos_cli" ]]; then
-        echo -e "${RED}✗${NC} The macOS service CLI is missing ($macos_cli), so ODS cannot $action the model server on this Mac. Re-run the installer to restore it." >&2
+        echo -e "${RED}✗${NC} The macOS service CLI is missing ($macos_cli), so OrvynAI cannot $action the model server on this Mac. Re-run the installer to restore it." >&2
         echo "  Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC" >&2
         exit 1
     fi
@@ -2269,7 +2269,7 @@ cmd_start() {
     if [[ "$(uname -r 2>/dev/null)" == *[Mm]icrosoft* ]]; then
         local _wsl_bind_recovery="$INSTALL_DIR/scripts/wsl-bind-recovery.py"
         if [[ ! -f "$_wsl_bind_recovery" ]]; then
-            error "WSL bind-mount recovery helper is missing: $_wsl_bind_recovery. Reinstall or update ODS before starting services."
+            error "WSL bind-mount recovery helper is missing: $_wsl_bind_recovery. Reinstall or update OrvynAI before starting services."
         fi
         if ! "${ODS_PYTHON_CMD:-python3}" "$_wsl_bind_recovery" --install-dir "$INSTALL_DIR" --service "$resolved_service" -- "${flags[@]}"; then
             error "WSL bind-mount recovery failed; service start was cancelled."
@@ -2303,7 +2303,7 @@ cmd_dry_run() {
     cd "$INSTALL_DIR"
     load_env
 
-    echo -e "${BLUE}━━━ ODS Update — Dry Run ━━━${NC}"
+    echo -e "${BLUE}━━━ OrvynAI Update — Dry Run ━━━${NC}"
     echo "Preview only. No changes will be applied."
     echo ""
 
@@ -2804,7 +2804,7 @@ cmd_config() {
                 "$BASH" "$INSTALL_DIR/scripts/validate-env.sh" "$INSTALL_DIR/.env" "$INSTALL_DIR/.env.schema.json"
             else
                 warn "validate-env.sh not found at $INSTALL_DIR/scripts/validate-env.sh"
-                warn "Make sure you're on a recent ODS release."
+                warn "Make sure you're on a recent OrvynAI release."
             fi
             echo ""
             if [[ -x "$INSTALL_DIR/scripts/validate-manifests.sh" ]]; then
@@ -3010,7 +3010,7 @@ cmd_doctor() {
     fi
 
     # Parse and display operator-friendly output
-    echo -e "${BLUE}━━━ ODS Diagnostics ━━━${NC}"
+    echo -e "${BLUE}━━━ OrvynAI Diagnostics ━━━${NC}"
     echo ""
 
     # Use Python to parse JSON and display results
@@ -3309,9 +3309,9 @@ _ods_cli_reject_host_service() {
     [[ -e "$ext_dir/compose.yaml" || -e "$ext_dir/compose.yaml.disabled" ]] && return 0
     log_error "$service_id runs on the host, not as a Compose extension; 'ods $action' does not apply to it."
     if [[ "$service_id" == "opencode" ]]; then
-        log "Open the OpenCode page in the ODS dashboard (/apps/opencode)."
+        log "Open the OpenCode page in the OrvynAI dashboard (/apps/opencode)."
         log "Start OpenCode there when it is stopped; on Linux, set it up there when it is not installed."
-        log "Or re-run the ODS installer with --opencode to add it, or --no-opencode to remove it."
+        log "Or re-run the OrvynAI installer with --opencode to add it, or --no-opencode to remove it."
     fi
     echo "  Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC" >&2
     exit 1
@@ -3715,7 +3715,7 @@ _ods_cli_publish_imported_preset() (
     local archive="$1" name="$2"
     local preset_python="${PYTHON_CMD:-python3}"
     if ! "$preset_python" -c 'import os, sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
-        warn "Safe preset import requires a working Python 3 runtime. Repair ODS's Python installation and retry; existing presets were retained."
+        warn "Safe preset import requires a working Python 3 runtime. Repair OrvynAI's Python installation and retry; existing presets were retained."
         return 1
     fi
     local stage previous="" published=false
@@ -3931,7 +3931,7 @@ META
                 # The restored mode/config can change the resolved stack even
                 # when no extension marker changes.
                 if ! rm -f "$INSTALL_DIR/.compose-flags"; then
-                    warn "Preset .env was restored, but Compose cache could not be cleared. Repair access to .compose-flags before starting ODS."
+                    warn "Preset .env was restored, but Compose cache could not be cleared. Repair access to .compose-flags before starting OrvynAI."
                     return 1
                 fi
                 local restored_mode
@@ -4228,7 +4228,7 @@ cmd_mode() {
         local tier=$(grep "^TIER=" .env 2>/dev/null | cut -d= -f2 || true)
         local engine="llama-server"
         [[ "${configured_backend,,}" != "vllm" ]] || engine="vLLM engine (vllm-server)"
-        echo -e "${BLUE}━━━ ODS Mode ━━━${NC}"
+        echo -e "${BLUE}━━━ OrvynAI Mode ━━━${NC}"
         echo ""
         echo -e "Current mode: ${GREEN}${current}${NC}"
         [[ -n "$api_url" ]] && echo "LLM_API_URL: $api_url"
@@ -4268,16 +4268,16 @@ cmd_mode() {
 
     if [[ "${configured_backend,,}" == "external" ]]; then
         # Fleet row 4: "installer-managed" did not say what to do or where.
-        echo -e "${RED}✗${NC} ODS is in API mode, which only the installer turns on and off. Nothing was changed." >&2
-        echo "  Rerun the ODS installer with --no-external-llm (Windows: -NoExternalLlm), then run 'ods mode $mode' again." >&2
+        echo -e "${RED}✗${NC} OrvynAI is in API mode, which only the installer turns on and off. Nothing was changed." >&2
+        echo "  Rerun the OrvynAI installer with --no-external-llm (Windows: -NoExternalLlm), then run 'ods mode $mode' again." >&2
         echo "  Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC" >&2
         exit 1
     fi
     if [[ "${configured_backend,,}" == "vllm" && "$mode" != "local" ]]; then
         # Cloud mode has no local model server, and the resolver refuses the
         # vLLM engine with it; hybrid mode was never proven with vLLM.
-        echo -e "${RED}✗${NC} ODS runs this model on the vLLM engine, which works only in local mode. Nothing was changed." >&2
-        echo "  To use $mode mode, run the ODS installer again without the vLLM engine." >&2
+        echo -e "${RED}✗${NC} OrvynAI runs this model on the vLLM engine, which works only in local mode. Nothing was changed." >&2
+        echo "  To use $mode mode, run the OrvynAI installer again without the vLLM engine." >&2
         echo "  Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC" >&2
         exit 1
     fi
@@ -4414,9 +4414,9 @@ cmd_model() {
                 \"*\") agent_key="${agent_key:1:${#agent_key}-2}" ;;
                 \'*\') agent_key="${agent_key:1:${#agent_key}-2}" ;;
             esac
-            [[ -n "$agent_key" ]] || error "ODS host-agent API key is missing from .env"
+            [[ -n "$agent_key" ]] || error "OrvynAI host-agent API key is missing from .env"
             [[ "$agent_key" != *$'\n'* && "$agent_key" != *$'\r'* ]] || \
-                error "ODS host-agent API key contains invalid newline characters"
+                error "OrvynAI host-agent API key contains invalid newline characters"
 
             local agent_port agent_host
             agent_port="$(_env_get_raw ODS_AGENT_PORT)"
@@ -4424,7 +4424,7 @@ cmd_model() {
             agent_host="$(_agent_probe_host)"
             local activate_url="http://${agent_host}:${agent_port}/v1/model/activate"
             if ! curl -sf --max-time 3 "http://${agent_host}:${agent_port}/health" >/dev/null; then
-                error "ODS host agent is not reachable. Run 'ods agent restart' and retry."
+                error "OrvynAI host agent is not reachable. Run 'ods agent restart' and retry."
             fi
 
             local request_json response_file http_code curl_status
@@ -4508,7 +4508,7 @@ cmd_model() {
                 if [[ "$http_code" != 409 ]]; then
                     echo "Recovery could not be confirmed${http_code:+ (HTTP $http_code)}. Run 'ods model recover' again in a minute."
                 elif jq -e '.reason == "model-recovery-proof-required" and .releasable == true' "$response_file" >/dev/null 2>&1; then
-                    echo "ODS could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way."
+                    echo "OrvynAI could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way."
                 else
                     echo "The interrupted switch still needs repair. The saved state has been kept."
                 fi)" >&2
@@ -5915,9 +5915,9 @@ cmd_agent() {
             ;;
         status)
             if _agent_health_ready; then
-                success "ODS host agent: running (port ${port}, ${daemon_type})"
+                success "OrvynAI host agent: running (port ${port}, ${daemon_type})"
             else
-                warn "ODS host agent: not responding (port ${port})"
+                warn "OrvynAI host agent: not responding (port ${port})"
             fi
             ;;
         start)
@@ -5948,7 +5948,7 @@ cmd_agent() {
                 *)
                     # Fallback: nohup + PID file
                     if _agent_health_ready; then
-                        success "ODS host agent: already running (port ${port})"
+                        success "OrvynAI host agent: already running (port ${port})"
                         return 0
                     fi
                     if [[ -f "$pid_file" ]]; then
@@ -5957,7 +5957,7 @@ cmd_agent() {
                         if _agent_process_owned "$stale_pid"; then
                             kill "$stale_pid" 2>/dev/null || true
                         elif [[ -n "$stale_pid" ]]; then
-                            warn "Ignoring stale host-agent PID file; process $stale_pid is not owned by ODS"
+                            warn "Ignoring stale host-agent PID file; process $stale_pid is not owned by OrvynAI"
                         fi
                         rm -f "$pid_file"
                     fi
@@ -6015,7 +6015,7 @@ cmd_agent() {
                             kill "$agent_pid" 2>/dev/null && \
                                 success "Agent stopped" || warn "Agent process not found"
                         elif [[ -n "$agent_pid" ]]; then
-                            warn "Refusing to stop process $agent_pid because it is not owned by ODS"
+                            warn "Refusing to stop process $agent_pid because it is not owned by OrvynAI"
                         else
                             warn "Agent PID file is empty"
                         fi
@@ -7819,7 +7819,7 @@ cmd_dashboard_login() {
     # API call (API key from .env, never on the command line).
     if ! http_code="$(_remote_provider_request POST /api/auth/dashboard-session/link "$response_file" "" 15)"; then
         rm -f "$response_file"
-        error "The Dashboard API is not reachable. Check that ODS is running: ods status"
+        error "The Dashboard API is not reachable. Check that OrvynAI is running: ods status"
     fi
     if [[ "$http_code" != "200" ]]; then
         rm -f "$response_file"
@@ -7855,7 +7855,7 @@ cmd_dashboard_login() {
             ;;
         *) echo "  http://${bind}:${remote_port}/${fragment}" ;;
     esac
-    echo "  Any other address for this ODS: add ${fragment} to the end of the URL."
+    echo "  Any other address for this OrvynAI: add ${fragment} to the end of the URL."
     echo ""
     echo "On this machine, http://localhost:${port} never asks you to sign in."
     echo "Network dashboard addresses require sign-in once per browser (30 days)."

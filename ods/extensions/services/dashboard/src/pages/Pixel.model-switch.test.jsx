@@ -32,7 +32,7 @@ it.each([false,true])('shows owned rollback with existing history=%s and preserv
   const notice=screen.getByRole('alert',{name:'Model activation'})
   expect(notice).toHaveTextContent('Model activation failed; restoring previous model')
   expect(notice).toHaveTextContent('could not be loaded')
-  expect(notice).toHaveTextContent('Try a different GGUF or model, or update ODS')
+  expect(notice).toHaveTextContent('Try a different GGUF or model, or update OrvynAI')
   expect(notice).not.toHaveTextContent(/corrupt|available again/)
   expect(notice).not.toHaveTextContent('previous model restored')
   expect(within(notice).getByRole('link',{name:'View model status and recovery'})).toHaveAttribute('href','/models')

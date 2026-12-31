@@ -49,18 +49,18 @@ const STATUS_META = {
   ready: { label: 'Connected', dot: 'bg-emerald-400', text: 'text-emerald-300' },
   switching: { label: 'Switching', dot: 'bg-theme-text-secondary', text: 'text-theme-text-secondary' },
   disabled: { label: 'Off', dot: 'bg-zinc-500', text: 'text-zinc-400' },
-  // An update (or a mode change) kept ODS on the model on this computer.
+  // An update (or a mode change) kept OrvynAI on the model on this computer.
   paused: { label: 'Paused', dot: 'bg-zinc-500', text: 'text-zinc-400' },
   degraded: { label: 'Needs attention', dot: 'bg-theme-text-secondary', text: 'text-theme-text-secondary' },
   invalid: { label: 'Not set up', dot: 'bg-red-400', text: 'text-red-300' },
   unknown: { label: 'Unknown', dot: 'bg-zinc-500', text: 'text-zinc-400' },
 }
-// Right after a change, ODS and Portal take a few seconds to switch over.
+// Right after a change, OrvynAI and Portal take a few seconds to switch over.
 const SETTLE_POLL_MS = 3000
 const SETTLE_POLLS = 5
 
 // The API listed its models but failed a test chat on the active route.
-const NOT_SERVING_TEXT = 'The API is not answering chats right now. ODS kept its settings, so chat and Portal fail until it is back. ' +
+const NOT_SERVING_TEXT = 'The API is not answering chats right now. OrvynAI kept its settings, so chat and Portal fail until it is back. ' +
   'Check again later, or turn the remote model off to use the model on this computer.'
 
 // The raw reason stays visible under "Details"; this says what to do.
@@ -76,7 +76,7 @@ function friendlyProviderError(message) {
     return "Could not reach the API address. Check the address and this computer's internet connection."
   }
   if (/already in progress|host_agent_http_409/i.test(text)) {
-    return 'ODS is busy with another model change. Try again in a minute.'
+    return 'OrvynAI is busy with another model change. Try again in a minute.'
   }
   if (/provider_not_serving/.test(text)) return NOT_SERVING_TEXT
   return ''
@@ -541,7 +541,7 @@ export default function RemoteProvider({ compact = false }) {
         }
         await new Promise(resolve => setTimeout(resolve, SETTLE_POLL_MS))
       }
-      throw requestError || new Error('Dashboard refresh was not confirmed. Check that ODS is idle, then select Refresh dashboard.')
+      throw requestError || new Error('Dashboard refresh was not confirmed. Check that OrvynAI is idle, then select Refresh dashboard.')
     } catch (err) {
       setDashboardRefreshError(err?.message || 'Dashboard refresh was not confirmed.')
       return false
@@ -550,7 +550,7 @@ export default function RemoteProvider({ compact = false }) {
     }
   }, [loadStatus])
 
-  // After a change, ODS and Portal switch over for a few seconds; re-check
+  // After a change, OrvynAI and Portal switch over for a few seconds; re-check
   // before calling that gap a problem. A consumer that is briefly unavailable
   // while it restarts is the same kind of gap as drift.
   const settleAfterAction = useCallback(async ({ refreshDashboard = false } = {}) => {
@@ -586,7 +586,7 @@ export default function RemoteProvider({ compact = false }) {
   }
 
   // One step for the common case: save the API settings, then check the API
-  // and switch ODS and Portal to it (what `ods remote-provider configure`
+  // and switch OrvynAI and Portal to it (what `ods remote-provider configure`
   // and `test` do).
   const connect = async () => {
     const model = form.model.trim()
@@ -610,24 +610,24 @@ export default function RemoteProvider({ compact = false }) {
         setForm(current => ({ ...current, apiKey: '' }))
         formEdit.current.dirty = false
       }
-      setConnectStep('Checking the API and switching ODS and Portal to it. This can take a minute…')
+      setConnectStep('Checking the API and switching OrvynAI and Portal to it. This can take a minute…')
       const proof = await fetchJson('/api/remote-provider/probe', { method: 'POST' }, PROBE_TIMEOUT_MS)
       setTestResult(proof)
       if (proof?.routeProof?.recorded) {
         activated = true
-        setConnectNotice(`Connected. ODS and Portal now use ${model} from ${host}.`)
+        setConnectNotice(`Connected. OrvynAI and Portal now use ${model} from ${host}.`)
       } else if (proof?.routeProof?.reason === 'provider_not_serving') {
         // The route is in use; the API itself fails chats.
         setLifecycleError(notServingSummary(proof.routeProof))
       } else {
-        setLifecycleError(proof?.routeProof?.reason || 'ODS could not switch to the API.')
-        setLifecycleNote('The API answered, but ODS still uses its current model. Try Check connection again in a minute.')
+        setLifecycleError(proof?.routeProof?.reason || 'OrvynAI could not switch to the API.')
+        setLifecycleNote('The API answered, but OrvynAI still uses its current model. Try Check connection again in a minute.')
       }
     } catch (err) {
       setLifecycleError(err?.message || 'Connecting failed')
       setLifecycleNote(saved
-        ? 'ODS still uses its current model. The API settings were saved; fix the problem, then connect again.'
-        : 'Nothing was changed. ODS still uses its current model.')
+        ? 'OrvynAI still uses its current model. The API settings were saved; fix the problem, then connect again.'
+        : 'Nothing was changed. OrvynAI still uses its current model.')
     } finally {
       setConnectStep('')
       setConnecting(false)
@@ -652,7 +652,7 @@ export default function RemoteProvider({ compact = false }) {
 
   const applyLifecycle = async action => {
     if (action === 'remove' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
-      if (!window.confirm('Remove the saved API and its key? ODS switches back to the model on this computer.')) return
+      if (!window.confirm('Remove the saved API and its key? OrvynAI switches back to the model on this computer.')) return
     }
     setApplyingAction(action)
     setLifecycleError(null)
@@ -682,7 +682,7 @@ export default function RemoteProvider({ compact = false }) {
     const modelId = model?.id
     if (!modelId) return
     if (kind === 'delete' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
-      if (!window.confirm(`Delete ${modelLabel(model)} from the remote ODS peer?`)) return
+      if (!window.confirm(`Delete ${modelLabel(model)} from the remote OrvynAI peer?`)) return
     }
     const encodedModelId = encodeURIComponent(modelId)
     const method = kind === 'delete' ? 'DELETE' : 'POST'
@@ -748,15 +748,15 @@ export default function RemoteProvider({ compact = false }) {
     enableActionLabel = routeState.enabled ? 'Reconnecting' : 'Turning on'
   }
   const activeHost = hostOf(provider.baseUrl)
-  let headline = 'Use a model from an API, or from ODS on another computer, instead of the model on this computer.'
+  let headline = 'Use a model from an API, or from OrvynAI on another computer, instead of the model on this computer.'
   if (routeState.enabled && provider.model && statusData?.status === 'ready') {
-    headline = `ODS and Portal use ${provider.model} from ${activeHost}.`
+    headline = `OrvynAI and Portal use ${provider.model} from ${activeHost}.`
   } else if (paused && provider.model) {
-    headline = `Paused. ODS uses the model on this computer; ${provider.model} from ${activeHost} is saved.`
+    headline = `Paused. OrvynAI uses the model on this computer; ${provider.model} from ${activeHost} is saved.`
   } else if (routeState.enabled && provider.model) {
     headline = `Saved: ${provider.model} from ${activeHost}.`
   } else if (provider.model) {
-    headline = `Off. ODS uses the model on this computer; ${provider.model} from ${activeHost} is saved.`
+    headline = `Off. OrvynAI uses the model on this computer; ${provider.model} from ${activeHost} is saved.`
   }
   const peerReady = Boolean(statusData?.capabilities?.odsPeerLifecycle)
   const peerModels = Array.isArray(peerModelsData?.models) ? peerModelsData.models : []
@@ -764,11 +764,11 @@ export default function RemoteProvider({ compact = false }) {
   const peerDownloadBusy = peerDownloadActive(peerDownloadStatus)
   const proofSummary = useMemo(() => {
     if (!testResult?.routeProof || connectNotice) return null
-    if (proofRecorded) return 'Connection checked: the API answered, and ODS and Portal use it.'
+    if (proofRecorded) return 'Connection checked: the API answered, and OrvynAI and Portal use it.'
     // Shown once, in the error banner with its help link.
     if (testResult.routeProof.reason === 'provider_not_serving') return null
     const reason = testResult.routeProof.reason
-    return `The API answered, but ODS could not switch to it: ${friendlyProviderError(reason) || titleize(reason)}`
+    return `The API answered, but OrvynAI could not switch to it: ${friendlyProviderError(reason) || titleize(reason)}`
   }, [connectNotice, proofRecorded, testResult])
 
   if (loading) return <LoadingState />
@@ -811,7 +811,7 @@ export default function RemoteProvider({ compact = false }) {
       </nav>}
 
       {error && <ErrorBanner message={error} />}
-      {testError && <ErrorBanner message={testError} note="Nothing was changed. ODS still uses its current model." />}
+      {testError && <ErrorBanner message={testError} note="Nothing was changed. OrvynAI still uses its current model." />}
       {connectStep && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-theme-border bg-theme-text-secondary/10 px-4 py-3 text-sm text-theme-text-secondary" role="status">
           <Loader2 className="animate-spin" size={16} />
@@ -847,14 +847,14 @@ export default function RemoteProvider({ compact = false }) {
       {settling && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-theme-border bg-theme-text-secondary/10 px-4 py-3 text-sm text-theme-text-secondary" role="status">
           <Loader2 className="animate-spin" size={16} />
-          Switching ODS and Portal over…
+          Switching OrvynAI and Portal over…
         </div>
       )}
       {consumerDrift && (
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-theme-border bg-theme-text-secondary/10 px-4 py-3 text-sm text-theme-text-secondary" role="status">
           <AlertCircle className="mt-0.5 shrink-0" size={16} />
           <span>
-            The API answers, but ODS and Portal are not using it right now. Select Reconnect to switch them
+            The API answers, but OrvynAI and Portal are not using it right now. Select Reconnect to switch them
             back to it; the saved key is reused.
           </span>
         </div>
@@ -863,7 +863,7 @@ export default function RemoteProvider({ compact = false }) {
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-theme-border bg-theme-text-secondary/10 px-4 py-3 text-sm text-theme-text-secondary" role="status">
           <AlertCircle className="mt-0.5 shrink-0" size={16} />
           <span>
-            An update or a mode change paused this API, and ODS uses the model on this computer. Select
+            An update or a mode change paused this API, and OrvynAI uses the model on this computer. Select
             Reconnect to use the API again; the saved key is reused.
           </span>
         </div>
@@ -909,7 +909,7 @@ export default function RemoteProvider({ compact = false }) {
 
         <Panel hidden={compact && view !== 'diagnostics'} icon={ShieldCheck} title="Capabilities">
           <Field label="Inference" value={boolLabel(statusData?.capabilities?.inference)} tone={statusData?.capabilities?.inference ? 'text-emerald-300' : 'text-zinc-400'} />
-          <Field label="ODS peer lifecycle" value={boolLabel(statusData?.capabilities?.odsPeerLifecycle)} />
+          <Field label="OrvynAI peer lifecycle" value={boolLabel(statusData?.capabilities?.odsPeerLifecycle)} />
           <Field label="Available test" value={boolLabel(testEnabled)} />
           <Field label="Configure" value={boolLabel(statusData?.availableActions?.configure)} />
           <div className={`mt-2 flex items-center gap-2 rounded-lg border border-theme-border px-3 py-2 text-xs ${statusMeta.text}`}>
@@ -920,7 +920,7 @@ export default function RemoteProvider({ compact = false }) {
 
         <Panel
           icon={Cloud}
-          title="ODS Peer Models"
+          title="OrvynAI Peer Models"
           hidden={compact && view !== 'models'}
           className="lg:col-span-2"
           actions={(
@@ -1041,7 +1041,7 @@ export default function RemoteProvider({ compact = false }) {
 
         <Panel hidden={compact && view !== 'connection'} icon={KeyRound} title="Connect an API" className="lg:col-span-2">
           <p className="text-sm text-theme-text-muted">
-            Point ODS at an OpenAI-compatible API, such as your own server or a hosted provider. Chat, Portal and
+            Point OrvynAI at an OpenAI-compatible API, such as your own server or a hosted provider. Chat, Portal and
             agents then use it instead of the model on this computer, which stays installed.
           </p>
           <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_1fr]">
@@ -1109,7 +1109,7 @@ export default function RemoteProvider({ compact = false }) {
           <details className="text-sm">
             <summary className="cursor-pointer text-theme-text-muted">Step by step</summary>
             <p className="mt-2 text-xs text-theme-text-muted">
-              Preview what Connect would change, or save the settings without switching ODS to them yet.
+              Preview what Connect would change, or save the settings without switching OrvynAI to them yet.
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <ActionButton icon={ClipboardCheck} onClick={planConfigure} disabled={!configureReady}>

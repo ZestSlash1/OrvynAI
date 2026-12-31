@@ -13,7 +13,7 @@ It is not the administrator password.
 Open `http://localhost:11122` and complete the native setup wizard. Choose SQLite and
 keep `/var/www/html/storage/app/database.sqlite`, then create the administrator and
 company profile. No administrator, customer, invoice, SMTP or payment provider is
-created by ODS. Email delivery and payment collection require separate configuration;
+created by OrvynAI. Email delivery and payment collection require separate configuration;
 installation never sends a message or issues a charge.
 
 Use the exact configured hostname `localhost` because session and Sanctum origins

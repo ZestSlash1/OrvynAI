@@ -1,12 +1,12 @@
 # Hermes Agent
 
-ODS ships **Hermes Agent** — the [Nous Research open-source agent](https://github.com/nousresearch/hermes-agent) packaged as a ODS service. Hermes is a self-improving generalist agent with persistent memory, autonomous skill creation, and 70+ tools built in.
+OrvynAI ships **Hermes Agent** — the [Nous Research open-source agent](https://github.com/nousresearch/hermes-agent) packaged as a OrvynAI service. Hermes is a self-improving generalist agent with persistent memory, autonomous skill creation, and 70+ tools built in.
 
 When enabled, Hermes runs in a container alongside the rest of the stack, serves its own browser dashboard on internal port 9119, and talks to the selected model provider through an OpenAI-compatible API. End users should enter through `hermes-proxy` on port 9120; direct host access to 9119 is intentionally not bound in the default stack.
 
 ## What you get
 
-Hermes ships its own complete web UI — ODS is just packaging it. After `ods enable hermes` + `ods enable hermes-proxy`, you can browse to `http://<device>:9120` (or `hermes.<device>.local:9120` once mDNS announcement lands — see "Roadmap" below). The proxy is the entry point. Open Hermes from the authenticated ODS dashboard to use `/auth/ods`, or use the native Hermes login for operator-configured authentication. Set `HERMES_REQUIRE_OWNER_CARD=true` to require an ODS signed session before forwarding to Hermes's internal port 9119. See [docs/HERMES-SSO.md](HERMES-SSO.md) for the full auth flow. Once past the proxy you find pages for:
+Hermes ships its own complete web UI — OrvynAI is just packaging it. After `ods enable hermes` + `ods enable hermes-proxy`, you can browse to `http://<device>:9120` (or `hermes.<device>.local:9120` once mDNS announcement lands — see "Roadmap" below). The proxy is the entry point. Open Hermes from the authenticated OrvynAI dashboard to use `/auth/ods`, or use the native Hermes login for operator-configured authentication. Set `HERMES_REQUIRE_OWNER_CARD=true` to require an OrvynAI signed session before forwarding to Hermes's internal port 9119. See [docs/HERMES-SSO.md](HERMES-SSO.md) for the full auth flow. Once past the proxy you find pages for:
 
 - **Chat** — conversational interface with streaming responses + inline tool calls
 - **Sessions** — list, switch between, prune past conversations
@@ -20,7 +20,7 @@ Hermes ships its own complete web UI — ODS is just packaging it. After `ods en
 
 ### Dashboard feature cards
 
-The ODS dashboard exposes two separate Hermes entry points:
+The OrvynAI dashboard exposes two separate Hermes entry points:
 
 - **Hermes Agent** opens the Hermes runtime through `hermes-proxy` on port 9120. It must never link to a raw inference endpoint such as llama-server or LiteLLM.
 - **Hermes Single Sign-On** opens the dashboard's **Setup / Owner** page at `/invites`, where operators manage owner cards and temporary support magic links. It is an access-management surface, not a second link to the Hermes runtime.
@@ -99,7 +99,7 @@ xdg-open http://localhost:9120
 
 The first start takes a minute — image is ~3GB, Hermes runs its `skills_sync.py` bootstrap, and llama-server may cold-load the model on Hermes's first request. Subsequent starts are fast.
 
-## Defaults ODS applies
+## Defaults OrvynAI applies
 
 - **Provider:** `custom` (OpenAI-compatible) pointing at `llama-server:8080/v1`
 - **Context:** Hermes requires at least 64K tokens. Local installers run the
@@ -108,9 +108,9 @@ The first start takes a minute — image is ~3GB, Hermes runs its `skills_sync.p
   upgrade completes. Large-context tiers still use 128K when they select a
   128K-capable model; constrained tiers can remain at a smaller context.
 - **Compression:** enabled at `compression.threshold: 0.50` with `target_ratio: 0.20` so long sessions compact before the backend hard-rejects an over-window request.
-- **Model name:** `qwen3.5-9b` (ODS's default LLM — to switch models, edit `model.default` in `data/hermes/config.yaml` after first start; there is no env-var hook for this)
+- **Model name:** `qwen3.5-9b` (OrvynAI's default LLM — to switch models, edit `model.default` in `data/hermes/config.yaml` after first start; there is no env-var hook for this)
 - **Persona (`SOUL.md`):** a generalist ODS-aware persona (see `extensions/services/hermes/SOUL.md.template`)
-- **Messaging gateways DISABLED:** Telegram / Discord / Slack / WhatsApp / Signal / Teams / Google Chat / Matrix / Mattermost / SMS — all off by default. ODS owner-card users reach Hermes through the ODS Talk mobile portal, while advanced users can still open the full Hermes web dashboard. WhatsApp is pre-seeded as disabled with `bridge_port: 3010` so upstream's default `3000` bridge does not collide with Open WebUI when users intentionally enable it. To enable any platform, see [upstream messaging docs](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/).
+- **Messaging gateways DISABLED:** Telegram / Discord / Slack / WhatsApp / Signal / Teams / Google Chat / Matrix / Mattermost / SMS — all off by default. OrvynAI owner-card users reach Hermes through the OrvynAI Talk mobile portal, while advanced users can still open the full Hermes web dashboard. WhatsApp is pre-seeded as disabled with `bridge_port: 3010` so upstream's default `3000` bridge does not collide with Open WebUI when users intentionally enable it. To enable any platform, see [upstream messaging docs](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/).
 - **Network exposure:** Hermes is **not directly LAN-reachable**. Once the `hermes-proxy` extension is enabled (see [docs/HERMES-SSO.md](HERMES-SSO.md)), the proxy at port 9120 fronts Hermes without requiring an owner card by default. `HERMES_REQUIRE_OWNER_CARD=true` enables the signed-session gate. Hermes's own port 9119 remains internal-only; keep `BIND_ADDRESS` limited to the intended trusted network.
 - **Resource caps:** 4 CPUs / 4GB RAM hard limit, 0.5 CPU / 1GB reservation. Hermes's playwright + ML deps can be hungry; adjust in `extensions/services/hermes/compose.yaml` if needed.
 
@@ -119,8 +119,8 @@ The first start takes a minute — image is ~3GB, Hermes runs its `skills_sync.p
 Three layers, highest to lowest precedence:
 
 1. **Edit `data/hermes/config.yaml`** directly — Hermes's own config file, copied from our template on first start. Survives container restarts. Reset by deleting and restarting. **The model name lives here**, not in env.
-2. **Set env vars in ODS's `.env`** — `HERMES_LLM_BASE_URL`, `HERMES_LLM_API_KEY`, `HERMES_LANGUAGE`, optional `WHATSAPP_*` gateway settings, and the `HERMES_PROXY_*` proxy settings. Hermes itself has no host-port env knob in the proxy stack; the LAN-facing port is `HERMES_PROXY_PORT`.
-3. **Fall back to ODS's defaults** — defined in `extensions/services/hermes/cli-config.yaml.template`.
+2. **Set env vars in OrvynAI's `.env`** — `HERMES_LLM_BASE_URL`, `HERMES_LLM_API_KEY`, `HERMES_LANGUAGE`, optional `WHATSAPP_*` gateway settings, and the `HERMES_PROXY_*` proxy settings. Hermes itself has no host-port env knob in the proxy stack; the LAN-facing port is `HERMES_PROXY_PORT`.
+3. **Fall back to OrvynAI's defaults** — defined in `extensions/services/hermes/cli-config.yaml.template`.
 
 `HERMES_DASHBOARD_SESSION_TOKEN` is installer-managed internal state. Do not
 remove it: Hermes uses it to authenticate dashboard WebSockets, and preserving
@@ -133,16 +133,16 @@ For local backends, keep `model.context_length` and `auxiliary.compression.conte
 
 ## Security posture
 
-- **Hermes 0.21.5 requires authentication on non-loopback binds.** ODS uses its supported basic provider, with domain-separated password/signing defaults derived from the persisted `HERMES_DASHBOARD_SESSION_TOKEN`. The deprecated insecure environment option only supports older explicit image overrides; it does not disable the current release's gate. Port 9119 stays internal; the proxy on 9120 honors `BIND_ADDRESS`.
-- **Open Hermes from the authenticated ODS dashboard.** The `/auth/ods` proxy launch checks the signed ODS session, signs in through Hermes's supported endpoint, and returns only host-only HttpOnly session cookies with a fixed redirect. No credential is sent to the browser. Each host alias must have its own valid ODS session; this flow does not widen cookie domains. Talk uses supported login and single-use WebSocket tickets on its server connection.
-- **Operator auth remains authoritative.** Existing `dashboard.basic_auth`/`dashboard.oauth` settings and explicit `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`, `PASSWORD_HASH`, or OAuth/OIDC variables are preserved. Hash-only or OAuth installations use native Hermes sign-in; ODS cannot derive a plaintext password from a hash. Supply a matching explicit basic username/password to enable the server Talk bridge, or set `HERMES_ODS_MANAGED_AUTH=false` to disable managed defaults. A nonsecret startup receipt in `data/hermes-auth` lets the API select managed mode without reading another UID's private Hermes home.
-- **The container runs as a non-root user** (UID 10000 by default, remappable via `HERMES_UID`). The upstream entrypoint remaps ownership and drops privileges via s6 before agent code runs. ODS's read-only bootstrap sets auth defaults before handing control to that entrypoint.
-- **The container has full network access** within ODS's bridge net — Hermes can make outbound HTTP requests for tools like `web_search`. If you want to restrict this, add an iptables firewall rule on the host or run Hermes behind a forward proxy.
+- **Hermes 0.21.5 requires authentication on non-loopback binds.** OrvynAI uses its supported basic provider, with domain-separated password/signing defaults derived from the persisted `HERMES_DASHBOARD_SESSION_TOKEN`. The deprecated insecure environment option only supports older explicit image overrides; it does not disable the current release's gate. Port 9119 stays internal; the proxy on 9120 honors `BIND_ADDRESS`.
+- **Open Hermes from the authenticated OrvynAI dashboard.** The `/auth/ods` proxy launch checks the signed OrvynAI session, signs in through Hermes's supported endpoint, and returns only host-only HttpOnly session cookies with a fixed redirect. No credential is sent to the browser. Each host alias must have its own valid OrvynAI session; this flow does not widen cookie domains. Talk uses supported login and single-use WebSocket tickets on its server connection.
+- **Operator auth remains authoritative.** Existing `dashboard.basic_auth`/`dashboard.oauth` settings and explicit `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`, `PASSWORD_HASH`, or OAuth/OIDC variables are preserved. Hash-only or OAuth installations use native Hermes sign-in; OrvynAI cannot derive a plaintext password from a hash. Supply a matching explicit basic username/password to enable the server Talk bridge, or set `HERMES_ODS_MANAGED_AUTH=false` to disable managed defaults. A nonsecret startup receipt in `data/hermes-auth` lets the API select managed mode without reading another UID's private Hermes home.
+- **The container runs as a non-root user** (UID 10000 by default, remappable via `HERMES_UID`). The upstream entrypoint remaps ownership and drops privileges via s6 before agent code runs. OrvynAI's read-only bootstrap sets auth defaults before handing control to that entrypoint.
+- **The container has full network access** within OrvynAI's bridge net — Hermes can make outbound HTTP requests for tools like `web_search`. If you want to restrict this, add an iptables firewall rule on the host or run Hermes behind a forward proxy.
 - **No APE policy enforcement yet.** Hermes's 70+ tools include shell + file write. The base config defaults toward less-risky tools, but Hermes can still execute shell commands inside its sandbox container. APE policy wrapping is a planned follow-up; until then, the trust model is "the user with access to Hermes is trusted to use the local container."
 
 ## How to bump the image pin
 
-Hermes is a young, fast-moving project. ODS pins a reviewed stable release tag and immutable multiarchitecture digest in `compose.yaml`. Docker's `:latest` can track upstream development after a release. Operators can temporarily override the default with `HERMES_AGENT_IMAGE`, and can provide `HERMES_AGENT_IMAGE_FALLBACK` for registry hotfixes. Existing configuration, sessions, profiles, and persona data stay in `data/hermes`; changing the default does not reset them. Release identity is recorded in `config/hermes-release.json`.
+Hermes is a young, fast-moving project. OrvynAI pins a reviewed stable release tag and immutable multiarchitecture digest in `compose.yaml`. Docker's `:latest` can track upstream development after a release. Operators can temporarily override the default with `HERMES_AGENT_IMAGE`, and can provide `HERMES_AGENT_IMAGE_FALLBACK` for registry hotfixes. Existing configuration, sessions, profiles, and persona data stay in `data/hermes`; changing the default does not reset them. Release identity is recorded in `config/hermes-release.json`.
 
 ```bash
 # 1. Pick a published upstream image tag.
@@ -195,7 +195,7 @@ docker logs -f ods-hermes
 
 First start does a ~30s skills sync; subsequent starts are fast.
 
-### Chat slows down after many ODS Talk or Hermes sessions
+### Chat slows down after many OrvynAI Talk or Hermes sessions
 
 Some upstream Hermes builds can leave `tui_gateway.slash_worker` child
 processes running after sessions that use `/slash` commands such as
@@ -224,7 +224,7 @@ HERMES_SLASH_WORKER_MAX_AGE_SECONDS=3600
 ```
 
 `ods doctor` reports high worker counts. `ods repair hermes-workers` is
-explicit and manual; ODS does not run an automatic process killer for
+explicit and manual; OrvynAI does not run an automatic process killer for
 active Hermes sessions.
 
 ### Hermes can't reach the LLM
@@ -235,11 +235,11 @@ Inside the container, `llama-server:8080` should resolve to the llama-server con
 docker exec ods-hermes curl -fs http://llama-server:8080/v1/models
 ```
 
-If that fails, the most likely cause is that the Hermes container isn't on ODS's docker network. Check `docker network inspect ods_default`.
+If that fails, the most likely cause is that the Hermes container isn't on OrvynAI's docker network. Check `docker network inspect ods_default`.
 
 ### WhatsApp reports port 3000 already in use
 
-ODS's bundled Hermes config uses `platforms.whatsapp.extra.bridge_port: 3010`, and the Hermes container does not bind that bridge to the host. If you see a WhatsApp bridge conflict on port 3000, you are probably running Hermes Agent natively, running upstream Hermes with host networking, or using an older `data/hermes/config.yaml` copied before this default existed.
+OrvynAI's bundled Hermes config uses `platforms.whatsapp.extra.bridge_port: 3010`, and the Hermes container does not bind that bridge to the host. If you see a WhatsApp bridge conflict on port 3000, you are probably running Hermes Agent natively, running upstream Hermes with host networking, or using an older `data/hermes/config.yaml` copied before this default existed.
 
 Set the WhatsApp bridge port in `data/hermes/config.yaml` and restart Hermes:
 
@@ -277,15 +277,15 @@ The container image stays cached — `docker image prune` removes it.
 
 ## Upstream attribution
 
-Hermes Agent is © 2026 Nous Research, MIT-licensed. ODS's contribution is the packaging layer (`extensions/services/hermes/`) — no code is forked from upstream. The pinned image is pulled directly from `docker.io/nousresearch/hermes-agent`.
+Hermes Agent is © 2026 Nous Research, MIT-licensed. OrvynAI's contribution is the packaging layer (`extensions/services/hermes/`) — no code is forked from upstream. The pinned image is pulled directly from `docker.io/nousresearch/hermes-agent`.
 
-When promoting / talking about this extension, the convention is: "Hermes Agent (from Nous Research) — packaged for ODS."
+When promoting / talking about this extension, the convention is: "Hermes Agent (from Nous Research) — packaged for OrvynAI."
 
 ## Bump history
 
 | Date | Pinned image | Notes |
 |---|---|---|
 | 2026-09-24 | `nousresearch/hermes-agent:v2026.9.24` at `sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7` | Hermes Agent 0.21.5 stable release, source `f97608f178d1ffeca59860195ab7da295f7c8e5f`; shared AMD64/ARM64 index. Custom image overrides and persistent data remain supported. |
-| 2026-07-30 | `nousresearch/hermes-agent:v2026.6.5` | Persist Hermes's supported dashboard session token so WebSocket reconnects survive container restarts; retain compatibility with ODS's authenticated proxy topology. |
+| 2026-07-30 | `nousresearch/hermes-agent:v2026.6.5` | Persist Hermes's supported dashboard session token so WebSocket reconnects survive container restarts; retain compatibility with OrvynAI's authenticated proxy topology. |
 | 2026-06-01 | `nousresearch/hermes-agent:v2026.5.16` | Replace removed upstream `sha-*` tag with a published version tag; add `HERMES_AGENT_IMAGE` override/fallback path. |
 | 2026-05-12 | `dd0923bb89ed2dd56f82cb63656a1323f6f42e6f` | Initial integration. |

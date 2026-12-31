@@ -179,7 +179,7 @@ if [[ "${GPU_BACKEND:-}" == "nvidia" && ! -f "$INSTALL_DIR/.env" && -z "${EXTERN
         while IFS= read -r _gpu_line; do
             ai "  $_gpu_line"
         done <<< "$_gpu_memory_in_use"
-        ai "  ODS sizes its model and services for each GPU's whole memory: stop those programs before ODS starts, or its model may not load."
+        ai "  OrvynAI sizes its model and services for each GPU's whole memory: stop those programs before OrvynAI starts, or its model may not load."
         log "GPU memory in use before install: ${_gpu_memory_in_use//$'\n'/; }"
     fi
     unset _gpu_memory_rows _gpu_memory_in_use _gpu_line
@@ -483,7 +483,7 @@ check_ollama_conflict() {
 # Ollama conflict detection (must happen before port checks)
 check_ollama_conflict
 if $OLLAMA_RUNNING && [[ "${EXTERNAL_LLM_PROVIDER:-}" != "ollama" ]]; then
-    ai_warn "Ollama is running (PID ${OLLAMA_PID}) and may conflict with ODS."
+    ai_warn "Ollama is running (PID ${OLLAMA_PID}) and may conflict with OrvynAI."
     ai "  Note: this is usually not a port collision. Open WebUI may auto-discover Ollama (11434) and prefer it over the local llama-server (8080)."
     if $INTERACTIVE && ! $DRY_RUN; then
         read -r -p "  Stop Ollama for this session? [Y/n] " ollama_choice < /dev/tty

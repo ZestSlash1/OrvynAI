@@ -1,6 +1,6 @@
-# ODS Security Guide
+# OrvynAI Security Guide
 
-Security best practices for running ODS.
+Security best practices for running OrvynAI.
 
 ---
 
@@ -25,7 +25,7 @@ values. The core credentials are:
 |--------|---------|
 | `DASHBOARD_API_KEY` | Admin key for dashboard-api. nginx adds it server-side; browsers never receive it |
 | `ODS_AGENT_KEY` | Bearer key for the host agent API |
-| `ODS_SESSION_SECRET` | Signs ODS session cookies (for example the Hermes gate) |
+| `ODS_SESSION_SECRET` | Signs OrvynAI session cookies (for example the Hermes gate) |
 | `WEBUI_SECRET` | Session signing for Open WebUI |
 | `LITELLM_KEY` | LiteLLM gateway key |
 | `LLAMA_SERVER_API_KEY` | Key of the Windows AMD `llama-server.exe` (Windows setup generates it) |
@@ -105,8 +105,8 @@ without sign-in on localhost-only installs. In that mode it creates a built-in
 administrator, `admin@localhost`, with the password `admin`, and that account
 keeps working after sign-in is turned on. Sign in as `admin@localhost` and
 change its password (or create your own administrator and delete it) before
-other devices can reach port 3000. ODS refuses to start Open WebUI for other
-devices, through `BIND_ADDRESS` or the ODS proxy, while that account still has
+other devices can reach port 3000. OrvynAI refuses to start Open WebUI for other
+devices, through `BIND_ADDRESS` or the OrvynAI proxy, while that account still has
 the password `admin`. In that case Open WebUI stays stopped, and its log
 (`docker logs ods-webui`) explains these steps.
 
@@ -117,14 +117,14 @@ private tunnel such as Tailscale. In LAN mode the Dashboard's network port is
 `3011`; port `3001` stays on this machine's loopback.
 
 For other services, use an explicitly configured authenticated reverse proxy
-or private tunnel. The optional ODS proxy enforces the Dashboard owner session
+or private tunnel. The optional OrvynAI proxy enforces the Dashboard owner session
 before forwarding LAN requests to Hermes.
 
 **Upgrade note:** older user-extension recipes with interpolated host bindings
 (such as `${BIND_ADDRESS:-127.0.0.1}`) no longer pass validation. A safe default
 can be overridden by the environment. Reinstall a curated recipe from the
 updated library, or review and republish a custom recipe with literal
-`127.0.0.1` host bindings. ODS does not silently rewrite approved recipe bytes.
+`127.0.0.1` host bindings. OrvynAI does not silently rewrite approved recipe bytes.
 Source-built recipes additionally require the sandbox described below.
 
 ### Source extension sandbox
@@ -134,10 +134,10 @@ dropped, `no-new-privileges`, a read-only root filesystem, bounded memory/CPU/
 processes, and their own internal Docker network. The generated default gives
 them 2 GiB, two CPUs, 256 PIDs and a writable 64 MiB `/tmp`.
 
-This runtime does not have internet or ODS backend access. Install build-time
+This runtime does not have internet or OrvynAI backend access. Install build-time
 dependencies in the Dockerfile. Applications that need persistence must declare
 reviewed extension-owned storage with permissions for their runtime UID. An
-application that requires external APIs or privileged ODS access needs a
+application that requires external APIs or privileged OrvynAI access needs a
 separately reviewed integration; removing the sandbox is not an automatic
 fallback. Docker still shares the host kernel, so this is defense in depth,
 not a guarantee that hostile native code is safe.
@@ -145,33 +145,33 @@ not a guarantee that hostile native code is safe.
 ### Dashboard Sign-in
 
 The dashboard manages the whole install, so it only opens without a password
-for a browser on the ODS machine itself (`http://localhost:3001`). Any other
+for a browser on the OrvynAI machine itself (`http://localhost:3001`). Any other
 route needs a one-time sign-in per browser, remembered for 30 days:
 
 - LAN mode (`--lan` or `BIND_ADDRESS=0.0.0.0`) — port 3001 stays on this
   machine's loopback and opens without sign-in. Network port 3011 requires it.
-- ODS proxy (`dashboard.<device>.local`), a reverse proxy, or Tailscale Serve
+- OrvynAI proxy (`dashboard.<device>.local`), a reverse proxy, or Tailscale Serve
   in front of `localhost`.
 
-Choose a memorable dashboard password on the ODS computer. Local-only users
+Choose a memorable dashboard password on the OrvynAI computer. Local-only users
 can choose **Not now** and continue; network access remains protected. The
 password is stored as a salted PBKDF2 hash, never plaintext, in the persistent
-ODS data directory.
+OrvynAI data directory.
 
 Forgotten password: open **Your profile** and choose **Change dashboard password**
-on the ODS computer, or run `ods dashboard-login` there and open its one-time
+on the OrvynAI computer, or run `ods dashboard-login` there and open its one-time
 link. The link expires after 10 minutes and opens password setup without the
 old password. Saving a replacement revokes other dashboard sessions and unused
 links. No email service or separately saved recovery key is required. Rotating
 `DASHBOARD_API_KEY` also signs every browser out. Magic-link guest invites for chat
-never grant dashboard, ODS Talk or Hermes access.
+never grant dashboard, OrvynAI Talk or Hermes access.
 
 ### Trust Boundary
 
-ODS treats the machine it runs on, and the containers on its `ods-network`
+OrvynAI treats the machine it runs on, and the containers on its `ods-network`
 Docker network, as one trust zone:
 
-- **Local browsers.** A browser on the ODS machine reaches the dashboard admin
+- **Local browsers.** A browser on the OrvynAI machine reaches the dashboard admin
   API at `http://localhost:3001` without signing in. Pages from other sites are
   blocked: cross-site state-changing requests are rejected by `Origin` and
   `Sec-Fetch-Site` checks, and requests whose `Host` is not a loopback name
@@ -446,8 +446,8 @@ Set up alerts for:
 
 ### Updating an existing installation
 
-`ods update` refreshes the container images pinned by the ODS version you
-installed and recreates the containers. It does not install newer ODS code, and
+`ods update` refreshes the container images pinned by the OrvynAI version you
+installed and recreates the containers. It does not install newer OrvynAI code, and
 installs made with the one-line bootstrap have no Git checkout for
 `ods-update.sh` to pull. To pick up code changes, including security fixes, run
 the newer installer over your existing installation. It updates `~/ods` in
@@ -486,7 +486,7 @@ Found a vulnerability?
 
 1. **Do NOT open a public issue**
 2. Report it privately through GitHub:
-   [Security → Report a vulnerability](https://github.com/Osmantic/ODS/security/advisories/new),
+   [Security → Report a vulnerability](https://github.com/ZestSlash1/OrvynAI/security/advisories/new),
    or email security@osmantic.com with subject `Security report`
 3. Include: description, reproduction steps, potential impact
 

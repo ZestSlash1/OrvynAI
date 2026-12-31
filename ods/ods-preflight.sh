@@ -122,7 +122,7 @@ warn() { log "${YELLOW}⚠${NC} $1"; WARN=$((WARN+1)); }
 
 echo "" > "$LOG_FILE"
 log "========================================"
-log "ODS Pre-flight Check"
+log "OrvynAI Pre-flight Check"
 log "Started: $(date)"
 log "Backend: $BACKEND"
 log "========================================"

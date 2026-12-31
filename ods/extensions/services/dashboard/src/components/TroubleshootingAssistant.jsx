@@ -260,7 +260,7 @@ export function TroubleshootingAssistant({ serviceStatus }) {
         <p className="text-xs text-theme-text-muted">
           Still stuck? Check the{' '}
           <a
-            href="https://github.com/Osmantic/ODS/tree/main/ods#troubleshooting"
+            href="https://github.com/ZestSlash1/OrvynAI/tree/main/ods#troubleshooting-faq"
             target="_blank"
             rel="noopener noreferrer"
             className="text-theme-accent hover:text-theme-accent-light"

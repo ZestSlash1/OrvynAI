@@ -1,7 +1,7 @@
 # Recipe source and terms register
 
 Source lookup performed 2026-09-24 UTC for the 34 library recipes without
-`upstream.json` at ODS `1bc5e1cbb24864f1c9efd551e0613202af324e3f`.
+`upstream.json` at OrvynAI `1bc5e1cbb24864f1c9efd551e0613202af324e3f`.
 Recipes removed from the library since then are no longer listed.
 This register adds documentation only; it does not change runtime metadata.
 
@@ -22,7 +22,7 @@ disabled. No container was pulled or launched for this review.
 | [bark](../extensions/library/services/bark/README.md) | [suno-ai/bark @ f4f32d4cd480](https://github.com/suno-ai/bark/blob/f4f32d4cd480dfec1c245d258174bc9bde3c2148/LICENSE) | MIT for the linked source; separately verify the shipped artifact and dependencies. |
 | [baserow](../extensions/library/services/baserow/README.md) | [baserow/baserow @ 35866e79de05](https://github.com/baserow/baserow/blob/35866e79de05871789d820ed856525061c5d0638/LICENSE) | Mixed scope: MIT OSE/client code, CC BY-SA docs, separate premium/enterprise terms. |
 | [chromadb](../extensions/library/services/chromadb/README.md) | [chroma-core/chroma @ 30d701a4367c](https://github.com/chroma-core/chroma/blob/30d701a4367c8dd8adb50d4ff144e10c4b4fbf36/LICENSE) | Apache-2.0 for the linked source; separately verify the shipped artifact and dependencies. |
-| [continue](../extensions/library/services/continue/README.md) | [continuedev/continue @ 5522c6f44ca0](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/LICENSE) | IDE extension source; the ODS recipe serves config with nginx, not the IDE binary. |
+| [continue](../extensions/library/services/continue/README.md) | [continuedev/continue @ 5522c6f44ca0](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/LICENSE) | IDE extension source; the OrvynAI recipe serves config with nginx, not the IDE binary. |
 | [crewai](../extensions/library/services/crewai/README.md) | [strnad/CrewAI-Studio @ 8b123b34624f](https://github.com/strnad/CrewAI-Studio/blob/8b123b34624f06c1630465fa23e537b02ecaa6eb/LICENCE) | Third-party CrewAI-Studio source; does not establish provenance of the tham0nk image. |
 | [dify](../extensions/library/services/dify/README.md) | [langgenius/dify @ 70e973b9ab3d](https://github.com/langgenius/dify/blob/70e973b9ab3d3fc0b5fcd2d4d5ac4392ee7ecae0/LICENSE) | Modified Apache terms include multi-tenant and frontend branding restrictions. Recipe is disabled. |
 | [flowise](../extensions/library/services/flowise/README.md) | [FlowiseAI/Flowise @ 9291856d1ea4](https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/LICENSE.md) | Apache-2.0 outside designated commercial enterprise code. |

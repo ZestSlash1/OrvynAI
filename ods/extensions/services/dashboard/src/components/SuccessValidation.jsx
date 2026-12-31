@@ -35,7 +35,7 @@ export function SuccessValidation({ status, onAllPassed }) {
           ? 'passed' 
           : 'pending',
         service: 'Whisper + Kokoro',
-        action: 'Check ODS Talk owner setup',
+        action: 'Check OrvynAI Talk owner setup',
         testUrl: '/api/voice/status'
       },
       {
@@ -204,7 +204,7 @@ export function SuccessValidation({ status, onAllPassed }) {
       {allPassed && (
         <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
           <p className="text-sm font-medium text-emerald-300">
-            ODS is fully operational.
+            OrvynAI is fully operational.
           </p>
           <p className="text-xs text-emerald-200/70 mt-1">
             All features are working. You're ready to chat, use voice, upload documents, and create workflows.

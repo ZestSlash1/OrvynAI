@@ -12,7 +12,7 @@ const commands = [
   { title: 'Research', detail: 'Current sources and visible provenance', icon: Globe2, text: 'Research this using current sources, inline citations, and evidence-versus-inference labels: ' },
   { title: 'Agents', detail: 'Let Portal plan the team', icon: Users, text: '/agents ' },
   { title: 'Compact', detail: 'Free context while keeping conversation history', icon: Minimize2, action: 'compact' },
-  { title: 'Extensions', detail: 'Choose an extension from the ODS catalog', icon: Package, text: '/extensions @' },
+  { title: 'Extensions', detail: 'Choose an extension from the OrvynAI catalog', icon: Package, text: '/extensions @' },
   { title: 'Review', detail: 'Risks and concrete next actions', icon: CheckCheck, text: 'Review this critically, identify real risks, and recommend concrete next actions: ' },
 ]
 const sources = [

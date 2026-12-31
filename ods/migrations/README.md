@@ -1,10 +1,10 @@
 # Configuration Migrations
 
-This directory contains configuration migration scripts for ODS.
+This directory contains configuration migration scripts for OrvynAI.
 
 ## Purpose
 
-When ODS is updated between versions, configuration files (`.env`, `docker-compose.yml`) may need changes. Migration scripts ensure user configs are updated safely and automatically.
+When OrvynAI is updated between versions, configuration files (`.env`, `docker-compose.yml`) may need changes. Migration scripts ensure user configs are updated safely and automatically.
 
 ## How It Works
 

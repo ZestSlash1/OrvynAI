@@ -1,13 +1,13 @@
-# ODS Dashboard
+# OrvynAI Dashboard
 
-Real-time system status dashboard for ODS.
+Real-time system status dashboard for OrvynAI.
 
 ## Features
 
 - **GPU Monitoring**: VRAM usage, utilization %, temperature with warning colors
 - **Service Health**: Status of all Docker services with health indicators
 - **Model Management**: Download, switch, and monitor LLM models
-- **Voice Status**: Whisper STT, Kokoro TTS, and ODS Talk readiness
+- **Voice Status**: Whisper STT, Kokoro TTS, and OrvynAI Talk readiness
 - **Workflow Management**: n8n workflow status and controls
 - **Settings**: System configuration and service controls
 

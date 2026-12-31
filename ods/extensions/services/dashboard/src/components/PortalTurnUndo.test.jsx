@@ -96,7 +96,7 @@ test('nothing to put back is said calmly; what a copy could not hold is never ca
   render(<PortalTurnUndo chatId="chat-1" entries={[entry()]}/>)
   fireEvent.click(screen.getByRole('button', {name: PUT_BACK}))
   const status = await screen.findByText(/^Nothing in Playground\/game was changed\./)
-  expect(status).toHaveTextContent("ODS left assets/song.wav as it is, because its copies could not hold it (a link, a very large file, or past a copy's limits).")
+  expect(status).toHaveTextContent("OrvynAI left assets/song.wav as it is, because its copies could not hold it (a link, a very large file, or past a copy's limits).")
   expect(screen.queryByText(/already matches/)).toBeNull()
   expect(screen.getByRole('link', {name: 'Get help on Discord'})).toHaveAttribute('href', ODS_HELP_DISCORD_URL)
 })
@@ -104,8 +104,8 @@ test('nothing to put back is said calmly; what a copy could not hold is never ca
 test('files that could not be changed are named with their cause, and Try again appears only where it can work', async () => {
   const cases = [
     ['in-use', 'chars.js could not be changed because a program is using it. Close it, then try again.', true, false],
-    ['changed', 'chars.js and a.js changed while ODS was working, so they were left as they are. Try again to finish.', true, false],
-    ['permission', 'ODS is not allowed to change chars.js, so it was left as it is.', false, true],
+    ['changed', 'chars.js and a.js changed while OrvynAI was working, so they were left as they are. Try again to finish.', true, false],
+    ['permission', 'OrvynAI is not allowed to change chars.js, so it was left as it is.', false, true],
     ['other', 'chars.js could not be changed.', true, true],
   ]
   for (const [failure, text, retry, help] of cases) {
@@ -117,7 +117,7 @@ test('files that could not be changed are named with their cause, and Try again 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(text)
     // Never "back to how it was" while some files could not be changed.
-    expect(alert.textContent.startsWith('ODS put back only some of the files in Playground/game: 1 file written back and 2 files removed.')).toBe(true)
+    expect(alert.textContent.startsWith('OrvynAI put back only some of the files in Playground/game: 1 file written back and 2 files removed.')).toBe(true)
     expect(Boolean(screen.queryByRole('button', {name: 'Try again'}))).toBe(retry)
     expect(Boolean(screen.queryByRole('link'))).toBe(help)
     // The part that was put back can still be undone.
@@ -135,7 +135,7 @@ test('a restore that changed nothing it could, or an Undo that did part, says so
   vi.stubGlobal('fetch', vi.fn(async () => answer(receipt({written: 0, removed: 0, failed: ['chars.js'], failedCount: 1, failure: 'in-use'}))))
   const {unmount} = render(<PortalTurnUndo chatId="chat-1" entries={[entry()]}/>)
   fireEvent.click(screen.getByRole('button', {name: PUT_BACK}))
-  expect(await screen.findByRole('alert')).toHaveTextContent('ODS could not put back the files in Playground/game. '
+  expect(await screen.findByRole('alert')).toHaveTextContent('OrvynAI could not put back the files in Playground/game. '
     + 'chars.js could not be changed because a program is using it. Close it, then try again.')
   expect(screen.queryByText(/preview/)).toBeNull()
   unmount()
@@ -143,14 +143,14 @@ test('a restore that changed nothing it could, or an Undo that did part, says so
     failed: ['a.js'], failedCount: 1, failure: 'changed'}))))
   render(<PortalTurnUndo chatId="chat-1" entries={[entry({restore: {undo: UNDO, side: 'before'}})]}/>)
   fireEvent.click(screen.getByRole('button', {name: 'Undo putting back Playground/game'}))
-  expect(await screen.findByRole('alert')).toHaveTextContent('ODS undid only part of putting back Playground/game: 2 files written back. '
-    + 'a.js changed while ODS was working, so it was left as it is. Try again to finish.')
+  expect(await screen.findByRole('alert')).toHaveTextContent('OrvynAI undid only part of putting back Playground/game: 2 files written back. '
+    + 'a.js changed while OrvynAI was working, so it was left as it is. Try again to finish.')
 })
 
 test('a copy made after the turn had already changed files says so', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => answer(receipt({late: true}))))
   render(<PortalTurnUndo chatId="chat-1" entries={[entry({late: true})]}/>)
-  const late = 'ODS made this copy after the turn had already changed some files in Playground/game, so putting it back may not undo every change.'
+  const late = 'OrvynAI made this copy after the turn had already changed some files in Playground/game, so putting it back may not undo every change.'
   expect(screen.getByText(late)).toBeVisible()
   fireEvent.click(screen.getByRole('button', {name: PUT_BACK}))
   expect(await screen.findByRole('status')).toHaveTextContent(late)
@@ -159,12 +159,12 @@ test('a copy made after the turn had already changed files says so', async () =>
 test('each refusal says why nothing changed; a copy that is gone takes its button with it', async () => {
   const cases = [
     [refusal('project-restore-busy', 409), 'Portal is still working on a reply or a command it started, in this chat or another. Nothing was changed; try again once it finishes.', false, false, true],
-    [refusal('project-snapshot-pruned', 404), 'ODS no longer keeps the copy of Playground/game from before this turn (it keeps the latest few), so nothing was changed.', false, false, false],
-    [refusal('project-snapshot-unavailable', 404), 'ODS no longer keeps the copy of Playground/game from before this turn, so nothing was changed.', false, false, false],
+    [refusal('project-snapshot-pruned', 404), 'OrvynAI no longer keeps the copy of Playground/game from before this turn (it keeps the latest few), so nothing was changed.', false, false, false],
+    [refusal('project-snapshot-unavailable', 404), 'OrvynAI no longer keeps the copy of Playground/game from before this turn, so nothing was changed.', false, false, false],
     [refusal('project-snapshot-damaged', 422), 'The copy of Playground/game from before this turn is damaged, so nothing was changed.', true, true, false],
-    [refusal('project-folder-unusable', 422), 'Playground/game is not a folder ODS can use (it may be a link or a file), so nothing was changed.', true, true, true],
-    [refusal('project-copies-unusable', 503), 'ODS cannot use the folder where it keeps project copies (its owner or permissions changed), so nothing was changed.', true, true, false],
-    [refusal('project-restore-unsupported', 503), 'This ODS install cannot put project files back, so nothing was changed.', true, true, false],
+    [refusal('project-folder-unusable', 422), 'Playground/game is not a folder OrvynAI can use (it may be a link or a file), so nothing was changed.', true, true, true],
+    [refusal('project-copies-unusable', 503), 'OrvynAI cannot use the folder where it keeps project copies (its owner or permissions changed), so nothing was changed.', true, true, false],
+    [refusal('project-restore-unsupported', 503), 'This OrvynAI install cannot put project files back, so nothing was changed.', true, true, false],
     [refusal('project-restore-unavailable', 503), 'Portal could not confirm whether the files were put back. Check Playground/game before you try again.', true, true, true],
     [answer({detail: 'Not Found'}, 404), 'Portal could not confirm whether the files were put back. Check Playground/game before you try again.', true, true, true],
     [answer(receipt({project: 'Playground/other'})), 'Portal could not confirm whether the files were put back. Check Playground/game before you try again.', true, true, true],

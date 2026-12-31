@@ -1,4 +1,4 @@
-# LLDAP for ODS
+# LLDAP for OrvynAI
 
 A lightweight directory with web-managed users/groups and LDAP bind/search.
 This is not an OpenID Connect server, Active Directory replacement or automatic
@@ -13,13 +13,13 @@ Create the required users and groups in the directory UI. Keep the secrets stabl
 `LLDAP_PORT` changes the UI port; `LLDAP_BIND_PORT` changes the loopback LDAP port
 from 11067. Internal ports remain 17170 and 3890.
 
-For an explicitly configured ODS consumer on `ods-network`, the LDAP host is
+For an explicitly configured OrvynAI consumer on `ods-network`, the LDAP host is
 `lldap:3890`; local host applications can use `127.0.0.1:11067`. The users base is
 `ou=people,<your base DN>` and groups base `ou=groups,<your base DN>`. Configure a
 dedicated account and appropriate groups for each consumer rather than sharing
 the administrator password. LDAP access is unencrypted in this local recipe;
 remote use requires an explicitly configured secure transport and access policy.
-No LDAP settings, OS accounts or passwords in existing ODS apps are modified.
+No LDAP settings, OS accounts or passwords in existing OrvynAI apps are modified.
 
 ## Credentials and persistence
 

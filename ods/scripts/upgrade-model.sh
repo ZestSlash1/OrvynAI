@@ -90,7 +90,7 @@ validate_model_compose() {
         python_cmd="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
     fi
     if [[ ! -f "$policy" || -z "$python_cmd" ]]; then
-        echo "Cannot validate the saved Compose stack; repair the ODS installation before upgrading models." >&2
+        echo "Cannot validate the saved Compose stack; repair the OrvynAI installation before upgrading models." >&2
         return 1
     fi
     "$python_cmd" "$policy" --install-dir "$ODS_DIR" --arguments "${COMPOSE_FILE_ARGS[@]}" >/dev/null

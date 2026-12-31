@@ -135,7 +135,7 @@ export function PreFlightChecks({ onComplete, onIssuesFound }) {
         return { status: 'success', message: `${ports.length} ports available` }
       }
 
-      // Ports in use by ODS services are expected, not conflicts
+      // Ports in use by OrvynAI services are expected, not conflicts
       // If all "conflicts" are our own services, treat as success
       const odsPorts = new Set(ports.map(p => p.port))
       const allOurs = conflicts.every(c => odsPorts.has(c.port))

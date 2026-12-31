@@ -1,10 +1,10 @@
 # CyberChef — local data workbench
 
-Install and enable in ODS Extensions, then open `http://localhost:11028`. The official Apache-2.0 application combines operations such as Base64 decoding, hashes, date conversions, decompression and binary inspection into reusable recipes. No model, GPU, API subscription or account is needed.
+Install and enable in OrvynAI Extensions, then open `http://localhost:11028`. The official Apache-2.0 application combines operations such as Base64 decoding, hashes, date conversions, decompression and binary inspection into reusable recipes. No model, GPU, API subscription or account is needed.
 
 ## Using it with project data
 
-Paste an input or load a file, add operations to the recipe, then export the output to your project directory. For a small initial check, use `SGVsbG8=` with **From Base64**; the expected result is `Hello`. Save the recipe separately if it belongs with the project. ODS does not silently read workspace files or give the browser write access to the entire workspace.
+Paste an input or load a file, add operations to the recipe, then export the output to your project directory. For a small initial check, use `SGVsbG8=` with **From Base64**; the expected result is `Hello`. Save the recipe separately if it belongs with the project. OrvynAI does not silently read workspace files or give the browser write access to the entire workspace.
 
 Processing occurs in the browser. Saved recipes use browser local storage, not a server database. Export recipes/output before clearing browser data, changing profiles or moving computers. Changing the launch origin/port also changes the browser storage scope. Shared URLs can include input and recipe contents; review them before sharing. Explicit networking operations can contact their configured destinations, so local hosting does not make every possible recipe network-isolated.
 
@@ -18,7 +18,7 @@ Processing occurs in the browser. Saved recipes use browser local storage, not a
 
 ## Evidence
 
-The release, license, official Dockerfile, registry architecture manifests and nonroot image user were inspected. Schema, Compose and ODS installation-staging validation are separate from real application testing. No CyberChef container or browser workflow was started during preparation.
+The release, license, official Dockerfile, registry architecture manifests and nonroot image user were inspected. Schema, Compose and OrvynAI installation-staging validation are separate from real application testing. No CyberChef container or browser workflow was started during preparation.
 
 - [Versioned source and license](https://github.com/gchq/CyberChef/tree/v11.5.0)
 - [Official deployment image](https://github.com/gchq/CyberChef/blob/v11.5.0/Dockerfile)

@@ -2,12 +2,12 @@
 
 [Development index](README.md) · [Documentation index](../README.md)
 
-ODS is mixed-license infrastructure. Original ODS code uses Apache-2.0;
+OrvynAI is mixed-license infrastructure. Original OrvynAI code uses Apache-2.0;
 bundled Pixel is source-available under the
 [Pixel License for ODS](../../vendor/pixel/LICENSE.md). That grant permits modified
-and forked ODS distributions, including commercial ODS use, but does not permit
+and forked OrvynAI distributions, including commercial OrvynAI use, but does not permit
 extracting Pixel into a standalone or different product. Third-party services,
-models and artwork retain their own terms. ODS's Apache license cannot authorize
+models and artwork retain their own terms. OrvynAI's Apache license cannot authorize
 their redistribution, rebranding or commercial use.
 
 Read [Licensing](../../LICENSING.md) and the
@@ -19,13 +19,13 @@ own fork within the applicable component licenses.
 
 This document describes the project posture for downstream maintainers,
 hardware builders, labs, schools, companies, and individuals who want to fork,
-mirror, audit, customize, or run ODS independently.
+mirror, audit, customize, or run OrvynAI independently.
 
 ## Goals
 
-ODS should be:
+OrvynAI should be:
 
-- forkable within the applicable ODS, Pixel and third-party license grants;
+- forkable within the applicable OrvynAI, Pixel and third-party license grants;
 - auditable from a cold clone;
 - customizable through documented extension points;
 - reproducible from pinned refs and mirrored artifacts;
@@ -166,6 +166,6 @@ Good fork hygiene helps everyone:
   contract would work;
 - report validation gaps when a fork reveals a new hardware or distro class.
 
-ODS should be useful whether you stay close to upstream or maintain a
+OrvynAI should be useful whether you stay close to upstream or maintain a
 private appliance. The project is healthier when independent operators can own
 their stack without needing centralized approval.

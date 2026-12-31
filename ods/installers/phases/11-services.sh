@@ -201,7 +201,7 @@ except Exception:
             if grep -Eqi '(^|[^[:alnum:]_])(EAI_AGAIN|ENOTFOUND)([^[:alnum:]_]|$)|Temporary failure (in name resolution|resolving)|Could not resolve (host|proxy)|Name or service not known|no such host' "$build_log"; then
                 ai_warn "Build log contains a name-resolution error; check DNS in the selected container builder. Host network checks alone do not verify build DNS."
                 ai "On systemd-resolved hosts, check the real uplink resolvers as well as the 127.0.0.53 stub. The stub alone does not prove a fault. Use resolvers reachable from this build network; preserve existing daemon settings."
-                ai "See docs/INSTALL-TROUBLESHOOTING.md#container-build-dns for checks and operator-managed recovery. ODS has not changed DNS settings or restarted Docker for this diagnostic."
+                ai "See docs/INSTALL-TROUBLESHOOTING.md#container-build-dns for checks and operator-managed recovery. OrvynAI has not changed DNS settings or restarted Docker for this diagnostic."
             fi
             failed_build_services+=("$svc")
         else
@@ -487,7 +487,7 @@ _phase11_add_example_projects() {
     [[ "${ENABLE_PIXEL_RUNTIME:-false}" == true ]] || return 0
     local owner home status code=0
     if ! owner="${PIXEL_SERVICE_USER:-$(ods_pixel_install_owner)}" || ! home="$(ods_pixel_owner_home "$owner")"; then
-        ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: it could not find the Portal owner's account or home folder. Nothing in your Portal workspace was changed. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $LOG_FILE)"
+        ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: it could not find the Portal owner's account or home folder. Nothing in your Portal workspace was changed. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $LOG_FILE)"
         return 0
     fi
     status="$(ods_pixel_run_as_owner "$owner" "$home" /usr/bin/python3 -B \
@@ -496,8 +496,8 @@ _phase11_add_example_projects() {
     case "$code" in
         0) printf 'Portal example projects: %s\n' "$status" >>"$LOG_FILE" ;;
         3) printf 'Portal example projects not added: %s\n' "$status" >>"$LOG_FILE" ;;
-        4) ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: $status Nothing in your Portal workspace was replaced. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $LOG_FILE)" ;;
-        *) ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: its copy step stopped unexpectedly (exit $code). Nothing in your Portal workspace was replaced. Ask on Discord with the details from $LOG_FILE: ${ODS_HELP_DISCORD_URL}" ;;
+        4) ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: $status Nothing in your Portal workspace was replaced. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $LOG_FILE)" ;;
+        *) ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: its copy step stopped unexpectedly (exit $code). Nothing in your Portal workspace was replaced. Ask on Discord with the details from $LOG_FILE: ${ODS_HELP_DISCORD_URL}" ;;
     esac
     return 0
 }
@@ -1554,21 +1554,21 @@ MODELS_INI_EOF
         fi
         if ! $DOCKER_COMPOSE_CMD --profile local-inference \
             "${COMPOSE_FLAGS_ARR[@]}" stop llama-server model-router >>"$LOG_FILE" 2>&1; then
-            ai_bad "Could not stop the previous ODS managed-inference services."
+            ai_bad "Could not stop the previous OrvynAI managed-inference services."
             exit 1
         fi
         if ! _gateway_inference_running="$($DOCKER_COMPOSE_CMD \
             --profile local-inference "${COMPOSE_FLAGS_ARR[@]}" \
             ps --status running -q llama-server model-router 2>>"$LOG_FILE")"; then
-            ai_bad "Could not verify ODS managed inference stopped."
+            ai_bad "Could not verify OrvynAI managed inference stopped."
             exit 1
         fi
         if [[ -n "$_gateway_inference_running" ]]; then
-            ai_bad "ODS managed inference is still running after gateway-only selection."
+            ai_bad "OrvynAI managed inference is still running after gateway-only selection."
             exit 1
         fi
         unset _gateway_inference_running
-        ai_ok "Previous ODS managed inference stopped; model data retained"
+        ai_ok "Previous OrvynAI managed inference stopped; model data retained"
     fi
 
     if ! _phase11_prefetch_embeddings_model; then
@@ -1624,7 +1624,7 @@ MODELS_INI_EOF
     # launched with Pixel as its default provider. This fails closed: users
     # never receive a selectable but nonfunctional default agent.
     if ! ods_pixel_install_default_agent; then
-        ai_bad "Pixel default-agent setup failed before the ODS stack launch."
+        ai_bad "Pixel default-agent setup failed before the OrvynAI stack launch."
         exit 1
     fi
     # The Pixel source update is finished now; Hermes has not started yet.
@@ -1724,16 +1724,16 @@ MODELS_INI_EOF
         if [[ "${ENABLE_OPEN_WEBUI:-true}" != true ]]; then
             if ! $DOCKER_COMPOSE_CMD --profile gateway-webui "${COMPOSE_FLAGS_ARR[@]}" \
                 stop open-webui >> "$LOG_FILE" 2>&1; then
-                ai_bad "Could not stop the previous ODS Open WebUI service."
+                ai_bad "Could not stop the previous OrvynAI Open WebUI service."
                 exit 1
             fi
             if ! _gateway_webui_running="$($DOCKER_COMPOSE_CMD --profile gateway-webui \
                 "${COMPOSE_FLAGS_ARR[@]}" ps --status running -q open-webui 2>>"$LOG_FILE")"; then
-                ai_bad "Could not verify the ODS Open WebUI service stopped."
+                ai_bad "Could not verify the OrvynAI Open WebUI service stopped."
                 exit 1
             fi
             if [[ -n "$_gateway_webui_running" ]]; then
-                ai_bad "ODS Open WebUI is still running after no-WebUI selection."
+                ai_bad "OrvynAI Open WebUI is still running after no-WebUI selection."
                 exit 1
             fi
             unset _gateway_webui_running

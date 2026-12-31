@@ -1,4 +1,4 @@
-# ODS Quick Start
+# OrvynAI Quick Start
 
 > **Release channel:** the install commands on this page fetch development `main`, which is not signed. A signed-source path is staged in [Verified Install Preview](docs/VERIFIED_INSTALL_PREVIEW.md); it is not active until the first eligible immutable release is published, and historical `v3.0.0` is not eligible.
 
@@ -55,7 +55,7 @@ Do not run this command from Windows PowerShell; use the Windows installer below
 ### Manual Clone
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git ~/src/ODS
+git clone https://github.com/ZestSlash1/OrvynAI.git ~/src/ODS
 cd ~/src/ODS
 ./install.sh
 ```
@@ -126,7 +126,7 @@ see [Pixel eligibility](docs/PIXEL.md).
 
 The bootstrap context target is 64K. The full model keeps its selected context,
 not a universal 128K. If the Hermes 64K floor cannot fit, the installer retains
-a safe context and reports ODS Talk unavailable.
+a safe context and reports OrvynAI Talk unavailable.
 
 Check progress on Linux/macOS, or in the Ubuntu shell on Windows:
 
@@ -203,7 +203,7 @@ Override detection only when you know the target tier:
 ### Out Of Memory
 
 Use Dashboard → Models to inspect fit and select a smaller GGUF model or context.
-Hermes needs `65536` tokens; if that cannot fit, ODS Talk is unavailable. For
+Hermes needs `65536` tokens; if that cannot fit, OrvynAI Talk is unavailable. For
 vLLM, follow the [managed engine guide](docs/setup/VLLM-SETUP.md).
 
 ### WebUI Shows No Models

@@ -51,8 +51,8 @@ const sseResponse = (frames, { status = 200, chunks, holdOpen = false } = {}) =>
   }
 }
 
-const TALK_NOT_SUPPORTED_COPY = "This model isn't supported in ODS Talk yet. Switch to a recommended model to use ODS Talk."
-const FLEET_NOTE = 'Fleet model-UI run 2026-07-16T18-10Z on windows-laptop loaded this model successfully and the runtime reported granite3.3-2b-instruct-q4, but ODS Talk returned a Hermes websocket closed error and then fetch failed during the streamed verification prompt; keep it out of agent-required release coverage until revalidated.'
+const TALK_NOT_SUPPORTED_COPY = "This model isn't supported in OrvynAI Talk yet. Switch to a recommended model to use OrvynAI Talk."
+const FLEET_NOTE = 'Fleet model-UI run 2026-07-16T18-10Z on windows-laptop loaded this model successfully and the runtime reported granite3.3-2b-instruct-q4, but OrvynAI Talk returned a Hermes websocket closed error and then fetch failed during the streamed verification prompt; keep it out of agent-required release coverage until revalidated.'
 
 describe('ODSTalk', () => {
   beforeEach(() => {
@@ -80,8 +80,8 @@ describe('ODSTalk', () => {
         return sseResponse([
           { type: 'session', session_id: 'sid' },
           { type: 'delta', text: 'I can help' },
-          { type: 'delta', text: ' from this ODS.' },
-          { type: 'complete', session_id: 'sid', text: 'I can help from this ODS.', status: 'ok' },
+          { type: 'delta', text: ' from this OrvynAI.' },
+          { type: 'complete', session_id: 'sid', text: 'I can help from this OrvynAI.', status: 'ok' },
           { type: 'done' },
         ])
       }
@@ -92,13 +92,13 @@ describe('ODSTalk', () => {
     render(<ODSTalk />)
 
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'What can you do?' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
     expect(await screen.findByText('What can you do?')).toBeInTheDocument()
-    expect(await screen.findByText('I can help from this ODS.')).toBeInTheDocument()
+    expect(await screen.findByText('I can help from this OrvynAI.')).toBeInTheDocument()
   })
 
   test('shows a neutral model notice instead of the internal fleet note and disables send', async () => {
@@ -134,7 +134,7 @@ describe('ODSTalk', () => {
     expect(screen.queryByText(/Fleet model-UI run/)).not.toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/revalidated|release coverage|windows-laptop/)
 
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'hello' },
     })
     expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled()
@@ -198,7 +198,7 @@ describe('ODSTalk', () => {
     expect(screen.queryByTestId('talk-model-notice')).not.toBeInTheDocument()
     expect(screen.queryByText('Model not supported in Talk')).not.toBeInTheDocument()
 
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'hello' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'hello' } })
     expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled()
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
     expect(await screen.findByText('Still chatting.')).toBeInTheDocument()
@@ -227,7 +227,7 @@ describe('ODSTalk', () => {
 
     expect(await screen.findByText('Ready')).toBeInTheDocument()
     expect(screen.queryByTestId('talk-tools-notice')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'hello' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'hello' } })
     expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled()
   })
 
@@ -253,7 +253,7 @@ describe('ODSTalk', () => {
     expect(screen.getByText('Model not supported in Talk')).toBeInTheDocument()
     expect(screen.queryByTestId('talk-tools-notice')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Get help on Discord' })).not.toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'hello' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'hello' } })
     expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled()
   })
 
@@ -273,11 +273,11 @@ describe('ODSTalk', () => {
     render(<ODSTalk />)
 
     expect(await screen.findByTestId('talk-tools-notice')).toHaveTextContent(TALK_TOOLS_ADVISORY_COPY)
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'hello' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'hello' } })
     const send = screen.getByRole('button', { name: 'Send message' })
     expect(send).toBeEnabled()
     advisory = false
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh ODS Talk status' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh OrvynAI Talk status' }))
     expect(send).toBeDisabled()
     await waitFor(() => expect(send).toBeEnabled())
     expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -308,7 +308,7 @@ describe('ODSTalk', () => {
     render(<ODSTalk />)
 
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'hello' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -337,7 +337,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
 
-    expect((await screen.findAllByText('ODS Talk text chat is not available.')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('OrvynAI Talk text chat is not available.')).length).toBeGreaterThan(0)
     expect(await screen.findByText('Ready', {}, { timeout: 2500 })).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
@@ -362,7 +362,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
 
-    expect((await screen.findAllByText('ODS Talk text chat is not available.')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('OrvynAI Talk text chat is not available.')).length).toBeGreaterThan(0)
     expect(await screen.findByText('Ready', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(fetchMock.mock.calls.length).toBeGreaterThan(3)
   })
@@ -416,7 +416,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'hello' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -442,7 +442,7 @@ describe('ODSTalk', () => {
 
     const { container } = render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'choose' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -478,7 +478,7 @@ describe('ODSTalk', () => {
 
     const { container } = render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: question },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -507,7 +507,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'weather?' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -543,7 +543,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'weather?' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -598,7 +598,7 @@ describe('ODSTalk', () => {
     expect(screen.getByRole('button', { name: 'Remove attachment' })).toBeInTheDocument()
 
     // Add a caption and send.
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'What color is this?' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -656,7 +656,7 @@ describe('ODSTalk', () => {
     const blob = new globalThis.Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' })
     const file = new globalThis.File([blob], 'photo.png', { type: 'image/png' })
     fireEvent.change(fileInput, { target: { files: [file] } })
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'What color is this?' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -684,7 +684,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'hi' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -703,7 +703,7 @@ describe('ODSTalk', () => {
 
     expect(await screen.findByText('Session expired. Scan the owner card again.')).toBeInTheDocument()
     expect(screen.getByText(/This owner session ended/i)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Message ODS')).toBeDisabled()
+    expect(screen.getByPlaceholderText('Message OrvynAI')).toBeDisabled()
   })
 
   test('keeps text usable and shows a clear live-mic fallback on local HTTP', async () => {
@@ -770,7 +770,7 @@ describe('ODSTalk', () => {
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Turn spoken replies on' }))
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), {
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), {
       target: { value: 'read it' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -808,7 +808,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'calculate' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'calculate' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
     expect(await screen.findByText('Permission required')).toBeInTheDocument()
@@ -851,7 +851,7 @@ describe('ODSTalk', () => {
 
     render(<ODSTalk />)
     expect(await screen.findByText('Ready')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Message ODS'), { target: { value: 'run it' } })
+    fireEvent.change(screen.getByPlaceholderText('Message OrvynAI'), { target: { value: 'run it' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Deny' }))
 

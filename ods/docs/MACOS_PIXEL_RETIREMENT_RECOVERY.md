@@ -79,8 +79,8 @@ Expected: `status: retired` and a private archive path. This runs the existing
 native retirement, including its scoped sandbox handling and archive retention
 policy. The quarantined plists and reboot witness move into that archive with
 the old deployment. The dedicated Operations identity is retained as before.
-This is **not** completion of the full ODS uninstall or a new installation.
-The normal ODS uninstaller can subsequently remove the remaining installation
+This is **not** completion of the full OrvynAI uninstall or a new installation.
+The normal OrvynAI uninstaller can subsequently remove the remaining installation
 using the intended data-retention options, followed by a fresh install.
 
 ## Interruptions and stop conditions

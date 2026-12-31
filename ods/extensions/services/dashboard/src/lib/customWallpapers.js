@@ -12,7 +12,7 @@ async function transact(mode, action) {
   const db = await new Promise((resolve, reject) => {
     const request = globalThis.indexedDB.open(DATABASE, 1)
     let blocked = false
-    request.onblocked = () => { blocked = true; reject(new Error('Close other ODS tabs and try adding the wallpaper again.')) }
+    request.onblocked = () => { blocked = true; reject(new Error('Close other OrvynAI tabs and try adding the wallpaper again.')) }
     request.onupgradeneeded = () => request.result.createObjectStore(STORE, {keyPath:'id'})
     request.onsuccess = () => { if (blocked) request.result.close(); else resolve(request.result) }
     request.onerror = () => reject(new Error('Wallpaper storage is unavailable in this browser.'))

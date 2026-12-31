@@ -251,7 +251,7 @@ export default function PixelProviderSettings({ showHeading = true }) {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Label"><input className={inputStyle} value={p.label} maxLength={256} onChange={e => providerEdit(p.id, 'label', e.target.value)} /></Field>
-          <Field label="Kind"><select className={inputStyle} value={p.kind} onChange={e => providerEdit(p.id, 'kind', e.target.value)}><option value="local">Local endpoint</option><option value="ods-peer">ODS peer</option><option value="cloud">Cloud</option></select></Field>
+          <Field label="Kind"><select className={inputStyle} value={p.kind} onChange={e => providerEdit(p.id, 'kind', e.target.value)}><option value="local">Local endpoint</option><option value="ods-peer">OrvynAI peer</option><option value="cloud">Cloud</option></select></Field>
           <Field label="Base URL"><input className={inputStyle} value={p.baseUrl} maxLength={2048} onChange={e => providerEdit(p.id, 'baseUrl', e.target.value)} /></Field>
           <Field label="Model"><input className={inputStyle} value={p.model} maxLength={256} onChange={e => providerEdit(p.id, 'model', e.target.value)} /></Field>
           <Field label="Context tokens"><input className={inputStyle} type="number" value={p.contextTokens} onChange={e => providerEdit(p.id, 'contextTokens', numeric(e.target.value))} /></Field>

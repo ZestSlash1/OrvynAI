@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS's Linux installer is an ordered, sourced Bash pipeline. This
+OrvynAI's Linux installer is an ordered, sourced Bash pipeline. This
 document records the operational contract for each phase so maintainers and fork
 operators can review changes without rediscovering the installer from scratch.
 

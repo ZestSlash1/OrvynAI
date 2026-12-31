@@ -2,7 +2,7 @@
 
 [Operations index](README.md) · [Documentation index](../README.md)
 
-ODS used to serve models on AMD GPUs through Lemonade Server. It now runs
+OrvynAI used to serve models on AMD GPUs through Lemonade Server. It now runs
 upstream [llama.cpp](https://github.com/ggml-org/llama.cpp)'s `llama-server`
 on every platform, so the same engine, model files and API serve NVIDIA, AMD,
 Apple and CPU installs:
@@ -15,14 +15,14 @@ Apple and CPU installs:
 - **Windows with an AMD GPU (the native installer):** the same
   `llama-server.exe` build.
 - **An OpenAI-compatible server you run yourself** (including your own
-  Lemonade Server): ODS connects to it as an external model server.
+  Lemonade Server): OrvynAI connects to it as an external model server.
 
-ODS no longer uses Lemonade Server. It never uninstalls or reconfigures a
+OrvynAI no longer uses Lemonade Server. It never uninstalls or reconfigures a
 Lemonade Server installed on your computer. On Linux it removes the Docker
 image and volumes of the Lemonade container it used to run only when you
-uninstall ODS. If ODS installed Lemonade Server for you and you don't use it
+uninstall OrvynAI. If OrvynAI installed Lemonade Server for you and you don't use it
 yourself, you can remove it (see
-[Removing what ODS left behind](#removing-what-ods-left-behind)).
+[Removing what OrvynAI left behind](#removing-what-ods-left-behind)).
 
 ## What an upgrade does
 
@@ -33,7 +33,7 @@ and are not downloaded again.
 ### Linux with an AMD GPU
 
 Rerun the installer of the new release, as for any update (see
-[How do I update ODS?](../../FAQ.md#how-do-i-update-ods)). `ods update` only
+[How do I update OrvynAI?](../../FAQ.md#how-do-i-update-ods)). `ods update` only
 refreshes container images, and the source updater (`ods-update.sh update`)
 refuses a stack that builds its own image, as the Lemonade-era AMD stack did.
 
@@ -57,8 +57,8 @@ The installer:
    becomes `layer`, because Vulkan has no row split.
 5. Downloads the pinned llama.cpp image and starts the stack. The
    `llama-server` service keeps its ports: `127.0.0.1:11434` on the host
-   (`OLLAMA_PORT`) and `llama-server:8080` inside the ODS network.
-6. Deletes the files ODS shipped for Lemonade when you never edited them, and
+   (`OLLAMA_PORT`) and `llama-server:8080` inside the OrvynAI network.
+6. Deletes the files OrvynAI shipped for Lemonade when you never edited them, and
    names the edited ones it kept.
 
 If the model router held a Lemonade route, the host agent replaces it and
@@ -66,7 +66,7 @@ proves the model on llama.cpp before the router serves it again.
 
 The upgrade leaves the Lemonade container's Docker volumes and its
 `ods-lemonade-server:latest` image in place and prints the command that
-removes them (see [Removing what ODS left behind](#removing-what-ods-left-behind)).
+removes them (see [Removing what OrvynAI left behind](#removing-what-ods-left-behind)).
 
 On a computer without an AMD GPU, the upgrade only removes or clears the
 retired settings.
@@ -84,7 +84,7 @@ Setup:
 2. Checks that it starts and that it sees your AMD GPU (`--version`,
    `--list-devices`). While this runs, Lemonade keeps serving and nothing else
    changes.
-3. Stops only the Lemonade task ODS created, starts the new task
+3. Stops only the Lemonade task OrvynAI created, starts the new task
    `ODSLlamaServerRuntime-<your SID>` on the same port, and waits until it
    serves your model. When the task's plan names a model that is still in the
    model store, setup keeps that model and its context; otherwise it uses the
@@ -92,7 +92,7 @@ Setup:
 4. If the new runtime does not come up, setup restores the previous files,
    restarts the Lemonade task if it was enabled, and stops with the reason.
    Your Lemonade setup is back as it was.
-5. Once the model is proven, setup removes the old ODS Lemonade task and
+5. Once the model is proven, setup removes the old OrvynAI Lemonade task and
    launcher files and shows a one-time notice. Lemonade Server itself, its
    cache and its settings are not touched.
 6. Runs the Linux installer in Ubuntu, which moves its settings from Lemonade
@@ -100,7 +100,7 @@ Setup:
    from Lemonade to the native llama-server settings."
 
 The new runtime listens on `127.0.0.1` only and requires an API key, which
-ODS generates and keeps in a file only your Windows account can read. The
+OrvynAI generates and keeps in a file only your Windows account can read. The
 key never appears on a command line: setup passes it to the Linux installer
 in an environment variable, and Ubuntu keeps it in `.env` as
 `LLAMA_SERVER_API_KEY`.
@@ -118,39 +118,39 @@ installer:
 2. Writes `.env` for llama-server and selects the model for your GPU, as on
    every rerun. A model file already in `data\models` that matches its
    checksum is not downloaded again.
-3. Disables ODS's `ODSLemonadeRuntime` task and stops only the processes it
+3. Disables OrvynAI's `ODSLemonadeRuntime` task and stops only the processes it
    started. Lemonade Server itself is not changed. A task with that name that
-   ODS did not write is left alone, and the installer says why.
+   OrvynAI did not write is left alone, and the installer says why.
 4. Copies the verified runtime to `<install>\llama-server`, keeps its API key
    file, launch options and log in `%LOCALAPPDATA%\ODS\native-runtime`, and
    starts the model through the new `ODSNativeLlamaRuntime` task, which runs
    at sign-in.
 5. Once llama-server has proven its model, unregisters `ODSLemonadeRuntime`,
-   deletes the `logs\lemonade-launch.task.ps1` launcher ODS wrote, and shows a
+   deletes the `logs\lemonade-launch.task.ps1` launcher OrvynAI wrote, and shows a
    one-time notice.
 
-### If you connected ODS to your own Lemonade
+### If you connected OrvynAI to your own Lemonade
 
 Linux installs made with `--use-existing-lemonade` are moved to the generic
 external model server option by an installer rerun or, in a git checkout,
-by `ods-update.sh update`. Your server keeps running as before; ODS does not
+by `ods-update.sh update`. Your server keeps running as before; OrvynAI does not
 start or stop it.
 
-- ODS keeps the server's address as `EXTERNAL_LLM_URL`, without a trailing
+- OrvynAI keeps the server's address as `EXTERNAL_LLM_URL`, without a trailing
   `/api/v1`, `/v1` or `/api`, and LiteLLM calls its `/v1` endpoint.
 - It keeps the model from `LEMONADE_MODEL` as `EXTERNAL_LLM_MODEL`. Without a
   saved model, the upgrade changes nothing and stops with the installer
   options to use instead.
-- An API key you gave ODS for the server moves to
+- An API key you gave OrvynAI for the server moves to
   `config/litellm/external-upstream.key`, readable only by you. If that file
-  already holds a different key, ODS keeps the file and says so.
-- The installer shows "ODS no longer manages Lemonade. Your Lemonade server is
+  already holds a different key, OrvynAI keeps the file and says so.
+- The installer shows "OrvynAI no longer manages Lemonade. Your Lemonade server is
   now used as a generic OpenAI-compatible endpoint (EXTERNAL_LLM_URL)."
 
 To change the model, make it available in your server, then rerun the
 installer with `--external-llm-model <id>`. The Dashboard's **Models** page
 shows "Model changes managed externally"; **Adopt loaded model** is gone. See
-[Can ODS reuse a model already running in Ollama or LM Studio?](../FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio)
+[Can OrvynAI reuse a model already running in Ollama or LM Studio?](../FAQ.md#can-ods-reuse-a-model-already-running-in-ollama-or-lm-studio)
 for the external server options.
 
 ### AMD GAIA
@@ -206,7 +206,7 @@ included.
 The ROCm image is opt-in, except on Instinct cards: they have no Vulkan
 driver, so the installer selects ROCm for them. The ROCm image is about 7 GB,
 and it also needs the ROCm compute device `/dev/kfd`. To switch, rerun the
-installer with the backend set, for example from your ODS source folder:
+installer with the backend set, for example from your OrvynAI source folder:
 
 ```bash
 AMD_INFERENCE_BACKEND=rocm ./install.sh
@@ -222,10 +222,10 @@ installer sets `HSA_OVERRIDE_GFX_VERSION=10.3.0`, and for gfx1103 `11.0.0`.
 For any other GPU it sets no override and warns that the model may not load;
 set `AMD_INFERENCE_BACKEND=vulkan` if it does not.
 
-## Removing what ODS left behind
+## Removing what OrvynAI left behind
 
-**Windows (Portal).** If setup's notice says ODS installed Lemonade Server for
-you and you don't use it yourself, uninstall it from **Settings > Apps**. ODS's
+**Windows (Portal).** If setup's notice says OrvynAI installed Lemonade Server for
+you and you don't use it yourself, uninstall it from **Settings > Apps**. OrvynAI's
 own Lemonade task and launchers are already gone. A backup of the previous
 runtime plan stays in `%LOCALAPPDATA%\ODS\lemonade\`, in a folder named
 `portal-runtime.lemonade-backup-<time>-<id>`, until you delete it. Lemonade-era
@@ -234,7 +234,7 @@ logs there are kept for diagnosis; you can delete them too. Do not delete the
 llama.cpp runtime uses them.
 
 If setup said it left a former task registered because it changed or restarted
-after ODS stopped it, remove it from normal PowerShell once you no longer need
+after OrvynAI stopped it, remove it from normal PowerShell once you no longer need
 it:
 
 ```powershell
@@ -243,7 +243,7 @@ Unregister-ScheduledTask -TaskPath '\' -TaskName "ODSLemonadeRuntime-$odsSid" -C
 ```
 
 **Windows (native installer).** Uninstall Lemonade Server from
-**Settings > Apps** as above if the notice says ODS installed it. The
+**Settings > Apps** as above if the notice says OrvynAI installed it. The
 installer already removed the `ODSLemonadeRuntime` task. If it reported that
 it left the task registered (disabled), remove it from normal PowerShell once
 you no longer need it:
@@ -272,7 +272,7 @@ output; nothing uses them now, so delete them when you no longer need them.
 - **Windows (Portal).** A failure before the new runtime has proven its model
   restores the previous runtime, as described above, and setup ends with "The
   llama.cpp runtime did not start" and the reason. If restoring also fails,
-  setup says so: ODS changed only its own files under
+  setup says so: OrvynAI changed only its own files under
   `%LOCALAPPDATA%\ODS\lemonade`, and its backup is kept there. Rerun setup.
 - **Windows (native installer).** A failure while preparing llama.cpp changes
   nothing. A failure after that leaves the former `ODSLemonadeRuntime` task
@@ -283,8 +283,8 @@ output; nothing uses them now, so delete them when you no longer need them.
   rerun the installer. The settings move changes nothing on a `.env` that has
   already moved.
 
-This release has no way back to a Lemonade runtime that ODS runs. To keep
-using Lemonade, run it yourself and connect ODS to it as an
+This release has no way back to a Lemonade runtime that OrvynAI runs. To keep
+using Lemonade, run it yourself and connect OrvynAI to it as an
 [external server](#if-you-connected-ods-to-your-own-lemonade).
 
 ## Troubleshooting
@@ -294,10 +294,10 @@ using Lemonade, run it yourself and connect ODS to it as an
   example with `winget install Microsoft.VCRedist.2015+.x64`, then rerun
   setup.
 - **Smart App Control or an application control policy blocks it.** The
-  llama.cpp binaries are not signed; ODS pins them by SHA-256 instead. Setup
-  names the policy it found. ODS never changes these settings.
+  llama.cpp binaries are not signed; OrvynAI pins them by SHA-256 instead. Setup
+  names the policy it found. OrvynAI never changes these settings.
 - **No usable Vulkan device is found (Windows).** Update the AMD Adrenalin
-  driver from amd.com/support and restart Windows, then rerun setup. ODS does
+  driver from amd.com/support and restart Windows, then rerun setup. OrvynAI does
   not fall back to the CPU silently: a new install continues on the CPU and
   says so, and an existing install stops without changing anything.
 - **`/dev/dri` or its render node is missing (Linux).** The installer warns

@@ -7,7 +7,7 @@ export function extensionMentionQuery(input) {
 }
 
 function unavailable(entry) {
-  if (entry.category === 'core') return 'Managed by ODS'
+  if (entry.category === 'core') return 'Managed by OrvynAI'
   if (entry.status === 'incompatible') return 'Not compatible with this host'
   if (['installing', 'setting_up'].includes(entry.status)) return 'Installation in progress'
   // Existing built-ins can be enabled/reused without a downloadable recipe.
@@ -69,7 +69,7 @@ export default function PortalExtensionMention({ query, onSelect, onDismiss }) {
   const needle = query.toLocaleLowerCase()
   const entries = state.entries.filter(entry => `${entry.id} ${entry.name || ''} ${entry.description || ''}`.toLocaleLowerCase().includes(needle))
     .sort((a, b) => Number(b.id === needle) - Number(a.id === needle) || a.id.localeCompare(b.id))
-  return <div ref={root} className="portal-extension-mention" role="group" aria-label="Mention an ODS extension" onKeyDown={event => {
+  return <div ref={root} className="portal-extension-mention" role="group" aria-label="Mention an OrvynAI extension" onKeyDown={event => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')]
     if (!buttons.length) return

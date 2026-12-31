@@ -1,17 +1,17 @@
 # Hermes access and optional owner-card SSO
 
-Current ODS installs use Hermes 0.21.5's required dashboard authentication. The dashboard's Hermes link opens `/auth/ods` through `hermes-proxy` on port 9120, validates the existing ODS session, and signs into Hermes with server-held managed credentials. Only allowlisted HttpOnly cookies are returned, without a Domain attribute, and the destination is always Hermes's chat, `/chat`, on the same origin. Direct visits can use Hermes's native login for operator-configured credentials. See [the current auth contract](HERMES.md#security-posture).
+Current OrvynAI installs use Hermes 0.21.5's required dashboard authentication. The dashboard's Hermes link opens `/auth/ods` through `hermes-proxy` on port 9120, validates the existing OrvynAI session, and signs into Hermes with server-held managed credentials. Only allowlisted HttpOnly cookies are returned, without a Domain attribute, and the destination is always Hermes's chat, `/chat`, on the same origin. Direct visits can use Hermes's native login for operator-configured credentials. See [the current auth contract](HERMES.md#security-posture).
 
 Operators who want the additional owner-card gate can set `HERMES_REQUIRE_OWNER_CARD=true` in the installed `.env` and recreate `hermes-proxy`. It defaults to `false` on Linux, Windows, and macOS. Keep direct access limited to a trusted network; enable the gate before publishing Hermes to untrusted users.
 
-ODS Talk still requires its signed session. Dashboard API authentication, owner-card issuance, and invite revocation are unchanged.
+OrvynAI Talk still requires its signed session. Dashboard API authentication, owner-card issuance, and invite revocation are unchanged.
 
 Backups retain Hermes configuration and the installation seed in `.env`, but exclude `data/hermes-auth`: its nonsecret policy receipt is regenerated atomically before Hermes starts. After a restore, restart Hermes so that receipt reflects the restored configuration. Missing receipts or receipts for a different seed disable managed login until startup regenerates them; explicit operator authentication remains authoritative.
 
-The dashboard sign-in security update invalidates previously issued ODS session
+The dashboard sign-in security update invalidates previously issued OrvynAI session
 cookies, including unexpired chat-only guest cookies. Owners renew through their
 existing owner card or authenticated dashboard; the reusable owner-card links
-remain valid. The current managed launch requires a valid ODS session.
+remain valid. The current managed launch requires a valid OrvynAI session.
 
 When owner-card gating is explicitly enabled:
 
@@ -57,9 +57,9 @@ ods restart hermes-proxy
 
 If the recipient has not yet redeemed an owner card or Hermes invite, step 5 lands them on the "you need an owner card" page with instructions. Chat-only guest invites never pass this gate: they land in Open WebUI and set no `ods-session`.
 
-## ODS Talk owner-card flow
+## OrvynAI Talk owner-card flow
 
-Factory owner cards still mint the same signed `ods-session` cookie, but their default landing page is now ODS Talk at `talk.<device>.local/talk`. ODS Talk is a mobile-first local chat portal served by the dashboard container. It talks to Hermes from the server side, so the phone never sees Hermes's internal dashboard token and never gets dashboard admin API control.
+Factory owner cards still mint the same signed `ods-session` cookie, but their default landing page is now OrvynAI Talk at `talk.<device>.local/talk`. OrvynAI Talk is a mobile-first local chat portal served by the dashboard container. It talks to Hermes from the server side, so the phone never sees Hermes's internal dashboard token and never gets dashboard admin API control.
 
 Text chat is the primary local flow and works over the normal LAN HTTP path. Spoken replies use the local Kokoro TTS service when enabled. Audio messages can use the phone's native audio picker/capture when the browser offers it. Live browser microphone recording is only shown on secure origins because mobile browsers gate `getUserMedia()` behind HTTPS or equivalent secure contexts.
 
@@ -125,7 +125,7 @@ What this does NOT do:
 - Identify which user is behind a request — the cookie is opaque (the random-id is not a username)
 - Track per-cookie revocation. Today's only revocation mechanism is rotating `ODS_SESSION_SECRET`, which invalidates every issued cookie. A future PR could add a revocation list keyed on the random-id; the cookie format reserves space for it.
 
-For the ODS trust model (single home, trusted LAN, family-scale users), this gives real signature-based gating without a session store. The proxy explicitly says "**gating**, not identification."
+For the OrvynAI trust model (single home, trusted LAN, family-scale users), this gives real signature-based gating without a session store. The proxy explicitly says "**gating**, not identification."
 
 ## Known limitations
 
@@ -143,7 +143,7 @@ For the ODS trust model (single home, trusted LAN, family-scale users), this giv
 
 7. **Owner cards are physical keys.** Owner magic links do not auto-expire and are not device-bound in v1. They mint normal 12-hour sessions, but the QR itself remains reusable until revoked from Setup / Owner.
 
-8. **Live mic requires a secure browser origin.** ODS Talk text access works over the LAN-local HTTP flow. Spoken replies and best-effort phone-native audio uploads can work without live mic access, but browser `MediaRecorder` / `getUserMedia()` recording is only offered on secure origins.
+8. **Live mic requires a secure browser origin.** OrvynAI Talk text access works over the LAN-local HTTP flow. Spoken replies and best-effort phone-native audio uploads can work without live mic access, but browser `MediaRecorder` / `getUserMedia()` recording is only offered on secure origins.
 
 <a id="future-option-b--per-user-hermes"></a>
 

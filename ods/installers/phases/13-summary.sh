@@ -113,12 +113,12 @@ else
     unset _summary_chat_url _summary_lan_address _summary_bind _summary_remote_port
 fi
 if [[ "${ODS_REMOTE_ROUTE_PAUSED:-false}" == "true" ]]; then
-    ai_warn "Your model API (Settings > Remote model) is paused for this update; ODS uses the model on this computer."
+    ai_warn "Your model API (Settings > Remote model) is paused for this update; OrvynAI uses the model on this computer."
     ai "  Select Reconnect there to use the API again."
 fi
 # get-ods.sh --force exports this when the reinstall removed a saved one.
 if [[ "${ODS_REINSTALL_REMOTE_ROUTE_REMOVED:-false}" == "true" ]]; then
-    ai_warn "This reinstall removed your model API connection; ODS uses the model on this computer."
+    ai_warn "This reinstall removed your model API connection; OrvynAI uses the model on this computer."
     ai "  To use the API again, connect it in Settings > Remote model."
 fi
 
@@ -259,7 +259,7 @@ elif [[ "${ENABLE_HERMES:-false}" == "true" ]]; then
     echo "  • Hermes Agent: enabled"
 fi
 if [[ "${HERMES_CONTEXT_BELOW_FLOOR:-false}" == "true" ]]; then
-    echo "  • ODS Talk: unavailable with ${LLM_MODEL} at ${MAX_CONTEXT} context (Hermes needs 64K); choose a model that fits 64K in Models"
+    echo "  • OrvynAI Talk: unavailable with ${LLM_MODEL} at ${MAX_CONTEXT} context (Hermes needs 64K); choose a model that fits 64K in Models"
 fi
 echo "  • Install dir: $INSTALL_DIR"
 echo ""
@@ -342,7 +342,7 @@ if [[ -f "$SCRIPT_DIR/scripts/validate-manifests.sh" ]]; then
         bash "$SCRIPT_DIR/scripts/validate-manifests.sh" || _manifest_validation_rc=$?
     fi
     if [[ "$_manifest_validation_rc" -eq 0 ]]; then
-        ai_ok "Extension manifests validated for this ODS version."
+        ai_ok "Extension manifests validated for this OrvynAI version."
     else
         warn "Extension manifest validation reported issues. See $LOG_FILE for details."
     fi
@@ -394,7 +394,7 @@ DESKTOP_EOF
         fi
     fi
 
-    ai_ok "Desktop shortcut created: ODS"
+    ai_ok "Desktop shortcut created: OrvynAI"
 fi
 
 #=============================================================================
@@ -509,9 +509,9 @@ WEBUI_PORT="${SERVICE_PORTS[open-webui]:-3000}"
 LOCAL_IP=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "")
 echo -e "${GRN}──────────────────────────────────────────────────────────────────────────────${NC}"
 if $DRY_RUN; then
-    echo -e "${BGRN}  DRY RUN COMPLETE — ODS IS NOT RUNNING${NC}"
+    echo -e "${BGRN}  DRY RUN COMPLETE — OrvynAI IS NOT RUNNING${NC}"
 else
-    echo -e "${BGRN}  YOUR ODS IS LIVE${NC}"
+    echo -e "${BGRN}  YOUR OrvynAI IS LIVE${NC}"
 fi
 echo -e "${GRN}──────────────────────────────────────────────────────────────────────────────${NC}"
 echo ""

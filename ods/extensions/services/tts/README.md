@@ -1,6 +1,6 @@
 # tts
 
-Text-to-speech service for ODS (powered by Kokoro)
+Text-to-speech service for OrvynAI (powered by Kokoro)
 
 ## Overview
 
@@ -101,4 +101,4 @@ docker compose logs tts
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure

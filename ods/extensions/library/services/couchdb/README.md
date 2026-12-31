@@ -1,8 +1,8 @@
-# Apache CouchDB for ODS
+# Apache CouchDB for OrvynAI
 
 A local JSON document database with revisions, indexes and replication APIs.
 Fauxton provides its administration UI. This recipe creates a single-node server,
-not a cluster or an automatic connection to other ODS applications.
+not a cluster or an automatic connection to other OrvynAI applications.
 
 ## Setup
 
@@ -26,7 +26,7 @@ password. No project database, replication target or remote account is seeded.
 - The environment creates the `ods` administrator only when it is absent.
   Changing `COUCHDB_PASSWORD` after initialization does **not** reset the persisted
   account. Use CouchDB's account/configuration tools for password changes and
-  keep the ODS setup value synchronized for future restores.
+  keep the OrvynAI setup value synchronized for future restores.
 - On a fresh volume, image configuration is copied in. Upgrades do not overwrite
   existing configuration; preserve UID/GID 5984 when restoring backups.
 
@@ -47,7 +47,7 @@ Playground association.
 ## Verification status
 
 Image provenance/platforms, upstream initialization and configuration were
-inspected. Schema, Compose resolution and ODS staging are separate checks.
+inspected. Schema, Compose resolution and OrvynAI staging are separate checks.
 **Build, login, document CRUD and restore runtime remain pending.** Local
 acceptance should create a project database/document, restart, confirm revision
 and document persistence, and verify an anonymous data request is refused.

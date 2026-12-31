@@ -2,7 +2,7 @@
 
 Merge, split and process PDFs in your browser with the self-hosted BentoPDF build.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/alam00000/bentopdf
 - Code license: AGPL-3.0

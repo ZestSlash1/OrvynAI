@@ -50,7 +50,7 @@ vi.mock('./pages/FirstBoot', () => ({
 }))
 
 vi.mock('./pages/ODSTalk', () => ({
-  default: () => <div data-testid="ods-talk">ODS Talk Portal</div>,
+  default: () => <div data-testid="ods-talk">OrvynAI Talk Portal</div>,
 }))
 vi.mock('./pages/Pixel', () => ({ default: () => <input aria-label="Portal draft" /> }))
 vi.mock('./components/SettingsModal', () => ({ default: () => <input aria-label="Settings draft" /> }))
@@ -65,7 +65,7 @@ describe('App', () => {
   test('opens legacy Pixel settings in the common utility panel', async () => {
     rtlRender(<MemoryRouter initialEntries={['/pixel/settings']}><ThemeProvider><App /></ThemeProvider></MemoryRouter>)
     expect(await screen.findByLabelText('Settings draft')).toBeVisible()
-    expect(screen.getByRole('complementary', {name:'ODS navigation'})).toBeVisible()
+    expect(screen.getByRole('complementary', {name:'OrvynAI navigation'})).toBeVisible()
     expect(screen.queryByRole('complementary', {name:'Pixel navigation'})).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByLabelText('Portal draft')).toBeVisible()
@@ -266,7 +266,7 @@ describe('App', () => {
     expect(document.querySelector('.pixel-app')).toHaveClass('sidebar-collapsed')
   })
 
-  test('renders ODS Talk without dashboard chrome on /talk', async () => {
+  test('renders OrvynAI Talk without dashboard chrome on /talk', async () => {
     rtlRender(
       <MemoryRouter initialEntries={['/talk']}>
         <ThemeProvider>

@@ -1,4 +1,4 @@
-# MicroBin for ODS
+# MicroBin for OrvynAI
 
 Text snippets, attachments, expiring links and per-item access options. This
 integration runs MicroBin 2.1.0 with site-wide HTTP Basic authentication. It is
@@ -40,9 +40,9 @@ this integration. Disabling must retain the volume; expiration still applies
 after service resumes. Stop the backend for a consistent database/attachment
 backup and preserve UID/GID 65532 on restore. Keep pre-upgrade backups.
 
-## Authentication and ODS health
+## Authentication and OrvynAI health
 
-The upstream Basic middleware protects every application route. The ODS bridge
+The upstream Basic middleware protects every application route. The OrvynAI bridge
 forwards normal requests without adding credentials, so unauthenticated readers
 and uploads remain rejected by MicroBin. It exposes only `/_ods/health` without
 authentication. That endpoint makes an authenticated request to the fixed
@@ -64,7 +64,7 @@ release, whose image differs from the current development Dockerfile.
 Bridge tests cover rejection of missing credentials, forwarding caller
 authentication, health failure on wrong credentials, redirect/failure rejection
 and exclusion of private page content from the health response. Schema, Compose
-and ODS staging checks are separate from **runtime build, browser login,
+and OrvynAI staging checks are separate from **runtime build, browser login,
 upload/download, expiry and restore, which remain unverified**. No containers,
 real uploads or model inference were started during preparation.
 

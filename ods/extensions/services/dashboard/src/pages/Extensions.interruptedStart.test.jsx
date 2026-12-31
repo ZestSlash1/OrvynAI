@@ -19,7 +19,7 @@ const gatewayPage = status => ({
 })
 const ENABLE = '/api/extensions/hermes-proxy/enable?auto_enable_deps=true'
 const PROGRESS = '/api/extensions/hermes-proxy/progress'
-const INTERRUPTED = 'Connection to ODS was interrupted while starting Hermes Agent. Checking whether it started…'
+const INTERRUPTED = 'Connection to OrvynAI was interrupted while starting Hermes Agent. Checking whether it started…'
 const STARTED = 'Extension installed and started.'
 const NAMES = { hermes: 'Hermes Agent', 'hermes-proxy': 'Hermes Auth Proxy', searxng: 'SearXNG' }
 
@@ -168,7 +168,7 @@ it('follows a library install whose answer was lost to a gateway timeout', async
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Install' })) })
   const dialog = within(screen.getByRole('dialog', { name: 'Confirm action' }))
   await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Install' })) })
-  expect(screen.getByText('Connection to ODS was interrupted while installing Gotify. Checking whether it finished…')).toBeVisible()
+  expect(screen.getByText('Connection to OrvynAI was interrupted while installing Gotify. Checking whether it finished…')).toBeVisible()
 
   await tick()
   state.apiUp = true

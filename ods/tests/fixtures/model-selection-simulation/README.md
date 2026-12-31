@@ -1,7 +1,7 @@
 # Model selection before and after the curated-fit selector
 
 `scripts/simulate-model-selection.py` runs `scripts/select-model.py` from an
-ODS tree over the 65 hardware envelopes in
+OrvynAI tree over the 65 hardware envelopes in
 `tests/fixtures/model-selection-envelopes.json`, exactly as the Linux and
 macOS installers call it. Each pick is then re-checked with the memory
 estimator and catalog layouts of the tree the harness runs from, so an older

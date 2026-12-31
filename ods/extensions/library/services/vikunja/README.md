@@ -1,6 +1,6 @@
 # Vikunja — local project planning
 
-Set `VIKUNJA_SERVICE_SECRET` to a persistent random secret (at least 32 random bytes), install and enable in ODS, then visit `http://localhost:11031/`. Register your account, create a project and add tasks. After creating the required accounts, set `VIKUNJA_SERVICE_ENABLEREGISTRATION=false` and recreate the service to close public registration. Existing accounts remain usable; disabling registration is not disabling login.
+Set `VIKUNJA_SERVICE_SECRET` to a persistent random secret (at least 32 random bytes), install and enable in OrvynAI, then visit `http://localhost:11031/`. Register your account, create a project and add tasks. After creating the required accounts, set `VIKUNJA_SERVICE_ENABLEREGISTRATION=false` and recreate the service to close public registration. Existing accounts remain usable; disabling registration is not disabling login.
 
 `VIKUNJA_SERVICE_PUBLICURL` must match the actual browser URL, including port and trailing slash. If you change `VIKUNJA_PORT`, update that URL too. Using `127.0.0.1` in the browser while configuring `localhost`, or another mismatched origin, can cause authentication/CORS problems. Do not solve that by disabling authentication or CORS.
 
@@ -22,7 +22,7 @@ This recipe uses the current `service.secret` environment setting; `service.JWTS
 
 ## Health and checks
 
-The container uses the real `vikunja healthcheck` command, not a nonexistent shell utility. ODS uses the `/health` route. These invoke application health logic; neither proves a complete browser task/attachment flow.
+The container uses the real `vikunja healthcheck` command, not a nonexistent shell utility. OrvynAI uses the `/health` route. These invoke application health logic; neither proves a complete browser task/attachment flow.
 
 Image manifests, runtime Dockerfile, configuration keys and health implementation were inspected. Schema/Compose and installation-staging checks remain distinct from application testing. Docker image build, registration, task creation, attachment upload/download and persistence after restart still need runtime validation. A useful first check is to create a project with two tasks, complete one, attach a small file and verify all three states after restarting.
 

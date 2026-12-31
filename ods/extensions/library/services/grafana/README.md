@@ -4,7 +4,7 @@ Grafana 13.2.2, AGPL-3.0, official `grafana/grafana` OSS image pinned by digest.
 
 ## First setup
 
-Set distinct 64-hex secrets `GRAFANA_ADMIN_PASSWORD` and `GRAFANA_SECRET_KEY` through ODS configuration. Open `http://localhost:11100/` and sign in as `ods` using the administrator password. Public registration and anonymous access are disabled. No known default password is accepted by this recipe.
+Set distinct 64-hex secrets `GRAFANA_ADMIN_PASSWORD` and `GRAFANA_SECRET_KEY` through OrvynAI configuration. Open `http://localhost:11100/` and sign in as `ods` using the administrator password. Public registration and anonymous access are disabled. No known default password is accepted by this recipe.
 
 The administrator password initializes only a new database. For an existing installation, change it through the authenticated UI or Grafana's documented administrator recovery flow; changing the environment alone does not reset it. Keep the encryption key stable across recreation and restore, because it protects stored data-source credentials. Rotation requires Grafana's supported migration process, not merely replacing the environment variable.
 
@@ -12,7 +12,7 @@ The administrator password initializes only a new database. For an existing inst
 
 Create a data source explicitly in Grafana and supply the correct service URL/credentials. Other services on `ods-network` are addressed by their service names and internal ports; `localhost` in Grafana refers to this container. Start with a read-only database/metrics account appropriate to the selected source. Import or create dashboards against that real source.
 
-The extension does not automatically scrape ODS, connect a database, enable alert delivery, send notifications or modify the selected AI model. An empty installation has no project dashboards or invented metrics. Grafana visualizes data; it is not a replacement for a metrics collector. No Cloud account, SMTP server or external AI service is configured.
+The extension does not automatically scrape OrvynAI, connect a database, enable alert delivery, send notifications or modify the selected AI model. An empty installation has no project dashboards or invented metrics. Grafana visualizes data; it is not a replacement for a metrics collector. No Cloud account, SMTP server or external AI service is configured.
 
 Usage reporting, update checks, plugin update checks, default plugin preinstallation and plugin catalog administration are disabled. Bundled OSS data sources/panels remain available. Additional plugins need a separately reviewed integration with pinned versions and compatible licenses; they are not silently downloaded at startup.
 

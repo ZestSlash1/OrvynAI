@@ -641,7 +641,7 @@ describe('Dashboard system overview', () => {
     expect(screen.getByText('Remote Access')).toBeInTheDocument()
   })
 
-  it('re-checks the ODS session before the Hermes feature card opens Hermes', async () => {
+  it('re-checks the OrvynAI session before the Hermes feature card opens Hermes', async () => {
     mockFeatures = [
       { id: 'chat', name: 'AI Chat', description: 'Chat with a local model', icon: 'MessageSquare', status: 'enabled',
         launch: { type: 'service', service: 'open-webui' }, requirements: { servicesMissing: [] } },

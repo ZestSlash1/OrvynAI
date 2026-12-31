@@ -1,6 +1,6 @@
 # WireMock — explicit project API fixtures
 
-Install and enable in ODS Extensions. The local API is available at `http://localhost:11035`; this is an API service, not a web application with a dashboard. ODS therefore does not expose a misleading UI launch button.
+Install and enable in OrvynAI Extensions. The local API is available at `http://localhost:11035`; this is an API service, not a web application with a dashboard. OrvynAI therefore does not expose a misleading UI launch button.
 
 Use it when a project needs deterministic HTTP behavior: expected payloads, request matching, latency or failure scenarios. These are explicit test doubles. The extension never replaces Portal/model replies, intercepts name questions or claims a fixture response came from a real external service.
 
@@ -31,7 +31,7 @@ Official Apache-2.0 standalone 3.13.2-2 image, pinned by digest for amd64/arm64/
 
 Changing `WIREMOCK_PORT` changes the host port only. Disabling preserves saved mappings/files. Back up the volume after stopping writers; recreating a container is not a backup of request history. The health probe calls the actual `/__admin/health` endpoint with a timeout; successful health is not proof that a project's contract tests passed.
 
-Registry architecture metadata, official image/entrypoint and upstream API behavior were inspected. ODS schema/Compose/staging checks do not prove image build or HTTP scenarios. Build, explicit mapping registration, matching, persistence and test-suite behavior remain runtime checks; no example was activated during preparation.
+Registry architecture metadata, official image/entrypoint and upstream API behavior were inspected. OrvynAI schema/Compose/staging checks do not prove image build or HTTP scenarios. Build, explicit mapping registration, matching, persistence and test-suite behavior remain runtime checks; no example was activated during preparation.
 
 - [Core project and license](https://github.com/wiremock/wiremock/tree/3.13.2)
 - [Versioned official image](https://github.com/wiremock/wiremock-docker/tree/3.13.2-2)

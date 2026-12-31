@@ -1,14 +1,14 @@
 # litellm
 
-OpenAI-compatible LLM API gateway for ODS
+OpenAI-compatible LLM API gateway for OrvynAI
 
 ## Overview
 
-LiteLLM is a unified API gateway that provides a single OpenAI-compatible endpoint regardless of which LLM backend is active. ODS uses it to support three operating modes: **local** (llama-server only), **cloud** (external APIs only), and **hybrid** (local primary with cloud fallback).
+LiteLLM is a unified API gateway that provides a single OpenAI-compatible endpoint regardless of which LLM backend is active. OrvynAI uses it to support three operating modes: **local** (llama-server only), **cloud** (external APIs only), and **hybrid** (local primary with cloud fallback).
 
 LiteLLM runs at `http://localhost:4000` and is the recommended integration point for custom applications, scripts, and n8n workflows that need a stable, mode-independent API endpoint.
 
-ODS does not expose LiteLLM as a normal dashboard quicklink. The upstream LiteLLM Admin UI lives at `/ui/`, but that surface expects a proxy-admin UI setup and database-backed management flow. ODS's default LiteLLM container is provisioned as an API gateway, so use the OpenAI-compatible `/v1/*` endpoints with `LITELLM_KEY` instead of treating `/ui/` as the supported login path.
+OrvynAI does not expose LiteLLM as a normal dashboard quicklink. The upstream LiteLLM Admin UI lives at `/ui/`, but that surface expects a proxy-admin UI setup and database-backed management flow. OrvynAI's default LiteLLM container is provisioned as an API gateway, so use the OpenAI-compatible `/v1/*` endpoints with `LITELLM_KEY` instead of treating `/ui/` as the supported login path.
 
 ## Features
 
@@ -190,7 +190,7 @@ curl http://localhost:4000/health/readiness
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure
 ## Reinstalling with a different model route
 
 The installer recreates the enabled LiteLLM service after rendering runtime

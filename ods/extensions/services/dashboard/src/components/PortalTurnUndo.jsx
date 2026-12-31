@@ -15,23 +15,23 @@ const pick = (count, one, many) => (count === 1 ? one : many)
 const PLACE = {before: 'how it was before this turn', after: 'how it was before you put the files back'}
 // A restore never publishes: a preview keeps what Portal last published, often the turn's own version.
 const PREVIEW = "A preview of this project may still show this turn's version until Portal publishes it again."
-const lateText = project => `ODS made this copy after the turn had already changed some files in ${project}, so putting it back may not undo every change.`
+const lateText = project => `OrvynAI made this copy after the turn had already changed some files in ${project}, so putting it back may not undo every change.`
 
 // Why some files could not be changed, and what to do: a step that can work,
 // or a way to get help when none can.
 function failureText({failed, failedCount, failure}) {
   const files = named(failed, failedCount), it = pick(failedCount, 'it', 'them')
   if (failure === 'in-use') return {text: `${files} could not be changed because a program is using ${it}. Close it, then try again.`, retry: true}
-  if (failure === 'changed') return {text: `${files} changed while ODS was working, so ${pick(failedCount, 'it was', 'they were')} left as ${pick(failedCount, 'it is', 'they are')}. Try again to finish.`, retry: true}
-  if (failure === 'permission') return {text: `ODS is not allowed to change ${files}, so ${pick(failedCount, 'it was', 'they were')} left as ${pick(failedCount, 'it is', 'they are')}.`, help: true}
+  if (failure === 'changed') return {text: `${files} changed while OrvynAI was working, so ${pick(failedCount, 'it was', 'they were')} left as ${pick(failedCount, 'it is', 'they are')}. Try again to finish.`, retry: true}
+  if (failure === 'permission') return {text: `OrvynAI is not allowed to change ${files}, so ${pick(failedCount, 'it was', 'they were')} left as ${pick(failedCount, 'it is', 'they are')}.`, help: true}
   return {text: `${files} could not be changed.`, retry: true, help: true}
 }
 
 // A restore that could not change some files: what it did change (detail),
 // or that it changed nothing.
 function partlyText(project, toward, detail) {
-  if (toward === 'before') return detail ? `ODS put back only some of the files in ${project}${detail}.` : `ODS could not put back the files in ${project}.`
-  return detail ? `ODS undid only part of putting back ${project}${detail}.` : `ODS could not undo putting back ${project}.`
+  if (toward === 'before') return detail ? `OrvynAI put back only some of the files in ${project}${detail}.` : `OrvynAI could not put back the files in ${project}.`
+  return detail ? `OrvynAI undid only part of putting back ${project}${detail}.` : `OrvynAI could not undo putting back ${project}.`
 }
 
 // What a finished restore did, what it left as it was and why, and what it
@@ -48,7 +48,7 @@ function outcomeNotice(receipt, toward) {
   else lines.push(`Nothing in ${project} was changed.`)
   if (late && toward === 'before') lines.push(lateText(project))
   if (leftCount) {
-    lines.push(`ODS left ${named(left, leftCount)} as ${pick(leftCount, 'it is', 'they are')}, because its copies could not hold ${pick(leftCount, 'it', 'them')} (a link, a very large file, or past a copy's limits).`)
+    lines.push(`OrvynAI left ${named(left, leftCount)} as ${pick(leftCount, 'it is', 'they are')}, because its copies could not hold ${pick(leftCount, 'it', 'them')} (a link, a very large file, or past a copy's limits).`)
     help = true
   }
   if (failedCount) {
@@ -70,17 +70,17 @@ function refusalNotice(code, project, toward) {
     case 'project-restore-busy':
       return {text: 'Portal is still working on a reply or a command it started, in this chat or another. Nothing was changed; try again once it finishes.'}
     case 'project-snapshot-pruned':
-      return {text: `ODS no longer keeps ${copy} (it keeps the latest few), so nothing was changed.`, gone: true}
+      return {text: `OrvynAI no longer keeps ${copy} (it keeps the latest few), so nothing was changed.`, gone: true}
     case 'project-snapshot-unavailable':
-      return {text: `ODS no longer keeps ${copy}, so nothing was changed.`, gone: true}
+      return {text: `OrvynAI no longer keeps ${copy}, so nothing was changed.`, gone: true}
     case 'project-snapshot-damaged':
       return {text: `${copy[0].toUpperCase()}${copy.slice(1)} is damaged, so nothing was changed.`, gone: true, help: true, alert: true}
     case 'project-folder-unusable':
-      return {text: `${project} is not a folder ODS can use (it may be a link or a file), so nothing was changed.`, help: true, alert: true}
+      return {text: `${project} is not a folder OrvynAI can use (it may be a link or a file), so nothing was changed.`, help: true, alert: true}
     case 'project-copies-unusable':
-      return {text: 'ODS cannot use the folder where it keeps project copies (its owner or permissions changed), so nothing was changed.', gone: true, help: true, alert: true}
+      return {text: 'OrvynAI cannot use the folder where it keeps project copies (its owner or permissions changed), so nothing was changed.', gone: true, help: true, alert: true}
     case 'project-restore-unsupported':
-      return {text: 'This ODS install cannot put project files back, so nothing was changed.', gone: true, help: true, alert: true}
+      return {text: 'This OrvynAI install cannot put project files back, so nothing was changed.', gone: true, help: true, alert: true}
     default:
       return {text: `Portal could not confirm whether the files were put back. Check ${project} before you try again.`, help: true, alert: true}
   }

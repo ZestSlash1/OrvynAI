@@ -39,7 +39,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'windows/lib/wsl-portal-setup.ps1')
-# The ODS community Discord. Keep in sync with ODS_HELP_DISCORD_URL in
+# The ODS Discord. Keep in sync with ODS_HELP_DISCORD_URL in
 # installers/lib/constants.sh (tests/test-help-links.sh checks every surface).
 $helpLine = 'Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC (share the messages above).'
 try {

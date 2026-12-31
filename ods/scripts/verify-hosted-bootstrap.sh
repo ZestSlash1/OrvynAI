@@ -45,7 +45,7 @@ header_value() {
     ' "$headers_file"
 }
 
-[[ -n "$REPO_ROOT" ]] || fail "Run this verifier from an ODS Git checkout."
+[[ -n "$REPO_ROOT" ]] || fail "Run this verifier from an OrvynAI Git checkout."
 command -v curl >/dev/null 2>&1 || fail "curl is required."
 command -v cmp >/dev/null 2>&1 || fail "cmp is required."
 

@@ -260,7 +260,7 @@ describe('FirstBoot', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     render(<FirstBoot onComplete={vi.fn()} />)
-    await finishWizard('Full ODS Stack')
+    await finishWizard('Full OrvynAI Stack')
 
     expect(await screen.findByText(/only partially configured/i)).toBeInTheDocument()
     expect(screen.getByText(/not compatible or unavailable: comfyui/i)).toBeInTheDocument()
@@ -406,7 +406,7 @@ describe('FirstBoot', () => {
         return response({
           ready: false,
           requires: 'ods-proxy',
-          reason: 'ODS Talk owner cards require ods-proxy.',
+          reason: 'OrvynAI Talk owner cards require ods-proxy.',
         })
       }
       if (url === '/api/setup/complete') {

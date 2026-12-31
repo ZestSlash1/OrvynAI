@@ -51,7 +51,7 @@ program tree before Full Access can be enabled; the normal host-agent unit runs
 as the install owner and delegates privilege only to this coordinator.
 
 Owner identity comes from the gateway systemd User and passwd entry, checked
-against the installed owner and private ODS management marker. An explicit
+against the installed owner and private OrvynAI management marker. An explicit
 legacy migration can instead install a root-owned binding of the existing
 unit/drop-in hashes, effective owner and executable. Each transition revalidates
 that binding; drift refuses access changes. Only the recognized reversible
@@ -63,7 +63,7 @@ the owner's `~/.openclaw/openclaw.json`. The existing five-field baseline remain
 unchanged. The staged installed OpenClaw validator runs as that owner, with its
 HOME/PATH and private output. Schema errors never expose CLI diagnostics.
 
-An access-only guest without its own ODS `.env` receives
+An access-only guest without its own OrvynAI `.env` receives
 `settings_data_dir: null` during explicit adoption. Its controller can inspect
 and change the agent's access mode, but cannot apply settings/provider records
 stored on a separate Windows host. That separate settings transport remains

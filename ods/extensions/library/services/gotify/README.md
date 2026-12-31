@@ -1,4 +1,4 @@
-# Gotify for ODS
+# Gotify for OrvynAI
 
 A local notification server with application tokens, message history and web
 clients. The server code is MIT; the upstream logo is CC-BY-4.0. This integration
@@ -12,7 +12,7 @@ host port. Public registration is disabled. Create the users and application
 tokens you actually need in the UI, then explicitly configure the chosen sender.
 Changing the initial password setting does not reset an existing account.
 
-The API host is `http://gotify:8080` for a deliberately connected ODS container
+The API host is `http://gotify:8080` for a deliberately connected OrvynAI container
 on `ods-network`. Application tokens send messages; client tokens read messages.
 Do not treat an application token as a read-only credential. Use separate tokens
 for separate consumers and revoke them through Gotify when no longer needed.

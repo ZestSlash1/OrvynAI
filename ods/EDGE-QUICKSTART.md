@@ -1,6 +1,6 @@
 # Small-host installation
 
-There is no separate ODS edge installer or `docker-compose.edge.yml` in this
+There is no separate OrvynAI edge installer or `docker-compose.edge.yml` in this
 checkout. This filename is retained for installed-document compatibility.
 
 Use the [Quick Start](QUICKSTART.md) for the current install path,

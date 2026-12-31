@@ -205,7 +205,7 @@ For each incident, perform deep analysis.
 
 ### 3.1 Component Mapping
 
-Map error sources to ODS code:
+Map error sources to OrvynAI code:
 
 | Error Source | Code Location |
 |-------------|---------------|
@@ -485,4 +485,4 @@ Root cause: Missing volume mount or build issue.
 - Never auto-commit — always ask permission
 - Suggest `/tdd` for bugs without test coverage
 - Suggest `/pr-check` before committing fixes
-- ODS binds to 127.0.0.1 by default for security
+- OrvynAI binds to 127.0.0.1 by default for security

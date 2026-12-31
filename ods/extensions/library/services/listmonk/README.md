@@ -20,7 +20,7 @@ uploading assets. The named volume persists those files. Configure the public si
 URL deliberately if images, subscription pages or unsubscribe links must work from
 other machines; a localhost URL is only useful on this computer.
 
-ODS does not configure SMTP, import recipients or schedule/send a campaign. Native
+OrvynAI does not configure SMTP, import recipients or schedule/send a campaign. Native
 starter content may be present after initialization; it is not user data or evidence
 of a sent message. Select your actual provider and opt-in recipients explicitly.
 API integration should use a role with the required permissions rather than sharing

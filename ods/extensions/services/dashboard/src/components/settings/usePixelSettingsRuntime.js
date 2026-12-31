@@ -88,7 +88,7 @@ export default function usePixelSettingsRuntime({ savedRevision, saving, blocked
     } catch (failure) {
       if (current() && failure?.busy && !controllerReplied) {
         setStale(false)
-        setError('ODS is busy with a model or Portal change. Nothing was changed; try again in a moment.')
+        setError('OrvynAI is busy with a model or Portal change. Nothing was changed; try again in a moment.')
       } else if (current()) {
         setStale(true)
         setError(operation === 'inspect'

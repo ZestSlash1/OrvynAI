@@ -4,7 +4,7 @@ Track food quantities and expiry, consume purchases, plan recipes and maintain s
 
 ## Initial setup
 
-Open http://localhost:11132 and use the native initial admin / admin login. Change that password immediately through user settings before connecting clients or exposing the service. ODS does not invent an environment variable to reset Grocy credentials. The host port is loopback-only; other containers on ods-network can still reach grocy:80. A responsive page does not prove that owner setup is complete.
+Open http://localhost:11132 and use the native initial admin / admin login. Change that password immediately through user settings before connecting clients or exposing the service. OrvynAI does not invent an environment variable to reset Grocy credentials. The host port is loopback-only; other containers on ods-network can still reach grocy:80. A responsive page does not prove that owner setup is complete.
 
 Set GROCY_TZ to an IANA timezone if UTC is unsuitable. Configure products, units and locations in the native interface. No sample groceries, purchases, barcode-service credentials or external lookup provider are provisioned. A bundled demo barcode plugin is not an activated product-data integration.
 

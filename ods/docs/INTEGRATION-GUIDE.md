@@ -1,6 +1,6 @@
-# ODS Integration Guide
+# OrvynAI Integration Guide
 
-Connect applications through the authenticated ODS gateway. This preserves the
+Connect applications through the authenticated OrvynAI gateway. This preserves the
 selected local, native, vLLM or remote model route across model changes. Direct
 engine endpoints vary by platform and bypass that routing contract.
 
@@ -84,7 +84,7 @@ curl --fail --silent --show-error "$OPENAI_BASE_URL/chat/completions" \
 Configure an OpenAI-compatible chat client with the same base URL, key and
 returned model ID. Retrieval is a separate service contract: Qdrant and embeddings
 must be enabled and healthy, and the application's collection, embedding model
-and credentials must match them. ODS does not create an arbitrary application's
+and credentials must match them. OrvynAI does not create an arbitrary application's
 `documents` collection just by enabling RAG.
 
 ## 3. Continue.dev Setup
@@ -92,7 +92,7 @@ and credentials must match them. ODS does not create an arbitrary application's
 Use the extension's OpenAI-compatible provider configuration with the gateway
 settings above. The format of a third-party editor's configuration is not owned
 by this repository; the old hard-coded `config.json` example is not a maintained
-ODS contract.
+OrvynAI contract.
 
 ## 4. Cursor IDE Integration
 
@@ -107,7 +107,7 @@ Enable n8n before using its default `http://localhost:5678` interface. Use the
 installed port and owner setup described in the
 [n8n guide](../extensions/services/n8n/README.md).
 
-An n8n workflow running on the ODS Compose network can call
+An n8n workflow running on the OrvynAI Compose network can call
 `http://litellm:4000/v1/chat/completions` with a bearer credential and the selected
 gateway model ID. Store the key in n8n credentials, not in exported workflow JSON.
 This keeps workflows independent of the current engine's container name or port.
@@ -144,7 +144,7 @@ The managed vLLM engine has no public host port. Prefer the gateway for clients.
 ## 8. Authentication Options
 
 LiteLLM uses the generated `LITELLM_KEY`. Loopback binding does not remove the
-credential requirement. The former `LLM_API_KEY` example was not an ODS engine
+credential requirement. The former `LLM_API_KEY` example was not an OrvynAI engine
 configuration contract. Follow the specific service's authentication settings;
 Open WebUI accounts and the dashboard owner key serve different purposes.
 
@@ -169,4 +169,4 @@ Ubuntu installation. See [model management](MODEL-MANAGEMENT.md) and
 ### Slow first response
 
 Inspect model loading and runtime status. Startup and response times depend on
-the model, hardware and context; there is no fixed warm-up time guaranteed by ODS.
+the model, hardware and context; there is no fixed warm-up time guaranteed by OrvynAI.

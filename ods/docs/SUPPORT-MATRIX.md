@@ -1,4 +1,4 @@
-# ODS Support Matrix
+# OrvynAI Support Matrix
 
 Last reviewed against main: 2026-12-05
 
@@ -29,7 +29,7 @@ classes, and any deferred or skipped phases.
 
 | Status | Meaning |
 |---|---|
-| Supported | ODS has an intended installer/runtime path and documented end-to-end hardware evidence for the scope listed above. This is not a claim that every GPU, driver or release candidate has passed. |
+| Supported | OrvynAI has an intended installer/runtime path and documented end-to-end hardware evidence for the scope listed above. This is not a claim that every GPU, driver or release candidate has passed. |
 | Experimental | An implementation exists, but the documented target-hardware validation remains incomplete. |
 | Validation required | Detection/routing exists; validated hardware/model results are not established. |
 
@@ -46,19 +46,19 @@ remain unchanged.
 
 ## Agent selection matrix
 
-The ODS platform matrix above is broader than Pixel's current qualification.
-Agent gating never changes whether the rest of ODS is supported.
+The OrvynAI platform matrix above is broader than Pixel's current qualification.
+Agent gating never changes whether the rest of OrvynAI is supported.
 
 | Host/runtime | Default agent result |
 |--------------|----------------------|
-| Ubuntu 24.04/26.04 or Debian 12, PID1 systemd, model route through the authenticated ODS gateway | Pixel preferred; Hermes remains available |
-| WSL2 running a qualified distro with systemd, using the ODS Linux installer | Same Pixel host path as Linux; Docker Desktop alone does not install it |
-| Apple Silicon macOS, using the ODS macOS installer | Native Pixel enabled by default, with Docker ingress/sandbox services; Hermes disabled while Pixel is selected |
-| Qualified Pixel host using an external OpenAI-compatible endpoint (Lemonade Server included) | Pixel uses the selected upstream through the authenticated ODS LiteLLM gateway |
+| Ubuntu 24.04/26.04 or Debian 12, PID1 systemd, model route through the authenticated OrvynAI gateway | Pixel preferred; Hermes remains available |
+| WSL2 running a qualified distro with systemd, using the OrvynAI Linux installer | Same Pixel host path as Linux; Docker Desktop alone does not install it |
+| Apple Silicon macOS, using the OrvynAI macOS installer | Native Pixel enabled by default, with Docker ingress/sandbox services; Hermes disabled while Pixel is selected |
+| Qualified Pixel host using an external OpenAI-compatible endpoint (Lemonade Server included) | Pixel uses the selected upstream through the authenticated OrvynAI LiteLLM gateway |
 | Other supported Linux distributions or WSL1 | Hermes fallback |
 | Legacy native Windows installer (`installers/windows/install-windows.ps1`, not used by `.\install.ps1`) | Hermes; Pixel edge/relay are disabled because no Pixel host runtime is installed |
 
-Pixel source and its verified install bundle ship in the public ODS repository.
+Pixel source and its verified install bundle ship in the public OrvynAI repository.
 Installation needs neither access to `Osmantic/Pixel` nor a separate license
 acknowledgement flag. See [PIXEL.md](PIXEL.md) for technical qualification and
 the bundled [Pixel License for ODS](../vendor/pixel/LICENSE.md).
@@ -100,12 +100,12 @@ model fits one eligible GPU; that does not change the support rating.
 
 - **Linux NVIDIA, Linux AMD Strix Halo, Windows through Ubuntu/WSL2, and Apple Silicon macOS are supported. Intel Arc is experimental; AMD discrete GPUs require validation.**
 - Pixel uses the native macOS path on Apple Silicon or the qualified Linux/WSL2
-  systemd path above. Agent eligibility is distinct from overall ODS support.
+  systemd path above. Agent eligibility is distinct from overall OrvynAI support.
 - Linux + NVIDIA is supported and validated on real high-memory NVIDIA hardware. CI checks package-manager detection, prerequisite installation and installer syntax in 11 distro containers (Ubuntu 26.04/24.04/22.04, Debian 12, Mint 21.3, Fedora 41, Rocky 9, Arch, Manjaro, CachyOS, openSUSE Tumbleweed); it does not run full installs.
 - Windows installs via `.\install.ps1`, which runs the Linux installer inside Ubuntu on WSL2 with Docker Desktop. AMD local inference runs in llama.cpp's `llama-server.exe` (Vulkan) on Windows. Windows support is not inferred from Linux/macOS; treat it as release-current only when a Windows fleet target produces artifacts for that candidate.
 - The legacy native Windows installer (`installers/windows/install-windows.ps1`) is no longer used by `.\install.ps1`.
 - macOS installs via `./install.sh`: native Metal inference, a native Pixel gateway and managed host helpers, plus Docker UI, ingress, sandbox and supporting services. Native Pixel does not require a separate Lima VM or Linux systemd.
-- AMD runtime diagnostics are explicit: `.env` records runtime, location, selected backend, supported backends, and whether ODS manages the process. AMD GPUs run on llama.cpp's `llama-server`; a Lemonade Server you run yourself connects as an external OpenAI-compatible server. See [AMD GPUs now run on llama.cpp](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
+- AMD runtime diagnostics are explicit: `.env` records runtime, location, selected backend, supported backends, and whether OrvynAI manages the process. AMD GPUs run on llama.cpp's `llama-server`; a Lemonade Server you run yourself connects as an external OpenAI-compatible server. See [AMD GPUs now run on llama.cpp](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md).
 - AMD discrete GPUs beyond the documented Strix Halo path should be treated as validation-required until the repo has tier/model benchmarks for that hardware.
 - **Intel Arc (SYCL) is experimental.** The Linux detector recognizes a limited set of A-series PCI IDs; use `--tier ARC` or `--tier ARC_LITE` when appropriate. The installer does not build the local SYCL inference image automatically. ComfyUI and Whisper GPU acceleration are not yet available for Arc. See [INTEL-ARC-GUIDE.md](INTEL-ARC-GUIDE.md) for limitations.
 - Release-readiness claims should cite a matching version/tag, relevant distro-lab evidence, and a real-hardware fleet receipt from [VALIDATION-MATRIX.md](releases/VALIDATION-MATRIX.md).

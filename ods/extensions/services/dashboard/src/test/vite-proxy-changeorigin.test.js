@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// Focused regression for the real ODS Vite dev proxy. Loads the real
+// Focused regression for the real OrvynAI Vite dev proxy. Loads the real
 // vite.config.js factory, starts a real Vite dev server on a reserved
 // loopback port, and points /api at a disposable recorder. Verifies the
 // server-side key-injection helper: credentialless browser requests get the
@@ -392,7 +392,7 @@ describe('resolved Vite configuration boundary', () => {
     const server = { ...config.server, ...override }
     server.proxy = { '/api': { ...config.server.proxy['/api'], ...override.proxy } }
     await expect(createViteServer({ ...config, configFile: false, logLevel: 'silent', server }))
-      .rejects.toThrow(/ODS development API credentials require a loopback/)
+      .rejects.toThrow(/OrvynAI development API credentials require a loopback/)
   })
 
   it('build config needs no key and exposes no static credentials', () => {

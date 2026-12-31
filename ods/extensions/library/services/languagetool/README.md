@@ -10,7 +10,7 @@ The application is LGPL-2.1-or-later; bundled dependency notices are preserved i
 
 ## Using it in a project
 
-This is an API extension, with no fake application homepage. On the host use `http://localhost:11086`; ODS container clients use `http://languagetool:8081`. A client can list supported variants at `/v2/languages` and submit URL-encoded text:
+This is an API extension, with no fake application homepage. On the host use `http://localhost:11086`; OrvynAI container clients use `http://languagetool:8081`. A client can list supported variants at `/v2/languages` and submit URL-encoded text:
 
 ```sh
 curl --data-urlencode 'language=pt-BR' --data-urlencode 'text=O texto para revisar.' http://localhost:11086/v2/check
@@ -20,7 +20,7 @@ Send text through POST rather than embedding document contents in URLs. Use the 
 
 ## Operation
 
-Only loopback port `${LANGUAGETOOL_PORT:-11086}` is published. `--public` enables binding inside Docker so ODS clients can reach it; it does not publish a public host port. No authentication is configured, and other containers on `ods-network` can call it. Cross-origin browser access is not enabled; a client requiring CORS needs an explicit trusted-origin integration.
+Only loopback port `${LANGUAGETOOL_PORT:-11086}` is published. `--public` enables binding inside Docker so OrvynAI clients can reach it; it does not publish a public host port. No authentication is configured, and other containers on `ods-network` can call it. Cross-origin browser access is not enabled; a client requiring CORS needs an explicit trusted-origin integration.
 
 The service is stateless with a read-only filesystem and temporary directory. It has no fake document volume, and submitted text is not stored as project history. Check logging and result caching are disabled. Requests are limited to 20,000 characters, 20 seconds and two checking threads with a bounded queue. Heap is limited to 1536 MiB within a 2 GiB container limit; no GPU or chat-model change is required.
 

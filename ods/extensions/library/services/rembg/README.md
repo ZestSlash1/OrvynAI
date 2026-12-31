@@ -2,7 +2,7 @@
 
 Remove image backgrounds locally through the Gradio interface or HTTP API (x86_64 CPU image).
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/danielgatis/rembg
 - Code license: MIT

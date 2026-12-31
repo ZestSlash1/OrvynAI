@@ -1,4 +1,4 @@
-# Restic REST Server for ODS
+# Restic REST Server for OrvynAI
 
 BSD-2-Clause Rest Server 0.14.0, using the official digest-pinned static binary
 in a pinned Alpine runtime. This is a backup destination, complementary to the
@@ -52,7 +52,7 @@ deployment. Encryption at the client does not protect HTTP authentication secret
 The authenticated health probe reads a repository config path and accepts 404
 before initialization; it does not write a sample repository or verify backup
 integrity. An unauthorized response fails health. Use Restic check/restore for
-actual data verification. The ODS launch action is intentionally absent.
+actual data verification. The OrvynAI launch action is intentionally absent.
 
 Schema, staging and Compose checks do not prove a backup cycle. Build, client
 authentication, init/backup/restore, append-only enforcement and platform runtime

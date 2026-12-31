@@ -2,7 +2,7 @@
 
 [Operations index](README.md) · [Documentation index](../README.md)
 
-ODS can join the host to a Wi-Fi network through the dashboard. This is wired into the first-boot wizard but the endpoints are also callable directly.
+OrvynAI can join the host to a Wi-Fi network through the dashboard. This is wired into the first-boot wizard but the endpoints are also callable directly.
 
 ## Platform support
 

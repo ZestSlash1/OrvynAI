@@ -8,7 +8,7 @@ This extension provides relational storage plus vector types, distance operators
 
 Configure `PGVECTOR_ADMIN_PASSWORD` and `PGVECTOR_APP_PASSWORD` as two distinct random 64-character hexadecimal secrets. The initialization creates database `vectors`, installs `vector`, and creates the restricted `ods_app` login owning schema `project`. Use this application account in projects; the `ods_admin` bootstrap account is a PostgreSQL superuser and is for administration only.
 
-Host clients: `localhost:11098`; other ODS containers: `pgvector:5432`. Database `vectors`, username `ods_app`. Supply the password through the client's secret mechanism, not a committed connection string. Loopback is the only published listener. No HTTP page is provided; connect with a PostgreSQL client or explicitly configured database UI.
+Host clients: `localhost:11098`; other OrvynAI containers: `pgvector:5432`. Database `vectors`, username `ods_app`. Supply the password through the client's secret mechanism, not a committed connection string. Loopback is the only published listener. No HTTP page is provided; connect with a PostgreSQL client or explicitly configured database UI.
 
 An application can create `project.documents (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, embedding vector(384))` and query cosine similarity using `embedding <=> $1`. Choose dimensions from the actual embedding model, not this example. Tables, indexes and documents are never seeded automatically. The shared application account is not tenant isolation; distinct projects needing isolation require separate roles/schemas and grants provisioned by the administrator.
 

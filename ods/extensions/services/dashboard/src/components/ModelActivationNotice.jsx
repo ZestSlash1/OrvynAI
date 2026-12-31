@@ -3,17 +3,17 @@ import {Link} from 'react-router-dom'
 import {modelActivationStatus} from '../lib/modelActivationStatus'
 
 const phases = {
-  preparing: ['Preparing model switch', 'ODS is preparing the selected model.'],
-  loading: ['Loading selected model', 'ODS is starting the selected model. Chat is paused while it loads.'],
-  profiling: ['Checking what this model can do (first time only)', 'ODS is trying the new model’s answers, tool calls and thinking on this machine. It takes up to two minutes, once per model.'],
-  verifying: ['Checking selected model', 'ODS is checking that the selected model can respond before resuming chat.'],
-  rolling_back: ['Model activation failed; restoring previous model', 'ODS is restoring the previous model. Wait for recovery to finish before starting another model operation.'],
-  rollback_verifying: ['Checking the previous model', 'The selected model could not be activated. ODS is checking the restored model before resuming chat.'],
+  preparing: ['Preparing model switch', 'OrvynAI is preparing the selected model.'],
+  loading: ['Loading selected model', 'OrvynAI is starting the selected model. Chat is paused while it loads.'],
+  profiling: ['Checking what this model can do (first time only)', 'OrvynAI is trying the new model’s answers, tool calls and thinking on this machine. It takes up to two minutes, once per model.'],
+  verifying: ['Checking selected model', 'OrvynAI is checking that the selected model can respond before resuming chat.'],
+  rolling_back: ['Model activation failed; restoring previous model', 'OrvynAI is restoring the previous model. Wait for recovery to finish before starting another model operation.'],
+  rollback_verifying: ['Checking the previous model', 'The selected model could not be activated. OrvynAI is checking the restored model before resuming chat.'],
 }
 const failures = {
-  runtime_load_failed: 'The selected model could not be loaded by the runtime. Its GGUF or model export may be unsupported. Try a different GGUF or model, or update ODS before trying this file again.',
+  runtime_load_failed: 'The selected model could not be loaded by the runtime. Its GGUF or model export may be unsupported. Try a different GGUF or model, or update OrvynAI before trying this file again.',
   runtime_readiness_failed: 'The selected model did not become ready.',
-  consumer_verification_failed: 'ODS could not verify the selected model across its applications.',
+  consumer_verification_failed: 'OrvynAI could not verify the selected model across its applications.',
   rollback_unconfirmed: 'Restoration of the previous model has not been confirmed.',
 }
 
@@ -26,10 +26,10 @@ export default function ModelActivationNotice({value, pending=false, portal=fals
     || ['rolling_back', 'rollback_verifying'].includes(state?.phase)
   const [title, detail] = active ? phases[state.phase]
     : state?.outcome === 'rolled_back'
-      ? ['Model switch failed; previous model restored', 'ODS verified the previous model after rolling back. Review the selected model’s compatibility before trying it again.']
+      ? ['Model switch failed; previous model restored', 'OrvynAI verified the previous model after rolling back. Review the selected model’s compatibility before trying it again.']
       : state?.outcome === 'rollback_unconfirmed'
-        ? ['Model recovery needs attention', 'ODS could not confirm restoration of the previous model. Review model status and recover the existing switch before trying another model.']
-        : ['Model change has not finished', 'ODS has not confirmed that model activation or recovery is complete. Review model status for the next step.']
+        ? ['Model recovery needs attention', 'OrvynAI could not confirm restoration of the previous model. Review model status and recover the existing switch before trying another model.']
+        : ['Model change has not finished', 'OrvynAI has not confirmed that model activation or recovery is complete. Review model status for the next step.']
   const Icon = active ? Loader2 : AlertCircle
   return <section role={failed ? 'alert' : 'status'} aria-label="Model activation" className="mx-auto my-3 w-full max-w-5xl rounded-xl border border-theme-border bg-theme-card p-4 text-sm text-theme-text-secondary">
     <div className="flex items-start gap-3"><Icon size={18} className={active ? 'mt-0.5 shrink-0 animate-spin' : 'mt-0.5 shrink-0'} aria-hidden="true"/><div>

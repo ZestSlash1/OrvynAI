@@ -682,7 +682,7 @@ and the corrective steps.
 
 ## Viewport screenshot
 
-A model that ODS declares able to read images can look at its own published
+A model that OrvynAI declares able to read images can look at its own published
 preview: one JPEG of the whole inspection viewport, taken after the steps that
 ran, beside the receipt. A text-only receipt can say "the arena is about 95%
 one colour"; it cannot show what the canvas draws.
@@ -703,7 +703,7 @@ transport would also drop a tool image for a row without `image` input.
 
 **Where `supported` comes from.** Installs start at `unknown`
 (`installers/lib/pixel-onboarding.py`). A Models-page switch to a model that
-ODS's own llama-server runs with a vision projector (`mmproj`) declares
+OrvynAI's own llama-server runs with a vision projector (`mmproj`) declares
 `supported`: the switch's final readiness proof (`bin/ods-host-agent.py`
 `_wait_for_model_readiness`) carries the `modalities.vision` of the same
 `/props` answer that proved the served file and context, and
@@ -712,7 +712,7 @@ target, which reaches Pixel through `_reconcile_ods_managed_pixel_model` or the
 native model transaction before Portal admits the next request. This covers
 the Linux and WSL containers, the Windows-owned runtime a WSL agent reaches
 through the model router, the Windows native `llama-server.exe` and native
-macOS: every route whose model server is ODS's own llama-server. A `false`, missing or unreadable report keeps the value the
+macOS: every route whose model server is OrvynAI's own llama-server. A `false`, missing or unreadable report keeps the value the
 switch computed before (the curated record's `vision` boolean, else
 `unknown`), and `ODS_MODEL_PROFILES=enabled` with a measured vision probe
 still decides last. The value is computed for each switch's model alone, so
@@ -837,7 +837,7 @@ replays) returns exactly the earlier text.
 
 **Persistence and context.** Portal's owner-visible history holds owner and
 assistant text and owner image references only; a tool image never enters it.
-The session transcript keeps the image in the tool result: ODS's runtime sends
+The session transcript keeps the image in the tool result: OrvynAI's runtime sends
 the persisted copy of a result to the next model request of the attempt
 (`openclaw-compaction-budget.json`), so removing it there would hide it from
 the model. A screenshot is evidence for the run that took it, and the gate

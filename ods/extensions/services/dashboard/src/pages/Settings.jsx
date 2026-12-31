@@ -157,7 +157,7 @@ const getServiceDescription = (service) => {
   if (ROUTE_DESCRIPTIONS[id]) return ROUTE_DESCRIPTIONS[id]
   if (ROUTE_DESCRIPTIONS[name]) return ROUTE_DESCRIPTIONS[name]
   if (service?.category) return `${titleCase(service.category)} service`
-  return 'Service registered in the current ODS stack'
+  return 'Service registered in the current OrvynAI stack'
 }
 
 export default function Settings({ activeSection = 'all' }) {
@@ -355,7 +355,7 @@ export default function Settings({ activeSection = 'all' }) {
       })
     } catch (err) {
       if (err?.details?.code === 'model_lifecycle_busy') {
-        setNotice({ type: 'info', text: err.details.message || 'ODS is finishing another operation. Wait for it to finish, then choose Apply changes again. If settings changed, ODS will ask you to review them.' })
+        setNotice({ type: 'info', text: err.details.message || 'OrvynAI is finishing another operation. Wait for it to finish, then choose Apply changes again. If settings changed, OrvynAI will ask you to review them.' })
       } else if (err?.details?.code === 'env_revision_mismatch') {
         setEnvApplyPlan(null)
         try {
@@ -515,7 +515,7 @@ function SettingsPageHeader({ onRefresh, onCheckUpdates, onOpenEnvironment, refr
     <header className="mb-7 flex w-full flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div>
         <h1 className="text-3xl font-semibold tracking-[-0.01em] text-theme-text sm:text-4xl">Settings</h1>
-        <p className="mt-2 text-base text-theme-text-muted">Configure your ODS installation.</p>
+        <p className="mt-2 text-base text-theme-text-muted">Configure your OrvynAI installation.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:justify-end">
         <button onClick={onRefresh} disabled={refreshingUnavailable} className="flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-theme-accent-light transition-colors hover:bg-theme-surface-hover hover:text-theme-text disabled:opacity-50">
@@ -540,7 +540,7 @@ function SystemIdentityCard({ version, className = '' }) {
     : null
   return (
     <PremiumCard className={`p-5 lg:p-6 ${className}`}>
-      <CardIntro icon={Server} title="System Identity" description="Core information about this ODS instance." />
+      <CardIntro icon={Server} title="System Identity" description="Core information about this OrvynAI instance." />
       <div className="mt-6 grid gap-y-5 border-t border-theme-border pt-5 sm:grid-cols-2 sm:gap-x-0 2xl:grid-cols-4">
         <MetaTile icon={Server} label="Version" value={currentVersion} badge={versionBadge} />
         <MetaTile icon={Calendar} label="Install Date" value={version?.install_date || 'Unknown'} />
@@ -555,7 +555,7 @@ function AppearanceCard({ theme, themes, labels, onThemeChange, className = '', 
   const {wallpapers = WALLPAPERS} = useTheme()
   return (
     <PremiumCard className={`p-5 lg:p-6 ${className}`}>
-      {showHeading && <CardIntro icon={Palette} title="Appearance" description="Portal’s minimal interface is shared across ODS." />}
+      {showHeading && <CardIntro icon={Palette} title="Appearance" description="Portal’s minimal interface is shared across OrvynAI." />}
       <div className="wallpaper-intro"><h3>Make it yours</h3><p>Portal by default. A different atmosphere when you want it.</p></div>
       <div className="wallpaper-gallery" aria-label="Workspace themes">
         {themes.map(themeId => (
@@ -725,12 +725,12 @@ function StorageCard({ storage, showHeading = true }) {
   ]
 
   return (
-    <UtilityCard icon={HardDrive} title="Storage" showHeading={showHeading} description="Persistent ODS data and host disk capacity.">
+    <UtilityCard icon={HardDrive} title="Storage" showHeading={showHeading} description="Persistent OrvynAI data and host disk capacity.">
       <div className="settings-storage-overview">
         <div className="settings-storage-data">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-theme-text-muted">ODS data</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-theme-text-muted">OrvynAI data</p>
               <p className="mt-1 text-2xl font-semibold text-theme-text">
                 {totalDataGb > 0 ? (storage?.total_data?.formatted || formatStorageGb(totalDataGb)) : 'No data yet'}
               </p>
@@ -778,7 +778,7 @@ function StorageCard({ storage, showHeading = true }) {
       </div>
 
       <p className="mt-3 text-xs text-theme-text-muted">
-        Includes bind-mounted ODS service data. Docker image layers are managed separately by Docker.
+        Includes bind-mounted OrvynAI service data. Docker image layers are managed separately by Docker.
       </p>
     </UtilityCard>
   )
@@ -802,9 +802,9 @@ function UpdatesCard({ version, onCheckUpdates, showHeading = true }) {
         </div>
       </div>
       {version?.update_available && <div className="mt-4 rounded-xl border border-theme-accent/25 bg-theme-accent/5 p-4" role="status">
-        <h3 className="text-base font-semibold text-theme-text">A new version of ODS is available</h3>
+        <h3 className="text-base font-semibold text-theme-text">A new upstream ODS release is available</h3>
         <p className="mt-2 text-sm text-theme-text-muted">Installed: v{version.current} · Available: v{version.latest}</p>
-        <p className="mt-2 text-xs text-theme-text-muted">Review the release notes before updating. Nothing is installed automatically.</p>
+        <p className="mt-2 text-xs text-theme-text-muted">OrvynAI is built on ODS. Review the upstream release notes before updating. Nothing is installed automatically.</p>
         <a className="mt-3 inline-flex text-sm text-theme-accent-light underline underline-offset-4" href={`https://github.com/Osmantic/ODS/releases/tag/v${encodeURIComponent(version.latest)}`} target="_blank" rel="noopener noreferrer">Release notes</a>
       </div>}
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-theme-border pt-3">

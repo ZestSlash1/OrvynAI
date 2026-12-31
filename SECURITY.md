@@ -1,13 +1,13 @@
 # Security Policy
 
-ODS is local infrastructure that can manage Docker, models, secrets,
+OrvynAI is local infrastructure that can manage Docker, models, secrets,
 network exposure, and host-side installer state. Please report security issues
 privately before opening a public issue.
 
 ## Report A Vulnerability
 
 Report privately through GitHub:
-[Security → Report a vulnerability](https://github.com/Osmantic/ODS/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/ZestSlash1/OrvynAI/security/advisories/new).
 If you cannot use GitHub, email `security@osmantic.com` with the subject
 `Security report`. Please do not open a public issue for a vulnerability, and do
 not post exploit details, secrets, logs, or proof-of-concept payloads publicly.
@@ -35,7 +35,7 @@ Security fixes land on `main` first. The README one-line installers install
 from `main`, so new installations receive fixes as soon as they merge.
 
 `ods update` refreshes the container images pinned by your installed version.
-It does not install newer ODS code. To pick up code fixes on an existing
+It does not install newer OrvynAI code. To pick up code fixes on an existing
 installation, follow
 [Updating an existing installation](ods/SECURITY.md#updating-an-existing-installation).
 Tagged releases are point-in-time source snapshots; check the
@@ -46,9 +46,9 @@ confidence, see [Release Validation](ods/docs/releases/RELEASE_VALIDATION.md) an
 
 ## Public Exposure
 
-ODS defaults to localhost-bound services. Treat LAN exposure, reverse
+OrvynAI defaults to localhost-bound services. Treat LAN exposure, reverse
 proxy changes, OAuth credentials, owner-card access, and extension installation
 as high-risk surfaces. Do not expose a default install directly to the public
 internet without an additional security review and deployment boundary. The
-[trust boundary](ods/SECURITY.md#trust-boundary) section explains what ODS
-treats as trusted on the local machine and the ODS Docker network.
+[trust boundary](ods/SECURITY.md#trust-boundary) section explains what OrvynAI
+treats as trusted on the local machine and the OrvynAI Docker network.

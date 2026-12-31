@@ -774,7 +774,7 @@ EOF
         fi
     else
         echo -e "${BLUE}╔══════════════════════════════════════════╗${NC}"
-        echo -e "${BLUE}║      ODS Hardware Detection     ║${NC}"
+        echo -e "${BLUE}║      OrvynAI Hardware Detection     ║${NC}"
         echo -e "${BLUE}╚══════════════════════════════════════════╝${NC}"
         echo ""
         echo -e "${GREEN}System:${NC}"

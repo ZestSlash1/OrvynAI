@@ -23,21 +23,21 @@ Use the guide for the actual platform and model route. Commands in individual gu
 | [macOS bootstrap model promotion](../MACOS-MODEL-PROMOTION.md) | Stable source/contract path |
 | [Model Management](../MODEL-MANAGEMENT.md) | Stable source/contract path |
 | [Network configuration (Wi-Fi management)](NETWORK.md) | This section |
-| [ODS Doctor](../ODS-DOCTOR.md) | Stable source/contract path |
-| [ODS inside WSL: owned Windows lifetime](WSL-LIFECYCLE.md) | This section |
-| [ODS Installation Troubleshooting Guide](../INSTALL-TROUBLESHOOTING.md) | Stable source/contract path |
-| [ODS Integration Guide](../INTEGRATION-GUIDE.md) | Stable source/contract path |
-| [ODS mDNS — `ods.local` from any device on your network](../MDNS.md) | Stable source/contract path |
-| [ODS Mode Switch](../MODE-SWITCH.md) | Stable source/contract path |
-| [ODS reverse proxy (`ods-proxy`)](../ODS-PROXY.md) | Stable source/contract path |
-| [ODS Troubleshooting](../TROUBLESHOOTING.md) | Stable source/contract path |
+| [OrvynAI Doctor](../ODS-DOCTOR.md) | Stable source/contract path |
+| [OrvynAI inside WSL: owned Windows lifetime](WSL-LIFECYCLE.md) | This section |
+| [OrvynAI Installation Troubleshooting Guide](../INSTALL-TROUBLESHOOTING.md) | Stable source/contract path |
+| [OrvynAI Integration Guide](../INTEGRATION-GUIDE.md) | Stable source/contract path |
+| [OrvynAI mDNS — `ods.local` from any device on your network](../MDNS.md) | Stable source/contract path |
+| [OrvynAI Mode Switch](../MODE-SWITCH.md) | Stable source/contract path |
+| [OrvynAI reverse proxy (`ods-proxy`)](../ODS-PROXY.md) | Stable source/contract path |
+| [OrvynAI Troubleshooting](../TROUBLESHOOTING.md) | Stable source/contract path |
 | [Offline And Mirroring Guide](OFFLINE_AND_MIRRORING.md) | This section |
 | [Private dashboard state on macOS](MACOS-PRIVATE-DASHBOARD-STATE.md) | This section |
 | [Recovering a held Mac model promotion](MACOS_HELD_MODEL_RECOVERY.md) | This section |
 | [Retiring native Pixel after a stopped gateway](../MACOS_PIXEL_RETIREMENT_RECOVERY.md) | Stable source/contract path |
-| [Serving Multiple Users from a Single ODS Install](../MULTI-USER-SETUP.md) | Stable source/contract path |
+| [Serving Multiple Users from a Single OrvynAI Install](../MULTI-USER-SETUP.md) | Stable source/contract path |
 | [Source update limits](SOURCE-UPDATES.md) | This section |
 | [Support Bundle](SUPPORT-BUNDLE.md) | This section |
 | [Tailscale (remote access)](../TAILSCALE.md) | Stable source/contract path |
-| [Windows Troubleshooting Guide for ODS](../WINDOWS-TROUBLESHOOTING-GUIDE.md) | Stable source/contract path |
+| [Windows Troubleshooting Guide for OrvynAI](../WINDOWS-TROUBLESHOOTING-GUIDE.md) | Stable source/contract path |
 | [WSL2 GPU Troubleshooting](../WSL2-GPU-TROUBLESHOOTING.md) | Stable source/contract path |

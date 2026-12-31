@@ -10,7 +10,7 @@ const response = (body, status = 200, headers = {}) => ({
   json: async () => body,
 })
 const signInRequired = () => response(
-  { detail: 'Sign in to the ODS dashboard to continue.' }, 401, { 'x-ods-sign-in': 'required' },
+  { detail: 'Sign in to the OrvynAI dashboard to continue.' }, 401, { 'x-ods-sign-in': 'required' },
 )
 const json = (body, status = 200) => response(body, status)
 
@@ -43,7 +43,7 @@ describe('DashboardSignInGate', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it('shows the dashboard straight away for a browser on the ODS machine', async () => {
+  it('shows the dashboard straight away for a browser on the OrvynAI machine', async () => {
     fetchMock.mockResolvedValueOnce(json({ signedIn: true, session: false }))
     renderGate()
     expect(await screen.findByText('Dashboard content')).toBeInTheDocument()
@@ -127,7 +127,7 @@ describe('DashboardSignInGate', () => {
     expect(screen.queryByText('You signed out of this browser.')).not.toBeInTheDocument()
   })
 
-  it('never gates ODS Talk, which has its own session', async () => {
+  it('never gates OrvynAI Talk, which has its own session', async () => {
     window.history.replaceState(null, '', '/talk')
     renderGate()
     expect(screen.getByText('Dashboard content')).toBeInTheDocument()

@@ -26,7 +26,7 @@ import HuggingFaceModelBrowser from '../components/model-library/HuggingFaceMode
 import ModelProfileSummary from '../components/model-library/ModelProfileSummary'
 import MetalMetricIcon from '../components/MetalMetricIcon'
 import FittedLibraryPage from '../components/FittedLibraryPage'
-import odsMark from '../assets/ods-mark.png'
+import odsMark from '../assets/orvyn-mark.svg'
 import './models-refined.css'
 
 const PAGE_SIZE = 10
@@ -350,7 +350,7 @@ export default function Models({ compact = false }) {
       </header>}
 
       <ModelActivationNotice value={modelActivation} pending={modelLifecycle?.operation === 'model_activation'} onRefresh={refresh}/>
-      {providerBusy && <p role="status">ODS is checking or changing the model connection. Wait for it to finish before switching models or requesting recovery.</p>}
+      {providerBusy && <p role="status">OrvynAI is checking or changing the model connection. Wait for it to finish before switching models or requesting recovery.</p>}
       <PortalModelRecovery active={Boolean(modelRecoveryPending || modelActivation?.outcome === 'rollback_unconfirmed') && !modelLifecycle?.active && !catalogHeld} operationActive={Boolean(modelLifecycle?.active)} refreshKey={modelActivation} onRecovered={refresh}/>
 
       {error && (
@@ -480,7 +480,7 @@ export default function Models({ compact = false }) {
         /></details>
 
         {compact ? <>
-          <div className="models-results"><span>{libraryScope === 'installed' ? 'On this device' : 'ODS recommended'}</span><span>{filteredModels.length} {filteredModels.length === 1 ? 'model' : 'models'}</span></div>
+          <div className="models-results"><span>{libraryScope === 'installed' ? 'On this device' : 'OrvynAI recommended'}</span><span>{filteredModels.length} {filteredModels.length === 1 ? 'model' : 'models'}</span></div>
           {filteredModels.length ? <FittedLibraryPage key={`${libraryScope}:${query}:${categoryFilter}:${compatibilityFilter}:${speedFilter}:${contextFloor}`} items={filteredModels} label="Model library" minimumItems={6}>{items => <div className="models-list">{items.map(renderModel)}</div>}</FittedLibraryPage> : <p className="models-empty">No models match the current filters.</p>}
         </> : <section
           className="overflow-hidden rounded-xl border"
@@ -617,7 +617,7 @@ function ModelSourceTabs({ value, onChange, installedCount, recommendedCount, co
     },
     {
       id: 'recommended',
-      label: 'ODS Recommended',
+      label: 'OrvynAI Recommended',
       detail: 'Curated catalog',
       count: recommendedCount,
       image: odsMark,
@@ -685,7 +685,7 @@ function ModelSourceTabs({ value, onChange, installedCount, recommendedCount, co
           >
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${iconStyles[tone]}`}>
               {image
-                ? <img src={image} alt="" className={image === odsMark ? 'h-10 w-10 object-contain grayscale mix-blend-screen' : 'h-8 w-8 object-contain'} />
+                ? <img src={image} alt="" className={image === odsMark ? 'h-10 w-10 object-contain' : 'h-8 w-8 object-contain'} />
                 : <Icon size={27} strokeWidth={1.75} />}
             </span>
             <span className="min-w-0 flex-1">
@@ -1449,7 +1449,7 @@ function ModelActivationDialog({
                   checked={runAnyway}
                   onChange={event => setRunAnyway(event.target.checked)}
                 />
-                <span>Run it anyway. It may run slowly using system memory, or ODS goes back to your current model if it cannot load.</span>
+                <span>Run it anyway. It may run slowly using system memory, or OrvynAI goes back to your current model if it cannot load.</span>
               </label>
               <p className="ml-6 mt-1.5"><HelpLink className="text-[11px] text-theme-text-muted" /></p>
             </div>
@@ -1722,7 +1722,7 @@ function getRunMemoryWarning({ model, gpu, pixelMinimumContext }) {
   const total = Number(gpu?.vramTotal || 0)
   const budget = Number(gpu?.modelMemoryBudgetGb ?? total)
   if (required > 0 && budget > 0 && Math.abs(budget - total) > 0.1) {
-    return `Requires ${formatNumber(required)} GB; ODS has a ${formatNumber(budget)} GB model memory budget (${formatNumber(total)} GB GPU memory detected).`
+    return `Requires ${formatNumber(required)} GB; OrvynAI has a ${formatNumber(budget)} GB model memory budget (${formatNumber(total)} GB GPU memory detected).`
   }
   if (required > 0 && total > 0) {
     return `Requires ${formatNumber(required)} GB VRAM; the detected GPU has ${formatNumber(total)} GB total.`
@@ -1741,7 +1741,7 @@ function sharedMemoryTotalGb(gpu) {
 }
 
 // The host does not refuse a model that needs more memory than the estimate
-// allows: it may run slowly using system memory, or ODS goes back to the
+// allows: it may run slowly using system memory, or OrvynAI goes back to the
 // current model. Keep the stop where running cannot work or the page cannot
 // tell: shared memory smaller than the model, or no memory figures at all.
 function memoryHardStop(requiredGb, gpu) {
@@ -2001,7 +2001,7 @@ function getMemoryMeta(model, gpu) {
 
 function getCompatibilityMeta(model, memory, pixelMinimumContext = 0) {
   if (model?.metadata?.source === 'runtime') {
-    return { label: 'Runtime managed', detail: 'Fit not verified by ODS', tone: 'purple' }
+    return { label: 'Runtime managed', detail: 'Fit not verified by OrvynAI', tone: 'purple' }
   }
   if (!Number.isFinite(memory.total) || memory.total <= 0) {
     return { label: 'Fit unknown', detail: 'GPU capacity unavailable', tone: 'amber' }

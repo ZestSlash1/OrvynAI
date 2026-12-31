@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// Regression for the real ODS Vite dev preview proxy. Loads the real
+// Regression for the real OrvynAI Vite dev preview proxy. Loads the real
 // vite.config.js factory, starts a real Vite dev server on a reserved
 // loopback port, and points /pixel-preview at a disposable recorder that
 // stands in for the installed nginx on 127.0.0.1:3001. Verifies the preview
@@ -343,6 +343,6 @@ describe('preview configuration boundary without an API key',()=>{
     const server={...config.server,...serverOverride,proxy:{...config.server.proxy,
       '/pixel-preview':{...config.server.proxy['/pixel-preview'],...previewOptions}}}
     await expect(createViteServer({...config,configFile:false,logLevel:'silent',server}))
-      .rejects.toThrow(/ODS development preview/)
+      .rejects.toThrow(/OrvynAI development preview/)
   })
 })

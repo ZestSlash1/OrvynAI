@@ -192,7 +192,7 @@ print_header() {
     if [[ "$JSON_OUTPUT" != "true" ]]; then
         echo ""
         echo "========================================"
-        echo "  ODS - VALIDATION SUITE"
+        echo "  OrvynAI - VALIDATION SUITE"
         echo "  Mission M8: Critical Path Testing"
         echo "========================================"
         echo ""
@@ -680,7 +680,7 @@ _print_text_summary() {
         echo "  Passed: $PASSED_TESTS | Skipped: $SKIPPED_TESTS"
         echo "  Runtime: ${elapsed}s"
         echo ""
-        echo -e "  ${BOLD}ODS is ready!${NC}"
+        echo -e "  ${BOLD}OrvynAI is ready!${NC}"
     else
         echo -e "  ${RED}SOME TESTS FAILED${NC}"
         echo ""

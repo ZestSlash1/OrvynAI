@@ -1,4 +1,4 @@
-# PdfDing for ODS
+# PdfDing for OrvynAI
 
 PDF library management with tags, collections, reading progress and annotations.
 This complements PDF conversion tools: its purpose is organizing and reading

@@ -1,17 +1,17 @@
 # dashboard-api
 
-FastAPI backend providing system status, metrics, and management for ODS
+FastAPI backend providing system status, metrics, and management for OrvynAI
 
 ## Overview
 
-The Dashboard API is a Python FastAPI service that powers the ODS Dashboard UI. It exposes endpoints for GPU metrics, service health monitoring, LLM inference stats, workflow management, agent monitoring, setup wizard, version checking, and Privacy Shield control.
+The Dashboard API is a Python FastAPI service that powers the OrvynAI Dashboard UI. It exposes endpoints for GPU metrics, service health monitoring, LLM inference stats, workflow management, agent monitoring, setup wizard, version checking, and Privacy Shield control.
 
 It runs at `http://localhost:3002` and is the single backend used by the React dashboard frontend.
 
 ## Features
 
 - **GPU monitoring**: Real-time VRAM usage, temperature, utilization, and power draw (NVIDIA + AMD)
-- **Service health**: Health checks for all ODS services via Docker network
+- **Service health**: Health checks for all OrvynAI services via Docker network
 - **LLM metrics**: Tokens/second, lifetime tokens, loaded model, context size
 - **System metrics**: CPU usage, RAM usage, uptime, disk space
 - **Workflow management**: n8n workflow catalog — install, enable, disable, track executions
@@ -202,4 +202,4 @@ docker compose logs dashboard-api
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure

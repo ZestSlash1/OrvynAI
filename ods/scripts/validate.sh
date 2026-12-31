@@ -41,7 +41,7 @@ fi
 
 echo ""
 echo "╔═══════════════════════════════════════════╗"
-echo "║     ODS Validation Test          ║"
+echo "║     OrvynAI Validation Test          ║"
 echo "╚═══════════════════════════════════════════╝"
 echo ""
 
@@ -133,7 +133,7 @@ done
 echo ""
 echo "═══════════════════════════════════════════"
 if [ $FAILED -eq 0 ]; then
-    echo -e "${GREEN}✅ ODS is ready! ($PASSED tests passed)${NC}"
+    echo -e "${GREEN}✅ OrvynAI is ready! ($PASSED tests passed)${NC}"
     echo ""
     echo "   Open WebUI:  http://localhost:${WEBUI_PORT}"
     echo "   API:         http://localhost:${LLM_PORT}/v1/..."

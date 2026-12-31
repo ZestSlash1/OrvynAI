@@ -1,4 +1,4 @@
-# ODS inside WSL: owned Windows lifetime
+# OrvynAI inside WSL: owned Windows lifetime
 
 [Operations index](README.md) · [Documentation index](../README.md)
 
@@ -24,9 +24,9 @@ powershell -ExecutionPolicy Bypass -File .\installers\wsl-lifecycle.ps1 -Action 
   starts the exact installation's Compose stack as the ordinary Linux owner.
   Windows then restarts its verified host-agent unit before starting the native
   Pixel units. An existing holder is reused.
-- `stop` first verifies the installation's existing private ODS ownership marker
+- `stop` first verifies the installation's existing private OrvynAI ownership marker
   and native unit identities. It stops ingress, waits for gateway shutdown, stops
-  the ODS auxiliaries, then stops that install's Compose stack and releases only
+  the OrvynAI auxiliaries, then stops that install's Compose stack and releases only
   its own Windows WSL client. It never enters an already stopped distribution.
   The shared operations broker and unrelated host services are not targeted.
   A service stop failure leaves the holder available for diagnosis.
@@ -89,7 +89,7 @@ If Windows still rejects the task's `UserId` and the local PC name matches the
 username, setup stops with a specific recovery message. In Windows Settings,
 open **System > About > Rename this PC**, choose a different PC name, restart
 Windows, then rerun the current installer in a normal PowerShell window. Keep
-the existing Ubuntu distribution and ODS data. ODS does not rename the PC or
+the existing Ubuntu distribution and OrvynAI data. OrvynAI does not rename the PC or
 account automatically. Other task registration errors retain their original
 diagnostic; a domain or AzureAD account is not treated as a local name collision.
 The controller checks only its private request file while waiting; it never

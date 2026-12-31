@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every failure surface points people at the same ODS community Discord, and
+# Every failure surface points people at the same ODS Discord, and
 # no other Discord invite ships. The canonical invite is ODS_HELP_DISCORD_URL in
 # installers/lib/constants.sh.
 set -euo pipefail

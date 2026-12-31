@@ -3,15 +3,15 @@
 [Development index](README.md) · [Documentation index](../README.md)
 
 This guide is for extension authors whose service sends prompts to a local
-language model. The default ODS contract is simple: use the stable ODS gateway
+language model. The default OrvynAI contract is simple: use the stable OrvynAI gateway
 route and do not store a concrete model name in your app.
 
 ## The Three Tiers
 
 | Tier | Use this when | Author work | Swap behavior |
 |---|---|---|---|
-| Tier 1: gateway default | Your app speaks the OpenAI API and does not need model metadata | Configure the app to use the ODS gateway alias | Swap-safe by construction |
-| Tier 2: manifest-aware | Your app needs a context floor, route probe, or compatibility gate | Add the `service.llm` block to `manifest.yaml` | ODS can gate swaps and probe the app after each swap |
+| Tier 1: gateway default | Your app speaks the OpenAI API and does not need model metadata | Configure the app to use the OrvynAI gateway alias | Swap-safe by construction |
+| Tier 2: manifest-aware | Your app needs a context floor, route probe, or compatibility gate | Add the `service.llm` block to `manifest.yaml` | OrvynAI can gate swaps and probe the app after each swap |
 | Tier 3: dynamic | Your app needs live model id, context length, capabilities, or sequence ordering | Read model-state metadata and subscribe to swap events when available | The app refreshes itself without restart or stale cached model state |
 
 If your app can use Tier 1, use Tier 1.

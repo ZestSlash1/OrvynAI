@@ -83,7 +83,7 @@ switch_mode() {
     if [[ "$configured_backend" == "vllm" && "$mode" != "local" ]]; then
         # Cloud mode has no local model server, and the resolver refuses the
         # vLLM engine with it; hybrid mode was never proven with vLLM.
-        error "ODS runs this model on the vLLM engine, which works only in local mode. Nothing was changed. To use $mode mode, run the ODS installer again without the vLLM engine. Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC"
+        error "OrvynAI runs this model on the vLLM engine, which works only in local mode. Nothing was changed. To use $mode mode, run the OrvynAI installer again without the vLLM engine. Need help? Ask on the ODS Discord: https://discord.gg/4ntNp9MAwC"
     fi
 
     # Update .env

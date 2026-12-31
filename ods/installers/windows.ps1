@@ -277,7 +277,7 @@ if ($installerExitCode -eq 0 -and $lifetimeRequired -and '--pixel' -cin $Passthr
             # The ODS app (an Edge app window with the ODS icon), or the
             # 'ODS Portal' web link when Edge or the shortcut is unavailable.
             . (Join-Path $PSScriptRoot 'windows/lib/app-shortcut.ps1')
-            $appIcon = Join-Path (Split-Path -Parent $PSScriptRoot) 'extensions/services/dashboard/public/osmantic-os.ico'
+            $appIcon = Join-Path (Split-Path -Parent $PSScriptRoot) 'extensions/services/dashboard/public/orvyn.ico'
             $shortcuts = @(Publish-ODSPortalShortcut -PortalUrl $portalUrl[0] -IconSource $appIcon)
             if ($shortcuts.Count -and $lifetimeRequired) {
                 # Uninstall (wsl-lifecycle disable-startup -RetireRelay) removes

@@ -1,6 +1,6 @@
 # Installer Trust And Provenance
 
-ODS installers set up Docker services, write local config, generate secrets,
+OrvynAI installers set up Docker services, write local config, generate secrets,
 and may install missing prerequisites. Treat them like any other infrastructure
 installer: inspect the source, use a release or audited commit when you need
 reproducibility, and keep the default localhost security posture unless you
@@ -23,7 +23,7 @@ Public HTTP downloads and local bundle verification do not require GitHub login.
 assets and signed annotated tag. The recorded release is immutable, but that
 alone does not qualify its source. It also predates the critical dashboard API security fix
 described in [Release Channels](RELEASE_CHANNELS.md). The verified installer refuses it without
-touching an existing ODS installation. The first eligible release must be
+touching an existing OrvynAI installation. The first eligible release must be
 produced, tested by the implementation team and explicitly authorized for
 publication before advertising this channel as usable.
 See [Signed Source Releases](releases/SIGNED_SOURCE_RELEASES.md).
@@ -61,7 +61,7 @@ refreshes.
 
 The Worker keeps the Osmantic domain, validates the response as a bounded Bash
 script, preserves useful cache and provenance headers, redirects browser
-documents to the ODS website section, and fails closed on invalid upstream
+documents to the OrvynAI website section, and fails closed on invalid upstream
 content.
 
 The cache is fresh for five minutes. After that, the first request may receive
@@ -133,7 +133,7 @@ To install an exact audited commit, use a full clone so Git can resolve the
 commit:
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git
+git clone https://github.com/ZestSlash1/OrvynAI.git ODS
 cd ODS
 git checkout AUDITED_COMMIT_SHA
 ./install.sh
@@ -163,14 +163,14 @@ the [Windows Quickstart](WINDOWS-QUICKSTART.md), or pin an audited commit from
 a normal user PowerShell (not an elevated Administrator shell):
 
 ```powershell
-git clone https://github.com/Osmantic/ODS.git
+git clone https://github.com/ZestSlash1/OrvynAI.git ODS
 cd ODS
 git checkout AUDITED_COMMIT_SHA
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\install.ps1
 ```
 
-Setup installs ODS inside Ubuntu on WSL2; the runtime lives in `~/ods` inside
+Setup installs OrvynAI inside Ubuntu on WSL2; the runtime lives in `~/ods` inside
 Ubuntu.
 
 ### Desktop Installer (removed)
@@ -204,7 +204,7 @@ first: `install.ps1` hands off to `ods\installers\windows-portal.ps1` and
 `ods\installers\windows\lib\wsl-portal-setup.ps1`.
 
 ```powershell
-git clone https://github.com/Osmantic/ODS.git
+git clone https://github.com/ZestSlash1/OrvynAI.git ODS
 cd ODS
 git checkout AUDITED_COMMIT_SHA
 notepad .\install.ps1
@@ -213,7 +213,7 @@ notepad .\install.ps1
 
 ## Current Trust Boundary
 
-ODS currently relies on:
+OrvynAI currently relies on:
 
 - protected and reviewed repository changes reaching the hosted mutable
   bootstrap;
@@ -224,7 +224,7 @@ ODS currently relies on:
 - release validation across zero-prerequisite bootstrap, real hardware
   installs, product behavior, full-model capabilities, and lifecycle recovery.
 
-ODS does not yet publish a complete signed-release or checksum/SBOM chain for
+OrvynAI does not yet publish a complete signed-release or checksum/SBOM chain for
 every installer artifact. Users who need strict provenance should install from
 an audited commit or internal fork and record the exact commit; no published
 tag currently qualifies.
@@ -250,7 +250,7 @@ These are roadmap items, not current guarantees.
 - [Validation Matrix](releases/VALIDATION-MATRIX.md) summarizes hardware, distro,
   capability, and lifecycle evidence.
 - [Forkability](development/FORKABILITY.md) explains how downstream operators can fork,
-  pin, and independently operate ODS.
+  pin, and independently operate OrvynAI.
 - [Offline And Mirroring](operations/OFFLINE_AND_MIRRORING.md) covers preserving release
   refs, images, model artifacts, and validation receipts.
 - [Security](../SECURITY.md) documents localhost defaults, LAN tradeoffs, and

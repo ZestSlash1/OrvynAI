@@ -24,10 +24,10 @@ scripts/ods-support-bundle.sh --json
 
 ## What It Collects
 
-- ODS Doctor output, when `scripts/ods-doctor.sh` can run
+- OrvynAI Doctor output, when `scripts/ods-doctor.sh` can run
 - Extension audit JSON from `scripts/audit-extensions.py`
 - Compose resolution and compose validation output, when Docker Compose is available
-- Docker version, daemon info, container summary, and short ODS container log tails
+- Docker version, daemon info, container summary, and short OrvynAI container log tails
 - Platform, git, disk, memory, listening port, manifest, env schema, and redacted `.env` details
 
 Container log tails are limited to names starting with `ods-`, including bundled

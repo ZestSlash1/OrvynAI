@@ -1,4 +1,4 @@
-# Actual Budget for ODS
+# Actual Budget for OrvynAI
 
 Local budgeting with transaction-file import, reports and a self-hosted sync
 server. This integration runs the real web client and sync server; it does not
@@ -53,7 +53,7 @@ It does not prove login, successful budget synchronization or data recovery.
 There is no automatic association with Portal projects or host directories.
 
 Image provenance, server configuration and storage ownership were inspected.
-Schema, Compose resolution and ODS staging checks are separate from application
+Schema, Compose resolution and OrvynAI staging checks are separate from application
 use. **Login, import, synchronization and restart/restore runtime remain pending.**
 No budgets, bank connections, transactions or account operations were created
 during preparation.

@@ -43,7 +43,7 @@ clear_screen() {
 print_header() {
     echo ""
     echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${BOLD}${CYAN}║               ODS Interactive Showcase              ║${NC}"
+    echo -e "${BOLD}${CYAN}║               OrvynAI Interactive Showcase              ║${NC}"
     echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo ""
 }
@@ -75,7 +75,7 @@ demo_chat() {
     
     if ! check_service "$LLM_URL" "/health"; then
         echo -e "${RED}Error: LLM is not running${NC}"
-        echo "Start ODS first: cd \"$ODS_DIR\" && ./ods-cli start"
+        echo "Start OrvynAI first: cd \"$ODS_DIR\" && ./ods-cli start"
         return
     fi
     
@@ -138,7 +138,7 @@ demo_voice() {
         echo "  curl -X POST ${WHISPER_URL}/asr -F 'audio_file=@${EXAMPLES_DIR}/sample-audio.wav'"
         echo ""
         echo -e "  ${CYAN}# Generate speech${NC}"
-        echo "  curl -X POST ${TTS_URL}/synthesize -d '{\"text\": \"Hello from ODS\"}' -o output.wav"
+        echo "  curl -X POST ${TTS_URL}/synthesize -d '{\"text\": \"Hello from OrvynAI\"}' -o output.wav"
     else
         echo "Voice demo requires audio recording."
         echo ""
@@ -370,7 +370,7 @@ while true; do
         5) show_status ;;
         q|quit|exit) 
             echo ""
-            echo -e "${GREEN}Thanks for trying ODS! 🌙${NC}"
+            echo -e "${GREEN}Thanks for trying OrvynAI! 🌙${NC}"
             echo ""
             exit 0
             ;;

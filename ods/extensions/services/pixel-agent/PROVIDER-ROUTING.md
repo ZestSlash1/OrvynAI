@@ -1,7 +1,7 @@
 # Managed provider adapter: experimental, not activated
 
 `plugin/provider-routing.mjs` implements the supported provider/hook interface
-of ODS's pinned OpenClaw 2026.6.33. It is deliberately not registered by the
+of OrvynAI's pinned OpenClaw 2026.6.33. It is deliberately not registered by the
 production plugin entrypoint. Saved Settings remain `not-applied` to normal chat.
 
 The adapter freezes one host-supplied loopback lease per run/session binding.
@@ -171,5 +171,5 @@ model qualification, production activation, cloud qualification or Full Access.
    concrete execution identity and authoritative idle/admission state. Stage,
    verify and restore configuration transactionally without changing ODS_MODE.
 3. Test cancellation, gateway/worker crash, stream interruption, real model
-   failover, fresh installation and upgrades through the ordinary ODS chat UI.
+   failover, fresh installation and upgrades through the ordinary OrvynAI chat UI.
    Handoff and Full Access retain their separate acceptance requirements.

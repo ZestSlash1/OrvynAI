@@ -1,4 +1,4 @@
-# Audiobookshelf for ODS
+# Audiobookshelf for OrvynAI
 
 Audiobooks and podcasts with browser playback, listening progress, metadata,
 RSS subscriptions and separate user accounts. Runs the actual upstream server

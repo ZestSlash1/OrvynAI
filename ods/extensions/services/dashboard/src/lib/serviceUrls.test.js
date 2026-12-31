@@ -32,7 +32,7 @@ describe('service URL helpers', () => {
     ['dashboard.tower2.local', false],
     ['192.168.1.20', false],
     ['localhost.example.test', false],
-  ])('treats %s as on the ODS machine: %s', (host, expected) => {
+  ])('treats %s as on the OrvynAI machine: %s', (host, expected) => {
     expect(isLoopbackBrowser(host)).toBe(expected)
   })
 

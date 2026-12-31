@@ -1,6 +1,6 @@
 # llama-server
 
-Core LLM inference engine for ODS
+Core LLM inference engine for OrvynAI
 
 ## Overview
 
@@ -63,7 +63,7 @@ Tune this value per machine. Lower values keep more work on GPU and can be faste
 
 ### N-gram speculative decoding
 
-On the NVIDIA and CPU images and on native macOS, ODS starts llama-server with `--spec-type ngram-mod` (set through `LLAMA_ARG_SPEC_TYPE` in Docker). llama.cpp drafts tokens by matching n-grams already in the context, and the model verifies every draft before it is emitted. The output is still the model's own, so this is lossless. It speeds up requests that repeat the context: file edits, whole-file rewrites and quoting.
+On the NVIDIA and CPU images and on native macOS, OrvynAI starts llama-server with `--spec-type ngram-mod` (set through `LLAMA_ARG_SPEC_TYPE` in Docker). llama.cpp drafts tokens by matching n-grams already in the context, and the model verifies every draft before it is emitted. The output is still the model's own, so this is lossless. It speeds up requests that repeat the context: file edits, whole-file rewrites and quoting.
 
 On an RTX 5090 with Qwen3.5-27B Q4_K_M and llama.cpp b9014:
 
@@ -114,7 +114,7 @@ Builds b8210 and b8248 accept `--spec-type ngram-mod`, but they predate both cha
 
 ### Native macOS runtime arguments
 
-Native macOS keeps the `llama-server` binary it was installed with, so an older install can still run b8210 after ODS moves its pin. Before a running model is stopped, every macOS launcher (installer, `ods-macos.sh`, the bootstrap full-model swap and dashboard model switches) passes the settings below through `installers/macos/lib/native-checkpoint-args.py`. That helper reads the binary's own `--help` and:
+Native macOS keeps the `llama-server` binary it was installed with, so an older install can still run b8210 after OrvynAI moves its pin. Before a running model is stopped, every macOS launcher (installer, `ods-macos.sh`, the bootstrap full-model swap and dashboard model switches) passes the settings below through `installers/macos/lib/native-checkpoint-args.py`. That helper reads the binary's own `--help` and:
 
 - spells the draft settings for that binary. `LLAMA_ARG_SPEC_DRAFT_N_MAX` becomes `--spec-draft-n-max` on b9014 and `--draft-max` on b8210, which rejects the newer name. `LLAMA_ARG_SPEC_DRAFT_TYPE_K`/`_V` work the same way.
 - adds `--ctx-checkpoints 32` unless `LLAMA_ARG_CTX_CHECKPOINTS` is set. b8210 keeps 8 prompt checkpoints per slot, so changing a tool result more than 8 turns back re-processes the whole prompt. On a Mac mini M4 (16 GB) with Qwen3.5-9B and b8210, editing turn 3's result after 12 tool turns took 84.3 s with 8 checkpoints and 33.4 s with 32. b9014 already defaults to 32. Each checkpoint costs about 50 MiB for this model. Set a lower value, or 0, to save memory.
@@ -125,7 +125,7 @@ A setting you add to `.env` that the binary cannot honour stops the restart befo
 
 ### MTP speculative decoding
 
-Newer llama.cpp builds support MTP speculative decoding for GGUFs that include compatible MTP data. ODS exposes the flags but does not enable them automatically, because normal GGUFs and older llama.cpp builds will reject or ignore these settings.
+Newer llama.cpp builds support MTP speculative decoding for GGUFs that include compatible MTP data. OrvynAI exposes the flags but does not enable them automatically, because normal GGUFs and older llama.cpp builds will reject or ignore these settings.
 
 ```env
 LLAMA_ARG_SPEC_TYPE=draft-mtp
@@ -140,7 +140,7 @@ In Docker, set the draft model's KV cache types with `LLAMA_ARG_SPEC_DRAFT_CACHE
 
 ### Image pins
 
-Every llama.cpp image ODS ships is pinned by tag and sha256 digest, for example `ghcr.io/ggml-org/llama.cpp:server-cuda-b9014@sha256:fcf28582…55c4f`. llama.cpp publishes a ghcr tag for only some of its builds, and ODS once pinned a tag that was never published. The digest also means a re-pushed tag cannot change what an install runs. `scripts/check-dependency-pins.py` rejects a llama.cpp image without a digest, and `tests/contracts/test-llama-cpp-compat.py` checks that every copy of a pin (Compose, installer pulls, tier maps, host agent, model catalog) agrees.
+Every llama.cpp image OrvynAI ships is pinned by tag and sha256 digest, for example `ghcr.io/ggml-org/llama.cpp:server-cuda-b9014@sha256:fcf28582…55c4f`. llama.cpp publishes a ghcr tag for only some of its builds, and OrvynAI once pinned a tag that was never published. The digest also means a re-pushed tag cannot change what an install runs. `scripts/check-dependency-pins.py` rejects a llama.cpp image without a digest, and `tests/contracts/test-llama-cpp-compat.py` checks that every copy of a pin (Compose, installer pulls, tier maps, host agent, model catalog) agrees.
 
 | Artifact | Pin |
 |---|---|
@@ -166,8 +166,8 @@ llama-server reads only the `LLAMA_ARG_*` names defined in its `common/arg.cpp`,
 - `LLAMA_ARG_CHECKPOINT_EVERY_N_TOKENS` never existed in llama.cpp. The flag `--checkpoint-every-n-tokens` reads `LLAMA_ARG_CHECKPOINT_EVERY_NT`.
 - llama.cpp b9310 removed `--checkpoint-every-n-tokens` (`LLAMA_ARG_CHECKPOINT_EVERY_NT`) and added `--checkpoint-min-step` (`LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT`), a minimum spacing rather than a fixed interval. Docker passes both names through, and each build reads only its own. Native Windows passes the interval only when the installed `llama-server --help` lists the flag, because llama-server exits on a flag it does not know.
 - Native Windows passes `LLAMA_REASONING` as `--reasoning` when the installed `llama-server --help` lists it (b9014), and as `--reasoning-format` otherwise (b8248), adding `--reasoning-budget 0` for `off`. b9014 defaults `--reasoning` to `auto`, and `--reasoning-format none` alone returns the reasoning inside the reply. On b8248 only `--reasoning-budget 0` turns thinking off: with Qwen3.5-2B on the b8248 image, `--reasoning-format none` alone answered with 105 tokens of reasoning in the reply, and adding `--reasoning-budget 0` answered `42` (the server logs `thinking = 0`).
-- Intel images: ODS does not set `SYCL_CACHE_PERSISTENT`, which crashes llama-server with the oneAPI 2025.3 runtime in the b9014 image (ggml-org/llama.cpp#21474, #22095). On hosts with more than one Intel GPU, set `ONEAPI_DEVICE_SELECTOR=level_zero:0` (ggml-org/llama.cpp#21747).
-- On NVIDIA, ODS uses `--split-mode layer` for every multi-GPU assignment. llama.cpp b9890 removed CUDA row split: `--split-mode row` still parses, but the model fails to load.
+- Intel images: OrvynAI does not set `SYCL_CACHE_PERSISTENT`, which crashes llama-server with the oneAPI 2025.3 runtime in the b9014 image (ggml-org/llama.cpp#21474, #22095). On hosts with more than one Intel GPU, set `ONEAPI_DEVICE_SELECTOR=level_zero:0` (ggml-org/llama.cpp#21747).
+- On NVIDIA, OrvynAI uses `--split-mode layer` for every multi-GPU assignment. llama.cpp b9890 removed CUDA row split: `--split-mode row` still parses, but the model fails to load.
 
 ### AMD-specific variables
 
@@ -273,4 +273,4 @@ containers; native launchers are unchanged. Reinstallation may reset it.
 
 ## License
 
-Part of ODS — Local AI Infrastructure
+Part of OrvynAI — Local AI Infrastructure

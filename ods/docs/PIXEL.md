@@ -1,27 +1,27 @@
-# Portal in ODS
+# Portal in OrvynAI
 
-Portal is the public-facing name of ODS's conversational assistant and a core
+Portal is the public-facing name of OrvynAI's conversational assistant and a core
 feature under active development. Its internal runtime and compatibility route
 retain the Pixel identifier; on qualified hosts the `portal/default` model in
-Open WebUI and the dedicated **Portal** app in the ODS Dashboard use the same
+Open WebUI and the dedicated **Portal** app in the OrvynAI Dashboard use the same
 assistant. The full goal is to create projects, use host tools,
-manage ODS, and carry out sustained work through conversation.
+manage OrvynAI, and carry out sustained work through conversation.
 
 See the [enhancement priorities](history/plans/ENHANCEMENT-PRIORITIES.md) for the
-source-linked review of upstream Pixel proposals and their native ODS
+source-linked review of upstream Pixel proposals and their native OrvynAI
 acceptance tests.
 
-The rollout is experimental: Hermes, OpenCode, Open WebUI and the other ODS
+The rollout is experimental: Hermes, OpenCode, Open WebUI and the other OrvynAI
 applications remain available in parallel while Pixel matures. This integration
 does not require their removal or a Pixel-only core download. Hermes remains
 available; the macOS installer disables it while native Pixel is selected.
 OpenCode remains separately selectable. Pixel's capability and
 model-flexibility goals are unchanged.
 
-Pixel does not maintain a model allowlist and ODS does not block chat or tool
+Pixel does not maintain a model allowlist and OrvynAI does not block chat or tool
 use behind a "Pixel-ready" verdict. Every model or remote provider that is
-callable through the active ODS Switchboard route is callable through Pixel.
-ODS still applies its ordinary hardware-fit and inference-readiness checks when
+callable through the active OrvynAI Switchboard route is callable through Pixel.
+OrvynAI still applies its ordinary hardware-fit and inference-readiness checks when
 it chooses a fresh install's default model; any agent-quality measurements are
 advisory capability evidence, not an access gate. Hermes remains independently
 available when the Pixel runtime, host, or authenticated gateway is unavailable,
@@ -34,13 +34,13 @@ verification, and rollback. A small model may need shorter tasks, more focused
 recovery turns, or produce less capable results than a larger model, but the UI
 must remain usable and honest about those limits. ODS-managed cloud, hybrid,
 local, and external OpenAI-compatible routes all bind Pixel through the same
-authenticated LiteLLM gateway used by other ODS consumers. Gateway readiness
+authenticated LiteLLM gateway used by other OrvynAI consumers. Gateway readiness
 proves that the route is callable; it does not claim that every underlying
 model has equal intelligence or tool-use skill.
 
 ## Capability-aware bootstrap defaults
 
-ODS scopes the exact shipped `AGENTS.md` and `TOOLS.md` bootstrap defaults in
+OrvynAI scopes the exact shipped `AGENTS.md` and `TOOLS.md` bootstrap defaults in
 memory before each Pixel run. Each file is recognized both as shipped, which is
 what the macOS install keeps, and as the Linux and WSL install leaves it: Pixel's
 apply rewrites both files with `scripts/migrate-workspace-source-boundary.mjs`
@@ -48,7 +48,7 @@ before the first run, adding email, Calendar and social sections and a second
 status-tool step that are scoped the same way. Detailed email, Calendar and
 Frontier guidance, the Source Broker's tool notes, and the step that calls its
 `pixel_limb_status` tool are omitted only when their provider is explicitly
-disabled or every corresponding tool is explicitly denied. ODS's own Pixel
+disabled or every corresponding tool is explicitly denied. OrvynAI's own Pixel
 configuration loads no Source Broker and denies all of its tools, so Pixel is not
 told about email or Calendar tools it does not have. A tool deferred behind Tool
 Search remains enabled; Operations guidance and general authority, privacy,
@@ -88,9 +88,9 @@ runtime is ready.
 
 ## Legal and release boundary
 
-Pixel source is included in ODS at [`vendor/pixel`](../vendor/pixel) under the
+Pixel source is included in OrvynAI at [`vendor/pixel`](../vendor/pixel) under the
 [Pixel License for ODS](../vendor/pixel/LICENSE.md). It grants broad use,
-modification and distribution rights as part of ODS, including commercial ODS
+modification and distribution rights as part of OrvynAI, including commercial OrvynAI
 use, without a separate agreement or acknowledgement flag. It does **not**
 license Pixel as a standalone product or under ODS's Apache-2.0 license. See
 the [repository licensing overview](../LICENSING.md).
@@ -100,7 +100,7 @@ The Linux/WSL2 installer applies the following technical eligibility rules:
 | Request | Qualified host | Result |
 |---------|----------------|--------|
 | `ENABLE_PIXEL=auto` (default) | Yes | Pixel is enabled as the core agent and Open WebUI's default model |
-| `ENABLE_PIXEL=auto` | No | Pixel is skipped; existing ODS tools remain available |
+| `ENABLE_PIXEL=auto` | No | Pixel is skipped; existing OrvynAI tools remain available |
 | `--pixel` | Yes | Pixel is required and installed |
 | `--pixel` | No | Installer stops before changing the agent route |
 | `--no-pixel` | Any | Pixel route is disabled; Hermes remains available |
@@ -114,11 +114,11 @@ The Linux installer selects Pixel on:
 - a native Linux host or WSL2 (WSL1 is rejected); and
 - an ODS-managed local, cloud, hybrid, or external OpenAI-compatible model route.
 
-ODS supports more platforms than this Linux path. The legacy native Windows installer (`installers/windows/install-windows.ps1`)
+OrvynAI supports more platforms than this Linux path. The legacy native Windows installer (`installers/windows/install-windows.ps1`)
 and other Linux distributions use Hermes. The recommended top-level
 `install.ps1` instead runs the Linux installer inside Ubuntu/WSL2 and selects
 Portal on that qualified host. Docker Desktop's WSL2
-backend alone does not install Pixel: use the ODS Linux installer inside a
+backend alone does not install Pixel: use the OrvynAI Linux installer inside a
 qualified WSL2 distribution with systemd for that host runtime. External Ollama,
 LM Studio, and generic OpenAI-compatible endpoints are bound through authenticated LiteLLM;
 Pixel uses the exact selected upstream model behind `ods/current`. For a generic
@@ -126,12 +126,12 @@ local/LAN endpoint, select `--external-llm-provider openai-compatible` together
 with `--external-llm-url` and `--external-llm-model`. This reuse path is for
 credential-free upstreams; credentialed remote providers use the Remote GPU
 provider workflow. Do not put credentials in an endpoint URL.
-These are ODS capability gates, not a reduction of the ODS support matrix.
+These are OrvynAI capability gates, not a reduction of the OrvynAI support matrix.
 
 ## Native macOS eligibility
 
 The Apple Silicon macOS installer enables native Pixel by default. It acquires
-the verified `vendor/pixel.bundle` from the public ODS checkout, prepares the
+the verified `vendor/pixel.bundle` from the public OrvynAI checkout, prepares the
 gateway and managed host services, then activates them with the Docker ingress,
 edge, sandbox and preview services. Metal inference stays on the Mac. No
 separate Linux VM, Linux systemd, private GitHub repository or acknowledgement
@@ -227,7 +227,7 @@ ingress is unavailable.
 
 ### Operations capability and exact downloads
 
-ODS enables Pixel's `engineering-operator` capability profile but explicitly
+OrvynAI enables Pixel's `engineering-operator` capability profile but explicitly
 keeps email, Calendar, social, Web Courier, and Frontier limbs disabled until
 their credentials and qualification paths are configured. The Operations limb
 is enabled through Pixel's isolated broker, not by granting the model a host
@@ -240,7 +240,7 @@ and cancellation records and read sanitized inventory, event, and result
 projections, but it cannot read broker policy, approvals, credentials, plans,
 leases, private state, or SSH material.
 
-The ODS management marker binds both the onboarding document and the exact
+The OrvynAI management marker binds both the onboarding document and the exact
 Operations-policy bytes. A policy change therefore forces Pixel to regenerate
 and reinstall its broker configuration even when the immutable Pixel release
 itself is unchanged. Installation fails unless the resulting root-owned,
@@ -317,7 +317,7 @@ file. It has no network, shell, Docker, credential, overwrite, or arbitrary
 source-file capability. Parent traversal, symlink parents, broker-result drift,
 source or digest mismatch, and existing targets fail closed.
 
-ODS accepts an exact-download claim only after the promoter returns a
+OrvynAI accepts an exact-download claim only after the promoter returns a
 host-authoritative final receipt containing the workspace path, exact byte
 count, SHA-256 digest, bound HTTPS source, `executable=false`, and
 `overwritten=false`. A transformed `web_fetch` response, a model-created
@@ -345,7 +345,7 @@ once offline and refuse an image with another version or architecture or with a
 package manager before any live change. Building the image downloads Debian
 packages from deb.debian.org and Node.js from nodejs.org. Full Access runs
 commands natively instead, and its prompt makes no claim about installed
-runtimes. Existing installations pick up the runtime through a normal ODS
+runtimes. Existing installations pick up the runtime through a normal OrvynAI
 update, which brings a new Pixel version and rebuilds the sandbox image. The
 update also removes the previous agent sandbox container before the new
 gateway starts (Linux and WSL through `openclaw sandbox recreate`, a macOS
@@ -364,7 +364,7 @@ exact rules.
 ### Cancellation and sandbox execution
 
 The Dashboard cancel path is an execution boundary, not only a UI gesture.
-The ODS plugin maps the opaque chat user to one exact active OpenClaw run. Each
+The OrvynAI plugin maps the opaque chat user to one exact active OpenClaw run. Each
 `exec` command in that run is launched in its own process group by an
 owner-installed wrapper. Cancellation atomically creates one zero-byte marker
 named with the run ID's SHA-256; the sandbox sees the owner-private control
@@ -375,14 +375,14 @@ cancelled stream with only `[DONE]`. A different concurrent chat and its
 process group are not touched.
 
 OpenClaw requires `dangerouslyAllowExternalBindSources=true` for this one
-host-to-sandbox bind. ODS does not treat that opt-in as general bind authority:
+host-to-sandbox bind. OrvynAI does not treat that opt-in as general bind authority:
 the installer accepts exactly
 `~/.openclaw/.ods-exec-control:/run/pixel-ods-control:ro`, validates the source
 owner, type, link count, and exact `0700`/`0500` modes, recreates the Pixel
 sandbox after lifecycle changes, and rejects every additional bind. OpenClaw's
 security audit will still report the generic dangerous-flag warning. Removing
 the flag without removing the bind makes cancellation fail closed; adding a
-second source is outside the ODS contract.
+second source is outside the OrvynAI contract.
 
 The dashboard route also handles explicit requests to open private HTTP(S)
 URLs at the edge. It returns one exact local explanation without forwarding the
@@ -396,7 +396,7 @@ public-web tools and shell cannot be used as substitutes.
 From a qualified Ubuntu 24.04/26.04 or Debian 12 host:
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git
+git clone https://github.com/ZestSlash1/OrvynAI.git ODS
 cd ODS/ods
 ./install.sh --pixel
 ```
@@ -405,7 +405,7 @@ Omit `--pixel` to use automatic selection. Explicit `--pixel` is recommended
 for qualification because it turns an unexpected fallback into a visible
 installer failure.
 
-The installer uses the local, one-commit Pixel bundle shipped in ODS and
+The installer uses the local, one-commit Pixel bundle shipped in OrvynAI and
 checks its immutable digest before activation; it does not clone a private
 repository. To qualify an
 owner-controlled local Pixel checkout, place it under a secure directory you
@@ -418,11 +418,11 @@ PIXEL_SOURCE_REF=<40-character-commit> \
 ./install.sh --pixel
 ```
 
-Public ODS installs accept only the verified bundle shipped in ODS or an
+Public OrvynAI installs accept only the verified bundle shipped in OrvynAI or an
 explicit absolute local checkout; remote source URLs are not supported,
 including as development overrides. A local source must be a clean Git
 checkout below `PIXEL_SOURCE_DIR`; the owner directories must not be group-
-or world-writable. Source operations are bounded. Normal ODS users need no
+or world-writable. Source operations are bounded. Normal OrvynAI users need no
 Pixel Git credentials.
 
 ## User experience
@@ -430,14 +430,14 @@ Pixel Git credentials.
 After a successful install:
 
 1. Open `http://localhost:3000`. New chats default to `portal/default` when
-   Portal is enabled; the ordinary ODS model remains selectable.
+   Portal is enabled; the ordinary OrvynAI model remains selectable.
 2. Open `http://localhost:3001/pixel`, or choose **Portal** in the Dashboard
    toolbar, for the dedicated streaming agent UI.
 3. Hermes remains at its authenticated proxy URL shown by the installer.
 4. OpenCode remains an independent coding UI when enabled.
 
-Pixel follows the active ODS model without a qualification allowlist. Every
-callable ODS chat model can be used in the dedicated Pixel UI and through
+Pixel follows the active OrvynAI model without a qualification allowlist. Every
+callable OrvynAI chat model can be used in the dedicated Pixel UI and through
 `portal/default`. Qualification affects recommendation and the displayed
 reliability tier only: a model that has not passed the demanding multi-step
 agent replay uses Pixel's **adaptive** route, while the composer remains enabled.
@@ -445,7 +445,7 @@ Model intelligence may change the quality, speed, tool judgment, and length of
 work it can complete, but Pixel's broker permissions, approvals, receipts, and
 cancellation boundary do not change with that label.
 
-Open WebUI search-query generation uses the ordinary ODS model route, not Pixel,
+Open WebUI search-query generation uses the ordinary OrvynAI model route, not Pixel,
 to avoid recursive agent routing. Automatic title, tag, and follow-up
 generation is disabled while Pixel is active because those cosmetic jobs would
 otherwise compete with the agent for the same local inference slot.
@@ -466,7 +466,7 @@ Playground project folders are not Git repositories, so the first time a
 response touches a project, before that call runs, the plugin keeps a copy of
 the project's files (`plugin/project-snapshots.mjs`). A call touches a project
 when it names a path in `Playground/<name>/`: a read, write, edit or patch, an
-exec whose working directory is in it, an ODS tool given the folder, or that
+exec whose working directory is in it, an OrvynAI tool given the folder, or that
 path anywhere in an exec command or in what a process call sends. A mention of
 Playground without one plain project name (`Playground/*`, `cd Playground`,
 `os.path.join('Playground', ...)`, `find Playground`), or a named project left
@@ -499,7 +499,7 @@ with a control character is skipped. Each project keeps the copies of its five
 latest turns that changed it, and all copies together stay under 512 MiB,
 oldest dropped first, though never a project's latest copy that offers Put
 back, the latest restore's copies or a running response's copy. A project's
-copies are dropped two weeks after ODS first finds the project missing.
+copies are dropped two weeks after OrvynAI first finds the project missing.
 
 A response's end, recorded when its own chat session ends (a delegated child
 that ends earlier records nothing), says whether the turn changed each
@@ -529,9 +529,9 @@ Portal publishes the project again.
 
 ### Model swapping
 
-Pixel follows the same model gateway as the rest of ODS. Its private OpenClaw
+Pixel follows the same model gateway as the rest of OrvynAI. Its private OpenClaw
 provider is `ods-gateway`, bound only to authenticated LiteLLM on
-`127.0.0.1`. It always requests ODS's stable `ods/current` alias. Every
+`127.0.0.1`. It always requests OrvynAI's stable `ods/current` alias. Every
 supported LiteLLM mode publishes that alias, and the Model Switchboard can
 move its concrete backend without changing Pixel's persisted route. Provider
 credentials, arbitrary URLs, and browser-supplied model IDs cannot rewrite
@@ -557,13 +557,13 @@ provider's context window, output limit, and reasoning capability so broad
 model swaps update Pixel's runtime policy rather than inheriting stale local
 limits. Repeated route tests verify the live LiteLLM and Pixel consumers; they
 do not trust an old readiness marker. Disabling the provider restores the exact
-pre-provider ODS mode and Pixel contract while retaining a private, non-secret
+pre-provider OrvynAI mode and Pixel contract while retaining a private, non-secret
 saved route profile and the existing secret custody. `ods remote-provider
 enable` then performs a new direct or SSH proof before Pixel moves back to that
 route; a failed SSH proof automatically pauses it again. Removing the provider
 restores the same local contract but also deletes the saved profile and secrets.
 
-If Pixel reconciliation fails, ODS restores and proves both the previous model
+If Pixel reconciliation fails, OrvynAI restores and proves both the previous model
 runtime and Pixel route. The first upgrade from the legacy direct
 `ods-local`/llama.cpp binding is also transactional: the rollback contract
 captures the exact prior provider, model limits, reasoning mode, and route.
@@ -578,7 +578,7 @@ managed agent route supports OpenClaw's 4096-token minimum, including the
 bundled 8K T0 profile. Models below 16K run in a deliberately constrained
 adaptive mode, where task complexity and reliability vary with the available
 prompt budget; they are not excluded. An advanced custom activation below 4K
-is rejected before any model state changes. ODS sets Pixel's output ceiling to
+is rejected before any model state changes. OrvynAI sets Pixel's output ceiling to
 one quarter of the context, up to 8192 tokens. OpenClaw's compaction reserve is
 one fifth of the context plus four fifths of that output ceiling, with no
 separate reserve floor, because a redundant floor can reject otherwise usable
@@ -595,19 +595,19 @@ Generic `EXTERNAL_LLM_URL` reuse remains outside this contract because it
 bypasses the managed LiteLLM route. Automatic selection uses Hermes for that
 case, and explicit `--pixel` fails visibly instead of implying provider parity.
 
-## Bounded ODS tools
+## Bounded OrvynAI tools
 
-The default ODS integration exposes nine narrowly scoped tools to Pixel. They
+The default OrvynAI integration exposes nine narrowly scoped tools to Pixel. They
 remain available to every callable model through the same policy-filtered Tool
 Search catalog; model qualification labels describe observed quality and never
 act as a capability gate:
 
-- `pixel_ods_status` returns the sanitized overall ODS state, an explicit
+- `pixel_ods_status` returns the sanitized overall OrvynAI state, an explicit
   application count, and allowlisted application states.
 - `pixel_ods_apps_list` returns the same explicit count and allowlisted
   application inventory in an app-oriented shape. User-facing entries include
   an allowlisted purpose and the configured localhost URL, so Pixel can name
-  and link ODS applications without guessing default ports. The count avoids
+  and link OrvynAI applications without guessing default ports. The count avoids
   asking small local models to infer it from the array.
 - `pixel_ods_host_observe` runs one exact, read-only host observation through
   the external Operations Broker and returns its terminal receipt. It has no
@@ -636,7 +636,7 @@ act as a capability gate:
   a browser-compatible navigation that names `ODS-Pixel/1.0`, and only after a
   plain 403 or 406 repeats the plain request once. Script and style text is
   removed before extraction. A bot challenge or block is reported as not read;
-  ODS never solves, waits out or retries one, and runs no JavaScript.
+  OrvynAI never solves, waits out or retries one, and runs no JavaScript.
 - `pixel_ods_download_promote` can publish one already-successful, exact broker
   download into one new relative path in Pixel's workspace. It cannot fetch,
   transform, overwrite, execute, or select an arbitrary host file.
@@ -683,16 +683,16 @@ act as a capability gate:
   designs, and arbitrary sites must be written by the active model before the
   preview adapter can publish them. The adapter never supplies or fabricates
   creative bytes, and new creative work is always written by the active model.
-  ODS ships one finished example project, Elf of Doom, which Portal wrote in
-  ODS from natural-language prompts. The installers copy it to
+  OrvynAI ships one finished example project, Elf of Doom, which Portal wrote in
+  OrvynAI from natural-language prompts. The installers copy it to
   `Playground/elf-of-doom` whenever Playground/elf-of-doom is absent and the
   workspace has never received it (a private record in the OpenClaw state
   folder, `.ods-example-projects/<SHA-256 of the workspace path>.json`, which
   the agent's sandbox never mounts, lists each example received, so a deleted
-  or renamed copy is never added again, and each one ODS itself added; the
-  run after one that stopped before writing it recognizes ODS's own unchanged
+  or renamed copy is never added again, and each one OrvynAI itself added; the
+  run after one that stopped before writing it recognizes OrvynAI's own unchanged
   copy), and never replace, merge into or delete an existing entry of that
-  name; it is ordinary owner content. Only a folder the record says ODS
+  name; it is ordinary owner content. Only a folder the record says OrvynAI
   added is the example: an owner's own earlier `Playground/elf-of-doom` is
   neither listed as it nor guarded.
   While the folder exists, Portal's sidebar lists it under
@@ -704,7 +704,7 @@ act as a capability gate:
   example "In elf-of-doom, make the arrows give 7"; on such a turn project
   routing keeps every write, edit and exec working folder in
   Playground/elf-of-doom and does not treat the request as a new project.
-  When any other run changes it, ODS puts it back, and the reply Portal
+  When any other run changes it, OrvynAI puts it back, and the reply Portal
   shows ends with one line saying so: the run's verification carries it as
   `notice`, which the ingress adds after the delivered reply
   (`host/pixel_ingress.mjs`). The plugin (`plugin/example-guard.mjs`) keeps
@@ -717,7 +717,7 @@ act as a capability gate:
     background process wrote after that run ended.
   - For a run whose message does not have that form, the folder is compared
     with the tree after each tool call, at finalize and when the run ends,
-    and restored exactly on any difference. Nothing ODS finds there is
+    and restored exactly on any difference. Nothing OrvynAI finds there is
     deleted: what it takes out (a changed file, or a file or folder moved
     in) is moved to a new folder beside it,
     `Playground/elf-of-doom-recovered-<UTC time>`, and the owner's line
@@ -739,12 +739,12 @@ act as a capability gate:
   sandbox. The adapter accepts only the existing relative
   directory, so safety enforcement, static validation, snapshot isolation,
   and HTTP readback cannot be confused with authorship. Pixel may author
-  either a self-contained `index.html` or a richer set of local files; ODS
+  either a self-contained `index.html` or a richer set of local files; OrvynAI
   imposes no creative-size ceiling and publishes only the exact completed
   snapshot.
 
 The status tools read only `/run/ods-pixel/ods-status.json`. The plugin does not
-receive the Docker socket, Dashboard API key, Open WebUI key, host shell, or ODS
+receive the Docker socket, Dashboard API key, Open WebUI key, host shell, or OrvynAI
 operator credentials. The targeted extractor receives only a public URL and
 literal query and delegates transport to OpenClaw's DNS-pinned, redirect-aware
 web guard. The projection accepts only its documented schema, service and app
@@ -763,14 +763,14 @@ matching final receipt. If staging or promotion is unavailable, the request
 fails closed without creating a substitute artifact; ordinary page research
 remains available.
 
-Adding an ODS action is a security-boundary change. It requires a new explicit
+Adding an OrvynAI action is a security-boundary change. It requires a new explicit
 tool contract, policy and authorization design, adversarial tests, and fresh
 install/rollback qualification; do not broaden the projection reader into a
 generic shell, HTTP, Docker, or filesystem tool.
 
 OpenClaw's security audit also reports its generic `models.small_params`
 critical when the active local model is at or below 300B and public web tools
-are enabled. The qualified ODS posture is a personal assistant for one trusted
+are enabled. The qualified OrvynAI posture is a personal assistant for one trusted
 operator, with sandbox mode `all`, bounded tool loops, public-only destinations,
 and page content explicitly treated as untrusted evidence. It is not a
 multi-tenant or hostile-input deployment. Operators who expose Pixel to
@@ -780,23 +780,23 @@ the generic audit finding as green or suppressed.
 
 ## Installer ownership and upgrades
 
-ODS writes `~/.config/ods/pixel-managed.json` with mode `0600`. The marker is
+OrvynAI writes `~/.config/ods/pixel-managed.json` with mode `0600`. The marker is
 created before Pixel is changed and moves from `installing` to `ready` only
 after Pixel verification, systemd activation, and private-ingress health pass.
 The marker records that no active Pixel release or runtime attestation existed
-before ODS created it. After Pixel verification it binds the verified contract,
+before OrvynAI created it. After Pixel verification it binds the verified contract,
 live config, exact active release identity and install-manifest hashes, release
 version, and validated live sandbox image ID while remaining `installing`, so
 an interrupted ingress setup can safely verify and reuse the active release on
 retry without claiming readiness. The ready marker also binds the exact Pixel
-source revision and a domain-separated SHA-256 of the deterministic ODS
-onboarding contract, including the approved ODS plugin tree digest, plus a
+source revision and a domain-separated SHA-256 of the deterministic OrvynAI
+onboarding contract, including the approved OrvynAI plugin tree digest, plus a
 canonical hash of the verified live OpenClaw configuration. When all bindings
 match exactly, a rerun skips Pixel's
 same-release apply transaction, verifies the exact source, and reinstalls the
-ODS ingress. If only the ODS extension contract changed while the exact
+OrvynAI ingress. If only the OrvynAI extension contract changed while the exact
 verified Pixel source and newly planned canonical runtime configuration still
-match the live configuration, ODS refreshes OpenClaw's persisted plugin
+match the live configuration, OrvynAI refreshes OpenClaw's persisted plugin
 registry, verifies the exact plugin root and seven-tool descriptor in both the
 persisted and current registry views, then restarts and verifies the gateway.
 Pixel source drift or runtime-configuration drift takes the ordinary
@@ -808,12 +808,12 @@ and above, Pixel uses a `14000`-character per-file and `36000`-character total
 ceiling so the shipped `AGENTS.md` and `TOOLS.md` contracts remain available in
 full while unrelated workspace material stays bounded. Below 32K, injecting
 those verbose files would overflow a fresh turn before the model could call a
-tool. ODS therefore uses OpenClaw's supported `contextInjection=never` mode for
+tool. OrvynAI therefore uses OpenClaw's supported `contextInjection=never` mode for
 that agent route and supplies a concise safety/execution core plus only the
 route-specific contract needed by the owner's current request. Tool availability,
 sandboxing, approvals, and broker authority do not change with context size.
 
-ODS explicitly enables OpenClaw's local-model lean surface for Pixel. The
+OrvynAI explicitly enables OpenClaw's local-model lean surface for Pixel. The
 stable `ods/current` alias prevents OpenClaw from inferring that the provider is
 local, so without this setting even a lightweight laptop model receives every
 direct tool schema. Lean mode retains the same capabilities behind the
@@ -824,15 +824,15 @@ prevents small models from selecting OpenClaw's asynchronous `NO_REPLY`
 sentinel in interactive chat; it does not fabricate an answer or retry a
 possibly side-effecting tool request.
 
-ODS will not adopt or overwrite an ambient Pixel/OpenClaw deployment. If it
+OrvynAI will not adopt or overwrite an ambient Pixel/OpenClaw deployment. If it
 finds an existing OpenClaw configuration, Pixel gateway environment, Pixel
 onboarding record, active release, runtime attestation, or gateway systemd unit
 without its management marker, the installer stops and leaves that deployment
 untouched.
 
 An upgrade from the former ODS-managed Pixel source pin migrates the canonical
-`https://github.com/Osmantic/Pixel.git` setting to ODS's bundled source without
-contacting that repository. Before replacing installed ODS files, the installer
+`https://github.com/Osmantic/Pixel.git` setting to OrvynAI's bundled source without
+contacting that repository. Before replacing installed OrvynAI files, the installer
 verifies and retires the previous managed Pixel release using its exact local
 source checkout. If that checkout is missing or changed, the upgrade stops
 before retirement or source copy; restore the checkout from a local backup and
@@ -871,14 +871,14 @@ model-install qualification.
 | Variable | Default / owner | Meaning |
 |----------|-----------------|---------|
 | `ENABLE_PIXEL` | `auto` | `auto`, exact `true`, or exact `false` selection |
-| `PIXEL_SOURCE_URL` | `bundled` | Local ODS source bundle; explicit developer overrides only |
+| `PIXEL_SOURCE_URL` | `bundled` | Local OrvynAI source bundle; explicit developer overrides only |
 | `PIXEL_SOURCE_REF` | ODS-pinned full SHA | Immutable Pixel source revision |
 | `PIXEL_SOURCE_DIR` | empty | Secure owner-controlled root for a local checkout |
 | `PIXEL_OPENWEBUI_KEY` | generated; installer | Narrow Open WebUI/Dashboard-to-edge key; secret |
 | `PIXEL_INGRESS_RUNTIME_DIR` | `/run/ods-pixel` | Host directory containing only the socket/projection |
 | `PIXEL_PREVIEW_RUNTIME_DIR` | `/run/ods-pixel-preview` | Host runtime directory containing the group-scoped immutable-preview relay socket |
 | `PIXEL_INGRESS_GID` | generated; installer | Numeric `ods-pixel` group used by the edge container |
-| `PIXEL_PREVIEW_PORT` | `9437` | Dedicated loopback-only static preview service; every snapshot uses an isolated `site-*.localhost` origin and the port must not collide with an ODS application port |
+| `PIXEL_PREVIEW_PORT` | `9437` | Dedicated loopback-only static preview service; every snapshot uses an isolated `site-*.localhost` origin and the port must not collide with an OrvynAI application port |
 
 Do not copy generated secrets into issues, logs, support bundles, or PRs.
 
@@ -919,10 +919,10 @@ To restore Hermes as the default agent route:
 ./install.sh --no-pixel --hermes
 ```
 
-Then verify Open WebUI selects the ordinary ODS model, the Dashboard remains
+Then verify Open WebUI selects the ordinary OrvynAI model, the Dashboard remains
 healthy, and the authenticated Hermes URL works. This removes the Pixel edge
 Compose layer, model registration, environment, and default route. When the
-private ODS management marker securely binds the active deployment to this
+private OrvynAI management marker securely binds the active deployment to this
 exact install, rollback also stops and removes the managed host gateway and
 private ingress, then stops the isolated Operations Broker. It verifies the
 broker unit, environment, executable, private policy, state-tree identities,
@@ -934,7 +934,7 @@ release link and runtime attestation, and moves the fully verified release tree
 into Pixel's private
 `retired-ods-releases/` archive. An ambient, legacy, incompletely bound, or
 drifted Pixel/OpenClaw deployment is left untouched. Re-enable only after the
-qualification predicate is still valid; ODS then
+qualification predicate is still valid; OrvynAI then
 recreates the live deployment from the configured immutable Pixel source:
 
 ```bash
@@ -942,7 +942,7 @@ recreates the live deployment from the configured immutable Pixel source:
 ```
 
 A full `ods-uninstall.sh` removes the Pixel host deployment only when the
-private ODS management marker securely binds it to that exact install. It
+private OrvynAI management marker securely binds it to that exact install. It
 stops the ingress before the gateway, validates every user and root deletion
 target before mutation, and leaves an ambient, legacy, incompletely bound, or
 drifted Pixel/OpenClaw deployment untouched. For a fully bound ODS-created
@@ -964,17 +964,17 @@ workspace, and user backups therefore remain available for recovery without a
 path-bound release blocking a fresh install of the same Pixel version. An
 interrupted deactivation resumes from its private staged or archive state. This
 behavior is the same with `--keep-data`; that flag additionally preserves the
-ODS `data/` tree. The bounded deactivation prevents a retired ODS install from
+OrvynAI `data/` tree. The bounded deactivation prevents a retired OrvynAI install from
 blocking a later fresh install at a different path without treating ambient
 Pixel state as ODS-owned.
 
 An installer **source transition** first applies the same strict broker-home
 validation as uninstall. A clean home follows the ordinary verified cleanup
-path. If a child fails that deletion guard, ODS stops the old broker and moves
+path. If a child fails that deletion guard, OrvynAI stops the old broker and moves
 the entire old `/var/lib/pixel-ops-broker` home into a root-only private sibling
 named `.pixel-ops-broker-custody-*/state`, then installs a fresh broker home.
 This preserves any unique files as well as `/etc/skel` entries copied by older
-Pixel installers; the installer prints the exact retained path. ODS does not
+Pixel installers; the installer prints the exact retained path. OrvynAI does not
 automatically restore or delete that retained state. Review it after the
 upgrade, especially if you need prior Operations Broker receipts or artifacts;
 retained custody consumes disk space until reviewed and removed by the owner.
@@ -1010,12 +1010,12 @@ head:
   successful fresh command afterward;
 - concurrent-chat cancellation isolation, proving the cancelled command stops
   while the other chat completes unchanged;
-- a real turn invoking `pixel_ods_status` with sanitized ODS results;
+- a real turn invoking `pixel_ods_status` with sanitized OrvynAI results;
 - a real exact-byte download through stage, terminal wait, and create-only
   promotion, independently matching the remote byte count and SHA-256 digest,
   plus live rejection of overwrite, traversal, and symlink-parent attempts;
 - a cross-family model swap and a context-only change, with Pixel using the
-  newly active identity and invoking both bounded ODS tools after each change;
+  newly active identity and invoking both bounded OrvynAI tools after each change;
 - live adaptive use at the bundled 8K T0 profile, plus rejection of a
   managed-Pixel activation below OpenClaw's 4K minimum with the previous runtime,
   persisted configuration, and gateway process unchanged;
@@ -1024,7 +1024,7 @@ head:
 - OpenClaw's deep security audit, with every remaining finding recorded and
   reconciled to this documented single-operator threat model.
 
-Record the ODS and Pixel commit SHAs, resolved Compose config, service states,
+Record the OrvynAI and Pixel commit SHAs, resolved Compose config, service states,
 test logs, install log, and sanitized chat/tool evidence. A green unit suite
 alone is not proof of live usability.
 
@@ -1035,7 +1035,7 @@ alone is not proof of live usability.
 | Host/license/source capability gates | `installers/lib/pixel-integration.sh` |
 | Host installation, adoption guard, systemd | `installers/lib/pixel-host-install.sh` |
 | Open WebUI and Dashboard edge | `extensions/services/pixel-edge/` |
-| Host ingress and bounded ODS plugin | `extensions/services/pixel-agent/` |
+| Host ingress and bounded OrvynAI plugin | `extensions/services/pixel-agent/` |
 | Exact-download promotion boundary | `extensions/services/pixel-agent/host/artifact_promoter.py`, `extensions/services/pixel-agent/plugin/download-promote.mjs` |
 | Static workspace preview boundary | `extensions/services/pixel-agent/host/workspace_preview.py`, `extensions/services/pixel-agent/plugin/workspace-preview.mjs` |
 | Dashboard API/UI | `extensions/services/dashboard-api/routers/pixel.py`, `extensions/services/dashboard/src/pages/Pixel.jsx` |

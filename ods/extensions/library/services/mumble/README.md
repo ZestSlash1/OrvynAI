@@ -19,10 +19,10 @@ remain in the database. The wrapper validates both secrets before native startup
 
 Both TCP and UDP are loopback-bound. Remote teammates need explicit host-interface
 bindings and firewall rules for **both** protocols; their localhost is not this
-server. Other ODS containers use `mumble:64738`. The native server creates its own
+server. Other OrvynAI containers use `mumble:64738`. The native server creates its own
 certificate when none is configured. Verify its fingerprint before trusting it,
 or configure a suitable certificate deliberately. No ACME, public directory
-registration, router change or microphone access is configured by ODS.
+registration, router change or microphone access is configured by OrvynAI.
 
 ## Persistence and limits
 

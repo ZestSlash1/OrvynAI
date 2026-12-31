@@ -6,9 +6,9 @@ Authenticated RESP data service for explicit project caches, expiring values, li
 
 Set `VALKEY_PASSWORD` to 64 random hexadecimal characters. Startup validates its format and writes only its SHA-256 hash to a private temporary ACL file. Use username **ods**, the configured password and database **0**. The default unauthenticated user is disabled. Passwords are absent from server/healthcheck command arguments.
 
-Host clients connect to `localhost:11091`; ODS containers use `valkey:6379`. Choose a key prefix such as `ods:my-project:` and use explicit expiry for cache entries. All keys and Pub/Sub channels must begin with `ods:`. Clients sharing this account can access each other's allowed keys: prefixes are organization, not per-project tenant isolation.
+Host clients connect to `localhost:11091`; OrvynAI containers use `valkey:6379`. Choose a key prefix such as `ods:my-project:` and use explicit expiry for cache entries. All keys and Pub/Sub channels must begin with `ods:`. Clients sharing this account can access each other's allowed keys: prefixes are organization, not per-project tenant isolation.
 
-Administrative/dangerous commands, scripting, global key enumeration and databases other than 0 are unavailable. Libraries requiring Lua scripts, SCAN, CONFIG or unrestricted keys need a deliberately reviewed ACL adaptation; this is not a promise of compatibility with every Redis/Valkey queue library. Installing this extension does not change any application's database URL, add a client package or connect existing ODS services automatically.
+Administrative/dangerous commands, scripting, global key enumeration and databases other than 0 are unavailable. Libraries requiring Lua scripts, SCAN, CONFIG or unrestricted keys need a deliberately reviewed ACL adaptation; this is not a promise of compatibility with every Redis/Valkey queue library. Installing this extension does not change any application's database URL, add a client package or connect existing OrvynAI services automatically.
 
 ## Memory and durability
 

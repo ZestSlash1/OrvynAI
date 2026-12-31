@@ -2,7 +2,7 @@
 
 Extract text and metadata from documents through a local parsing API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/apache/tika
 - Code license: Apache-2.0

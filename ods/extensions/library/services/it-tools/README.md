@@ -1,11 +1,11 @@
-# IT-Tools for ODS
+# IT-Tools for OrvynAI
 
 Developer utilities: JSON/YAML/TOML conversion, text/JSON differences, hashes,
 QR codes, subnet calculations and other upstream tools. Counted as one extension.
 
 ## Installation and use
 
-Install and enable `it-tools` from the ODS library. Open its launch action or
+Install and enable `it-tools` from the OrvynAI library. Open its launch action or
 `http://localhost:11059`. `IT_TOOLS_PORT` overrides the loopback host port.
 Choose a tool and supply its input explicitly. There is no automatic connection
 to Portal conversations, project files, clipboard or the selected model.

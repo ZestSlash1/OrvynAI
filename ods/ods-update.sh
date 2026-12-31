@@ -681,7 +681,7 @@ cmd_check() {
 #==============================================================================
 
 cmd_status() {
-    echo "ODS Status"
+    echo "OrvynAI Status"
     echo "==================="
     echo ""
     echo "Version:        $(get_current_version)"

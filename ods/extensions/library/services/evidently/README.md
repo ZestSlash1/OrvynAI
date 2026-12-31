@@ -2,7 +2,7 @@
 
 Track data drift and model-quality evaluation reports in a local monitoring dashboard.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/evidentlyai/evidently
 - Code license: Apache-2.0

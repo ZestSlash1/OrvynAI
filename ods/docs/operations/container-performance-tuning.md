@@ -14,13 +14,13 @@ These settings do not change the configured model, context length, KV precision,
 or request slots. Automatic fitting can change layer placement; verify the actual
 placement and per-slot context in native startup logs and `/props` or `/slots`.
 
-The physical batch upper bound is the current default of 512. ODS's existing
+The physical batch upper bound is the current default of 512. OrvynAI's existing
 batch-dependent sliding-window memory estimate remains conservative for this
 setting; this is not a guarantee of total runtime memory headroom.
 These settings apply to Docker launches; this change does not add arguments to
 the native macOS or native Windows launchers.
 
-Drain active work, record the original settings, and use the supported ODS
+Drain active work, record the original settings, and use the supported OrvynAI
 lifecycle to recreate the engine. A normal same-model upgrade preserves valid
 values on the same container backend. Reselection or a backend change drops the
 retained values. Invalid retained values are discarded without discarding the

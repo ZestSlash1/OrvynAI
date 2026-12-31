@@ -97,7 +97,7 @@ describe('OpenCode application entry', () => {
     expect(openCodeWith('degraded')).toMatchObject({ state: 'starting', visible: true, stateLabel: 'Starting' })
   })
 
-  it('opens a running OpenCode directly for a browser on the ODS machine', () => {
+  it('opens a running OpenCode directly for a browser on the OrvynAI machine', () => {
     expect(openCodeWith('healthy')).toMatchObject({
       state: 'running', healthy: true, url: 'http://localhost:3003', internalPath: null, stateLabel: null,
     })

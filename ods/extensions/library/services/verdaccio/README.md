@@ -1,6 +1,6 @@
 # Verdaccio
 
-Private npm packages for ODS projects, with an authenticated public-package cache.
+Private npm packages for OrvynAI projects, with an authenticated public-package cache.
 MIT upstream; official image pinned by digest, reporting version 6.10.4.
 
 ## Account and project setup

@@ -52,8 +52,8 @@ class ErrorBoundary extends React.Component {
             </h1>
             <p style={{ lineHeight: 1.6, margin: 0 }}>
               {staleAsset
-                ? 'ODS refreshed its dashboard files. Reload once to continue with the latest version.'
-                : 'The dashboard could not finish loading this screen. Your ODS services are still running.'}
+                ? 'OrvynAI refreshed its dashboard files. Reload once to continue with the latest version.'
+                : 'The dashboard could not finish loading this screen. Your OrvynAI services are still running.'}
             </p>
             <button onClick={() => globalThis.location.reload()}
               style={{ marginTop: '1.25rem', padding: '0.65rem 1rem', background: '#b4b8c0', color: '#171819', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit' }}>

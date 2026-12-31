@@ -40,7 +40,7 @@ data together. No host bind directory or automatic Portal project sync is claime
 
 ## Access and configuration
 
-There is no default authentication. Host HTTP is restricted to loopback, but ODS
+There is no default authentication. Host HTTP is restricted to loopback, but OrvynAI
 containers on the shared network can reach port 8080. Configure native OIDC or
 application authentication before making private data available to other users.
 Do not publish the initial schema page as a production app. Shell execution via

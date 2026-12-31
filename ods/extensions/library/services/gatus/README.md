@@ -1,4 +1,4 @@
-# Gatus for ODS
+# Gatus for OrvynAI
 
 Availability and response-time monitoring for an HTTP endpoint chosen explicitly
 at installation. This is the Apache-2.0 Gatus application, not a generated status
@@ -12,7 +12,7 @@ HTTP 200. Monitoring begins when enabled, once per minute with a 10-second timeo
 Redirects count as failures rather than silently following a login page.
 
 Open `http://localhost:11064`; `GATUS_PORT` changes the loopback host port.
-Container localhost refers to Gatus itself. Use an actual ODS service DNS name
+Container localhost refers to Gatus itself. Use an actual OrvynAI service DNS name
 and internal port on `ods-network`, or a reachable remote address. No sample site,
 public API, notification recipient or monitoring target is installed by default.
 Do not put passwords or private tokens in the target URL. This initial endpoint
@@ -31,7 +31,7 @@ authentication or alerts requires an explicit recipe/configuration update.
 Changing the target does not erase earlier records automatically. The launcher
 builds configuration as JSON and escapes dollar signs before Gatus's environment
 expansion, preserving literal URLs without YAML interpolation. Generated config
-is temporary; the selected endpoint remains in ODS's saved extension settings.
+is temporary; the selected endpoint remains in OrvynAI's saved extension settings.
 
 Pinned multiarch scratch image, UID 65532, read-only filesystem and a bounded
 temporary directory. The static helper forwards termination to Gatus. Use Docker

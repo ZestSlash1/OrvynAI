@@ -58,7 +58,7 @@ if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
     exit 0
   fi
   if ! command -v brew >/dev/null 2>&1; then
-    echo "ODS requires Bash 4+ (you have ${BASH_VERSION})." >&2
+    echo "OrvynAI requires Bash 4+ (you have ${BASH_VERSION})." >&2
     echo "macOS ships only Bash 3.2 — the last GPLv2 release Apple was willing to bundle." >&2
     echo >&2
     echo "Two-step bootstrap (one-time):" >&2
@@ -548,7 +548,7 @@ _macos_add_example_projects() {
     # The native workspace path is built from the resolved install directory,
     # and the helper refuses any symlinked path component.
     if ! install_root="$(cd "$INSTALL_DIR" && pwd -P)"; then
-        ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: it could not open the ODS install folder $INSTALL_DIR. Nothing in your Portal workspace was changed. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $ODS_LOG_FILE)"
+        ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: it could not open the OrvynAI install folder $INSTALL_DIR. Nothing in your Portal workspace was changed. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $ODS_LOG_FILE)"
         return 0
     fi
     status="$(/usr/bin/python3 -B "$INSTALL_DIR/installers/lib/pixel-example-projects.py" \
@@ -557,8 +557,8 @@ _macos_add_example_projects() {
     case "$code" in
         0) printf 'Portal example projects: %s\n' "$status" >>"$ODS_LOG_FILE" ;;
         3) printf 'Portal example projects not added: %s\n' "$status" >>"$ODS_LOG_FILE" ;;
-        4) ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: $status Nothing in your Portal workspace was replaced. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $ODS_LOG_FILE)" ;;
-        *) ai_warn "Portal is ready, but ODS could not add its Elf of Doom example project: its copy step stopped unexpectedly (exit $code). Nothing in your Portal workspace was replaced. Ask on Discord with the details from $ODS_LOG_FILE: ${ODS_HELP_DISCORD_URL}" ;;
+        4) ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: $status Nothing in your Portal workspace was replaced. Ask on Discord if you need help: ${ODS_HELP_DISCORD_URL} (details: $ODS_LOG_FILE)" ;;
+        *) ai_warn "Portal is ready, but OrvynAI could not add its Elf of Doom example project: its copy step stopped unexpectedly (exit $code). Nothing in your Portal workspace was replaced. Ask on Discord with the details from $ODS_LOG_FILE: ${ODS_HELP_DISCORD_URL}" ;;
     esac
     return 0
 }
@@ -1058,7 +1058,7 @@ _require_docker_cpu_budget() {
                 ai "Raise your docker daemon's CPU allocation to ${min_cpus}+ and re-run."
                 ;;
         esac
-        ai "Or install with ${docker_ncpu} anyway (ODS runs slower): re-run with ODS_MIN_DOCKER_CPUS=${docker_ncpu} set."
+        ai "Or install with ${docker_ncpu} anyway (OrvynAI runs slower): re-run with ODS_MIN_DOCKER_CPUS=${docker_ncpu} set."
         exit 1
     fi
     ai_ok "Docker CPU budget: ${docker_ncpu} (>=${min_cpus} required)"
@@ -1400,7 +1400,7 @@ fi
 # Ollama conflict detection
 check_ollama_conflict
 if $OLLAMA_RUNNING; then
-    ai_warn "Ollama is running (PID ${OLLAMA_PID}) and may conflict with ODS."
+    ai_warn "Ollama is running (PID ${OLLAMA_PID}) and may conflict with OrvynAI."
     ai "  Both use port 11434/8080. Ollama will shadow llama-server."
     if ! $NON_INTERACTIVE; then
         read -r -p "  Stop Ollama for this session? [Y/n] " ollama_choice < /dev/tty
@@ -1578,7 +1578,7 @@ show_phase 3 6 "FEATURES" "interactive"
 
 if ! $NON_INTERACTIVE && ! $ALL_FEATURES && ! $DRY_RUN; then
     chapter "Select Features"
-    ai "Choose your ODS configuration:"
+    ai "Choose your OrvynAI configuration:"
     echo ""
     echo -e "  ${BGRN}[1]${NC} Full Stack   -- Everything enabled (voice, workflows, RAG, agents)"
     echo -e "  ${WHT}[2]${NC} Core Only    -- Chat + LLM inference (lean and fast)"
@@ -1750,7 +1750,7 @@ if $ENABLE_HERMES && ! $CLOUD_MODE; then
             cap)
                 HERMES_CONTEXT_BELOW_FLOOR=true
                 ai_warn "Hermes needs at least 64K context, but ${LLM_MODEL:-this model} runs at ${MAX_CONTEXT} in this Mac's memory budget (64K does not fit or exceeds its native context)."
-                ai_warn "ODS Talk stays unavailable (the Dashboard says why) until you choose a model that fits 64K in Models."
+                ai_warn "OrvynAI Talk stays unavailable (the Dashboard says why) until you choose a model that fits 64K in Models."
                 MODEL_RECOMMENDATION_REASON="${MODEL_RECOMMENDATION_REASON:-} Hermes requires 64K context, which does not fit here; ODS Talk is unavailable with this model."
                 ;;
         esac
@@ -1798,7 +1798,7 @@ if $DRY_RUN; then
     if ! $ENABLE_OPENCODE; then
         ai "[DRY RUN] Would skip OpenCode download and LaunchAgent"
         if $OPENCODE_DISABLE_EXPLICIT || $OPENCODE_DISABLE_SELECTED; then
-            ai "[DRY RUN] Would disable future ODS OpenCode login starts when owned"
+            ai "[DRY RUN] Would disable future OrvynAI OpenCode login starts when owned"
         fi
     fi
 else
@@ -2209,7 +2209,7 @@ else
     # Create llama-server models.ini (empty -- populated later)
     local_models_ini="${INSTALL_DIR}/config/llama-server/models.ini"
     if [[ ! -f "$local_models_ini" ]]; then
-        echo "# ODS model registry" > "$local_models_ini"
+        echo "# OrvynAI model registry" > "$local_models_ini"
     fi
 fi
 
@@ -3339,7 +3339,7 @@ fi
 
 # get-ods.sh --force exports this when the reinstall removed a saved one.
 if [[ "${ODS_REINSTALL_REMOTE_ROUTE_REMOVED:-false}" == "true" ]]; then
-    ai_warn "This reinstall removed your model API connection; ODS uses the model on this computer."
+    ai_warn "This reinstall removed your model API connection; OrvynAI uses the model on this computer."
     ai "To use the API again, connect it in Settings > Remote model."
 fi
 

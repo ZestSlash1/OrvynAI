@@ -186,7 +186,7 @@ describe('EnvEditor', () => {
   test('renders runtime-managed fields as read only', () => {
     const modeField = {
       key: 'ODS_MODE',
-      label: 'ODS Mode',
+      label: 'OrvynAI Mode',
       type: 'string',
       description: 'LLM backend mode.',
       required: false,
@@ -205,7 +205,7 @@ describe('EnvEditor', () => {
       values: { ODS_MODE: 'local' },
     })
 
-    expect(screen.getByRole('combobox', { name: /ODS Mode/i })).toBeDisabled()
+    expect(screen.getByRole('combobox', { name: /OrvynAI Mode/i })).toBeDisabled()
     expect(screen.getByText('read only')).toBeInTheDocument()
     expect(screen.getByText(/selected by the installer/i)).toBeInTheDocument()
   })
@@ -241,11 +241,11 @@ test.each([false, true])('shows an unsupported enum value even when readOnly=%s'
   const onFieldChange = vi.fn()
   const section = {id:'llm',title:'LLM',keys:['ODS_MODE']}
   renderEditor({sections:[section], activeSection:section,
-    fields:{ODS_MODE:{key:'ODS_MODE',label:'ODS Mode',type:'string',enum:['local','cloud'],default:'local',readOnly}},
+    fields:{ODS_MODE:{key:'ODS_MODE',label:'OrvynAI Mode',type:'string',enum:['local','cloud'],default:'local',readOnly}},
     values:{ODS_MODE:'legacy-mode'}, onFieldChange,
     issues:[{key:'ODS_MODE',message:'Must be one of local, cloud.'}],
     issueMap:{ODS_MODE:['Must be one of local, cloud.']}})
-  const input = screen.getByRole('combobox', {name:'ODS Mode'})
+  const input = screen.getByRole('combobox', {name:'OrvynAI Mode'})
   expect(input).toHaveValue('legacy-mode')
   expect(input.selectedOptions[0]).toHaveTextContent('Unsupported value: legacy-mode')
   expect(onFieldChange).not.toHaveBeenCalled()
@@ -261,9 +261,9 @@ test.each([false, true])('shows an unsupported enum value even when readOnly=%s'
 test.each(['local', ''])('keeps the existing enum selection %j unchanged', value => {
   const section = {id:'llm',title:'LLM',keys:['ODS_MODE']}
   renderEditor({sections:[section], activeSection:section,
-    fields:{ODS_MODE:{key:'ODS_MODE',label:'ODS Mode',type:'string',enum:['local','cloud'],default:'local'}},
+    fields:{ODS_MODE:{key:'ODS_MODE',label:'OrvynAI Mode',type:'string',enum:['local','cloud'],default:'local'}},
     values:{ODS_MODE:value}})
-  const input = screen.getByRole('combobox', {name:'ODS Mode'})
+  const input = screen.getByRole('combobox', {name:'OrvynAI Mode'})
   expect(input).toHaveValue(value)
   expect(input.querySelectorAll('option')).toHaveLength(3)
 })

@@ -1,8 +1,8 @@
-# ODS Host Agent API
+# OrvynAI Host Agent API
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-The ODS Host Agent (`bin/ods-host-agent.py`) is a lightweight HTTP server that runs **on the host machine** (outside Docker). It allows the Dashboard API (running inside a container) to manage extension containers — starting, stopping, and fetching logs — without giving the container direct access to the Docker socket.
+The OrvynAI Host Agent (`bin/ods-host-agent.py`) is a lightweight HTTP server that runs **on the host machine** (outside Docker). It allows the Dashboard API (running inside a container) to manage extension containers — starting, stopping, and fetching logs — without giving the container direct access to the Docker socket.
 
 ## Why It Exists
 
@@ -24,7 +24,7 @@ The agent is started during installation. Its bind address depends on the platfo
 
 ## Configuration
 
-The agent reads its configuration from the `.env` file in the ODS install directory.
+The agent reads its configuration from the `.env` file in the OrvynAI install directory.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -165,7 +165,7 @@ inference health is unavailable.
 
 ### `GET /v1/service/health`
 
-Return a read-only Docker lifecycle and declared healthcheck snapshot for ODS
+Return a read-only Docker lifecycle and declared healthcheck snapshot for OrvynAI
 containers. Both this endpoint and `GET /v1/service/stats` include explicitly
 declared Docker container names from installed extension manifests, even when
 the name does not start with `ods-`. User extension definitions take precedence

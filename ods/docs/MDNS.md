@@ -1,13 +1,13 @@
-# ODS mDNS — `ods.local` from any device on your network
+# OrvynAI mDNS — `ods.local` from any device on your network
 
-ODS announces itself on your local network so you can browse to it from any phone, tablet, or laptop without knowing the IP. The URL is `http://ods.local` (or `http://<your-name>.local` if you renamed the device during setup).
+OrvynAI announces itself on your local network so you can browse to it from any phone, tablet, or laptop without knowing the IP. The URL is `http://ods.local` (or `http://<your-name>.local` if you renamed the device during setup).
 
 ## Prerequisites
 
 The mDNS announcement publishes the device's LAN IP under `<device>.local` and the proxy-routed subdomains. For `http://ods.local` to actually load chat from a phone, the `ods-proxy` extension must be enabled and LAN-bound:
 
 1. **The `ods-proxy` extension is enabled** — that's the Caddy service that listens on port 80 and routes by hostname (`chat.<device>.local`, `dashboard.<device>.local`, `auth.<device>.local`, etc.) to the right backend.
-2. **`ODS_PROXY_BIND=0.0.0.0`** — this is the proxy default. The other ODS services can remain safely loopback-bound with `BIND_ADDRESS=127.0.0.1`; only the proxy needs to listen on the LAN.
+2. **`ODS_PROXY_BIND=0.0.0.0`** — this is the proxy default. The other OrvynAI services can remain safely loopback-bound with `BIND_ADDRESS=127.0.0.1`; only the proxy needs to listen on the LAN.
 
 Fresh installs without the proxy are still loopback-only. The installer's first-boot wizard offers to enable the proxy path. See `docs/ODS-PROXY.md` for how the proxy routes traffic.
 
@@ -21,7 +21,7 @@ Two flavors:
 |---|---|---|
 | `<device>.local` | LAN IP, port 80 | proxy: 302 redirect to `chat.<device>.local` |
 | `chat.<device>.local` | LAN IP, port 80 | proxy → Open WebUI (root-mounted) |
-| `dashboard.<device>.local` | LAN IP, port 80 | proxy → ODS Dashboard (operator UI) |
+| `dashboard.<device>.local` | LAN IP, port 80 | proxy → OrvynAI Dashboard (operator UI) |
 | `auth.<device>.local` | LAN IP, port 80 | proxy → dashboard-api (magic-link redemption) |
 | `api.<device>.local` | LAN IP, port 80 | proxy → dashboard-api (admin `/api/*`) |
 | `hermes.<device>.local` | LAN IP, port 80 | proxy → hermes-proxy (when enabled) |
@@ -40,14 +40,14 @@ These are published only when `BIND_ADDRESS` is explicitly LAN-facing (for examp
 | `<device>-dashboard-api._http._tcp.local` | 3002 | Dashboard API health endpoint |
 | `<device>-hermes._http._tcp.local` | 9119 | Hermes Agent direct (when the `hermes` extension is enabled) |
 
-These exist for MCP clients, service-discovery tools, and the eventual ODS mobile app that want to talk directly to a service. End users should use the subdomain entries above.
+These exist for MCP clients, service-discovery tools, and the eventual OrvynAI mobile app that want to talk directly to a service. End users should use the subdomain entries above.
 
 ## Platform support
 
 | Platform | Status | Notes |
 |---|---|---|
 | **Linux** | ✅ supported | Uses `python3-zeroconf` against the system's `avahi-daemon` (already installed on virtually all desktop Linux distros) |
-| **macOS** | ✅ implicit | macOS announces `<hostname>.local` automatically via Bonjour / mDNSResponder. The ODS mDNS script is a no-op on macOS — if you want a name other than your Mac's, change the system hostname. |
+| **macOS** | ✅ implicit | macOS announces `<hostname>.local` automatically via Bonjour / mDNSResponder. The OrvynAI mDNS script is a no-op on macOS — if you want a name other than your Mac's, change the system hostname. |
 | **Windows** | ⚠️ partial | mDNS support on Windows is fragmented (Bonjour Print Services, Microsoft's own mDNS responder, varying iOS/Android interop). Not yet covered by this script; follow-up planned. |
 
 ## Troubleshooting
@@ -83,7 +83,7 @@ The device still works — you just have to use the IP address directly. The das
 
 Once `ods.local` resolves on your network **and the ods-proxy is up on port 80** (see [Prerequisites](#prerequisites)), the Phase 1 onboarding UX works end to end:
 
-1. User installs ODS (today: by running `install.sh`)
+1. User installs OrvynAI (today: by running `install.sh`)
 2. Device joins WiFi, starts announcing, and ods-proxy comes up on :80
 3. User opens any browser on any device, types `ods.local`
 4. Caddy on :80 redirects the bare hostname to `chat.<device>.local`, then routes that host to Open WebUI

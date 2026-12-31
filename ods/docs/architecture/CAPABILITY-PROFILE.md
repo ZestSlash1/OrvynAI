@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS now exposes a normalized installer capability profile so platform and hardware decisions are not scattered through installer code.
+OrvynAI now exposes a normalized installer capability profile so platform and hardware decisions are not scattered through installer code.
 
 ## Contract
 

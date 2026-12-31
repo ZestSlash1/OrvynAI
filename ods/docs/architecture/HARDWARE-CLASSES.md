@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-ODS classifies hardware into explicit classes for predictable backend/tier defaults.
+OrvynAI classifies hardware into explicit classes for predictable backend/tier defaults.
 
 ## Source of truth
 

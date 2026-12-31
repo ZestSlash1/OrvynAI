@@ -2,7 +2,7 @@
 
 Create and edit diagrams, architecture drawings and flowcharts locally.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/jgraph/drawio
 - Code license: Apache-2.0

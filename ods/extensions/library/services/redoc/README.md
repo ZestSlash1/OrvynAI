@@ -1,4 +1,4 @@
-# ReDoc for ODS
+# ReDoc for OrvynAI
 
 Read an OpenAPI specification as structured documentation with operations,
 schemas and code samples. This is the MIT community standalone renderer, not
@@ -12,7 +12,7 @@ Local YAML files are not parsed by this selector; serve YAML through a URL or
 export JSON. Relative external references need a served URL with an appropriate
 base and browser-accessible CORS policy. Embedded URL credentials are rejected.
 
-Documents are selected in the browser, not uploaded to an ODS database. Referenced
+Documents are selected in the browser, not uploaded to an OrvynAI database. Referenced
 schemas, images and URLs can cause browser network requests. Sanitized description
 rendering is enabled; no API keys or conversations are supplied automatically.
 Selection is not persisted. Keep your original specification; refreshing the

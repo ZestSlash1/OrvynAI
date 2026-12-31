@@ -2,7 +2,7 @@
 
 [Architecture index](README.md) · [Documentation index](../README.md)
 
-The ODS installer uses focused library modules, the shared service registry,
+The OrvynAI installer uses focused library modules, the shared service registry,
 and 14 ordered phase files (including `02b-external-services.sh`). This guide is the map for
 understanding, changing, and reviewing install behavior without missing a
 parallel Linux/macOS/Windows or upgrade-time writer.

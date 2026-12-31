@@ -14,12 +14,12 @@ audience/chat settings and video output profiles before broadcasting.
 In OBS on this computer, select a custom streaming service with server
 `rtmp://127.0.0.1:11130/live` and the configured stream key. Start streaming only
 when ready. The player is `http://localhost:11129`. An encoder container on the
-ODS network instead uses `rtmp://owncast:1935/live`.
+OrvynAI network instead uses `rtmp://owncast:1935/live`.
 
 Both published ports are loopback-only. Other devices need deliberate reachable
 ingress, firewall rules and HTTPS for browser access; their own localhost is not
 this server. No public tunnel, certificate, federation/directory registration,
-encoder or stream is configured by ODS. Viewer access is not protected by the
+encoder or stream is configured by OrvynAI. Viewer access is not protected by the
 administrator password: review access requirements before exposing the player.
 
 The deployment enforces both credentials through native startup flags. The admin

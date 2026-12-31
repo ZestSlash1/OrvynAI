@@ -1,4 +1,4 @@
-# ODS macOS Quickstart
+# OrvynAI macOS Quickstart
 
 > **Release channel:** the install commands on this page fetch development `main`, which is not signed. A signed-source path is staged in [Verified Install Preview](VERIFIED_INSTALL_PREVIEW.md); it is not active until the first eligible immutable release is published, and historical `v3.0.0` is not eligible.
 
@@ -20,7 +20,7 @@
 ## Install
 
 ```bash
-git clone https://github.com/Osmantic/ODS.git ~/src/ODS
+git clone https://github.com/ZestSlash1/OrvynAI.git ~/src/ODS
 cd ~/src/ODS/ods
 ./install.sh
 ```
@@ -45,7 +45,7 @@ The installer will:
 7. **Install OpenCode if selected** — browser-based AI coding IDE on port 3003
 
 OpenCode is omitted on a fresh Core Only or noninteractive install. Select
-Full Stack, pass `--opencode`, or pass `--all` to add it. An existing loaded ODS
+Full Stack, pass `--opencode`, or pass `--all` to add it. An existing loaded OrvynAI
 OpenCode LaunchAgent stays selected on a normal rerun. `--no-opencode` disables
 future login starts while keeping the binary, config, and current session.
 
@@ -70,7 +70,7 @@ Installation time depends on model downloads, image pulls and native runtime set
 
 Fresh Core installs use Portal. Add `--with-webui` to install Open WebUI too.
 Loopback-only Open WebUI opens directly without an account.
-A network-bound or ODS proxy install keeps authentication enabled and prompts
+A network-bound or OrvynAI proxy install keeps authentication enabled and prompts
 the first user to create the admin account.
 
 ---
@@ -104,7 +104,7 @@ Portal is enabled by default and disables Hermes while selected. A fresh install
 can opt out with `--no-pixel`; this is not a way to disable an existing native
 Portal installation. Portal needs neither a separate Lima VM nor access to a
 private GitHub repository. Its source and verified install bundle are included
-in ODS. See [PIXEL.md](PIXEL.md) for eligibility and authority boundaries.
+in OrvynAI. See [PIXEL.md](PIXEL.md) for eligibility and authority boundaries.
 
 ---
 
@@ -132,7 +132,7 @@ and [Model Management](MODEL-MANAGEMENT.md). macOS uses native llama.cpp/Metal;
 the managed Linux NVIDIA vLLM engine does not apply.
 
 Hermes needs 64K. When selected, the installer checks that floor against fit,
-reselects when permitted, or retains the context that fits and reports ODS Talk
+reselects when permitted, or retains the context that fits and reports OrvynAI Talk
 unavailable. A background GGUF upgrade restores the selected full-model context.
 
 Override detection only deliberately: `./install.sh --tier 3`.

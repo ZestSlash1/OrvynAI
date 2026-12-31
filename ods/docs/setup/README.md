@@ -16,13 +16,13 @@ Start with the product Quick Start. Hardware sizing and code support do not esta
 | [Intel Arc GPU Guide](../INTEL-ARC-GUIDE.md) | Stable source/contract path |
 | [Linux portability](LINUX-PORTABILITY.md) | This section |
 | [Managed vLLM on Linux NVIDIA](VLLM-SETUP.md) | This section |
-| [ODS Compatibility Matrix](../COMPATIBILITY-MATRIX.md) | Stable source/contract path |
-| [ODS Hardware and Model Reuse FAQ](../FAQ.md) | Stable source/contract path |
-| [ODS Hardware Sizing](HARDWARE-GUIDE.md) | This section |
-| [ODS macOS Quickstart](../MACOS-QUICKSTART.md) | Stable source/contract path |
-| [ODS Support Matrix](../SUPPORT-MATRIX.md) | Stable source/contract path |
-| [ODS Windows Quickstart](../WINDOWS-QUICKSTART.md) | Stable source/contract path |
-| [ODS — Post-Install Checklist](POST-INSTALL-CHECKLIST.md) | This section |
+| [OrvynAI Compatibility Matrix](../COMPATIBILITY-MATRIX.md) | Stable source/contract path |
+| [OrvynAI Hardware and Model Reuse FAQ](../FAQ.md) | Stable source/contract path |
+| [OrvynAI Hardware Sizing](HARDWARE-GUIDE.md) | This section |
+| [OrvynAI macOS Quickstart](../MACOS-QUICKSTART.md) | Stable source/contract path |
+| [OrvynAI Support Matrix](../SUPPORT-MATRIX.md) | Stable source/contract path |
+| [OrvynAI Windows Quickstart](../WINDOWS-QUICKSTART.md) | Stable source/contract path |
+| [OrvynAI — Post-Install Checklist](POST-INSTALL-CHECKLIST.md) | This section |
 | [Setup card generator](SETUP-CARD.md) | This section |
 | [Windows Installation Walkthrough](../WINDOWS-INSTALL-WALKTHROUGH.md) | Stable source/contract path |
-| [Windows WSL2 GPU Guide for ODS](WINDOWS-WSL2-GPU-GUIDE.md) | This section |
+| [Windows WSL2 GPU Guide for OrvynAI](WINDOWS-WSL2-GPU-GUIDE.md) | This section |

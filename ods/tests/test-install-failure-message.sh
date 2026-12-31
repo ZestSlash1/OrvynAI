@@ -28,7 +28,7 @@ for phase in 01-preflight 02-detection 02b-external-services; do
     output="$(failure_output "$phase")"
     head -n 3 <<<"$output" | grep -qF "Nothing was changed: the install stopped during its checks ($phase)." \
         || fail "$phase did not lead with nothing was changed: $output"
-    grep -qF "An existing ODS installation keeps working as it was." <<<"$output" \
+    grep -qF "An existing OrvynAI installation keeps working as it was." <<<"$output" \
         || fail "$phase did not say the existing install keeps working: $output"
     grep -qF "Installation failed" <<<"$output" && fail "$phase still said the installation failed"
     grep -qF "Partial state may exist" <<<"$output" && fail "$phase still warned about partial state"
@@ -41,14 +41,14 @@ done
 # partial-state advice ("do not delete the directory") contradicted rerunning.
 for phase in 03-features 04-requirements; do
     output="$(failure_output "$phase" "" false)"
-    head -n 3 <<<"$output" | grep -qF "Nothing was set up yet: the install stopped before configuring ODS ($phase)." \
+    head -n 3 <<<"$output" | grep -qF "Nothing was set up yet: the install stopped before configuring OrvynAI ($phase)." \
         || fail "fresh $phase did not lead with nothing was set up: $output"
     grep -qF "Fix the problem above, then run the same command again." <<<"$output" \
         || fail "fresh $phase did not say to run the same command again: $output"
     grep -qF "Installation failed" <<<"$output" && fail "fresh $phase still said the installation failed"
     grep -qF "Partial state may exist" <<<"$output" && fail "fresh $phase still warned about partial state"
     grep -qF "Do not delete" <<<"$output" && fail "fresh $phase still said not to delete the directory"
-    grep -qF "existing ODS installation" <<<"$output" && fail "fresh $phase spoke of an existing installation"
+    grep -qF "existing OrvynAI installation" <<<"$output" && fail "fresh $phase spoke of an existing installation"
     grep -qF "Log file: /tmp/ods.log" <<<"$output" || fail "fresh $phase lost the log file: $output"
     grep -qF "https://discord.gg/4ntNp9MAwC" <<<"$output" || fail "fresh $phase lost the help line"
 done

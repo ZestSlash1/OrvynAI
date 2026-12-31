@@ -1,4 +1,4 @@
-# ODS Compatibility Matrix
+# OrvynAI Compatibility Matrix
 
 This is the installation compatibility summary. The
 [Support Matrix](SUPPORT-MATRIX.md) owns platform status, and the
@@ -76,7 +76,7 @@ passthrough into Linux containers. Platform instructions are in
 
 The bundled registry and optional library have different roles. A library recipe
 is not a promise that its application is installed, enabled or qualified on every
-backend. Manifests declare dependencies, platform/backend support and ODS version
+backend. Manifests declare dependencies, platform/backend support and OrvynAI version
 bounds; configuration validation checks the declared contract, not real hardware
 behavior.
 
@@ -84,4 +84,4 @@ Use [EXTENSIONS.md](development/EXTENSIONS.md), the
 [bundled catalog](../extensions/CATALOG.md), the
 [library](../extensions/library/README.md) and the
 [manifest schema](../extensions/schema/README.md). Check the selected entry's
-manifest instead of assuming every extension has the same minimum ODS version.
+manifest instead of assuming every extension has the same minimum OrvynAI version.

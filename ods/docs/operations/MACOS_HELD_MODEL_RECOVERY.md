@@ -16,7 +16,7 @@ Do not choose an unverified release or edit/delete a journal to clear the error.
 
 Requires the updated host agent containing
 `POST /v1/model/recover/current-local`. Updating only a source checkout does not
-update the running installation. Use the normal reviewed ODS update procedure,
+update the running installation. Use the normal reviewed OrvynAI update procedure,
 not a fresh install, and retain a backup before maintenance. Keep Docker Desktop
 and the local model running. Run as the original installing user without sudo.
 

@@ -148,8 +148,8 @@ orientation only:
   ignores http/https, a leading `www.` and one trailing slash. Links written
   without a scheme are not checked, and the result says so.
 - Vane's `scrape_url` action opens any URL its model names, without address
-  validation, from the Perplexica container on the ODS network, and Vane
-  offers it in every mode. ODS disables it when the container starts
+  validation, from the Perplexica container on the OrvynAI network, and Vane
+  offers it in every mode. OrvynAI disables it when the container starts
   (`extensions/services/perplexica/docker-entrypoint.sh`); that, not the
   brief, is what keeps a brief or a search result from making Perplexica open
   an internal address.
@@ -505,7 +505,7 @@ blocked. `progress-finalization.mjs`
 grants one tool-free answer turn instead of discarding the gathered evidence.
 The model learns of the stop from one fixed instruction: answer from evidence
 already returned, keep the requested format, and mark missing or unverified
-items. On ODS's Pixel runtime the result persisted for a call is what the next
+items. On OrvynAI's Pixel runtime the result persisted for a call is what the next
 model request carries (`host/openclaw-compaction-budget.json`), so while the
 answer turn is still ahead every result persisted after the stop carries that
 instruction, starting with the result that stopped the run, and the refusal of
@@ -609,7 +609,7 @@ The reply must pass the partial-answer checks (substantive, not narration,
 not tool-like, no unverified localhost URL). The #6680 host citation
 verification applies to it, and cited links without a read receipt are listed
 as unverified. The owner then receives it as the `failed` partial answer, with
-the tool-limit note, a note that ODS asked the same model once more without
+the tool-limit note, a note that OrvynAI asked the same model once more without
 tools, the other host facts, and the pages it was given. Otherwise the
 fallback and page list above apply. `/pixel-ods/verification` waits for this
 bounded step; on tower2 (qwen3-coder-next) it took 3–9 seconds.
@@ -656,7 +656,7 @@ before, during and after a revision is armed; the real-harness fixture
 ## Run deadline
 
 OpenClaw stops each attempt at `agents.defaults.timeoutSeconds`, wherever the
-attempt is. The ODS installers pin it to 1800 seconds. This section does not
+attempt is. The OrvynAI installers pin it to 1800 seconds. This section does not
 change that policy, which is coupled to `diagnostics.stuckSessionAbortMs`, the
 session write-lock hold and the ingress and dashboard-api budgets.
 
@@ -667,7 +667,7 @@ and editing when it stopped. `ui.js` already called `wolfHitShapes()`,
 `bossHitShapes()` and `WOLF_ZOOM`, but the `chars.js` edit that defines them
 had failed, so 4 of 6 levels threw `ReferenceError`. The owner saw "LLM request
 failed." and OpenClaw's advice to increase `agents.defaults.timeoutSeconds`,
-which ODS resets. The model had no warning that the deadline was near.
+which OrvynAI resets. The model had no warning that the deadline was near.
 
 `plugin/run-deadline.mjs` now handles three things:
 
@@ -685,21 +685,21 @@ which ODS resets. The model had no warning that the deadline was near.
     compaction retry or a revision gets a fresh runtime timer, but the ingress
     stops the whole response at 1920 seconds, whatever attempt it is on. A
     fresh schedule would place a later attempt's notices after that cut.
-  - Persisted results reach the live model through the ODS projection
+  - Persisted results reach the live model through the OrvynAI projection
     (`host/openclaw-compaction-budget.json`). The block is short and separate,
     so the per-result size cap keeps it whole.
   - The text holds only durations from config, so its bytes are stable.
   - Each stage is sent once per response. After a compaction, whose summary
     can drop it (`keepRecentTokens` is 8192 on a 131K model), the stage now due
     is sent again with the same bytes. A tool-limit stop, its tool-free answer
-    turn, an owner cancel, the guard's own deadline stop and any other ODS
+    turn, an owner cancel, the guard's own deadline stop and any other OrvynAI
     abort get no notice.
 - **Portal stops a `/goal` round itself, just before the deadline.** OpenClaw's
   timer cannot be relied on to end a response before the ingress cuts it off
   with no reply, and a goal round cut off that way ends its goal instead of
   continuing (laptop, 2026-10-30). A later attempt gets a fresh 30 minutes.
   The first attempt's timer can extend by the compaction grace
-  (`agents.defaults.compaction.timeoutSeconds`, which ODS pins to 1800
+  (`agents.defaults.compaction.timeoutSeconds`, which OrvynAI pins to 1800
   seconds) when a compaction is in flight, or start a compaction and a retry
   when the prompt fills over 65% of the window. So for the owner's goal
   rounds the guard stops the response 15 seconds before its deadline (1/60 of
@@ -711,7 +711,7 @@ which ODS resets. The model had no warning that the deadline was near.
   its question card, which the goal waits on. It stops only where the abort
   reaches OpenClaw's run and costs no answer:
   - a tool that is running, with the run-ID marker that also ends a sandboxed
-    command, like every ODS stop;
+    command, like every OrvynAI stop;
   - a model call of an agent turn at least 3 seconds old. An abort while a
     call still sets up its stream left the attempt hung until its own timer,
     and one before the attempt's first turn cannot reach the prompt OpenClaw
@@ -737,7 +737,7 @@ which ODS resets. The model had no warning that the deadline was near.
   - the attempt failed (`success: false`);
   - the attempt, counted from its own start, ran at least the timeout minus
     15 seconds;
-  - ODS did not stop it: no owner cancel, tool limit or recursive-delete
+  - OrvynAI did not stop it: no owner cancel, tool limit or recursive-delete
     refusal, and no guard abort. The guard marks every run it aborts, except
     for its own deadline stop.
   - its last assistant message is not a completed answer, which OpenClaw

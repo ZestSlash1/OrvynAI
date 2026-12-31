@@ -235,7 +235,7 @@ fi
 
 echo ""
 echo -e "${RED}╔══════════════════════════════════════════════════╗${NC}"
-echo -e "${RED}║         ODS UNINSTALLER                ║${NC}"
+echo -e "${RED}║         OrvynAI UNINSTALLER                ║${NC}"
 echo -e "${RED}╚══════════════════════════════════════════════════╝${NC}"
 echo ""
 
@@ -294,7 +294,7 @@ if ! $KEEP_DATA; then
 fi
 
 if [[ "$FORCE" != "true" ]]; then
-    echo -e "${YELLOW}This will permanently remove ODS and its components.${NC}"
+    echo -e "${YELLOW}This will permanently remove OrvynAI and its components.${NC}"
     read -rp "Are you sure? Type 'yes' to confirm: " confirm || confirm=""
     if [[ "$confirm" != "yes" ]]; then
         log_info "Uninstall cancelled."
@@ -887,7 +887,7 @@ fi
 
 echo ""
 echo -e "${GREEN}╔══════════════════════════════════════════════════╗${NC}"
-echo -e "${GREEN}║     ODS has been uninstalled.           ║${NC}"
+echo -e "${GREEN}║     OrvynAI has been uninstalled.           ║${NC}"
 echo -e "${GREEN}╚══════════════════════════════════════════════════╝${NC}"
 echo ""
 if $KEEP_MODELS; then

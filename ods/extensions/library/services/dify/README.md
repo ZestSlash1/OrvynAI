@@ -1,6 +1,6 @@
 # Dify — reference entry, not installable
 
-This entry has no deployable ODS recipe. The catalog and installation API
+This entry has no deployable OrvynAI recipe. The catalog and installation API
 already reject entries without `compose.yaml`; neither `ods enable dify` nor
 renaming a disabled template is a supported Dify installation.
 
@@ -10,7 +10,7 @@ the upstream deployment requires separate API/web/worker services, a database
 and other dependencies. That misleading template has been removed. This change
 does not remove or migrate any installed container, database or user data.
 
-A future ODS integration must package and validate the complete upstream stack,
+A future OrvynAI integration must package and validate the complete upstream stack,
 including credentials, network boundaries, persistent storage and migrations;
 substituting only an image name would not produce a working installation.
 

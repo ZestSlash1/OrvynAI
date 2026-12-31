@@ -22,7 +22,7 @@ Your data is preserved when disabling. To re-enable later: `ods enable langflow`
 
 ## Authentication
 
-Langflow flows can execute arbitrary Python, so ODS disables Langflow's
+Langflow flows can execute arbitrary Python, so OrvynAI disables Langflow's
 `AUTO_LOGIN` default and requires a superuser login.
 
 | Variable | Required | Notes |

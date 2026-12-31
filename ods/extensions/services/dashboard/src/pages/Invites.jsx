@@ -209,7 +209,7 @@ export default function Invites() {
               <h2 id="owner-cards-heading">Owner cards</h2>
             </div>
             <p className="mt-2 max-w-2xl text-sm text-theme-text-muted">
-              A reusable QR key for ODS Talk. Sessions last 12 hours; the card stays valid until revoked.
+              A reusable QR key for OrvynAI Talk. Sessions last 12 hours; the card stays valid until revoked.
             </p>
           </div>
           <button
@@ -225,7 +225,7 @@ export default function Invites() {
         {ownerCardUnavailable && (
           <div className="owner-access-notice" role="status">
             <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
-            <span>{ownerCardStatus.reason || 'Enable ODS proxy before generating owner cards.'}</span>
+            <span>{ownerCardStatus.reason || 'Enable OrvynAI proxy before generating owner cards.'}</span>
           </div>
         )}
 
@@ -318,8 +318,8 @@ function VoiceReadiness() {
         <p className="font-medium text-theme-text">Voice readiness</p>
         <p className="mt-1 text-theme-text-muted">
           {secure
-            ? 'This browser origin is secure, so live microphone access can be offered when ODS Talk voice services are ready.'
-            : 'Mobile browsers usually block live microphone access on plain HTTP. ODS Talk text still works, with phone-native audio capture when the browser offers it.'}
+            ? 'This browser origin is secure, so live microphone access can be offered when OrvynAI Talk voice services are ready.'
+            : 'Mobile browsers usually block live microphone access on plain HTTP. OrvynAI Talk text still works, with phone-native audio capture when the browser offers it.'}
         </p>
       </div>
     </div>
@@ -401,7 +401,7 @@ function CreateOwnerModal({ ownerCardStatus, onClose, onCreated }) {
     if (submitting) return
     setFormError(null)
     if (ownerCardUnavailable) {
-      setFormError(ownerCardStatus.reason || 'Enable ODS proxy before generating owner cards.')
+      setFormError(ownerCardStatus.reason || 'Enable OrvynAI proxy before generating owner cards.')
       return
     }
     const trimmed = username.trim()
@@ -444,13 +444,13 @@ function CreateOwnerModal({ ownerCardStatus, onClose, onCreated }) {
             className="mt-1 w-full bg-theme-bg border border-theme-border rounded-lg px-3 py-2 text-theme-text focus:outline-none focus:border-theme-accent"
           />
           <span className="text-xs text-theme-text-muted">
-            Owner cards are reusable until revoked and redirect to ODS Talk.
+            Owner cards are reusable until revoked and redirect to OrvynAI Talk.
           </span>
         </label>
         {ownerCardUnavailable && (
           <div className="mb-4 rounded-lg border border-theme-border bg-theme-text-secondary/10 p-3 text-sm text-theme-text-secondary flex items-start gap-2">
             <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
-            <span>{ownerCardStatus.reason || 'Enable ODS proxy before generating owner cards.'}</span>
+            <span>{ownerCardStatus.reason || 'Enable OrvynAI proxy before generating owner cards.'}</span>
           </div>
         )}
         <FormError message={formError} />
@@ -681,8 +681,8 @@ function GeneratedTokenModal({ record, onClose }) {
     }
     try {
       await navigator.share({
-        title: owner ? `ODS owner card for ${record.target_username}` : `ODS invite for ${record.target_username}`,
-        text: owner ? 'Scan to open ODS Talk on this ODS' : 'Tap to open ODS',
+        title: owner ? `OrvynAI owner card for ${record.target_username}` : `OrvynAI invite for ${record.target_username}`,
+        text: owner ? 'Scan to open OrvynAI Talk on this OrvynAI' : 'Tap to open OrvynAI',
         url: record.url,
       })
     } catch {
@@ -714,7 +714,7 @@ function GeneratedTokenModal({ record, onClose }) {
 
         <p className="text-sm text-theme-text-muted mb-4">
           {owner
-            ? 'Print this as QR #2 on the factory card. It lands in ODS Talk and remains usable until revoked.'
+            ? 'Print this as QR #2 on the factory card. It lands in OrvynAI Talk and remains usable until revoked.'
             : 'Share this temporary link with the intended guest. Each redemption is logged.'}
         </p>
 

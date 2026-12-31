@@ -169,7 +169,7 @@ export default function PixelSharingSettings() {
   return <section className="rounded-xl border border-theme-border bg-theme-card p-5 space-y-4" aria-labelledby="pixel-sharing-title">
     <div className="flex items-center justify-between gap-3">
       <div><h2 id="pixel-sharing-title" className="text-lg font-semibold">Share inference with your devices</h2>
-        <p className="text-sm text-theme-text-muted">Use this ODS model from {displayName} on another device. Tools and permissions stay on that device.</p></div>
+        <p className="text-sm text-theme-text-muted">Use this OrvynAI model from {displayName} on another device. Tools and permissions stay on that device.</p></div>
       <button className={buttonStyle} disabled={busy} onClick={() => request()}>Reload sharing</button>
     </div>
     {(currentCopy?.error || error) && <p role="alert" className="text-sm text-red-400">{currentCopy?.error || error}</p>}
@@ -180,14 +180,14 @@ export default function PixelSharingSettings() {
         <div><span className="text-theme-text-muted">Sharing service</span><p>{snapshot.runtime.status}</p></div>
         <div><span className="text-theme-text-muted">Device admission</span><p>{config.enabled ? 'Enabled' : 'Disabled'}</p></div>
       </div>
-      <p className="text-sm text-theme-text-muted">Keys are limited to this active model. To share another model, select it in ODS Models first. A model change pauses incompatible device requests.</p>
+      <p className="text-sm text-theme-text-muted">Keys are limited to this active model. To share another model, select it in OrvynAI Models first. A model change pauses incompatible device requests.</p>
       <div className="flex flex-wrap gap-2">
         <button className={buttonStyle} disabled={locked || !route || !activeDevice || snapshot.runtime.status === 'starting'} onClick={() => setConfirm({action:'start',revision:config.revision})}>Start sharing</button>
         <button className={buttonStyle} disabled={locked || snapshot.runtime.status === 'starting'} onClick={() => setConfirm({action:'stop',revision:config.revision})}>Stop sharing</button>
       </div>
       {confirm && <div role="dialog" aria-label="Confirm inference sharing" className="rounded border border-theme-border p-4 space-y-3">
         <p className="text-sm">{confirm.action === 'start'
-          ? `Enable issued device keys and build/start only the sharing service on 127.0.0.1:${snapshot.transport.port}? The model router and global ODS provider mode will not be changed.`
+          ? `Enable issued device keys and build/start only the sharing service on 127.0.0.1:${snapshot.transport.port}? The model router and global OrvynAI provider mode will not be changed.`
           : 'Disable device requests and stop only the sharing service? Active inference will be cancelled. This does not undo completed output.'}</p>
         <button className={buttonStyle} disabled={locked} onClick={confirmAction}>Confirm {confirm.action === 'start' ? 'start' : 'stop'}</button>{' '}
         <button className={buttonStyle} onClick={() => setConfirm(null)}>Cancel</button>

@@ -1,4 +1,4 @@
-# ODS Hardware and Model Reuse FAQ
+# OrvynAI Hardware and Model Reuse FAQ
 
 Use this page for model fit, capacity and an existing inference server. The
 [installation and operations FAQ](../FAQ.md) owns setup, privacy, backup and
@@ -8,7 +8,7 @@ update answers; [Quick Start](../QUICKSTART.md) owns installation steps.
 
 ### What hardware do I need?
 
-ODS measures memory and selects a catalog model/context for the backend,
+OrvynAI measures memory and selects a catalog model/context for the backend,
 architecture and memory class. The [README catalog targets](../../README.md#hardware-and-model-selection)
 are not fixed assignments to a GPU or RAM size. Unified-memory hosts reserve
 room for the OS and services; context and runtime overhead affect fit.
@@ -29,10 +29,10 @@ hardware.
 
 ## Existing model servers
 
-### Can ODS reuse a model already running in Ollama or LM Studio?
+### Can OrvynAI reuse a model already running in Ollama or LM Studio?
 
-ODS can reuse an owner-run text/chat model instead of
-downloading and starting a duplicate GGUF with ODS's llama-server.
+OrvynAI can reuse an owner-run text/chat model instead of
+downloading and starting a duplicate GGUF with OrvynAI's llama-server.
 
 Interactive installs discover matching local services and ask before adopting
 one. Non-interactive installs require an explicit decision:
@@ -51,8 +51,8 @@ Or configure the endpoint and exact provider model directly:
 ```
 
 The installer verifies the model and a real completion before changing the
-Compose topology. Open WebUI, ODS Talk, Hermes, Perplexica, Privacy Shield, and
-Token Spy then use the container-safe external endpoint. ODS does not stop the
+Compose topology. Open WebUI, OrvynAI Talk, Hermes, Perplexica, Privacy Shield, and
+Token Spy then use the container-safe external endpoint. OrvynAI does not stop the
 external process and does not activate local catalog models while that backend
 is selected.
 
@@ -79,7 +79,7 @@ These answers are maintained in one place:
 
 | Question | Current guidance |
 |---|---|
-| What can ODS do? | [Product overview](../../README.md#whats-in-the-box) |
+| What can OrvynAI do? | [Product overview](../../README.md#whats-in-the-box) |
 | How do I install? | [Quick Start](../QUICKSTART.md), [Windows PowerShell path](WINDOWS-QUICKSTART.md) |
 | Is my data private? | [Privacy FAQ](../FAQ.md#is-my-data-private), [security guide](../SECURITY.md) |
 | How do I update? | [Source update limits](operations/SOURCE-UPDATES.md) |

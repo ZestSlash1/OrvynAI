@@ -24,7 +24,7 @@ it.each([null, ''])('does not substitute configured metadata for an unloaded run
     ? ok({ inference: { loadedModel, contextSize: null }, model: { name: 'Configured-only.gguf', contextLength: 65536 } })
     : ok({ available: true })))
   show()
-  const region = screen.getByRole('region', { name: 'ODS model' })
+  const region = screen.getByRole('region', { name: 'OrvynAI model' })
   expect(await within(region).findByText('Not loaded')).toBeVisible()
   expect(within(region).queryByText('Configured-only.gguf')).toBeNull()
   expect(within(region).queryByText(`${(65536).toLocaleString()} tokens`)).toBeNull()
@@ -35,7 +35,7 @@ it('retains legacy model telemetry when the response has no inference section', 
   vi.stubGlobal('fetch', vi.fn(async path => path === '/api/status'
     ? ok({ model: { name: 'Legacy.gguf', contextLength: 32768 } }) : ok({ available: true })))
   show()
-  const region = screen.getByRole('region', { name: 'ODS model' })
+  const region = screen.getByRole('region', { name: 'OrvynAI model' })
   expect(await within(region).findByText('Legacy.gguf')).toBeVisible()
   expect(within(region).getByText(`${(32768).toLocaleString()} tokens`)).toBeVisible()
 })

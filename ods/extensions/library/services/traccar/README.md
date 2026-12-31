@@ -2,7 +2,7 @@
 
 Native GPS device, route and geofence management, Apache-2.0 version 6.15.3.
 Official amd64/arm64 Java image with a private PostgreSQL 16 companion. This adds
-device telemetry; it does not track the ODS owner or create simulated locations.
+device telemetry; it does not track the OrvynAI owner or create simulated locations.
 
 ## First setup and devices
 

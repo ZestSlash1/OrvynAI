@@ -1,6 +1,6 @@
 # TEI (Embeddings)
 
-Text-to-vector embedding service for RAG and semantic search in ODS
+Text-to-vector embedding service for RAG and semantic search in OrvynAI
 
 ## Overview
 
@@ -148,11 +148,11 @@ docker compose logs embeddings
    ```
 
 3. In Open WebUI, open **Admin Panel / Settings / Documents**, check that it
-   shows the engine, endpoint, and model above (Open WebUI reads them from ODS
+   shows the engine, endpoint, and model above (Open WebUI reads them from OrvynAI
    when it restarts), then run **Reindex**. Embeddings from different models are not in the same vector space.
    Existing knowledge bases must be re-embedded, and files attached directly
    to old chats must be uploaded again.
 
 Do not use `docker compose restart` for this change: Docker restart preserves
-the old container environment. The ODS lifecycle commands recreate the
+the old container environment. The OrvynAI lifecycle commands recreate the
 affected containers.

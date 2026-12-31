@@ -131,7 +131,7 @@ set -e
 [[ "$health_output" == *'returned HTTP 503'* ]] || fail "phase 12 did not surface the LiteLLM HTTP 503"
 [[ "$health_output" != *'returned no assistant content'* ]] \
     || fail "phase 12 mislabeled an HTTP 503 as empty assistant content"
-[[ "$health_output" == *'ODS Portal'* ]] || fail "phase 12 recovery must point at the Portal that owns the runtime"
+[[ "$health_output" == *'OrvynAI Portal'* ]] || fail "phase 12 recovery must point at the Portal that owns the runtime"
 grep -q 'No verified active model route is available yet' "$LOG_FILE" \
     || fail "phase 12 did not retain the bounded HTTP error for diagnosis"
 

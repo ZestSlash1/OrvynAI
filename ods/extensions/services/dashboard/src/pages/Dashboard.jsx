@@ -106,7 +106,7 @@ function findHealthyService(services, serviceId) {
   )
 }
 
-// Features that launch a cookie-gated service (Hermes) refresh the ODS
+// Features that launch a cookie-gated service (Hermes) refresh the OrvynAI
 // session on click.
 function featureOpensWithOdsSession(feature) {
   const launch = feature?.launch || FEATURE_LAUNCH_FALLBACKS[normalizeServiceKey(feature?.id)]
@@ -252,7 +252,7 @@ function featureDescription(feature, remoteInference, model) {
 
 function getServiceDescription(id, name) {
   const key = normalizeServiceKey(id || name)
-  return SERVICE_DESCRIPTIONS[id] || SERVICE_DESCRIPTIONS[key] || 'ODS service'
+  return SERVICE_DESCRIPTIONS[id] || SERVICE_DESCRIPTIONS[key] || 'OrvynAI service'
 }
 
 function getStatusTone(status) {

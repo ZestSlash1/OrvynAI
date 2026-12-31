@@ -8,7 +8,7 @@ export function dashboardHost() {
   return typeof window !== 'undefined' ? window.location.hostname : 'localhost'
 }
 
-// True when this browser reached the dashboard through the ODS machine's own
+// True when this browser reached the dashboard through the OrvynAI machine's own
 // loopback name, so host-loopback-only apps such as OpenCode are reachable.
 export function isLoopbackBrowser(hostname = dashboardHost()) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '')

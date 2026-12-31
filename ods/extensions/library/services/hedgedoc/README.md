@@ -1,4 +1,4 @@
-# HedgeDoc for ODS
+# HedgeDoc for OrvynAI
 
 Collaborative Markdown editing with note permissions, revision history and image
 attachments. This recipe uses the actual notes server and a dedicated PostgreSQL
@@ -21,7 +21,7 @@ docker exec -it ods-hedgedoc bin/manage_users --add you@example.com
 Use your intended account identifier and enter the password at the prompt, not
 as a command-line argument. This creates a local account; no email is sent.
 Alternatively, explicitly set `HEDGEDOC_ALLOW_REGISTER=true` for the local
-registration form, then close registration again through ODS after provisioning.
+registration form, then close registration again through OrvynAI after provisioning.
 There is no seeded account or default password.
 
 New notes default to private. To collaborate, create the other local account and

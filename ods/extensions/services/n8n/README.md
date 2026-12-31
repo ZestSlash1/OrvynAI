@@ -1,17 +1,17 @@
 # n8n
 
-Workflow automation platform for ODS
+Workflow automation platform for OrvynAI
 
 ## Overview
 
-n8n is a visual workflow automation platform that connects ODS's AI capabilities to external services and APIs. It runs at `http://localhost:5678` and is pre-integrated with llama-server for LLM-powered automations. The ODS dashboard can install and manage curated workflow templates directly into n8n.
+n8n is a visual workflow automation platform that connects OrvynAI's AI capabilities to external services and APIs. It runs at `http://localhost:5678` and is pre-integrated with llama-server for LLM-powered automations. The OrvynAI dashboard can install and manage curated workflow templates directly into n8n.
 
 ## Features
 
 - **Visual workflow editor**: Drag-and-drop node-based automation builder
 - **400+ integrations**: HTTP requests, webhooks, databases, cloud services, messaging apps
 - **LLM tool use**: Connect local LLM (llama-server) as an AI agent within workflows
-- **Dashboard integration**: Install pre-built workflows from the ODS workflow catalog
+- **Dashboard integration**: Install pre-built workflows from the OrvynAI workflow catalog
 - **Webhook triggers**: Expose local automations as HTTP endpoints
 - **Scheduled runs**: Cron-based workflow scheduling
 - **Persistent storage**: Workflow definitions and execution history in `data/n8n/`
@@ -22,7 +22,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `N8N_USER` | `admin@ods.local` | Email of the n8n owner account ODS creates (see **Cannot log in**) |
+| `N8N_USER` | `admin@ods.local` | Email of the n8n owner account OrvynAI creates (see **Cannot log in**) |
 | `N8N_PASS` | *(generated)* | Password of that account; n8n resets the owner to it at every start |
 | `N8N_PORT` | `5678` | External port (maps to internal 5678) |
 | `N8N_AUTH` | `true` | Deprecated: n8n v2.x has built-in user management |
@@ -32,14 +32,14 @@ Environment variables (set in `.env`):
 | `N8N_PROXY_HOPS` | `0` | Number of trusted reverse proxies in front of n8n |
 | `TIMEZONE` | `UTC` | Timezone for scheduled workflows |
 
-`N8N_SECURE_COOKIE=auto` lets Safari use a local, loopback-only ODS
+`N8N_SECURE_COOKIE=auto` lets Safari use a local, loopback-only OrvynAI
 without weakening remote sessions. An explicit `true` or `false` overrides the
 automatic policy. Do not set it to `false` when n8n is reachable from another
 machine.
 
 ## API
 
-n8n exposes its own REST API at `/api/v1/`. The ODS Dashboard API uses this to manage workflows programmatically.
+n8n exposes its own REST API at `/api/v1/`. The OrvynAI Dashboard API uses this to manage workflows programmatically.
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -52,7 +52,7 @@ n8n exposes its own REST API at `/api/v1/`. The ODS Dashboard API uses this to m
 
 ## Dashboard Workflow Catalog
 
-The ODS dashboard provides a curated catalog of workflow templates at `/api/workflows`. Templates are stored in `config/n8n/` as JSON files and can be installed with one click from the Workflows page.
+The OrvynAI dashboard provides a curated catalog of workflow templates at `/api/workflows`. Templates are stored in `config/n8n/` as JSON files and can be installed with one click from the Workflows page.
 
 ```bash
 # Check available workflows via dashboard API
@@ -98,20 +98,20 @@ docker compose logs n8n
 **Cannot log in:**
 - New installs, and installs where nobody had created n8n's owner yet, get
   the owner account from `.env`: sign in with `N8N_USER` and `N8N_PASS`.
-  ODS sets it before n8n starts, so there is no first-run screen to claim.
+  OrvynAI sets it before n8n starts, so there is no first-run screen to claim.
   n8n resets this account to those values at every start and does not let
   you change them in n8n; to change the password, change `N8N_PASS` in
   `.env` and restart n8n.
-- If someone created the owner on n8n's first-run screen before ODS
+- If someone created the owner on n8n's first-run screen before OrvynAI
   managed it, that account and its password stay as they are.
 - If you have lost that password, run
   `docker exec -it ods-n8n n8n user-management:reset` (it removes the
   other users; workflows and credentials move to the owner), then restart
-  n8n. ODS then sets the owner from `.env`.
+  n8n. OrvynAI then sets the owner from `.env`.
 
 **Going back after an n8n upgrade:**
 - n8n's database upgrades cannot be undone. Before a new n8n version first
-  starts, ODS copies the database to `data/n8n/ods-backups/` and keeps the
+  starts, OrvynAI copies the database to `data/n8n/ods-backups/` and keeps the
   two newest copies. To go back, stop n8n, restore a copy as
   `data/n8n/database.sqlite`, and pin the previous image.
 
@@ -136,9 +136,9 @@ docker compose logs n8n
 
 ## License
 
-The ODS integration does not relicense n8n. The pinned n8n 2.41.6 release uses
+The OrvynAI integration does not relicense n8n. The pinned n8n 2.41.6 release uses
 the [Sustainable Use License and enterprise exceptions](https://github.com/n8n-io/n8n/blob/n8n%402.41.6/LICENSE.md).
 Its internal-business/personal-use permissions differ from its restrictions on
 providing or distributing the software to others. Review those terms before
 selling an appliance, offering a hosted service, or redistributing n8n; do not
-treat ODS's Apache license as permission for those uses.
+treat OrvynAI's Apache license as permission for those uses.

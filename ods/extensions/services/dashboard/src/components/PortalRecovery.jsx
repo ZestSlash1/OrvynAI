@@ -33,7 +33,7 @@ const COPY = {
 // Held states show the API's own explanation. An available or offline Portal
 // already shows its status text elsewhere, so it gets these short lines.
 const MESSAGES = {
-  'verify-sandbox': 'Portal’s sandbox check is out of date. ODS usually re-checks it on its own; if this message stays, you can check it now.',
+  'verify-sandbox': 'Portal’s sandbox check is out of date. OrvynAI usually re-checks it on its own; if this message stays, you can check it now.',
   'restore-sandbox': 'An earlier permissions change did not finish, so Portal’s sandbox is not verified.',
   'resume-model': 'The model runtime is not running, so Portal is paused.',
   'recover-model': 'A model switch stopped before it finished, so new messages are held.',
@@ -76,7 +76,7 @@ async function requestJson(url, options, timeout) {
     try { body = await response.json() } catch { body = null }
     return {ok: response.ok, status: response.status, body}
   } catch {
-    throw new RecoveryFailure('ODS did not answer, so the result is not confirmed.',
+    throw new RecoveryFailure('OrvynAI did not answer, so the result is not confirmed.',
       'Portal keeps checking. If this notice stays, choose the button again.')
   } finally {
     clearTimeout(timer)
@@ -91,7 +91,7 @@ async function recoverAccess() {
   const read = await requestJson('/api/pixel/access-mode', {}, 45000)
   const current = read.body
   if (!read.ok || current?.available !== true || !REVISION.test(current?.revision ?? '')) {
-    throw new RecoveryFailure('ODS could not read Portal’s permissions, so nothing was changed.',
+    throw new RecoveryFailure('OrvynAI could not read Portal’s permissions, so nothing was changed.',
       'Wait a moment and try again.')
   }
   if (verified(current)) return
@@ -102,7 +102,7 @@ async function recoverAccess() {
   const change = await requestJson('/api/pixel/access-mode',
     post(JSON.stringify({mode: 'sandboxed', revision: current.revision, confirmed: false})), 340000)
   if (change.status === 409 && change.body?.detail?.code === 'model_lifecycle_busy') {
-    throw new RecoveryFailure('ODS is busy with a model or Portal change, so nothing was changed.',
+    throw new RecoveryFailure('OrvynAI is busy with a model or Portal change, so nothing was changed.',
       'Try again in a moment.', {help: false})
   }
   if (!change.ok || !verified(change.body)) {
@@ -224,8 +224,8 @@ export default function PortalRecovery({status, action = null, detail = '', upda
     {working && <p role="status" className="mt-1">{progress}</p>}
     {run?.phase === 'done' && shown === run.action && <p role="status" className="mt-1">Done. Checking Portal again…</p>}
     {run?.phase === 'releasable' && <div className="mt-2">
-      <p>ODS could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way.</p>
-      <p className="mt-1">The switch did not change anything, so ODS can release it and put Portal back on the model settings it had before. If that model was not working, choose another model or rerun the installer afterwards.</p>
+      <p>OrvynAI could not confirm the model Portal used before this switch, so it cannot finish the switch the usual way.</p>
+      <p className="mt-1">The switch did not change anything, so OrvynAI can release it and put Portal back on the model settings it had before. If that model was not working, choose another model or rerun the installer afterwards.</p>
       <button type="button" className="mt-1 underline" onClick={() => { void start(true) }}>Release without checking</button>
     </div>}
     {run?.phase === 'failed' && <p role="alert" className="mt-1">

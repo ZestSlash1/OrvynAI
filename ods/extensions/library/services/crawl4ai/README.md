@@ -2,7 +2,7 @@
 
 Read websites and export clean Markdown or structured data with a local browser and API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/unclecode/crawl4ai
 - Code license: Apache-2.0

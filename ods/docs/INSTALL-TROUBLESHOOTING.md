@@ -1,6 +1,6 @@
-# ODS Installation Troubleshooting Guide
+# OrvynAI Installation Troubleshooting Guide
 
-This guide provides solutions for common issues encountered during the installation of ODS.
+This guide provides solutions for common issues encountered during the installation of OrvynAI.
 
 For **Linux**, run `./scripts/linux-install-preflight.sh` (or `./ods-preflight.sh --install-env`) for a structured report with stable check IDs; see [LINUX-TROUBLESHOOTING-GUIDE.md](LINUX-TROUBLESHOOTING-GUIDE.md) for ID-by-ID fixes.
 
@@ -9,7 +9,7 @@ For **Linux**, run `./scripts/linux-install-preflight.sh` (or `./ods-preflight.s
 ### Problem: Installer Stops Near System Detection With `No module named 'yaml'`
 **Solution:** Deactivate Conda/venv before installing, or install PyYAML into the active Python.
 
-ODS prefers the system Python during Linux install because distro packages such as `python3-yaml` are installed for `/usr/bin/python3`. If a Conda or venv Python is first in `PATH`, it may not see those modules.
+OrvynAI prefers the system Python during Linux install because distro packages such as `python3-yaml` are installed for `/usr/bin/python3`. If a Conda or venv Python is first in `PATH`, it may not see those modules.
 
 ```bash
 conda deactivate
@@ -42,7 +42,7 @@ connectivity preflight and a successful image pull do not prove that a build's
 `RUN npm ci`, `apt-get`, or `pip` step can resolve names. npm's `Exit handler never
 called!` message alone does not establish a DNS problem.
 
-ODS keeps the per-service Compose build log beside the install log and prints
+OrvynAI keeps the per-service Compose build log beside the install log and prints
 its path on failure. Pixel's image build streams its output above the error.
 Retain the first name-resolution error and its hostname; a later package error
 can hide the cause. Remove credentials and private URLs before sharing logs.

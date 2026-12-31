@@ -2,7 +2,7 @@
 
 Track local model experiments, metrics and artifacts through the MLflow interface and API.
 
-Install from ODS **Extensions**, configure the declared settings, then enable.
+Install from OrvynAI **Extensions**, configure the declared settings, then enable.
 
 - Upstream: https://github.com/mlflow/mlflow
 - Code license: Apache-2.0

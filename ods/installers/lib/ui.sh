@@ -165,7 +165,7 @@ show_phase() {
   ts=$(date '+%H:%M:%S')
   echo ""
   bootline
-  echo -e "${BMAG}ODSGATE SEQUENCE [${ts}]${NC}  ${BGRN}PHASE ${phase}/${total} — ${name}${NC}"
+  echo -e "${BMAG}ORVYNAI SEQUENCE [${ts}]${NC}  ${BGRN}PHASE ${phase}/${total} — ${name}${NC}"
   [[ -n "$estimate" ]] && echo -e "${AMB}EST. TIME:${NC} ${estimate}"
   bootline
 }
@@ -183,7 +183,7 @@ show_stranger_boot() {
   echo -e "${BGRN} \\____//_____/  /____/  ${NC}"
   echo ""
   static_line
-  echo -e "${BMAG}  O D S G A T E${NC}   ${GRN}Local AI // Sovereign Intelligence // $(date +%Y)${NC}"
+  echo -e "${BMAG}  O R V Y N A I${NC}   ${GRN}Local AI // Sovereign Intelligence // $(date +%Y)${NC}"
   echo -e "${DGRN}  CLASSIFICATION: FREEDOM IMMINENT${NC}"
   echo -e "${DGRN}  BUILD: v${VERSION} // $(date '+%Y-%m-%d %H:%M')${NC}"
   static_line
@@ -856,11 +856,11 @@ show_success_card() {
     echo ""
     static_line
     echo ""
-    echo -e "  ${BMAG}T H E   O D S   G A T E W A Y   I S   O P E N${NC}"
+    echo -e "  ${BMAG}O R V Y N A I   I S   R E A D Y${NC}"
     echo ""
     static_line
     echo ""
-    type_line_dramatic "ODSGATE INSTALLATION COMPLETE." "$BMAG"
+    type_line_dramatic "ORVYNAI INSTALLATION COMPLETE." "$BMAG"
     echo ""
     echo -e "${GRN}+--------------------------------------------------------------+${NC}"
     echo -e "${GRN}|${NC}                                                              ${GRN}|${NC}"

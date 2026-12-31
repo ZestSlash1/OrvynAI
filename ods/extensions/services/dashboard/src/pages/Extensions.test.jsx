@@ -405,7 +405,7 @@ afterEach(() => {
 
 describe('built-in provenance and runtime state', () => {
   it.each([
-    ['core', 'disabled', false, 'ODS is not currently reporting this service as healthy.'],
+    ['core', 'disabled', false, 'OrvynAI is not currently reporting this service as healthy.'],
     ['user', 'disabled', false, 'Installed but turned off — won’t start on restart'],
     ['core', 'enabled', true, 'Service is running and healthy'],
   ])('describes runtime evidence without inferring installation (source=%s, status=%s)', async (source, status, manageable, description) => {
@@ -476,7 +476,7 @@ describe('built-in provenance and runtime state', () => {
   })
 })
 
-it('offers Add for qualified bundled n8n while keeping other built-ins managed by ODS', async () => {
+it('offers Add for qualified bundled n8n while keeping other built-ins managed by OrvynAI', async () => {
   installFetchMock({agent_available:true,extensions:[
     {id:'n8n',name:'n8n (Workflows)',source:'core',status:'disabled',library_manageable:true,library_selected:false,features:[baseFeature]},
     {id:'hermes',name:'Hermes',source:'core',status:'disabled',features:[baseFeature]},
@@ -890,7 +890,7 @@ describe('Extensions page — unhealthy + install derivations', () => {
             route: 'gateway',
             pinning: 'none',
             swap_safe: true,
-            swap_safe_reason: 'Routes through the ODS gateway alias.',
+            swap_safe_reason: 'Routes through the OrvynAI gateway alias.',
           },
         },
         {
@@ -1027,7 +1027,7 @@ it('adds Hermes and browser access together with its declared dependencies', asy
   expect(fetchMock).not.toHaveBeenCalledWith('/api/extensions/searxng/enable', expect.anything())
 })
 
-it('opens enabled Hermes through its ODS authenticated proxy entry', async () => {
+it('opens enabled Hermes through its OrvynAI authenticated proxy entry', async () => {
   installFetchMock({agent_available:true,extensions:[
     {id:'hermes',name:'Hermes Agent',source:'core',status:'enabled',
       library_manageable:true,library_selected:true,external_port_default:0,features:[baseFeature]},
@@ -1042,7 +1042,7 @@ it('opens enabled Hermes through its ODS authenticated proxy entry', async () =>
   expect(launch).toHaveAttribute('title','Open Hermes Agent on port 9120')
 })
 
-it('re-checks the ODS session before opening Hermes from its card', async () => {
+it('re-checks the OrvynAI session before opening Hermes from its card', async () => {
   const fetchMock = installFetchMock({agent_available:true,extensions:[
     {id:'hermes',name:'Hermes Agent',source:'core',status:'enabled',
       library_manageable:true,library_selected:true,external_port_default:0,features:[baseFeature]},

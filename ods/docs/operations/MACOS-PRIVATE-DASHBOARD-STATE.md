@@ -20,7 +20,7 @@ Successful later starts reuse the volumes; they never copy those old directories
 over newer state. Existing image deletion fences and incomplete chat attempts
 are retained. Restarting the API does not make an incomplete attempt complete.
 
-Use the ordinary ODS backup/restore commands. Image snapshots still appear as
+Use the ordinary OrvynAI backup/restore commands. Image snapshots still appear as
 `data/pixel-images` in archives. Short-lived chat delivery receipts remain
 excluded. The existing restriction on backing up/restoring managed native Pixel
 state still applies; this storage change does not make native archives supported.

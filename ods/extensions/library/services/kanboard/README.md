@@ -1,4 +1,4 @@
-# Kanboard for ODS
+# Kanboard for OrvynAI
 
 Kanban boards, tasks, subtasks, swimlanes, time tracking and configurable automatic
 actions. This MIT application stores its own project management data. It does not

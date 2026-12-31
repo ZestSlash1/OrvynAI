@@ -16,7 +16,7 @@ The installer provisions the official `@openclaw/parallel-plugin` version
 and publishes a complete immutable directory. Pixel computes and verifies the
 extension's canonical SHA-256 tree digest. Reuse checks all files and directories;
 unexpected existing content causes an actionable failure and is retained for
-inspection. No provider implementation is copied into ODS.
+inspection. No provider implementation is copied into OrvynAI.
 
 The search provider is independent of the model gateway and the browser. Selecting
 it does not grant host execution, change access mode, or enable browser navigation.
@@ -41,7 +41,7 @@ digest binding.
 
 The distributed implementation is in the [bundled Pixel source](../../../vendor/pixel/).
 The [bundle verifier](../../../scripts/verify-pixel-bundle.py) defines its exact
-source identity. [ODS PR #3385](https://github.com/Osmantic/ODS/pull/3385) merged
+source identity. [OrvynAI PR #3385](https://github.com/Osmantic/ODS/pull/3385) merged
 on 2026-09-24. Source and disposable runtime checks do not establish installed chat or fresh-install
 acceptance; use the [Portal acceptance contract](../../../docs/portal/PORTAL-REGRESSION-ACCEPTANCE.md)
 for those journeys.
@@ -52,7 +52,7 @@ The provisioned Parallel plugin is part of the official
 [OpenClaw 2026.6.33 release](https://github.com/openclaw/openclaw/tree/v2026.6.33/extensions/parallel).
 Its upstream implementation and dependencies remain governed by their original
 terms. OpenClaw is copyright (c) 2026 OpenClaw Foundation and is MIT licensed.
-The full upstream MIT notice is retained in ODS's distributed
+The full upstream MIT notice is retained in OrvynAI's distributed
 [third-party notices](../../../docs/pixel/upstream/THIRD_PARTY_NOTICES.md).
 See the [upstream license](https://github.com/openclaw/openclaw/blob/v2026.6.33/LICENSE)
 and [provider documentation](https://github.com/openclaw/openclaw/blob/v2026.6.33/docs/tools/parallel-search.md).

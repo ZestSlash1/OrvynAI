@@ -1,14 +1,14 @@
 # Uptime Kuma — service monitoring
 
-Keep uptime history, investigate response times and configure notifications for selected ODS services or websites. This is a separate monitoring application; it does not replace the ODS lifecycle/readiness system and does not claim that a responding AI server produces correct answers.
+Keep uptime history, investigate response times and configure notifications for selected OrvynAI services or websites. This is a separate monitoring application; it does not replace the OrvynAI lifecycle/readiness system and does not claim that a responding AI server produces correct answers.
 
 ## First use
 
-Install and enable Uptime Kuma in ODS Extensions, then open its launch action at `http://localhost:11027`. Create the administrator account in the initial setup screen. The database is already configured as local SQLite; no external database or default password is supplied. Enable two-factor authentication in account settings if desired.
+Install and enable Uptime Kuma in OrvynAI Extensions, then open its launch action at `http://localhost:11027`. Create the administrator account in the initial setup screen. The database is already configured as local SQLite; no external database or default password is supplied. Enable two-factor authentication in account settings if desired.
 
 Add HTTP monitors only for services you actually installed and enabled. These addresses use the shared Docker network, not the browser's host port:
 
-| Installed ODS extension | HTTP monitor URL | What the check observes |
+| Installed OrvynAI extension | HTTP monitor URL | What the check observes |
 | --- | --- | --- |
 | SearXNG | `http://searxng:8080/healthz` | Search service health endpoint |
 | Gotenberg | `http://gotenberg:3000/health` | Document conversion service readiness |
@@ -34,7 +34,7 @@ Notifications are opt-in: configure the provider and its credentials in Kuma, us
 
 The recipe replaces upstream's bundled health checker, which accepts any completed HTTP response, with a bounded Node HTTP probe that rejects 4xx/5xx responses and connection errors. It checks the local UI listener, not every monitor or notification delivery. Docker's outer timeout also bounds stalled responses. Initial account setup can still be required while the listener is healthy.
 
-Image metadata and versioned database setup/Docker sources were inspected. ODS schema, Compose and installation-staging checks are separate from application runtime. Browser setup, monitor transitions, notification delivery, persistence and upgrades remain runtime checks for the target computer; no application was started during recipe preparation.
+Image metadata and versioned database setup/Docker sources were inspected. OrvynAI schema, Compose and installation-staging checks are separate from application runtime. Browser setup, monitor transitions, notification delivery, persistence and upgrades remain runtime checks for the target computer; no application was started during recipe preparation.
 
 - [Project and MIT license](https://github.com/louislam/uptime-kuma/tree/2.5.5)
 - [Official image build](https://github.com/louislam/uptime-kuma/blob/2.5.5/docker/dockerfile)

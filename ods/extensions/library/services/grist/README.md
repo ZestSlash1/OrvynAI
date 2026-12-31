@@ -6,7 +6,7 @@ Relational spreadsheets with Python formulas, reference columns, linked table/ch
 
 This recipe uses **gristlabs/grist-oss 1.7.19**, pinned by manifest digest, containing the Apache-2.0 community code. It deliberately does not use the default `grist` or enterprise image, which include additional edition components. Upstream entrypoint, database initialization and server command are preserved; `/persist` is prepared for the image's `grist` user.
 
-Set `GRIST_OWNER_EMAIL` to the local document owner's identity and `GRIST_SESSION_SECRET` to a long random signing secret retained across restarts. The owner email is a local identity, **not authentication**: this deployment auto-selects that owner. No email is sent. The local UI is `http://localhost:11082` (or the chosen `GRIST_PORT`). Other ODS containers can reach `http://grist:8484`.
+Set `GRIST_OWNER_EMAIL` to the local document owner's identity and `GRIST_SESSION_SECRET` to a long random signing secret retained across restarts. The owner email is a local identity, **not authentication**: this deployment auto-selects that owner. No email is sent. The local UI is `http://localhost:11082` (or the chosen `GRIST_PORT`). Other OrvynAI containers can reach `http://grist:8484`.
 
 Published access is loopback-only. Other processes on the computer and containers in `ods-network` may access documents as the owner. A shared or remote deployment needs a real upstream-supported authentication provider and matching external URL; changing the published address alone is insufficient.
 

@@ -2,11 +2,11 @@
 
 [Portal index](README.md) · [Documentation index](../README.md)
 
-ODS's OAuth passthrough removes the copy-paste-code step: a provider
+OrvynAI's OAuth passthrough removes the copy-paste-code step: a provider
 redirect lands on `/api/oauth/callback`, dashboard-api captures the short-lived
 code, and Hermes can finish the skill setup.
 
-Provider registration is the separate preflight step. Public ODS
+Provider registration is the separate preflight step. Public OrvynAI
 releases do not commit shared OAuth client secrets to git. A distributor can
 ship a private credential bundle, and operators can always bring their own
 credentials.

@@ -36,4 +36,4 @@ Your data is preserved when disabling. To re-enable later: `ods enable anythingl
 
 ### LLM Providers
 
-By default AnythingLLM uses ODS's Ollama extension. You can also configure OpenAI, Anthropic, Azure, or LocalAI as the LLM backend through the UI settings.
+By default AnythingLLM uses OrvynAI's Ollama extension. You can also configure OpenAI, Anthropic, Azure, or LocalAI as the LLM backend through the UI settings.

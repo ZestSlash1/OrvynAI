@@ -1,4 +1,4 @@
-# Navidrome for ODS
+# Navidrome for OrvynAI
 
 Personal music streaming, album browsing, playlists and compatible Subsonic
 clients. This is a music library server, separate from Audiobookshelf's podcast

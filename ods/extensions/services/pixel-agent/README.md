@@ -94,15 +94,15 @@ upstream default. Other agents and existing jobs are unaffected.
   (default 30000) the service atomically writes a sanitized projection to
   `PIXEL_STATUS_FILE` (default `/run/ods-pixel/ods-status.json`). It reports a
   timestamp, Pixel gateway reachability, ingress readiness, and a **fixed
-  allowlist** of ODS service names/statuses obtained by running exactly
+  allowlist** of OrvynAI service names/statuses obtained by running exactly
   `docker ps --format {{json .}}` via `execFile` with an explicit timeout.
   Container names outside the allowlist, raw command output, environment,
   secrets, image labels, IDs, and mounts are never surfaced. The same fixed,
   argument-only Docker boundary reports the configured llama-server model
-  basename and context length. The projection also carries the nonsecret ODS
-  version installed by ODS and exact normalized online/deployed-application
+  basename and context length. The projection also carries the nonsecret OrvynAI
+  version installed by OrvynAI and exact normalized online/deployed-application
   counts; stopped allowlisted containers remain in the deployed total. A
-  fixed set of nonsecret `PIXEL_ODS_*_PORT` values mirrors the resolved ODS
+  fixed set of nonsecret `PIXEL_ODS_*_PORT` values mirrors the resolved OrvynAI
   `.env` ports. The gateway validates those values as TCP ports and combines
   them only with an allowlisted application directory to produce localhost
   URLs and purposes; neither arbitrary hosts nor arbitrary paths are accepted.
@@ -124,10 +124,10 @@ upstream default. Other agents and existing jobs are unaffected.
   until that check completes, so false content is never released and then
   retracted.
 - **Protected local host commands.** An explicit owner request to run one
-  command on the local ODS host is routed to Pixel Operations as a raw-shell
+  command on the local OrvynAI host is routed to Pixel Operations as a raw-shell
   proposal, never to sandbox `exec`. One ODS-owned adapter submits the exact
   command and waits internally for the broker receipt, so compact models do
-  not need to coordinate a fragile second tool call. ODS enables raw shell only
+  not need to coordinate a fragile second tool call. OrvynAI enables raw shell only
   on the local `ods-host` target. The broker fixes it to the unprivileged, systemd-confined
   service identity, marks it break-glass/non-idempotent/non-reversible, and
   requires an external owner approval of the immutable plan hash every time.
@@ -143,16 +143,16 @@ upstream default. Other agents and existing jobs are unaffected.
   nothing, never overwrites a snapshot, and reads back `index.html` before its
   receipt is accepted. Only that exact receipt can produce the structured SSE
   marker that opens the Dashboard's sandboxed side panel; model-authored URLs
-  remain ordinary text. ODS supplies no starter bytes for new work: open-ended
+  remain ordinary text. OrvynAI supplies no starter bytes for new work: open-ended
   showcases, games, task boards, animated SVGs, voxel scenes, and every other
-  visual request use the same model-authored workspace-file path. ODS ships
+  visual request use the same model-authored workspace-file path. OrvynAI ships
   one finished example project, the Elf of Doom game at
   `Playground/elf-of-doom`, which Portal wrote from natural-language prompts;
   Portal's sidebar opens it through the same preview service with no model
   run. Portal changes it only when the owner's message starts with
   "In elf-of-doom,", for example "In elf-of-doom, make the arrows give 7";
   a change another run makes to it while that run works is put back (what
-  ODS takes out is moved to a `Playground/elf-of-doom-recovered-<UTC time>`
+  OrvynAI takes out is moved to a `Playground/elf-of-doom-recovered-<UTC time>`
   folder, never deleted), and the owner's own changes while Portal is idle
   stay (`plugin/example-guard.mjs`). The
   preview adapter can publish only an existing directory containing
@@ -176,8 +176,8 @@ upstream default. Other agents and existing jobs are unaffected.
 | `PIXEL_GATEWAY_PORT` | `18789` | Validated fresh-install loopback gateway port; override when another trusted local Pixel owns the default, then retain that value on reinstall |
 | `PIXEL_STATUS_FILE` | `/run/ods-pixel/ods-status.json` | Status projection path |
 | `PIXEL_STATUS_INTERVAL_MS` | `30000` | Status write interval |
-| `PIXEL_ODS_VERSION` | `unknown` | Nonsecret ODS version exposed in the bounded status projection |
-| `PIXEL_ODS_*_PORT` | ODS service default | Installer-generated, validated user-facing port mirror (for example `PIXEL_ODS_N8N_PORT` and `PIXEL_ODS_WHISPER_PORT`) |
+| `PIXEL_ODS_VERSION` | `unknown` | Nonsecret OrvynAI version exposed in the bounded status projection |
+| `PIXEL_ODS_*_PORT` | OrvynAI service default | Installer-generated, validated user-facing port mirror (for example `PIXEL_ODS_N8N_PORT` and `PIXEL_ODS_WHISPER_PORT`) |
 
 Secrets are never configured here. The token lives only in
 `PIXEL_GATEWAY_TOKEN_FILE`.
@@ -212,7 +212,7 @@ It creates `/run/ods-pixel` (`RuntimeDirectory` mode `0710`) and restarts on
 failure. It contains no credential.
 
 The separate Operations Broker remains unprivileged with an empty capability
-set. Its ODS drop-in uses a closed device cgroup allowlist for only the NVIDIA
+set. Its OrvynAI drop-in uses a closed device cgroup allowlist for only the NVIDIA
 compute nodes needed by the fixed, read-only GPU observer; disks, input
 devices, cameras, and microphones stay unavailable. On WSL, `AF_VSOCK` is
 available only so the fixed Tailscale observer can try root-owned interop

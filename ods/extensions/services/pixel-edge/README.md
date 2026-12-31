@@ -1,6 +1,6 @@
 # Pixel Edge
 
-`pixel-edge` is ODS's internal OpenAI-compatible adapter between Open WebUI and a host-installed Pixel. It exposes no host port and never receives Pixel's OpenClaw operator token.
+`pixel-edge` is OrvynAI's internal OpenAI-compatible adapter between Open WebUI and a host-installed Pixel. It exposes no host port and never receives Pixel's OpenClaw operator token.
 
 The trust chain is deliberately split:
 
@@ -13,13 +13,13 @@ The trust chain is deliberately split:
    `x-openclaw-*` header, and connects to the private ingress Unix socket. The
    preview route connects to a separate read-only host Unix socket and relays
    only immutable content-addressed files with a script-capable opaque CSP
-   sandbox. The activity route exposes only an authenticated count so ODS can
+   sandbox. The activity route exposes only an authenticated count so OrvynAI can
    refuse a model switch while Dashboard or Open WebUI Pixel work is active.
    The separate owner-service transition API below provides actual exclusion
    against new edge chat admission; an activity observation alone does not.
 3. The host `pixel-agent` integration owns that socket and is the only component that reads and injects Pixel's full gateway credential.
 
-Pixel is a single-owner agent runtime. The default route is therefore intended for the ODS owner surface, not an untrusted multi-user Open WebUI deployment. Pixel is ODS's core conversational experience; Hermes, OpenCode and ordinary Open WebUI models remain available in parallel while Pixel matures. Open WebUI startup does not depend on Pixel health.
+Pixel is a single-owner agent runtime. The default route is therefore intended for the OrvynAI owner surface, not an untrusted multi-user Open WebUI deployment. Pixel is OrvynAI's core conversational experience; Hermes, OpenCode and ordinary Open WebUI models remain available in parallel while Pixel matures. Open WebUI startup does not depend on Pixel health.
 
 Both socket directories are mounted read-only and have no TCP publication.
 `PIXEL_INGRESS_GID` grants the non-root container process access without making
@@ -39,7 +39,7 @@ python3 -m unittest discover -s tests -v
 
 ## Durable transition gate
 
-This is the ingress coordination primitive for a later authenticated ODS
+This is the ingress coordination primitive for a later authenticated OrvynAI
 access-mode controller. It does not itself enable Full Access, change Pixel
 configuration, inspect the host runtime, or provide a Settings toggle. Status
 always reports `host_runtime_verified: false`. A held gate excludes all valid

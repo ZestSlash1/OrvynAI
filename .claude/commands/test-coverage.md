@@ -195,7 +195,7 @@ Read the source file and identify:
 
 #### 3.2 Write Shell (BATS) Tests
 
-Follow ODS BATS conventions strictly:
+Follow OrvynAI BATS conventions strictly:
 
 ```bash
 #!/usr/bin/env bats
@@ -245,7 +245,7 @@ setup() {
 
 #### 3.3 Write Python (pytest) Tests
 
-Follow ODS pytest conventions:
+Follow OrvynAI pytest conventions:
 
 ```python
 """Tests for <module>."""
@@ -481,4 +481,4 @@ cd ods && make gate                                           # Full gate
 - Python coverage = pytest-cov line-level coverage
 - BATS tests load `bats-support` and `bats-assert` from `tests/bats/`
 - Never mock Pydantic validation — let ValidationError propagate per Let It Crash
-- ODS CLAUDE.md forbids `2>/dev/null` — never suppress errors in tests
+- OrvynAI CLAUDE.md forbids `2>/dev/null` — never suppress errors in tests

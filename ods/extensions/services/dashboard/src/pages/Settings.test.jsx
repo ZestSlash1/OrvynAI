@@ -30,8 +30,8 @@ const editor = {
   fields: {
     ODS_VERSION: {
       key: 'ODS_VERSION',
-      label: 'ODS Version',
-      description: 'ODS version for update compatibility checks.',
+      label: 'OrvynAI Version',
+      description: 'OrvynAI version for update compatibility checks.',
       type: 'string',
       secret: false,
       required: false,
@@ -115,7 +115,7 @@ describe('Settings', () => {
 
   it('shows a confirmed release with notes and performs only a read when checking', async () => {
     const { fetchMock } = renderSettings(url => String(url).startsWith('/api/version') ? response({ current:'2.6.0', latest:'2.7.0', update_available:true, check_status:'checked', checked_at:'2026-09-16T00:00:00Z' }) : null)
-    expect(await screen.findByText('A new version of ODS is available')).toBeVisible()
+    expect(await screen.findByText('A new upstream ODS release is available')).toBeVisible()
     expect(screen.getByRole('link', {name:'Release notes'})).toHaveAttribute('href','https://github.com/Osmantic/ODS/releases/tag/v2.7.0')
     fireEvent.click(screen.getByRole('button', {name:'Check', exact:true}))
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url === '/api/version?force=true')).toBe(true))
@@ -165,7 +165,7 @@ describe('Settings', () => {
     globalThis.localStorage.removeItem('ods-theme')
   })
 
-  it('re-checks the ODS session before a route row opens Hermes', async () => {
+  it('re-checks the OrvynAI session before a route row opens Hermes', async () => {
     const tab = { opener: window, closed: false, location: { replace: vi.fn() } }
     vi.spyOn(window, 'open').mockReturnValue(tab)
     const { fetchMock } = renderSettings(url => {
@@ -183,7 +183,7 @@ describe('Settings', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/admin-session', expect.objectContaining({ method: 'POST' }))
   })
 
-  test('renders storage capacity and an ODS data breakdown from the API contract', async () => {
+  test('renders storage capacity and an OrvynAI data breakdown from the API contract', async () => {
     renderSettings()
 
     expect(await screen.findByRole('heading', { name: 'Storage' })).toBeInTheDocument()
@@ -193,8 +193,8 @@ describe('Settings', () => {
     expect(screen.getByText('Models')).toBeInTheDocument()
     expect(screen.getByText('Vector DB')).toBeInTheDocument()
     expect(screen.getByText('Service data')).toBeInTheDocument()
-    expect(screen.queryByText('Other ODS data')).not.toBeInTheDocument()
-    expect(screen.getByText('Includes bind-mounted ODS service data. Docker image layers are managed separately by Docker.')).toBeInTheDocument()
+    expect(screen.queryByText('Other OrvynAI data')).not.toBeInTheDocument()
+    expect(screen.getByText('Includes bind-mounted OrvynAI service data. Docker image layers are managed separately by Docker.')).toBeInTheDocument()
     expect(screen.getByLabelText('Host disk 12.5% used')).toBeInTheDocument()
     const accountCard = screen.getByRole('link', { name: /Account Usage/ })
     expect(within(accountCard).getByText('16.4k')).toBeInTheDocument()
@@ -274,7 +274,7 @@ describe('Settings', () => {
     renderSettings()
 
     expect(await screen.findByRole('heading', { name: 'Environment Editor' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'More information about ODS Version' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More information about OrvynAI Version' })).not.toBeInTheDocument()
     expect(screen.queryByText('K', { selector: 'span' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'localhost' })).not.toBeInTheDocument()
   })
@@ -437,7 +437,7 @@ it.each([true, false])('protects saved settings while runtime apply is pending a
 
 it('keeps saved changes and retries a busy Apply without another Save', async () => {
   const plan = {status:'pending',supported:true,envRevision:'a'.repeat(64),services:['llama-server'],summary:'Restart llama-server.'}
-  const busy = 'ODS is finishing another operation. Your settings are saved. Wait for it to finish, then choose Apply changes again.'
+  const busy = 'OrvynAI is finishing another operation. Your settings are saved. Wait for it to finish, then choose Apply changes again.'
   const {fetchMock} = renderSettings()
   const field = await screen.findByLabelText('LAN Host IP')
   const original = fetchMock.getMockImplementation()

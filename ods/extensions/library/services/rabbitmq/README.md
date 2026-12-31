@@ -22,7 +22,7 @@ The original image initialization/chown and privilege drop to the rabbitmq user 
 
 ## Reachability and checks
 
-Both published ports bind to loopback. AMQP and management HTTP are not TLS-enabled; use deliberately configured TLS before remote exposure. Peers on the shared ODS network can reach the authenticated listener. Erlang distribution/epmd ports are not published to the host, and no cluster is joined automatically.
+Both published ports bind to loopback. AMQP and management HTTP are not TLS-enabled; use deliberately configured TLS before remote exposure. Peers on the shared OrvynAI network can reach the authenticated listener. Erlang distribution/epmd ports are not published to the host, and no cluster is joined automatically.
 
 The native Docker health check verifies that RabbitMQ is running and has no local alarms. The dashboard's HTTP check sees the login page; neither proves a client's end-to-end publish/consume behavior.
 

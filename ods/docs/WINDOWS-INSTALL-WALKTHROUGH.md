@@ -1,6 +1,6 @@
 # Windows Installation Walkthrough
 
-The recommended Windows path starts in **normal PowerShell** and installs ODS
+The recommended Windows path starts in **normal PowerShell** and installs OrvynAI
 inside Ubuntu/WSL2 with Docker Desktop. Use the copyable block in
 [Windows Quickstart](WINDOWS-QUICKSTART.md#start-in-windows-powershell); it invokes
 the top-level `install.ps1`, not the legacy `installers/windows/install-windows.ps1`.
@@ -26,8 +26,8 @@ supported Ubuntu versions, reuse rules and continuation file.
 - **NVIDIA:** install the compatible Windows driver (the bootstrap requires
   570 or newer), then verify it is visible inside the chosen Ubuntu distro.
   Do not install a Linux GPU driver or Container Toolkit for Docker Desktop.
-- **AMD:** ODS uses a managed Windows `llama-server.exe` Vulkan runtime. It is
-  authenticated, tied to the installation, and reached through the ODS gateway.
+- **AMD:** OrvynAI uses a managed Windows `llama-server.exe` Vulkan runtime. It is
+  authenticated, tied to the installation, and reached through the OrvynAI gateway.
   This is not AMD passthrough into WSL containers. A fresh setup without a usable
   device/model fit can retain the CPU route.
 
@@ -41,7 +41,7 @@ Start Docker Desktop and let the bootstrap check `docker info` and
 `docker compose version` inside Ubuntu. If integration is missing, follow its
 prompt; the bootstrap does not silently rewrite Docker settings.
 
-## Step 4: Run ODS Installer
+## Step 4: Run OrvynAI Installer
 
 Run the [quickstart PowerShell block](WINDOWS-QUICKSTART.md#start-in-windows-powershell).
 Fresh installs select Portal and disable Hermes; reruns preserve an added Hermes
@@ -50,7 +50,7 @@ startup time depend on selected assets and bandwidth.
 
 ### Important: repo checkout vs runtime directory
 
-The extracted Windows source is a bootstrap checkout. The running ODS directory
+The extracted Windows source is a bootstrap checkout. The running OrvynAI directory
 is normally `~/ods` **inside Ubuntu**. Generated `.env`, Linux-side configuration
 and Compose state belong there. AMD's managed Windows model store and scheduled
 task are separate, as described in the quickstart.

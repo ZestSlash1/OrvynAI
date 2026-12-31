@@ -1,4 +1,4 @@
-// ODS ships one finished example project, Elf of Doom, in the owner's Portal
+// OrvynAI ships one finished example project, Elf of Doom, in the owner's Portal
 // workspace at Playground/elf-of-doom. The host lists it while that folder
 // exists, so Portal's sidebar shows it like any other Playground project.
 // Opening it asks the host to publish the existing folder for the Workspace
@@ -33,7 +33,7 @@ export async function openExampleProject(name, signal) {
     const error = new Error('Example project unavailable')
     // 404: the folder is gone. 409: the host refused files in the folder.
     // 422: a folder of that name is there but cannot open as the example
-    // (its index.html is missing, or it is not the copy ODS added).
+    // (its index.html is missing, or it is not the copy OrvynAI added).
     error.code = {404: 'missing', 409: 'not-previewable', 422: 'not-playable'}[response.status] ?? 'unavailable'
     throw error
   }

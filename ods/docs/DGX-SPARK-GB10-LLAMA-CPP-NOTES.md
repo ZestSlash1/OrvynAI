@@ -108,7 +108,7 @@ Native and containerized tests both produced normal text:
 Hello from Qwen.
 ```
 
-## Local ODS Fix Applied
+## Local OrvynAI Fix Applied
 
 Created a local image:
 
@@ -151,12 +151,12 @@ Validation after `./ods-cli start llm`:
 
 llama.cpp publishes a CUDA 13 build of each release beside the CUDA 12 one
 (`server-cuda13-<build>` beside `server-cuda-<build>`). The CUDA 12 builds,
-including the ODS default `server-cuda-b11429` (CUDA 12.8), have no kernels
+including the OrvynAI default `server-cuda-b11429` (CUDA 12.8), have no kernels
 for compute capability 12.1. The CUDA 13 build does: on an RTX Spark (N1X,
 compute capability 12.1) under WSL it answered `2+2` with `4` and wrote
 coherent text.
 
-ODS now uses it on every GPU of compute capability 12.1, the DGX Spark GB10
+OrvynAI now uses it on every GPU of compute capability 12.1, the DGX Spark GB10
 and the RTX Spark N1X:
 
 - Detection records the GPU's compute capability as `GPU_COMPUTE_CAP` in

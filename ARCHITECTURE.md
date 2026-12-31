@@ -1,6 +1,6 @@
-# ODS Architecture
+# OrvynAI Architecture
 
-ODS is a local-first, self-hosted AI stack with opt-in cloud and hybrid routes.
+OrvynAI is a local-first, self-hosted AI stack with opt-in cloud and hybrid routes.
 The outer repository supplies installation entry points and CI; [`ods/`](ods/)
 contains the deployable product. This guide describes current main. Source
 version and release qualification are separate; see
@@ -35,7 +35,7 @@ graph TB
 This is a routing overview, not a list of mandatory processes. LiteLLM can also
 use the local/cloud/hybrid configuration without the model switchboard.
 Open WebUI's route depends on installer selection. Portal uses the authenticated
-ODS gateway. See [provider modes](ods/docs/architecture/ENGINE-PROVIDER-MODES.md).
+OrvynAI gateway. See [provider modes](ods/docs/architecture/ENGINE-PROVIDER-MODES.md).
 
 ## Functional Areas
 

@@ -249,7 +249,7 @@ else
             && "$_phase06_requested_pixel_ref" == 'b33730436baf5d98bf58f7d57c090318fe19f433' ]]; then
             _phase06_requested_pixel_url=bundled
             _phase06_requested_pixel_ref="$ODS_PIXEL_BUNDLED_REF"
-            ai "Migrating the former Pixel source setting to the bundled ODS release."
+            ai "Migrating the former Pixel source setting to the bundled OrvynAI release."
         fi
         [[ "$_phase06_requested_pixel_ref" =~ ^[0-9a-f]{40}$ ]] || {
             error "Pixel requires an exact source commit before an upgrade."
@@ -410,11 +410,11 @@ else
             return 1
         fi
         _phase06_pixel_owner="$(ods_pixel_install_owner)" || {
-            error "Could not identify the ODS owner for a Pixel source transition."
+            error "Could not identify the OrvynAI owner for a Pixel source transition."
             return 1
         }
         _phase06_pixel_home="$(ods_pixel_owner_home "$_phase06_pixel_owner")" || {
-            error "Could not resolve the ODS owner home for a Pixel source transition."
+            error "Could not resolve the OrvynAI owner home for a Pixel source transition."
             return 1
         }
         # Name the failed step even if the child was interrupted before it
@@ -643,7 +643,7 @@ else
                 :
             else
                 if ! ods_sudo_available; then
-                    error "Hermes requires data/hermes ownership $_phase06_compose_uid:$_phase06_compose_gid and mode 700 with a rootful runtime. Grant privileged access or disable Hermes, then re-run ODS."
+                    error "Hermes requires data/hermes ownership $_phase06_compose_uid:$_phase06_compose_gid and mode 700 with a rootful runtime. Grant privileged access or disable Hermes, then re-run OrvynAI."
                     return 1
                 fi
                 ods_sudo chown -R "$_phase06_compose_uid:$_phase06_compose_gid" "$INSTALL_DIR/data/hermes" 2>/dev/null || {
@@ -1145,9 +1145,9 @@ SERVICE_PORT_DEFAULTS
         # independently revalidates this exact clean checkout before activation.
         _phase06_step "preflight-pixel-source"
         _phase06_pixel_owner="$(ods_pixel_install_owner)" || \
-            error "Could not identify the ODS owner for Pixel source preflight"
+            error "Could not identify the OrvynAI owner for Pixel source preflight"
         _phase06_pixel_home="$(ods_pixel_owner_home "$_phase06_pixel_owner")" || \
-            error "Could not resolve the ODS owner home for Pixel source preflight"
+            error "Could not resolve the OrvynAI owner home for Pixel source preflight"
         _phase06_pixel_source_root="$INSTALL_DIR/data/pixel/source-$PIXEL_SOURCE_REF_VALUE"
         if ! _ods_pixel_source_checkout \
             "$_phase06_pixel_owner" "$_phase06_pixel_home" "$_phase06_pixel_source_root" >/dev/null; then
@@ -1260,7 +1260,7 @@ SERVICE_PORT_DEFAULTS
     # pull name the same image. A host-native route runs no container.
     if [[ "$GPU_BACKEND" == "nvidia" && "$NATIVE_LLM_ACTIVE" != "true" && -n "${GPU_COMPUTE_CAP:-}" ]]; then
         if ! _compute_llama_image="$(ods_nvidia_llama_image_for_compute "$GPU_COMPUTE_CAP" "$SCRIPT_DIR/config/backends/nvidia.json")"; then
-            error "Could not read the llama.cpp image for compute capability $GPU_COMPUTE_CAP from $SCRIPT_DIR/config/backends/nvidia.json, so ODS stopped before writing its settings. The ODS files may be incomplete: download ODS again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
+            error "Could not read the llama.cpp image for compute capability $GPU_COMPUTE_CAP from $SCRIPT_DIR/config/backends/nvidia.json, so OrvynAI stopped before writing its settings. The OrvynAI files may be incomplete: download OrvynAI again and rerun the installer. Need help? Ask on the ODS Discord: ${ODS_HELP_DISCORD_URL:-https://discord.gg/4ntNp9MAwC}"
             return 1
         fi
         if [[ -n "$_compute_llama_image" ]]; then
@@ -2035,7 +2035,7 @@ ENV_EOF
     if $_phase06_rootless; then
         export ODS_ROOTLESS_COMPOSE_FLAGS="${COMPOSE_FLAGS:-}"
         if ! ods_fix_rootless_ownership "$INSTALL_DIR"; then
-            error "Docker rootless data ownership could not be prepared. Stop any affected ODS services, then re-run the installer."
+            error "Docker rootless data ownership could not be prepared. Stop any affected OrvynAI services, then re-run the installer."
             return 1
         fi
         unset ODS_ROOTLESS_COMPOSE_FLAGS

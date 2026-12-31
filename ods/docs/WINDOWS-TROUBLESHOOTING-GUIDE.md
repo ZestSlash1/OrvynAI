@@ -1,4 +1,4 @@
-# Windows Troubleshooting Guide for ODS
+# Windows Troubleshooting Guide for OrvynAI
 
 This guide covers the recommended top-level `install.ps1` → Ubuntu/WSL2 path.
 Start with [Windows Quickstart](WINDOWS-QUICKSTART.md). The legacy native
@@ -15,7 +15,7 @@ wsl -l -v
 docker version
 ```
 
-In the selected Ubuntu distribution, from the installed ODS directory:
+In the selected Ubuntu distribution, from the installed OrvynAI directory:
 
 ```bash
 cd ~/ods
@@ -73,7 +73,7 @@ request can fail even when the process is healthy.
 Use the [AMD placement contract](WINDOWS-QUICKSTART.md#gpu-placement) and
 [migration guide](operations/MIGRATION-LEMONADE-TO-LLAMACPP.md). Do not start a second server,
 replace task ownership, or copy a credential onto a command line to bypass a
-failed check. An externally managed model server remains outside ODS lifecycle
+failed check. An externally managed model server remains outside OrvynAI lifecycle
 control.
 
 ### Installation seems to hang or model download fails
@@ -101,7 +101,7 @@ Read the generated `.env` and setup URLs inside Ubuntu. Dashboard uses 3001,
 optional Open WebUI uses 3000 and LiteLLM uses 4000 by default. Do not change
 `WEBUI_PORT` to 3001, which is already assigned. Native AMD setup normally selects
 8080, then 18080 or 28080 if necessary. Use the documented override for the
-service involved and the supported ODS lifecycle to apply it.
+service involved and the supported OrvynAI lifecycle to apply it.
 
 ### Chat loads but does not answer
 
@@ -206,7 +206,7 @@ installation work must remain stopped until the helper exits. It does not
 remove the image by ID, prune images/volumes, reset Docker Desktop, or retag
 Pixel's new candidate.
 
-When the helper reports success, rerun the same ODS installation command.
+When the helper reports success, rerun the same OrvynAI installation command.
 Pixel validates and activates the new account's candidate itself. If recovery
 stops, read its reason and inspect the current state; do not retry with force
 or edit UID labels.
@@ -226,7 +226,7 @@ method, failing stage, Windows/WSL versions, GPU/driver, selected distro, runtim
 path type and a sanitized error/report. A passed driver probe is not a passed
 Portal/tool journey.
 
-- [GitHub issues](https://github.com/Osmantic/ODS/issues)
+- [GitHub issues](https://github.com/ZestSlash1/OrvynAI/issues)
 - [Community support](https://discord.gg/4ntNp9MAwC)
 
 ## Quick Reference Commands

@@ -1,6 +1,6 @@
 # Squoosh
 
-Compare image quality and file size, resize images and compress into supported formats using browser-side WebAssembly codecs. This is the actual GoogleChromeLabs Squoosh UI, built from pinned source, rather than an ODS imitation.
+Compare image quality and file size, resize images and compress into supported formats using browser-side WebAssembly codecs. This is the actual GoogleChromeLabs Squoosh UI, built from pinned source, rather than an OrvynAI imitation.
 
 ## Use with a project
 

@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate, useNavigationTyp
 import PixelSettings from './PixelSettings'
 
 function Destination() { return <p>{useLocation().search}</p> }
-it.each(['access', 'sharing', 'connections', 'pixel-diagnostics'])('preserves the %s section in the ODS settings panel', async section => {
+it.each(['access', 'sharing', 'connections', 'pixel-diagnostics'])('preserves the %s section in the OrvynAI settings panel', async section => {
   render(<MemoryRouter initialEntries={[`/pixel/settings?section=${section}`]}><Routes>
     <Route path="/pixel/settings" element={<PixelSettings/>}/><Route path="/settings" element={<Destination/>}/>
   </Routes></MemoryRouter>)

@@ -1,4 +1,4 @@
-# Wakapi for ODS
+# Wakapi for OrvynAI
 
 Self-hosted programming activity statistics by project, language and editor.
 It receives WakaTime-compatible heartbeats; installing this server alone does
@@ -13,7 +13,7 @@ Keep it with your backup; changing it can invalidate existing password logins.
 Open `http://localhost:11050`, register your account and retrieve its API key
 from the settings page. Registration is enabled for local first use. Set
 `WAKAPI_ALLOW_SIGNUP=false` after creating the desired accounts and recreate
-the service through ODS to apply it. No account or API key is fabricated.
+the service through OrvynAI to apply it. No account or API key is fabricated.
 
 Install a WakaTime-compatible plugin in an editor you choose, then edit its
 WakaTime configuration (commonly `.wakatime.cfg` in your home directory):
