@@ -8,9 +8,8 @@
 
 <br>
 
-[![License](https://img.shields.io/github/license/ZestSlash1/OrvynAI?style=flat-square&color=C4F82A&labelColor=0D0E10)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-C4F82A?style=flat-square&labelColor=0D0E10)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/ZestSlash1/OrvynAI?style=flat-square&color=C4F82A&labelColor=0D0E10)](https://github.com/ZestSlash1/OrvynAI/commits/main)
-[![Stars](https://img.shields.io/github/stars/ZestSlash1/OrvynAI?style=flat-square&color=C4F82A&labelColor=0D0E10)](https://github.com/ZestSlash1/OrvynAI/stargazers)
 [![Runs on](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows%20(WSL2)-1C1E22?style=flat-square&labelColor=0D0E10)](#-quick-start)
 [![Telemetry](https://img.shields.io/badge/telemetry-none-1C1E22?style=flat-square&labelColor=0D0E10)](#-privacy-by-default)
 
